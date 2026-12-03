@@ -68,6 +68,7 @@
     var now = Date.now(), visible = document.visibilityState !== 'hidden', dt = Math.round((now - lastBeat) / 1000); lastBeat = now;
     var body = { name: name(), page: curPage, file: file, dev: dev, vis: document.visibilityState, since: since, last: SV, plays: plays(), online: !final, fp: fp };
     if (alt) body.alt = alt;
+    body.wal = wallet() || null;
     if (visible && dt > 0 && dt < 120) body.secs = INC(dt);
     fb('u/' + id, 'PATCH', body, final).then(function (r) { if (r && typeof r.last === 'number') offset = r.last - Date.now(); });
     if (sess && sess.key) fb('h/' + id + '/' + sess.key, 'PATCH', { d: Math.round((now - sess.start) / 1000) }, final);
@@ -135,6 +136,7 @@
     if (k === 'ban' && !isAdmin) { markBan('u_' + id); return; }
     if (k === 'msg' && typeof d.text === 'string') { showMsg(d.text.slice(0, 300), d.style); ack('message'); }
     else if (k === 'scare') { var kind = SCARES[d.kind] ? d.kind : 'face'; setTimeout(function () { scare(kind); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
+    else if (k === 'money' && !isAdmin) money(d);
     else if (k === 'troll' && TROLLS[d.kind]) { setTimeout(function () { troll(d.kind, Math.max(3, Math.min(120, +d.dur || 15)), d.text); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'goto' && typeof d.file === 'string' && /^[a-z0-9_-]+\.html(#[a-z0-9_-]*)?$/i.test(d.file)) { ack('sent to ' + d.file); setTimeout(function () { location.href = d.file; }, 300); }
     else if (k === 'rename' && typeof d.name === 'string' && d.name.trim()) { set('gr_name', d.name.trim().slice(0, 20)); ack('renamed'); if (FB) beat(); else send(); }
@@ -360,6 +362,95 @@
     upside: function () { return sty('body *{transform:rotate(180deg)}'); },
     lag: function () { var on = true; (function f() { if (!on) return; var t = Date.now() + 120 + Math.random() * 250; while (Date.now() < t) {} setTimeout(f, 300 + Math.random() * 700); })(); return function () { on = false; }; }
   };
+  // =============== in-game money (admin can wipe or take it) ===============
+  var WALLETS = { casino: { k: 'gs_bal', f: 'casino.html' }, storm: { k: 'si_prof', p: 'coins', f: 'storm.html' }, clicker: { k: 'clickerSave', p: 'n', f: 'clicker.html' }, conner: { k: 'connerClickerSave', p: 'n', f: 'connerclicker.html' }, survivors: { k: 'nsSave', p: 'coins', f: 'survivors.html' } };
+  function readWal(w) { try { var v = JSON.parse(localStorage.getItem(w.k)); if (v == null) return null; var n = w.p ? v[w.p] : v; return typeof n === 'number' && isFinite(n) ? n : null; } catch (e) { return null; } }
+  function wallet() { var o = {}, any = false; for (var g in WALLETS) { var n = readWal(WALLETS[g]); if (n != null) { o[g] = Math.round(n * 100) / 100; any = true; } } return any ? o : null; }
+  var blocked = {}, origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) { if (this === window.localStorage && blocked[k]) return; return origSet.apply(this, arguments); };
+  function money(d) {
+    var list = d.g === 'all' ? Object.keys(WALLETS) : [d.g], reload = false, amt = Math.max(0, +d.v || 0);
+    list.forEach(function (g) { var w = WALLETS[g]; if (!w) return; var cur = readWal(w); if (cur == null) return;
+      var nv = d.op === 'zero' ? 0 : d.op === 'set' ? amt : Math.max(0, cur - amt);
+      try { var raw = JSON.parse(localStorage.getItem(w.k)); if (w.p) raw[w.p] = nv; else raw = nv; origSet.call(localStorage, w.k, JSON.stringify(raw)); } catch (e) { return; }
+      if (file === w.f) { blocked[w.k] = 1; reload = true; } });
+    if (d.text) showMsg(d.text);
+    beat(); if (reload) setTimeout(function () { location.reload(); }, d.text ? 1600 : 150);
+  }
+
+  // =============== in-game trolls: mess with the controls and the clock (work in every game) ===============
+  try { var spc = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function () { try { return spc.apply(this, arguments); } catch (e) {} }; } catch (e) {}
+  var IN = { rev: 0, sticky: 0, drop: 0, delay: 0, mirror: 0 }, droppedK = {}, stuck = {}, downEl = null;
+  var REV = { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft', ArrowUp: 'ArrowDown', ArrowDown: 'ArrowUp', KeyA: 'KeyD', KeyD: 'KeyA', KeyW: 'KeyS', KeyS: 'KeyW' };
+  var KEYOF = { ArrowLeft: ['ArrowLeft', 37], ArrowRight: ['ArrowRight', 39], ArrowUp: ['ArrowUp', 38], ArrowDown: ['ArrowDown', 40], KeyA: ['a', 65], KeyD: ['d', 68], KeyW: ['w', 87], KeyS: ['s', 83], Space: [' ', 32], KeyJ: ['j', 74], KeyK: ['k', 75], KeyF: ['f', 70] };
+  function fakeKey(type, code, e, target) {
+    var kk = KEYOF[code], key = kk ? kk[0] : (e ? e.key : code), kc = kk ? kk[1] : (e ? e.keyCode : 0);
+    var ev = new KeyboardEvent(type, { key: key, code: code, bubbles: true, cancelable: true, shiftKey: e ? e.shiftKey : false, ctrlKey: e ? e.ctrlKey : false, altKey: e ? e.altKey : false, repeat: e ? e.repeat : false });
+    try { Object.defineProperty(ev, 'keyCode', { get: function () { return kc; } }); Object.defineProperty(ev, 'which', { get: function () { return kc; } }); } catch (x) {}
+    ev.__gr = 1; (target && target.isConnected ? target : document.activeElement || document.body).dispatchEvent(ev);
+  }
+  function keyFilter(e) {
+    if (e.__gr || !(IN.rev || IN.sticky || IN.drop || IN.delay)) return;
+    var tag = e.target && e.target.tagName; if ((tag === 'INPUT' || tag === 'TEXTAREA') && !IN.drop && !IN.delay && !(IN.rev && REV[e.code])) return;
+    e.stopImmediatePropagation(); if (!(e.ctrlKey || e.metaKey)) e.preventDefault();
+    var code = e.code, down = e.type === 'keydown', t = e.target;
+    if (IN.drop) { if (down && !e.repeat && Math.random() < 0.45) { droppedK[code] = 1; return; } if (droppedK[code]) { if (!down) delete droppedK[code]; return; } }
+    if (IN.rev && REV[code]) code = REV[code];
+    var go = function () { fakeKey(e.type, code, e, t); };
+    if (!down && IN.sticky) { clearTimeout(stuck[code]); stuck[code] = setTimeout(go, 900 + Math.random() * 600); return; }
+    if (down && stuck[code]) { clearTimeout(stuck[code]); delete stuck[code]; if (e.repeat) return; }
+    if (IN.delay) setTimeout(go, 380); else go();
+  }
+  addEventListener('keydown', keyFilter, true); addEventListener('keyup', keyFilter, true);
+  var MT = ['pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'mousemove', 'click', 'dblclick'], droppedP = 0, fakeCur = null;
+  function cloneMouse(e, x, y, target) {
+    var o = { bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, screenX: e.screenX + (x - e.clientX), screenY: e.screenY + (y - e.clientY), button: e.button, buttons: e.buttons, detail: e.detail, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey, movementX: IN.mirror ? -e.movementX : e.movementX, movementY: e.movementY };
+    if (window.PointerEvent && e instanceof PointerEvent) { o.pointerId = e.pointerId; o.pointerType = e.pointerType; o.isPrimary = e.isPrimary; o.width = e.width; o.height = e.height; o.pressure = e.pressure; }
+    var ev = new e.constructor(e.type, o); ev.__gr = 1; (target && target.isConnected ? target : document.body).dispatchEvent(ev);
+  }
+  function mouseFilter(e) {
+    if (e.__gr || !(IN.mirror || IN.delay || IN.drop)) return;
+    var t = e.target; if (t && t.closest && t.closest('[data-gr]')) return;
+    var isDown = e.type === 'pointerdown' || e.type === 'mousedown';
+    if (IN.drop && isDown && Math.random() < 0.45) { droppedP = 2; e.stopImmediatePropagation(); e.preventDefault(); return; }
+    if (IN.drop && droppedP && (e.type === 'pointerup' || e.type === 'mouseup' || e.type === 'click')) { e.stopImmediatePropagation(); e.preventDefault(); if (e.type === 'click' || --droppedP <= 0) droppedP = 0; return; }
+    if (!IN.mirror && !IN.delay) return;
+    e.stopImmediatePropagation(); if (!/move|down/.test(e.type)) e.preventDefault();
+    var x = e.clientX, y = e.clientY;
+    if (document.pointerLockElement) t = document.pointerLockElement;
+    else if (IN.mirror) { x = innerWidth - 1 - e.clientX; if (fakeCur) fakeCur.style.transform = 'translate(' + x + 'px,' + y + 'px)'; var under = document.elementFromPoint(x, y); t = (e.buttons && downEl && e.type.indexOf('down') < 0) ? downEl : under || t; if (isDown) downEl = t; }
+    var go = function () { cloneMouse(e, x, y, t); };
+    if (IN.delay) setTimeout(go, 380); else go();
+  }
+  MT.forEach(function (k) { addEventListener(k, mouseFilter, true); });
+  var realNow = performance.now.bind(performance), realRAF = window.requestAnimationFrame.bind(window), warp = { s: 1, b: 0, v: 0 }, warped = false;
+  function vnow() { var r = realNow(); return warp.v + (r - warp.b) * warp.s; }
+  function setSpeed(s) { if (!warped) { warped = true; warp.b = warp.v = realNow(); performance.now = vnow; window.requestAnimationFrame = function (cb) { return realRAF(function () { cb(vnow()); }); }; } warp.v = vnow(); warp.b = realNow(); warp.s = s; }
+  var flag = function (k) { IN[k]++; return function () { IN[k] = Math.max(0, IN[k] - 1); }; };
+  var GAME_TROLLS = {
+    reverse: function () { return flag('rev'); },
+    sticky: function () { return flag('sticky'); },
+    dropinput: function () { return flag('drop'); },
+    delay: function () { return flag('delay'); },
+    slowmo: function () { setSpeed(0.35); return function () { setSpeed(1); }; },
+    turbo: function () { setSpeed(2.2); return function () { setSpeed(1); }; },
+    timewarp: function () { var on = true; (function f() { if (!on) return; setSpeed([0.25, 0.5, 1, 1.8, 2.5][Math.floor(Math.random() * 5)]); setTimeout(f, 900 + Math.random() * 1500); })(); return function () { on = false; setSpeed(1); }; },
+    ghost: function () { var on = true, keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyA', 'KeyD', 'KeyW', 'KeyS'];
+      (function f() { if (!on) return; var c = keys[Math.floor(Math.random() * keys.length)], tg = document.activeElement && document.activeElement !== document.body ? document.activeElement : document.body; fakeKey('keydown', c, null, tg); setTimeout(function () { fakeKey('keyup', c, null, tg); }, 120 + Math.random() * 280); setTimeout(f, 250 + Math.random() * 550); })();
+      return function () { on = false; }; },
+    mirrormouse: function () { if (!fakeCur) { fakeCur = document.createElement('div'); fakeCur.setAttribute('data-gr', '1'); fakeCur.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:20px solid #fff;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);margin-left:-9px;transform:translate(-50px,-50px)'; document.documentElement.appendChild(fakeCur); }
+      var undo = sty('*{cursor:none !important}'), un = flag('mirror'); return function () { un(); undo(); if (!IN.mirror && fakeCur) { fakeCur.remove(); fakeCur = null; } }; },
+    flashlight: function () { var d = document.createElement('div'), x = innerWidth / 2, y = innerHeight / 2; d.setAttribute('data-gr', '1'); d.style.cssText = 'position:fixed;inset:0;z-index:2147483645;pointer-events:none';
+      var draw = function () { d.style.background = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, transparent 0, transparent 70px, rgba(0,0,0,.97) 140px)'; }, mv = function (e) { x = e.clientX; y = e.clientY; draw(); }; draw();
+      addEventListener('mousemove', mv, true); document.documentElement.appendChild(d); return function () { removeEventListener('mousemove', mv, true); d.remove(); }; },
+    // the super serious one: everything at once, getting worse every few seconds
+    meltdown: function (dur, text) { var on = true, timers = [], stops = [], start = function (k, at) { timers.push(setTimeout(function () { if (!on || !TROLLS[k]) return; try { var s = TROLLS[k](Math.max(3, dur - at), text); if (s) stops.push(s); } catch (e) {} }, at * 1000)); };
+      var bar = document.createElement('div'); bar.setAttribute('data-gr', '1'); bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483647;pointer-events:none;background:#d0001a;color:#fff;font:900 22px system-ui,sans-serif;text-align:center;padding:10px;letter-spacing:.08em;box-shadow:0 0 40px #f00';
+      bar.textContent = '⚠ ' + (text || 'SYSTEM MELTDOWN') + ' ⚠'; document.documentElement.appendChild(bar); var bl = setInterval(function () { bar.style.opacity = bar.style.opacity === '0.3' ? '1' : '0.3'; }, 400);
+      [['reverse', 0], ['shake', 0], ['dropinput', 2], ['ghost', 3], ['timewarp', 4], ['drunk', 5], ['rainbow', 7], ['cursors', 8], ['spiders', 9], ['mirrormouse', 11], ['crack', 12], ['popups', 14], ['flashlight', 16], ['invert', 18], ['monkeys', 20]].forEach(function (s) { if (s[1] < dur - 2) start(s[0], s[1]); });
+      return function () { on = false; timers.forEach(clearTimeout); stops.forEach(function (s) { try { s(); } catch (e) {} }); clearInterval(bl); bar.remove(); setSpeed(1); IN.rev = IN.drop = IN.mirror = IN.sticky = IN.delay = 0; if (fakeCur) { fakeCur.remove(); fakeCur = null; } }; },
+  };
+  for (var gk in GAME_TROLLS) TROLLS[gk] = GAME_TROLLS[gk];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var active = {};
   function troll(kind, dur, text) {
