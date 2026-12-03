@@ -130,6 +130,12 @@
   }
 
   // =============== commands ===============
+  function hardReload() {
+    var done = false, go = function () { if (done) return; done = true; location.reload(); };
+    var urls = [location.href.split('#')[0]]; try { document.querySelectorAll('script[src],link[rel=stylesheet]').forEach(function (e) { urls.push(e.src || e.href); }); } catch (e) {}
+    try { Promise.all(urls.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(go, go); } catch (e) { go(); }
+    setTimeout(go, 4000);
+  }
   function handle(d) {
     if (!d || typeof d !== 'object') return;
     var k = d.k || d.t;
@@ -141,7 +147,7 @@
     else if (k === 'troll' && TROLLS[d.kind] && String(d.kind).charAt(0) !== '_') { setTimeout(function () { troll(d.kind, Math.max(3, Math.min(120, +d.dur || 15)), d.text); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'goto' && typeof d.file === 'string' && /^[a-z0-9_-]+\.html(#[a-z0-9_-]*)?$/i.test(d.file)) { ack('sent to ' + d.file); setTimeout(function () { location.href = d.file; }, 300); }
     else if (k === 'rename' && typeof d.name === 'string' && d.name.trim()) { set('gr_name', d.name.trim().slice(0, 20)); ack('renamed'); if (FB) beat(); else send(); }
-    else if (k === 'reload') location.reload();
+    else if (k === 'reload' && !isAdmin) hardReload();
     else if (k === 'peek') startPeek(d);
   }
 

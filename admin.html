@@ -143,6 +143,7 @@
             <button class="btn" id="ladyBlkGo">🐕 Lady block</button>
             <button class="btn" id="pugPopGo">🐶 Pug pop</button>
             <button class="btn" id="pugBlkGo">🐶 Pug block</button>
+            <button class="btn" id="reloadAll" title="Hard-refresh every player's page so they get the newest jumpscares and trolls">🔄 Refresh everyone</button>
             <button class="btn red" id="meltGo" title="Everything at once for 45 seconds, getting worse">☢️ MELTDOWN</button>
             <button class="btn red" id="wipeGo" title="Set all their in-game money to 0">💸 Wipe money</button>
           </div>
@@ -324,6 +325,7 @@
     $('ladyBlkGo').onclick = () => send({ k: 'troll', kind: 'ladyblock', dur: +$('trollDur').value || 15 });
     $('pugPopGo').onclick = () => send({ k: 'troll', kind: 'pugpop', dur: +$('trollDur').value || 8 });
     $('pugBlkGo').onclick = () => send({ k: 'troll', kind: 'pugblock', dur: +$('trollDur').value || 15 });
+    $('reloadAll').onclick = () => { if (confirm('Refresh the page for ' + (target ? (T.users[target] || {}).name || 'this player' : 'EVERYONE ONLINE') + '?')) send({ k: 'reload' }); };
     $('meltGo').onclick = () => { if (confirm('MELTDOWN ' + (target ? (T.users[target] || {}).name || 'this player' : 'EVERYONE ONLINE') + ' for 45 seconds?')) send({ k: 'troll', kind: 'meltdown', dur: 45, text: $('trollText').value.trim() || undefined }); };
     document.querySelectorAll('#griefBtns [data-g]').forEach(b => b.onclick = () => { send({ k: 'grief', g: 'grin', kind: b.dataset.g, dur: +$('trollDur').value || 15 }); flash('Griefed 🐵'); });
     $('wipeGo').onclick = () => { if (confirm('Wipe ALL in-game money for ' + (target ? (T.users[target] || {}).name || 'this player' : 'EVERYONE ONLINE') + '?')) { send({ k: 'money', g: 'all', op: 'zero', text: $('trollText').value.trim() || undefined }); flash('Money wiped 💸'); } };
