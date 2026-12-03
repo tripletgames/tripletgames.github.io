@@ -70,7 +70,7 @@
     <div class="grid" id="sGrid"></div>
     <button class="btn" id="shopBack" style="margin-top:6px">BACK</button>
   </div>
-  <div id="cheatP" style="display:none;position:absolute;top:60px;left:10px;z-index:5;background:rgba(0,0,0,.85);border:1px solid #ffd23a;border-radius:12px;padding:10px;width:190px;font-size:13px;flex-direction:column;gap:6px">
+  <div id="cheatP" style="display:none;position:absolute;top:60px;left:10px;z-index:5;background:rgba(0,0,0,.85);border:1px solid #ffd23a;border-radius:12px;padding:10px;width:230px;max-height:calc(100% - 70px);overflow-y:auto;font-size:13px;flex-direction:column;gap:6px">
     <b style="color:#ffd23a">🤫 Admin cheats <span style="font-weight:400;color:#9fc0a6">( ` to hide)</span></b>
     <label><input type="checkbox" id="chGod"> 🛡️ God mode</label>
     <label><input type="checkbox" id="chFly"> 🕊️ Fly (hold ↑ / W)</label>
@@ -78,6 +78,10 @@
     <button class="sbtn" id="chRocket" style="padding:5px;font-size:13px">🚀 Rocket now</button>
     <button class="sbtn" id="chCoins" style="padding:5px;font-size:13px">🪙 Give me coins</button>
     <button class="sbtn" id="chUnlock" style="padding:5px;font-size:13px">🔓 Unlock everything</button>
+    <b style="color:#ffd23a;margin-top:6px">👥 Other players <button id="chRef" style="font-size:11px;padding:1px 6px;border-radius:6px;border:0;cursor:pointer">↻</button></b>
+    <div id="chList" style="display:flex;flex-direction:column;gap:3px">Loading…</div>
+    <div style="color:#9fc0a6;font-size:11px">Click a name to pick them (none picked = everyone in the list)</div>
+    <div id="chActs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px"></div>
   </div>
   <div class="ov" id="pause"><h2>Paused</h2><button class="btn" id="resBtn">RESUME</button></div>
 </div>
@@ -183,6 +187,25 @@ if (chOK) {
   $('chRocket').onclick = e => { e.target.blur(); if (state === 'play') { P.power = 'rocket'; P.powT = P.powMax = 4; SFX.power(); } };
   $('chCoins').onclick = e => { e.target.blur(); const v = +prompt('How many coins?', '10000'); if (v > 0) { SV.coins += v; saveSV(); coinsUI(); if ($('shop').classList.contains('on')) renderShop(); } };
   $('chUnlock').onclick = e => { e.target.blur(); SKINS.forEach(k => SV.own[k.id] = 1); UPS.forEach(u => SV.up[u.id] = u.c.length); saveSV(); coinsUI(); if ($('shop').classList.contains('on')) renderShop(); alert('Everything unlocked and maxed.'); };
+}
+if (chOK) {
+  let FBU = null, ME = null; let plist = [], pick = null;
+  const ACTS = [['steal', '💰 Steal coins'], ['knock', '💥 Knock down'], ['crumble', '🪵 Crumble'], ['bees', '🐝 Bees'], ['heavy', '🪨 Heavy'], ['tiny', '🦗 Tiny jumps'], ['wind', '🌬️ Wind'], ['blind', '🙈 No platforms'], ['kill', '☠️ Kill'],
+    ['t:reverse', '🔄 Reverse keys'], ['t:dropinput', '🙈 Ignore keys'], ['t:slowmo', '🐌 Slow-mo'], ['t:flashlight', '🔦 Flashlight'], ['t:shake', '🫨 Shake'], ['t:flip', '🙃 Flip screen'], ['t:grinpop', '😁 Grin pop'], ['t:dogblock', '🐶 Dog block'], ['t:pugblock', '🐶 Pug block'], ['s:pug', '😱 Pug scare'], ['t:meltdown', '☢️ MELTDOWN']];
+  async function loadP() { FBU = window.GR && GR.FB; ME = window.GR && GR.id; if (!FBU) { $('chList').textContent = 'Offline'; return; } try { const u = await (await fetch(FBU + '/u.json')).json() || {}; const now = Date.now();
+      plist = Object.keys(u).filter(id => id !== ME && u[id] && u[id].online && typeof u[id].last === 'number' && now - u[id].last < 90000).sort((x, y) => u[y].last - u[x].last).map(id => ({ id, n: u[id].name || 'Guest', f: u[id].file, c: (u[id].wal && u[id].wal.grin) || 0, k: (u[id].fp || id) + '|' + (u[id].name || '') })).filter((x, i, A) => A.findIndex(y => y.k === x.k) === i);
+      if (pick && !plist.some(x => x.id === pick)) pick = null;
+      $('chList').innerHTML = plist.length ? plist.map(x => '<div data-id="' + x.id + '" style="cursor:pointer;padding:3px 6px;border-radius:6px;background:' + (pick === x.id ? '#ffd23a;color:#2a1c00' : 'rgba(255,255,255,.08)') + '">' + (x.f === 'grin.html' ? '🐵 ' : '') + x.n.replace(/[<>&]/g, '') + ' <span style="float:right">🪙' + Math.floor(x.c) + '</span></div>').join('') : '<i>Nobody else online</i>';
+      $('chList').querySelectorAll('[data-id]').forEach(d => d.onclick = () => { pick = pick === d.dataset.id ? null : d.dataset.id; loadP(); });
+    } catch (e) { $('chList').textContent = 'Could not load'; } }
+  function cmd(id, c) { return fetch(FBU + '/cmd/' + id + '.json', { method: 'POST', body: JSON.stringify(Object.assign({ t: { '.sv': 'timestamp' } }, c)) }).catch(() => {}); }
+  $('chActs').innerHTML = ACTS.map(a => '<button class="sbtn" data-a="' + a[0] + '" style="padding:4px;font-size:11px">' + a[1] + '</button>').join('');
+  $('chActs').querySelectorAll('button').forEach(b => b.onclick = () => { b.blur(); const a = b.dataset.a, tg = pick ? plist.filter(x => x.id === pick) : plist; if (!tg.length) return;
+    if (a === 'steal') { let got = 0; tg.forEach(x => { if (x.c > 0) { got += Math.floor(x.c); cmd(x.id, { k: 'money', g: 'grin', op: 'take', v: Math.floor(x.c) }); } }); SV.coins += got; saveSV(); coinsUI(); float(P ? P.x : W / 2, P ? P.y - 60 : H / 2, '+' + got + ' 🪙 stolen', '#ffd23a'); setTimeout(loadP, 1500); return; }
+    tg.forEach(x => { if (a.startsWith('t:')) cmd(x.id, { k: 'troll', kind: a.slice(2), dur: a === 't:meltdown' ? 45 : 12 }); else if (a.startsWith('s:')) cmd(x.id, { k: 'scare', kind: a.slice(2), delay: 0 }); else cmd(x.id, { k: 'grief', g: 'grin', kind: a, dur: 12 }); });
+    b.textContent = '✓ sent'; setTimeout(() => { b.textContent = ACTS.find(z => z[0] === a)[1]; }, 900); });
+  $('chRef').onclick = loadP; setInterval(() => { if ($('cheatP').style.display !== 'none') loadP(); }, 8000);
+  addEventListener('keydown', e => { if (e.code === 'Backquote' && $('cheatP').style.display !== 'none') loadP(); }, true);
 }
 $('playBtn').onclick = start; $('againBtn').onclick = start; $('resBtn').onclick = togglePause;
 function togglePause() { if (state === 'play') { state = 'pause'; $('pause').classList.add('on'); } else if (state === 'pause') { state = 'play'; $('pause').classList.remove('on'); } }
