@@ -406,6 +406,12 @@
   function wallet() { var o = {}, any = false; for (var g in WALLETS) { var n = readWal(WALLETS[g]); if (n != null) { o[g] = Math.round(n * 100) / 100; any = true; } } return any ? o : null; }
   var blocked = {}, origSet = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) { if (this === window.localStorage && blocked[k]) return; return origSet.apply(this, arguments); };
+  // secret: on a computer logged into the admin panel, type "money" in any game with money to add some to yourself
+  (function () { var adm = false; try { adm = !!localStorage.getItem('gr_admin_code'); } catch (e) {} if (!adm || isAdmin) return; var buf = '';
+    window.addEventListener('keydown', function (e) { if (!e.key || e.key.length !== 1) return; buf = (buf + e.key.toLowerCase()).slice(-5); if (buf !== 'money') return; buf = '';
+      var g = null; for (var k in WALLETS) if (WALLETS[k].f === file) g = k; if (!g) return;
+      var cur = readWal(WALLETS[g]); var v = +prompt('🤫 Add how much money to yourself in this game?' + (cur != null ? ' (you have ' + cur + ')' : ''), '10000');
+      if (!(v > 0)) return; if (cur == null) { alert('Play this game once first so it has a save.'); return; } money({ g: g, op: 'give', v: v }); }, true); })();
   function money(d) {
     var list = d.g === 'all' ? Object.keys(WALLETS) : [d.g], reload = false, amt = Math.max(0, +d.v || 0);
     list.forEach(function (g) { var w = WALLETS[g]; if (!w) return; var cur = readWal(w); if (cur == null) return;

@@ -70,6 +70,15 @@
     <div class="grid" id="sGrid"></div>
     <button class="btn" id="shopBack" style="margin-top:6px">BACK</button>
   </div>
+  <div id="cheatP" style="display:none;position:absolute;top:60px;left:10px;z-index:5;background:rgba(0,0,0,.85);border:1px solid #ffd23a;border-radius:12px;padding:10px;width:190px;font-size:13px;flex-direction:column;gap:6px">
+    <b style="color:#ffd23a">🤫 Admin cheats <span style="font-weight:400;color:#9fc0a6">( ` to hide)</span></b>
+    <label><input type="checkbox" id="chGod"> 🛡️ God mode</label>
+    <label><input type="checkbox" id="chFly"> 🕊️ Fly (hold ↑ / W)</label>
+    <label><input type="checkbox" id="chMag"> 🧲 Mega magnet</label>
+    <button class="sbtn" id="chRocket" style="padding:5px;font-size:13px">🚀 Rocket now</button>
+    <button class="sbtn" id="chCoins" style="padding:5px;font-size:13px">🪙 Give me coins</button>
+    <button class="sbtn" id="chUnlock" style="padding:5px;font-size:13px">🔓 Unlock everything</button>
+  </div>
   <div class="ov" id="pause"><h2>Paused</h2><button class="btn" id="resBtn">RESUME</button></div>
 </div>
 <script>
@@ -166,6 +175,15 @@ cv.addEventListener('mouseleave', () => { mouseX = null; });
 $('shopBtn1').onclick = () => openShop('menu'); $('shopBtn2').onclick = () => openShop('over'); $('shopBack').onclick = () => { $('shop').classList.remove('on'); $(shopFrom).classList.add('on'); coinsUI(); };
 $('tabC').onclick = () => { shopTab = 'c'; renderShop(); }; $('tabU').onclick = () => { shopTab = 'u'; renderShop(); };
 coinsUI();
+// ---------- secret admin cheats (only on a computer logged into the admin panel) ----------
+const CH = { god: false, fly: false, mag: false }; let chOK = false; try { chOK = !!localStorage.getItem('gr_admin_code'); } catch (e) {}
+if (chOK) {
+  addEventListener('keydown', e => { if (e.code === 'Backquote') { e.preventDefault(); const p = $('cheatP'); p.style.display = p.style.display === 'none' ? 'flex' : 'none'; } }, true);
+  ['god', 'fly', 'mag'].forEach(k => { const el = $('ch' + k[0].toUpperCase() + k.slice(1)); el.onchange = () => { CH[k] = el.checked; el.blur(); }; });
+  $('chRocket').onclick = e => { e.target.blur(); if (state === 'play') { P.power = 'rocket'; P.powT = P.powMax = 4; SFX.power(); } };
+  $('chCoins').onclick = e => { e.target.blur(); const v = +prompt('How many coins?', '10000'); if (v > 0) { SV.coins += v; saveSV(); coinsUI(); if ($('shop').classList.contains('on')) renderShop(); } };
+  $('chUnlock').onclick = e => { e.target.blur(); SKINS.forEach(k => SV.own[k.id] = 1); UPS.forEach(u => SV.up[u.id] = u.c.length); saveSV(); coinsUI(); if ($('shop').classList.contains('on')) renderShop(); alert('Everything unlocked and maxed.'); };
+}
 $('playBtn').onclick = start; $('againBtn').onclick = start; $('resBtn').onclick = togglePause;
 function togglePause() { if (state === 'play') { state = 'pause'; $('pause').classList.add('on'); } else if (state === 'pause') { state = 'play'; $('pause').classList.remove('on'); } }
 function start() { if ($('shop').classList.contains('on')) return; au(); reset(); state = 'play'; ['menu', 'over', 'pause'].forEach(id => $(id).classList.remove('on')); }
@@ -181,6 +199,7 @@ function update(dt) {
     if (state === 'play') P.vx += (want * 430 - P.vx) * Math.min(1, dt * (want ? 9 : 6));
     // power-ups
     if (P.power) { P.powT -= dt; P.vy = P.power === 'rocket' ? -1350 : -720; if (P.powT <= 0) { P.power = null; P.vy = -400; } if (P.power === 'rocket' && R() < .8) burst(P.x + (R() - .5) * 10, P.y + 44, ['#ffb24a', '#ff6a2a', '#ffe08a'], 2, 120, -200, .4); }
+    else if (CH.fly && (keys.ArrowUp || keys.KeyW)) P.vy = Math.max(P.vy - 4000 * dt, -800);
     else P.vy += G * (GF.heavy > 0 ? 1.9 : 1) * dt;
     if (GF.wind > 0 && state === 'play') P.x += GF.wd * 260 * dt;
     const oy = P.y; P.x += P.vx * dt; P.y += P.vy * dt;
@@ -201,11 +220,12 @@ function update(dt) {
       if (dx * dx + dy * dy < (PR + 16) * (PR + 16)) {
         if (P.power) { b.alive = false; b.vy = -400; SFX.stomp(); float(b.x, b.yb, '+25', '#ffd23a'); bananas += 0; continue; }
         if (P.vy > 0 && dy < -10) { b.alive = false; b.vy = -200; P.vy = JUMP * JM * 1.1; P.sx = 1.25; P.sy = .76; SFX.stomp(); burst(b.x, b.yb, ['#ffd23a', '#222'], 12, 220, 600, .7); float(b.x, b.yb - 20, 'STOMP!', '#ffd23a'); shake = 6; }
+        else if (CH.god) { b.alive = false; b.vy = -300; P.vy = JUMP * JM; SFX.stomp(); }
         else if (P.shields > 0) { P.shields--; b.alive = false; b.vy = -300; P.vy = JUMP * JM; SFX.stomp(); shake = 8; burst(P.x, P.y, ['#7ad8ff', '#fff'], 18, 260, 300, .6); float(P.x, P.y - 50, '🛡️ SHIELD!', '#7ad8ff'); }
         else { state = 'dying'; P.hurt = true; P.vy = Math.max(P.vy, 200); P.vx = dx > 0 ? 200 : -200; SFX.hurt(); flash = 1; shake = 12; burst(P.x, P.y, ['#ffd23a', '#fff'], 16, 260, 400, .6); } } }
     // items
     for (const it of items) { if (it.got) continue; if (it.p) { it.x += it.p.vx * dt; if (it.p.gone && it.k !== 'nana') it.got = true; }
-      if (MAG && it.k === 'nana' && state === 'play' && Math.hypot(P.x - it.x, P.y - it.y) < MAG) { it.p = null; it.x += (P.x - it.x) * Math.min(1, dt * 9); it.y += (P.y - it.y) * Math.min(1, dt * 9); }
+      if ((MAG || CH.mag) && it.k === 'nana' && state === 'play' && Math.hypot(P.x - it.x, P.y - it.y) < (CH.mag ? 2000 : MAG)) { it.p = null; it.x += (P.x - it.x) * Math.min(1, dt * 9); it.y += (P.y - it.y) * Math.min(1, dt * 9); }
       if (state === 'play' && Math.hypot(P.x - it.x, P.y - it.y) < PR + 16) { it.got = true;
         if (it.k === 'nana') { bananas++; SFX.nana(); float(it.x, it.y - 10, '+1 🍌', '#ffd23a'); burst(it.x, it.y, ['#ffd23a', '#fff7a8'], 8, 140, 200, .5); }
         else { P.power = it.k; P.powT = (it.k === 'rocket' ? 2.4 : 3.2) * (1 + lv('pow') * .2); P.powMax = P.powT; SFX.power(); float(it.x, it.y - 20, it.k === 'rocket' ? 'BANANA ROCKET!' : 'LEAF COPTER!', '#7affb0'); } } }
@@ -218,6 +238,7 @@ function update(dt) {
     // squash recovery + tilt
     P.sx += (1 - P.sx) * Math.min(1, dt * 10); P.sy += (1 - P.sy) * Math.min(1, dt * 10); P.rot = P.hurt ? P.rot + dt * 9 : P.vx * 0.0007;
     if (P.vy < 0 && !P.power) { P.sy = Math.max(P.sy, 1 + Math.min(.12, -P.vy / 9000)); }
+    if (CH.god && state === 'play' && P.y > cam + H - 40) { P.y = cam + H - 40; P.vy = SPRING * 1.1; SFX.spring(); }
     if (P.y > cam + H + 60) { if (state === 'play') { state = 'dying'; SFX.fall(); } deadT += dt; cam += (P.y - H * 0.6 - cam) * Math.min(1, dt * 4); if (deadT > 0.9) gameOver(); }
   }
   for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i]; q.l -= dt; if (q.l <= 0) { parts.splice(i, 1); continue; } q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; q.vx *= 1 - dt * 1.5; }
