@@ -409,7 +409,7 @@
   function money(d) {
     var list = d.g === 'all' ? Object.keys(WALLETS) : [d.g], reload = false, amt = Math.max(0, +d.v || 0);
     list.forEach(function (g) { var w = WALLETS[g]; if (!w) return; var cur = readWal(w); if (cur == null) return;
-      var nv = d.op === 'zero' ? 0 : d.op === 'set' ? amt : Math.max(0, cur - amt);
+      var nv = d.op === 'zero' ? 0 : d.op === 'set' ? amt : d.op === 'give' ? Math.min(1e15, cur + amt) : Math.max(0, cur - amt);
       try { var raw = JSON.parse(localStorage.getItem(w.k)); if (w.p) raw[w.p] = nv; else raw = nv; origSet.call(localStorage, w.k, JSON.stringify(raw)); } catch (e) { return; }
       if (file === w.f) { blocked[w.k] = 1; reload = true; } });
     if (d.text) showMsg(d.text);
