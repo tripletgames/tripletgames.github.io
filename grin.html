@@ -83,7 +83,22 @@ function addRow() {
   if (R() < 0.08 + d * 0.22 && -nextY > 400) plats.push({ x: 20 + R() * (W - 40 - PW), y: nextY - gap * (0.3 + R() * 0.4), type: 'break', vx: 0, squash: 0 }); // decoy: snaps when you land on it
   if (R() < 0.03 + d * 0.07 && -nextY > 2200) { const y = nextY - gap * 0.5; bees.push({ x: 60 + R() * (W - 120), y, x0: 0, amp: 40 + R() * 90, ph: R() * 6, sp: 1.4 + R() * 1.2 + d, alive: true, vy: 0 }); bees[bees.length - 1].x0 = bees[bees.length - 1].x; }
 }
-function reset() {
+// ---------- admin grief ----------
+const GF = { heavy: 0, tiny: 0, wind: 0, wd: 1, blind: 0, msg: 0, txt: '' };
+function griefMsg(t) { GF.txt = t; GF.msg = 2.5; }
+window.addEventListener('gr-grief', e => { const d = e.detail || {}; if (d.g !== 'grin' || (state !== 'play' && state !== 'pause')) return;
+  if (state === 'pause') { state = 'play'; $('pause').classList.remove('on'); }
+  const k = d.kind, dur = Math.max(3, Math.min(60, +d.dur || 12));
+  if (k === 'knock') { P.power = null; P.vy = 1100; P.vx = (R() < .5 ? -1 : 1) * 400; shake = 14; flash = .6; SFX.hurt(); griefMsg('💥 KNOCKED DOWN'); }
+  else if (k === 'crumble') { for (const p of plats) if (!p.gone && p.y > cam - 40 && p.y < cam + H + 40) { if (p.type === 'cloud') { p.gone = true; p.puff = 1; } else { p.type = 'break'; p.gone = true; p.fall = 0; } burst(p.x + PW / 2, p.y, ['#8a5a32', '#b07a42'], 6, 200, 900, .8); } P.power = null; SFX.crack(); shake = 10; griefMsg('🪵 EVERYTHING CRUMBLED'); }
+  else if (k === 'bees') { for (let i = 0; i < 6; i++) { const b = { x: 40 + R() * (W - 80), y: P.y - 120 - i * 70 + R() * 30, amp: 50 + R() * 90, ph: R() * 6, sp: 2 + R() * 1.5, alive: true, vy: 0 }; b.x0 = b.x; bees.push(b); } griefMsg('🐝 BEE SWARM'); }
+  else if (k === 'kill') { if (state === 'play') { state = 'dying'; P.hurt = true; P.power = null; P.vy = 300; SFX.hurt(); flash = 1; shake = 14; burst(P.x, P.y, ['#ff3b4a', '#fff'], 20, 300, 400, .7); griefMsg('☠️ ELIMINATED'); } }
+  else if (k === 'heavy') { GF.heavy = dur; griefMsg('🪨 HEAVY GRAVITY'); }
+  else if (k === 'tiny') { GF.tiny = dur; griefMsg('🦗 TINY JUMPS'); }
+  else if (k === 'wind') { GF.wind = dur; GF.wd = R() < .5 ? -1 : 1; griefMsg(GF.wd > 0 ? '🌬️ WIND →' : '🌬️ ← WIND'); }
+  else if (k === 'blind') { GF.blind = dur; griefMsg('🙈 INVISIBLE PLATFORMS'); }
+});
+function reset() { GF.heavy = GF.tiny = GF.wind = GF.blind = GF.msg = 0;
   P = { x: W / 2, y: -40, vx: 0, vy: JUMP, sx: 1, sy: 1, rot: 0, power: null, powT: 0, hurt: false };
   plats = [{ x: W / 2 - PW / 2, y: 0, type: 'norm', vx: 0, squash: 0 }]; bees = []; items = []; parts = []; floatTxt = []; cam = -H + 140; maxY = 0; bananas = 0; nextY = 0; deadT = 0;
   for (let i = 0; i < 4; i++) plats.push({ x: 40 + i * 110, y: -60 - (i % 2) * 70, type: 'norm', vx: 0, squash: 0 });
@@ -105,6 +120,7 @@ function start() { au(); reset(); state = 'play'; ['menu', 'over', 'pause'].forE
 
 // ---------- update ----------
 function update(dt) {
+  for (const k in GF) if (typeof GF[k] === 'number' && k !== 'wd') GF[k] = Math.max(0, GF[k] - dt);
   T += dt; const d = Math.min(1, maxY / 26000);
   if (state === 'play' || state === 'dying') {
     // steering
@@ -113,7 +129,8 @@ function update(dt) {
     if (state === 'play') P.vx += (want * 430 - P.vx) * Math.min(1, dt * (want ? 9 : 6));
     // power-ups
     if (P.power) { P.powT -= dt; P.vy = P.power === 'rocket' ? -1350 : -720; if (P.powT <= 0) { P.power = null; P.vy = -400; } if (P.power === 'rocket' && R() < .8) burst(P.x + (R() - .5) * 10, P.y + 44, ['#ffb24a', '#ff6a2a', '#ffe08a'], 2, 120, -200, .4); }
-    else P.vy += G * dt;
+    else P.vy += G * (GF.heavy > 0 ? 1.9 : 1) * dt;
+    if (GF.wind > 0 && state === 'play') P.x += GF.wd * 260 * dt;
     const oy = P.y; P.x += P.vx * dt; P.y += P.vy * dt;
     if (P.x < -PR) P.x += W + PR * 2; if (P.x > W + PR) P.x -= W + PR * 2;
     // landing (only when falling, only for the bottom of the face)
@@ -122,7 +139,7 @@ function update(dt) {
         if (ofoot <= p.y + 2 && foot >= p.y && P.x > p.x - 14 && P.x < p.x + PW + 14) {
           if (p.type === 'break') { p.gone = true; p.fall = 0; SFX.crack(); burst(p.x + PW / 2, p.y, ['#8a5a32', '#b07a42', '#5a3a1a'], 14, 220, 900, 1); continue; }
           if (p.spring && P.x > p.x + p.spring.x - 8 && P.x < p.x + p.spring.x + 28) { P.vy = SPRING; p.spring.t = 1; SFX.spring(); float(P.x, P.y - 40, 'BOING!', '#ffd23a'); }
-          else { P.vy = JUMP; SFX.hop(); }
+          else { P.vy = JUMP * (GF.tiny > 0 ? .6 : 1); SFX.hop(); }
           P.y = p.y - PR * 0.9; P.sx = 1.28; P.sy = 0.74; p.squash = 1; burst(P.x, p.y, ['rgba(255,255,255,.8)'], 5, 90, 200, .35);
           if (p.type === 'cloud') { p.gone = true; p.puff = 1; SFX.cloud(); burst(p.x + PW / 2, p.y, ['#ffffff', '#e8f4ff'], 12, 160, -50, .8); }
           break; } } }
@@ -176,7 +193,7 @@ function draw() {
   // best-height line
   if (best > 0) { const by = -best * 50; if (by > cam - 20 && by < cam + H + 20) { cx.setLineDash([10, 8]); cx.strokeStyle = 'rgba(255,210,58,.7)'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, by); cx.lineTo(W, by); cx.stroke(); cx.setLineDash([]); cx.fillStyle = '#ffd23a'; cx.font = '800 13px system-ui'; cx.textAlign = 'right'; cx.fillText('BEST ' + best + 'm', W - 8, by - 6); } }
   // platforms
-  for (const p of plats) { if (p.gone && p.type === 'cloud' && !p.puff) continue; const sq = p.squash * 4, y = p.y + sq;
+  for (const p of plats) { if (GF.blind > 0 && state === 'play') break; if (p.gone && p.type === 'cloud' && !p.puff) continue; const sq = p.squash * 4, y = p.y + sq;
     if (p.type === 'cloud') { cx.globalAlpha = p.gone ? p.puff : .95; cx.fillStyle = '#ffffff'; cx.beginPath(); cx.ellipse(p.x + 20, y + 6, 22, 11, 0, 0, 7); cx.ellipse(p.x + 44, y + 2, 26, 14, 0, 0, 7); cx.ellipse(p.x + 64, y + 7, 18, 10, 0, 0, 7); cx.fill(); cx.fillStyle = 'rgba(160,200,230,.5)'; cx.fillRect(p.x + 6, y + 12, PW - 12, 4); cx.globalAlpha = 1; continue; }
     cx.save(); if (p.gone) { cx.translate(p.x + PW / 2, y); cx.rotate(p.fall * 2); cx.translate(-p.x - PW / 2, -y); cx.globalAlpha = Math.max(0, 1 - p.fall * 1.5); }
     cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.roundRect(p.x + 3, y + 5, PW, PH, 8); cx.fill();
@@ -216,6 +233,8 @@ function draw() {
     cx.font = '800 20px system-ui'; cx.textAlign = 'right'; cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillText('🍌 ' + bananas, W - 14, 44); cx.fillStyle = '#ffd23a'; cx.fillText('🍌 ' + bananas, W - 16, 42);
     if (P.power) { const tot = P.power === 'rocket' ? 2.4 : 3.2; cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(16, 60, 120, 8); cx.fillStyle = '#7affb0'; cx.fillRect(16, 60, 120 * Math.max(0, P.powT / tot), 8); }
   }
+  if (GF.wind > 0) { cx.strokeStyle = 'rgba(255,255,255,.45)'; cx.lineWidth = 2; for (let i = 0; i < 14; i++) { const y = (i * 61) % H, x = ((i * 137 + T * 700 * GF.wd) % (W + 120) + W + 120) % (W + 120) - 60; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - 50 * GF.wd, y); cx.stroke(); } }
+  if (GF.msg > 0) { cx.globalAlpha = Math.min(1, GF.msg); cx.font = '900 30px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillText(GF.txt, W / 2 + 2, H * .3 + 2); cx.fillStyle = '#ff4a5a'; cx.fillText(GF.txt, W / 2, H * .3); cx.globalAlpha = 1; }
   if (flash) { cx.fillStyle = 'rgba(255,60,60,' + flash * .35 + ')'; cx.fillRect(0, 0, W, H); }
 }
 

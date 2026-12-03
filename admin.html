@@ -142,6 +142,19 @@
           </div>
         </div>
         <div class="card">
+          <h3>🐵 Grief Grin Climb <span style="font-weight:400;font-size:12px;opacity:.7">(works while they're playing Grin Climb)</span></h3>
+          <div class="rowf" id="griefBtns">
+            <button class="btn" data-g="knock">💥 Knock down</button>
+            <button class="btn" data-g="crumble">🪵 Crumble platforms</button>
+            <button class="btn" data-g="bees">🐝 Bee swarm</button>
+            <button class="btn" data-g="heavy">🪨 Heavy gravity</button>
+            <button class="btn" data-g="tiny">🦗 Tiny jumps</button>
+            <button class="btn" data-g="wind">🌬️ Wind</button>
+            <button class="btn" data-g="blind">🙈 Invisible platforms</button>
+            <button class="btn red" data-g="kill">☠️ Kill</button>
+          </div>
+        </div>
+        <div class="card">
           <h3>📣 Message</h3>
           <div class="rowf"><input type="text" id="msg" maxlength="300" placeholder="e.g. Chess tournament in 5 minutes!"><select id="msgStyle" style="width:150px"><option value="toast">Pop-up</option><option value="big">Full screen</option></select><button class="btn" id="msgGo">Send</button></div>
         </div>
@@ -300,6 +313,7 @@
     mk('trollChips', TROLLS, trollKind, k => { trollKind = k; ls.set('adm_troll', k); });
     $('scareGo').onclick = () => { const dv = $('scareDelay').value; send({ k: 'scare', kind: scareKind, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); };
     $('meltGo').onclick = () => { if (confirm('MELTDOWN ' + (target ? (T.users[target] || {}).name || 'this player' : 'EVERYONE ONLINE') + ' for 45 seconds?')) send({ k: 'troll', kind: 'meltdown', dur: 45, text: $('trollText').value.trim() || undefined }); };
+    document.querySelectorAll('#griefBtns [data-g]').forEach(b => b.onclick = () => { send({ k: 'grief', g: 'grin', kind: b.dataset.g, dur: +$('trollDur').value || 15 }); flash('Griefed 🐵'); });
     $('wipeGo').onclick = () => { if (confirm('Wipe ALL in-game money for ' + (target ? (T.users[target] || {}).name || 'this player' : 'EVERYONE ONLINE') + '?')) { send({ k: 'money', g: 'all', op: 'zero', text: $('trollText').value.trim() || undefined }); flash('Money wiped 💸'); } };
     $('trollGo').onclick = () => send({ k: 'troll', kind: trollKind, dur: +$('trollDur').value, text: $('trollText').value.trim() || undefined });
     $('msgGo').onclick = () => { const t = $('msg').value.trim(); if (!t) return; send({ k: 'msg', text: t, style: $('msgStyle').value }); $('msg').value = ''; };
