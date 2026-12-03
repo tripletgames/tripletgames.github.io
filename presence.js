@@ -310,7 +310,26 @@
   function crashSound() { var a = audio(); if (!a) return; var n = a.createBufferSource(); n.buffer = noiseBuf(a, 0.7, function (u) { return Math.pow(1 - u, 3) * (Math.random() < 0.3 ? 1 : 0.3); }); var f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1800; var g = a.createGain(); g.gain.value = 1.2; n.connect(f); f.connect(g); g.connect(a.destination); n.start(); }
   function htmlStyle(prop, val) { var el = document.documentElement, old = el.style[prop]; el.style[prop] = val; return function () { el.style[prop] = old; }; }
   function box(html, extra) { var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483646;background:#fff;color:#111;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);font:500 15px Segoe UI,system-ui,sans-serif;padding:22px 26px;min-width:320px;max-width:90vw;text-align:center;' + (extra || ''); d.innerHTML = html; document.documentElement.appendChild(d); return d; }
+  var POP_SRC = (function () { try { return new URL('monkeypop.jpg', (document.currentScript && document.currentScript.src) || location.href).href; } catch (e) { return 'monkeypop.jpg'; } })();
+  function popSnd() { var a = audio(); if (!a) return; var t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.12); o.frequency.exponentialRampToValueAtTime(300, t + 0.35); g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.4); }
   var TROLLS = {
+    dogblock: function () {
+      var src = POP_SRC.replace('monkeypop.jpg', 'dogblock.jpg'), d = document.createElement('div');
+      d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000 url(' + src + ') center/cover no-repeat;cursor:none;opacity:0;transition:opacity .25s';
+      var stop = function (e) { e.preventDefault(); e.stopPropagation(); };
+      ['mousedown', 'mouseup', 'click', 'contextmenu', 'wheel', 'touchstart', 'pointerdown'].forEach(function (ev) { d.addEventListener(ev, stop, true); });
+      var kb = function (e) { if (!e.__gr) { e.preventDefault(); e.stopImmediatePropagation(); } };
+      window.addEventListener('keydown', kb, true); window.addEventListener('keyup', kb, true);
+      document.documentElement.appendChild(d); requestAnimationFrame(function () { d.style.opacity = '1'; });
+      return function () { d.remove(); window.removeEventListener('keydown', kb, true); window.removeEventListener('keyup', kb, true); };
+    },
+    grinpop: function () {
+      if (!document.getElementById('grPopCss')) { var st = document.createElement('style'); st.id = 'grPopCss'; st.textContent = '@keyframes grPop{0%{transform:translate(-50%,-50%) scale(0) rotate(-20deg)}60%{transform:translate(-50%,-50%) scale(1.15) rotate(6deg)}80%{transform:translate(-50%,-50%) scale(.95) rotate(-3deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}@keyframes grWob{0%,100%{transform:translate(-50%,-50%) rotate(-4deg) scale(1)}50%{transform:translate(-50%,-50%) rotate(4deg) scale(1.06)}}'; document.documentElement.appendChild(st); }
+      var list = [];
+      function pop(big) { var im = document.createElement('img'); im.src = POP_SRC; var h = big ? Math.min(innerHeight * 0.92, innerWidth * 1.6) : 120 + Math.random() * 180; im.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;height:' + h + 'px;border-radius:' + (big ? '24px' : '50%') + ';box-shadow:0 10px 40px rgba(0,0,0,.6);left:' + (big ? 50 : 8 + Math.random() * 84) + 'vw;top:' + (big ? 50 : 8 + Math.random() * 84) + 'vh;transform:translate(-50%,-50%);animation:grPop .35s cubic-bezier(.2,1.6,.4,1) both' + (big ? ',grWob .5s .35s ease-in-out infinite' : '') + (big ? '' : ';aspect-ratio:1;object-fit:cover'); document.documentElement.appendChild(im); list.push(im); popSnd(); return im; }
+      pop(true); var iv = setInterval(function () { pop(false); }, 900);
+      return function () { clearInterval(iv); list.forEach(function (d) { d.remove(); }); };
+    },
     flip: function () { document.documentElement.style.transition = 'transform 1s'; return htmlStyle('transform', 'rotate(180deg)'); },
     mirror: function () { return htmlStyle('transform', 'scaleX(-1)'); },
     spin: function () { css(); return htmlStyle('animation', 'grSpin 3s linear infinite'); },
