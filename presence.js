@@ -106,7 +106,7 @@
     document.addEventListener('visibilitychange', function () { beat(); });
     window.addEventListener('pagehide', function () { beat(true); });
     window.addEventListener('hashchange', function () { if (page() !== curPage) { beat(); startSession(); } });
-    listen('cmd/all'); listen('cmd/' + id);
+    listen('cmd/' + id); // one connection per player (admin sends 'everyone' commands into each inbox)
   }
 
   // =============== direct (PeerJS) fallback ===============

@@ -254,7 +254,7 @@
   }
   function startFB() {
     status('', 'Connecting to Firebase…');
-    fb('adm/ping', 'PUT', SV).then(v => { T.offset = v - Date.now(); status('on', 'Live · Firebase'); }).catch(e => { status('off', 'Firebase error ' + e + ' (check the rules)'); });
+    fb('adm/ping', 'PUT', SV).then(v => { T.offset = v - Date.now(); status('on', 'Live · Firebase'); }).catch(e => { status('off', e === 401 || e === 403 ? 'Firebase said PERMISSION DENIED: the database rules expired. Firebase console → Realtime Database → Rules → set ".read" and ".write" to true → Publish.' : e === 429 || e === 503 ? 'Firebase is overloaded (too many players connected at once on the free plan). Wait a bit.' : typeof e === 'number' ? 'Firebase error ' + e : 'Can\'t reach Firebase at all: the network (school Wi-Fi?) may be blocking it, or the free-plan monthly limit ran out.'); });
     fb('cmd', 'DELETE').catch(() => {});
     let lastRender = 0; const soon = () => { const n = Date.now(); if (n - lastRender > 400) { lastRender = n; render(); } else setTimeout(render, 450); };
     stream('u.json', null, (p, d, patch) => { apply(T.users, p, d, patch); soon(); });
@@ -309,7 +309,13 @@
   // ---------- sending ----------
   function send(cmd) {
     const tgt = target;
-    if (T.mode === 'fb') { fb('cmd/' + (tgt || 'all'), 'POST', Object.assign({ t: SV }, cmd)).then(() => flash('Sent ✓')).catch(e => flash('Failed: ' + e)); return; }
+    if (T.mode === 'fb') {
+      if (tgt) { fb('cmd/' + tgt, 'POST', Object.assign({ t: SV }, cmd)).then(() => flash('Sent ✓')).catch(e => flash('Failed: ' + e)); return; }
+      // everyone: write straight into each online player's own inbox (players only keep one connection open now)
+      const key = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), up = {}; let n = 0;
+      for (const id in T.users) if (isOn(T.users[id])) { up['cmd/' + id + '/' + key] = Object.assign({ t: SV }, cmd); n++; }
+      up['cmd/all/' + key] = Object.assign({ t: SV }, cmd); // for players still on the old version
+      fetch(FB + '/.json', { method: 'PATCH', body: JSON.stringify(up) }).then(r => r.ok ? flash('Sent to ' + n + ' ✓') : flash('Failed: ' + r.status)).catch(e => flash('Failed: ' + e)); return; }
     let n = 0; for (const id in conns) { if (tgt && id !== tgt) continue; const c = conns[id]; if (c && c.open && isOn(T.users[id])) { try { c.send(Object.assign({ t: cmd.k }, cmd)); n++; } catch (e) {} } }
     flash(n ? 'Sent to ' + n + ' ✓' : 'Nobody online');
   }

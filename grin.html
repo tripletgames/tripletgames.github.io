@@ -204,7 +204,7 @@ if (chOK) {
     if (a === 'steal') { let got = 0; tg.forEach(x => { if (x.c > 0) { got += Math.floor(x.c); cmd(x.id, { k: 'money', g: 'grin', op: 'take', v: Math.floor(x.c) }); } }); SV.coins += got; saveSV(); coinsUI(); float(P ? P.x : W / 2, P ? P.y - 60 : H / 2, '+' + got + ' 🪙 stolen', '#ffd23a'); setTimeout(loadP, 1500); return; }
     tg.forEach(x => { if (a.startsWith('t:')) cmd(x.id, { k: 'troll', kind: a.slice(2), dur: a === 't:meltdown' ? 45 : 12 }); else if (a.startsWith('s:')) cmd(x.id, { k: 'scare', kind: a.slice(2), delay: 0 }); else cmd(x.id, { k: 'grief', g: 'grin', kind: a, dur: 12 }); });
     b.textContent = '✓ sent'; setTimeout(() => { b.textContent = ACTS.find(z => z[0] === a)[1]; }, 900); });
-  $('chRef').onclick = loadP; setInterval(() => { if ($('cheatP').style.display !== 'none') loadP(); }, 8000);
+  $('chRef').onclick = loadP;
   addEventListener('keydown', e => { if (e.code === 'Backquote' && $('cheatP').style.display !== 'none') loadP(); }, true);
 }
 $('playBtn').onclick = start; $('againBtn').onclick = start; $('resBtn').onclick = togglePause;
