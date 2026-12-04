@@ -4,6 +4,8 @@
 (function () {
   'use strict';
   if (window.__grPresence) return; window.__grPresence = true;
+  // saves carried over from the old web address (the old site sends people here with their saves in the #gsmig= part)
+  try { if (location.hash.indexOf('#gsmig=') === 0) { var mig = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(7))))); if (!localStorage.getItem('gs_migrated')) { var ms = mig.s || {}; for (var mk in ms) if (typeof ms[mk] === 'string') localStorage.setItem(mk, ms[mk]); } localStorage.setItem('gs_migrated', '1'); history.replaceState(null, '', location.pathname + location.search + (mig.h || '')); location.reload(); return; } } catch (e) {}
   var FB = 'https://game-site-2a81e-default-rtdb.firebaseio.com';
   var HUB = 'gameroom-hub-f8417eabf5faff202eed';
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
