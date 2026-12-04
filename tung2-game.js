@@ -28,7 +28,7 @@ function tone(f, d, type, v, f2, delay) { const a = au(); if (!a) return; const 
 function noise(d, v, fq, delay, type) { const a = au(); if (!a) return; const t0 = a.currentTime + (delay || 0), b = a.createBuffer(1, Math.max(1, a.sampleRate * d), a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (R() * 2 - 1) * (1 - i / ch.length); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = type || 'bandpass'; f.frequency.value = fq; g.gain.value = v; s.buffer = b; s.connect(f).connect(g).connect(a.destination); s.start(t0); }
 const knock = (d, p, v) => { tone(p || 190, .12, 'triangle', v || .35, (p || 190) * .55, d); noise(.05, (v || .35) * .7, 900, d); };
 const drumHit = (v, d) => { tone(95, .35, 'sine', v || .4, 50, d); tone(180, .12, 'triangle', (v || .4) * .6, 90, d); noise(.12, (v || .4) * .6, 400, d, 'lowpass'); };
-const SFX = { jump: () => tone(300, .16, 'sine', .14, 640), roll: () => noise(.25, .2, 500), lane: () => noise(.06, .08, 2500), swing: () => { noise(.13, .22, 2800); drumHit(.18, .05); }, tung: () => { knock(0, 200); knock(.13, 200); knock(.26, 245); }, drum: () => { tone(700 + R() * 40, .06, 'triangle', .08); tone(1050, .08, 'triangle', .06, null, .04); }, hit: () => { tone(150, .5, 'sawtooth', .22, 45); noise(.4, .35, 300); }, power: () => { tone(400, .1, 'square', .08, 800); tone(600, .15, 'square', .08, 1200, .08); }, armor: () => tone(520, .3, 'square', .1, 200), land: () => noise(.08, .12, 300), horn: () => { tone(220, .7, 'sawtooth', .07, 210); tone(277, .7, 'sawtooth', .05, 262); }, bump: () => { noise(.1, .25, 200); tone(120, .15, 'square', .08, 80); } };
+const SFX = { jump: () => tone(300, .16, 'sine', .14, 640), roll: () => noise(.25, .2, 500), lane: () => noise(.06, .08, 2500), swing: () => noise(.13, .22, 2800), tung: () => { knock(0, 200); knock(.13, 200); knock(.26, 245); }, drum: () => { tone(700 + R() * 40, .06, 'triangle', .08); tone(1050, .08, 'triangle', .06, null, .04); }, hit: () => { tone(150, .5, 'sawtooth', .22, 45); noise(.4, .35, 300); }, power: () => { tone(400, .1, 'square', .08, 800); tone(600, .15, 'square', .08, 1200, .08); }, armor: () => tone(520, .3, 'square', .1, 200), land: () => noise(.08, .12, 300), horn: () => { tone(220, .7, 'sawtooth', .07, 210); tone(277, .7, 'sawtooth', .05, 262); }, bump: () => { noise(.1, .25, 200); tone(120, .15, 'square', .08, 80); } };
 function musicTick(dt) {
   if (!music || muted || state !== 'play' || !AC) return; musicT -= dt; if (musicT > 0) return;
   const bpm = 118 + Math.min(30, speed - 18), step = 60 / bpm / 2; musicT += step; const i = beatI++ % 16;
@@ -213,7 +213,7 @@ const bigDrum = new THREE.Group(); {
   const skin = new THREE.Mesh(new THREE.CircleGeometry(.74, 32), M.drumSkin); skin.rotation.x = -Math.PI / 2; skin.position.y = .451; bigDrum.add(skin); bigDrum.userData.skin = skin;
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, rope = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .95, 4), M.white); rope.position.set(Math.cos(a) * .765, 0, Math.sin(a) * .765); rope.rotation.z = Math.cos(a) * .25; rope.rotation.x = -Math.sin(a) * .25; bigDrum.add(rope); }
   for (const a of [0, 2.1, 4.2]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .7, 6), M.brass); leg.position.set(Math.cos(a) * .55, -.75, Math.sin(a) * .55); leg.rotation.z = Math.cos(a) * .3; leg.rotation.x = -Math.sin(a) * .3; bigDrum.add(leg); }
-  bigDrum.position.set(.25, 1.1, 1.25); bigDrum.rotation.x = -.15; if (HQ) bigDrum.traverse(o => { if (o.isMesh) o.castShadow = true; }); rig.add(bigDrum);
+  bigDrum.visible = false; bigDrum.position.set(.25, 1.1, 1.25); bigDrum.rotation.x = -.15; if (HQ) bigDrum.traverse(o => { if (o.isMesh) o.castShadow = true; }); rig.add(bigDrum);
 }
 function applySkin(id) {
   const s = id || SV.skin; hat.visible = s === 'wizard'; phones.visible = s === 'dj'; shadowEyes.visible = s === 'shadow';
@@ -414,17 +414,12 @@ const camPos = new THREE.Vector3(0, 5, 9), camLook = new THREE.Vector3(); let de
 function setLimb(L, a1, a2, side1, side2) { L.upper.rotation.x = a1; L.joint.rotation.x = a2; L.upper.rotation.z = side1 || 0; L.joint.rotation.z = side2 || 0; }
 function animatePlayer(dt) {
   player.position.set(laneX, py, 0);
-  const showDrum = state === 'menu' || state === 'over'; bigDrum.visible = showDrum;
-  if (showDrum) {
-    // Tung plays the big drum: TUNG TUNG TUNG (rest) ...
-    rig.rotation.set(0, 0, 0); rig.scale.set(1, 1, 1); pose.rotation.set(.08, 0, 0); pose.position.y = 0;
-    drumBeat += dt * 2.2; const ph = drumBeat % 4, beat = Math.floor(ph), frac = ph - beat, hitting = beat < 3;
-    const lift = hitting ? (frac < .55 ? frac / .55 : 1 - (frac - .55) / .45) : .2; // raise then smash
-    setLimb(armR, -1.0 - lift * 1.6, -.9 + lift * .3, -.25); bat.rotation.set(Math.PI / 2 + .25 - lift * .4, 0, 0); setLimb(armL, -.9 - (hitting ? (1 - lift) * .3 : 0), -1.1, .2);
-    setLimb(legL, 0, 0); setLimb(legR, 0, 0); pose.position.y = hitting ? Math.abs(Math.sin(frac * Math.PI)) * .03 : Math.sin(T * 3) * .02;
-    if (hitting && frac > .97 && drumHitAt !== Math.floor(drumBeat)) { drumHitAt = Math.floor(drumBeat); bigDrum.userData.skin.scale.setScalar(.92); if (AC && !muted && state === 'menu') knock(0, beat === 2 ? 245 : 200, .16); }
-    bigDrum.userData.skin.scale.lerp(new THREE.Vector3(1, 1, 1), dt * 10);
-    if (state === 'over') rig.rotation.y = Math.PI;
+  const idle = state === 'menu' || state === 'over';
+  if (idle) {
+    rig.rotation.set(0, state === 'over' ? Math.PI : 0, 0); rig.scale.set(1, 1, 1); pose.rotation.set(0, 0, Math.sin(T * 1.6) * .03); pose.scale.set(1, 1, 1);
+    pose.position.y = Math.abs(Math.sin(T * 2.4)) * .05;
+    setLimb(armR, -.35, -1.55, .3); bat.rotation.set(1.25, 0, -.55);
+    setLimb(armL, Math.sin(T * 2.4) * .15, -.3, .15); setLimb(legL, 0, 0); setLimb(legR, 0, 0);
     return finishAnim();
   }
   if (state === 'dying') return finishAnim();
