@@ -95,7 +95,7 @@
 <header>
   <a href="index.html">← Games</a>
   <h1>Admin</h1>
-  <div class="tabs hidden" id="tabs"><button data-t="live" class="on">Live</button><button data-t="users">All users</button><button data-t="stats">Stats</button><button data-t="bans">Banned</button><button data-t="sug">💡 Ideas</button></div>
+  <div class="tabs hidden" id="tabs"><button data-t="live" class="on">Live</button><button data-t="users">All users</button><button data-t="stats">Stats</button><button data-t="bans">Banned</button><button data-t="sug">💡 Ideas</button><button data-t="scores">🏆 Scores</button></div>
   <div class="sp"></div>
   <div class="status hidden" id="statusBox"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
   <button class="gbtn hidden" id="lockBtn">Lock</button>
@@ -191,6 +191,14 @@
         <div class="muted" style="margin-bottom:10px">Players send these with the 💡 Suggest button on the home page.</div>
         <div id="sugList"><div class="empty">No ideas yet.</div></div></div>
     </section>
+    <section id="t-scores" class="hidden">
+      <div class="card"><h2>🏆 Edit high scores <span class="muted" id="scoreNote" style="margin-left:auto;margin-right:10px"></span>
+        <select id="scoreGame" style="background:#232731;color:#fff;border:1px solid #333;border-radius:8px;padding:7px 10px;font:inherit;margin-right:8px"><option value="grin">Grin Climb</option><option value="tung2">Tung Runner 2</option><option value="ttrun">Triple T Run</option></select>
+        <button class="btn" id="scoreRef">↻ Refresh</button></h2>
+        <div class="muted" style="margin-bottom:10px">Change a name or score, then press Save on that row. ➕ adds an entry, 🗑 removes one. Players beat their own score to update it, so a score you set stays unless they top it.</div>
+        <div id="scoreList"><div class="empty">Loading…</div></div>
+        <button class="btn" id="scoreAdd" style="margin-top:12px">➕ Add entry</button></div>
+    </section>
     <section id="t-bans" class="hidden">
       <div class="card"><h2>🚫 Banned <span class="muted" id="banNote" style="margin-left:auto;margin-right:10px"></span><a class="btn" href="banned.html?test" target="_blank" style="text-decoration:none">🧪 Test ban screen</a> <a class="btn" href="banned.html?test&bot" target="_blank" style="text-decoration:none">🤖 Test robot ban</a></h2>
         <div class="muted" style="margin-bottom:10px">Banned people get sent to a "You've been banned" page on every visit. Unban takes them off within about 20 seconds.</div>
@@ -236,7 +244,7 @@
   $('unlock').onclick = async () => { $('err').textContent = ''; if (!(await tryUnlock($('code').value.trim(), $('remember').checked))) { $('err').textContent = 'Wrong code.'; $('code').select(); } };
   $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('unlock').click(); });
   $('lockBtn').onclick = () => { try { localStorage.removeItem('gr_admin_code'); } catch (e) {} location.reload(); };
-  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); ['live', 'users', 'stats', 'bans', 'sug'].forEach(t => $('t-' + t).classList.toggle('hidden', t !== b.dataset.t)); if (b.dataset.t === 'stats') loadStats(); if (b.dataset.t === 'sug') loadSug(true); render(); });
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); ['live', 'users', 'stats', 'bans', 'sug', 'scores'].forEach(t => $('t-' + t).classList.toggle('hidden', t !== b.dataset.t)); if (b.dataset.t === 'stats') loadStats(); if (b.dataset.t === 'sug') loadSug(true); if (b.dataset.t === 'scores') loadScores(); render(); });
   function status(cls, txt) { $('dot').className = 'dot ' + cls; $('statusText').textContent = txt; }
 
   // ---------- Firebase mode ----------
@@ -464,6 +472,29 @@
       await unban(key).catch(() => {}); if (who) await unbanUser(who).catch(() => {}); await fb('appeals/' + key, 'DELETE').catch(() => {}); flash('Letter accepted, ' + (a.name || 'they') + ' is unbanned'); close(); };
     $('lNo').onclick = async () => { $('lNo').disabled = true; await fb('appeals/' + key, 'PATCH', { status: 'rejected', note: $('lNote').value.trim() }).catch(() => {}); await fb('appeals/' + key + '/photo', 'DELETE').catch(() => {}); flash(photoAppeal ? 'Photo appeal rejected' : 'Letter rejected'); close(); render(); };
   }
+  function loadScores() {
+    if (T.mode !== 'fb') { $('scoreList').innerHTML = '<div class="empty">Scores need the online database.</div>'; return; }
+    const board = $('scoreGame').value, unit = board === 'grin' ? 'm' : '';
+    $('scoreList').innerHTML = '<div class="empty">Loading…</div>';
+    fb('lb/' + board).then(d => {
+      const rows = Object.entries(d || {}).map(([k, v]) => ({ k, n: (v && v.n) || '', s: (v && +v.s) || 0 })).sort((a, b) => b.s - a.s);
+      $('scoreNote').textContent = rows.length + (rows.length === 1 ? ' entry' : ' entries');
+      $('scoreList').innerHTML = rows.length ? rows.map((r, i) =>
+        '<div class="brow" data-k="' + esc(r.k) + '" style="gap:8px;align-items:center">'
+        + '<div class="av" style="background:' + colFor(r.k) + '">' + (i + 1) + '</div>'
+        + '<input class="sName" value="' + esc(r.n) + '" maxlength="20" style="flex:1;min-width:70px;border-radius:8px;border:1px solid #333;background:#232731;color:#fff;padding:7px 9px;font:inherit">'
+        + '<input class="sScore" type="number" value="' + r.s + '" style="width:110px;border-radius:8px;border:1px solid #333;background:#232731;color:#fff;padding:7px 9px;font:inherit">'
+        + (unit ? '<span class="muted">' + unit + '</span>' : '')
+        + '<button class="btn sSave">Save</button><button class="btn sec sDel">🗑</button></div>').join('') : '<div class="empty">No scores yet. Use ➕ Add entry.</div>';
+      $('scoreList').querySelectorAll('.brow').forEach(row => {
+        const k = row.dataset.k;
+        row.querySelector('.sSave').onclick = async () => { const n = row.querySelector('.sName').value.trim().slice(0, 20) || 'Player', sc = Math.max(0, Math.round(+row.querySelector('.sScore').value || 0)); await fb('lb/' + board + '/' + k, 'PUT', { n, s: sc }).catch(() => {}); flash('Saved ✓'); loadScores(); };
+        row.querySelector('.sDel').onclick = async () => { if (!confirm('Delete this score?')) return; await fb('lb/' + board + '/' + k, 'DELETE').catch(() => {}); flash('Deleted'); loadScores(); };
+      });
+    }).catch(() => { $('scoreList').innerHTML = '<div class="empty">Could not load scores.</div>'; });
+  }
+  $('scoreGame').onchange = loadScores; $('scoreRef').onclick = loadScores;
+  $('scoreAdd').onclick = async () => { const board = $('scoreGame').value, key = 'adm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await fb('lb/' + board + '/' + key, 'PUT', { n: 'New player', s: 0 }).catch(() => {}); flash('Entry added — edit it'); loadScores(); };
   function loadSug(seen) {
     if (T.mode !== 'fb') return;
     fb('sug').then(d => {
