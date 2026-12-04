@@ -29,7 +29,16 @@
   .up { background: rgba(255,255,255,.06); border: 1px solid #5a3a1c; border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; text-align: left; }
   .up .ic { font-size: 28px; } .up .tx { flex: 1; font-size: 13px; color: #d2b48c; } .up b { color: #fff4e6; font-size: 15px; } .pips { color: #ffb347; letter-spacing: 2px; }
   .up button { background: #ffb347; color: #2a1400; border: 0; border-radius: 8px; padding: 6px 10px; font: 800 13px system-ui; cursor: pointer; white-space: nowrap; } .up button:disabled { background: #3a2a1c; color: #8a7a6a; cursor: default; }
-  #menuImg { width: 90px; filter: drop-shadow(0 8px 16px rgba(0,0,0,.7)); animation: bob .5s ease-in-out infinite alternate; }
+  .drummer { position: relative; width: 190px; height: 170px; }
+  #menuImg { position: absolute; left: 30px; top: 0; width: 62px; filter: drop-shadow(0 8px 16px rgba(0,0,0,.7)); animation: tbob 1.6s ease-in-out infinite; }
+  .dbat { position: absolute; left: 84px; top: 50px; z-index: 2; width: 12px; height: 74px; background: linear-gradient(90deg, #6b3a14, #b07a42, #6b3a14); border-radius: 6px 6px 3px 3px; transform-origin: 50% 100%; animation: thit 1.6s ease-in infinite; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+  .dbat::after { content: ''; position: absolute; left: -3px; bottom: -4px; width: 18px; height: 10px; border-radius: 50%; background: #a8743c; }
+  .ddrum { position: absolute; left: 96px; top: 96px; width: 86px; height: 64px; }
+  .ddrum .sh { position: absolute; inset: 12px 0 0 0; background: linear-gradient(90deg, #7a1a14, #d8423a 45%, #7a1a14); border-radius: 0 0 10px 10px; border-left: 3px solid #d8a640; border-right: 3px solid #d8a640; background-image: repeating-linear-gradient(60deg, transparent 0 12px, rgba(255,255,255,.55) 12px 14px), linear-gradient(90deg, #7a1a14, #d8423a 45%, #7a1a14); }
+  .ddrum .sk { position: absolute; left: 0; right: 0; top: 0; height: 24px; border-radius: 50%; background: radial-gradient(#fff6e4, #d8c4a0); border: 3px solid #d8a640; animation: tskin 1.6s ease-in infinite; }
+  @keyframes thit { 0%, 6%, 22%, 38%, 100% { transform: rotate(-10deg); } 12%, 28%, 44% { transform: rotate(64deg); } 70% { transform: rotate(-25deg); } }
+  @keyframes tskin { 0%, 11%, 27%, 43%, 100% { transform: scale(1); } 12%, 28%, 44% { transform: scale(.92, .8); } }
+  @keyframes tbob { 0%, 100% { transform: translateY(0); } 12%, 28%, 44% { transform: translateY(3px) rotate(2deg); } }
   @keyframes bob { to { transform: translateY(-8px) rotate(3deg); } }
 </style>
 </head>
@@ -38,7 +47,7 @@
   <canvas id="c" width="960" height="540"></canvas>
   <div class="top"><a href="index.html">← Games</a><button id="snd">🔊</button></div>
   <div class="ov on" id="menu">
-    <img id="menuImg" src="tt/tung.png" alt="">
+    <div class="drummer" id="drummer" title="Click me"><img id="menuImg" src="tt/tung.png" alt=""><div class="dbat"></div><div class="ddrum"><div class="sh"></div><div class="sk"></div></div></div>
     <h1>Triple T Run</h1>
     <div class="sub">Run the night station. Bonk the sleepyheads. TUNG TUNG TUNG.</div>
     <div class="keys"><b>Space</b> / <b>↑</b> jump (press again to double jump) · <b>↓</b> slide · <b>X</b> or <b>click</b> swing the bat</div>
@@ -275,6 +284,8 @@ let shopFrom = 'menu';
 function openShop(from) { shopFrom = from; $(from).classList.remove('on'); $('shop').classList.add('on'); renderShop(); }
 function renderShop() { coinsUI(); $('ups').innerHTML = UPS.map(u => { const l = lv(u.id), max = l >= u.c.length, cost = u.c[l]; return '<div class="up"><div class="ic">' + u.ic + '</div><div class="tx"><b>' + u.n + '</b> <span class="pips">' + '●'.repeat(l) + '○'.repeat(u.c.length - l) + '</span><br>' + u.d(max ? l : l + 1) + '</div><button data-u="' + u.id + '"' + (max || SV.coins < cost ? ' disabled' : '') + '>' + (max ? 'MAX' : '🥁 ' + cost) + '</button></div>'; }).join('');
   $('ups').querySelectorAll('button').forEach(b => b.onclick = () => { const u = UPS.find(x => x.id === b.dataset.u), l = lv(u.id), c = u.c[l]; if (c == null || SV.coins < c) return; SV.coins -= c; SV.up[u.id] = l + 1; saveSV(); SFX.tung(); renderShop(); }); }
+$('drummer').onclick = () => { au(); SFX.tung(); };
+let drumLoop = 0; setInterval(() => { if (state === 'menu' && AC && !muted && $('menu').classList.contains('on')) { drumLoop++; } }, 1600);
 $('play').onclick = start; $('again').onclick = start;
 $('shop1').onclick = () => openShop('menu'); $('shop2').onclick = () => openShop('over');
 $('back').onclick = () => { $('shop').classList.remove('on'); $(shopFrom).classList.add('on'); coinsUI(); };
