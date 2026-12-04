@@ -92,6 +92,7 @@
 <div class="wrap">
   <header>
     <h1 id="logo" onclick="show('home')">Triple T Games<span id="count"></span></h1>
+    <button class="me" id="sugBtn" style="margin-left:auto;margin-right:8px">💡 Suggest</button>
     <button class="me" id="meBtn"><span id="meName">Guest</span></button>
   </header>
 
@@ -137,6 +138,30 @@
   <p>Your name and the game you're playing are shown to the site owner while you're on the site.</p>
 </div></div>
 
+<div class="modal" id="sugModal"><div class="box">
+  <h2>💡 Suggest something</h2>
+  <p style="margin:0 0 8px">A new game, a fix, an idea for a game that's already here: anything. It goes straight to the site owner.</p>
+  <textarea id="sugIn" maxlength="400" rows="5" placeholder="Add a game where..." style="width:100%;resize:vertical;border-radius:10px;padding:10px;font:inherit;background:var(--panel-2);color:var(--text);border:1px solid var(--line)"></textarea>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="sugSend">Send</button><button class="btn" id="sugX" style="background:var(--panel-2);color:var(--text)">Cancel</button></div>
+  <p id="sugMsg" style="min-height:18px;margin-top:8px"></p>
+</div></div>
+<script>
+(function () {
+  const m = document.getElementById('sugModal'), inp = document.getElementById('sugIn'), msg = document.getElementById('sugMsg');
+  const open = () => { msg.textContent = ''; m.style.display = 'flex'; setTimeout(() => inp.focus(), 50); }, close = () => { m.style.display = 'none'; };
+  document.getElementById('sugBtn').onclick = open; document.getElementById('sugX').onclick = close; m.onclick = e => { if (e.target === m) close(); };
+  document.getElementById('sugSend').onclick = async () => {
+    const t = inp.value.trim(); if (t.length < 4) { msg.textContent = 'Write a little more first.'; return; }
+    let last = 0; try { last = +localStorage.getItem('gs_sug_t') || 0; } catch (e) {}
+    if (Date.now() - last < 60000) { msg.textContent = 'You just sent one. Try again in a minute.'; return; }
+    const G = window.GR; if (!G || !G.FB) { msg.textContent = "Can't reach the server right now."; return; }
+    msg.textContent = 'Sending…';
+    try { const r = await fetch(G.FB + '/sug.json', { method: 'POST', body: JSON.stringify({ n: String(G.name()).slice(0, 20), id: G.id, text: t.slice(0, 400), t: { '.sv': 'timestamp' } }) }); if (!r.ok) throw 0;
+      try { localStorage.setItem('gs_sug_t', Date.now()); } catch (e) {} inp.value = ''; msg.textContent = 'Sent! Thanks 🙌'; setTimeout(close, 1200);
+    } catch (e) { msg.textContent = "Couldn't send. Try again later."; }
+  };
+})();
+</script>
 <script src="presence.js"></script>
 <script src="covers.js"></script>
 <script>
