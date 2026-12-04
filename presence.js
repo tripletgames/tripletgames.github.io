@@ -403,7 +403,7 @@
     lag: function () { var on = true; (function f() { if (!on) return; var t = Date.now() + 120 + Math.random() * 250; while (Date.now() < t) {} setTimeout(f, 300 + Math.random() * 700); })(); return function () { on = false; }; }
   };
   // =============== in-game money (admin can wipe or take it) ===============
-  var WALLETS = { casino: { k: 'gs_bal', f: 'casino.html' }, storm: { k: 'si_prof', p: 'coins', f: 'storm.html' }, clicker: { k: 'clickerSave', p: 'n', f: 'clicker.html' }, conner: { k: 'connerClickerSave', p: 'n', f: 'connerclicker.html' }, survivors: { k: 'nsSave', p: 'coins', f: 'survivors.html' }, grin: { k: 'grin_save', p: 'coins', f: 'grin.html' } };
+  var WALLETS = { casino: { k: 'gs_bal', f: 'casino.html' }, storm: { k: 'si_prof', p: 'coins', f: 'storm.html' }, clicker: { k: 'clickerSave', p: 'n', f: 'clicker.html' }, conner: { k: 'connerClickerSave', p: 'n', f: 'connerclicker.html' }, survivors: { k: 'nsSave', p: 'coins', f: 'survivors.html' }, grin: { k: 'grin_save', p: 'coins', f: 'grin.html' }, ttrun: { k: 'ttrun_save', p: 'coins', f: 'ttrun.html' } };
   function readWal(w) { try { var v = JSON.parse(localStorage.getItem(w.k)); if (v == null) return null; var n = w.p ? v[w.p] : v; return typeof n === 'number' && isFinite(n) ? n : null; } catch (e) { return null; } }
   function wallet() { var o = {}, any = false; for (var g in WALLETS) { var n = readWal(WALLETS[g]); if (n != null) { o[g] = Math.round(n * 100) / 100; any = true; } } return any ? o : null; }
   var blocked = {}, origSet = Storage.prototype.setItem;
