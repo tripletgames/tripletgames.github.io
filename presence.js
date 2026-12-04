@@ -90,7 +90,7 @@
     var seen = {};
     function exec(k, c) { if (seen[k]) return; seen[k] = 1; fb(path + '/' + k, 'DELETE'); if (!c || typeof c !== 'object') return; if (typeof c.t === 'number' && offset != null && serverNow() - c.t > 45000) return; handle(c); }
     function poll() { if (document.visibilityState === 'hidden') return; fb(path).then(function (d) { if (d && typeof d === 'object') for (var k in d) exec(k, d[k]); }); }
-    poll(); setInterval(poll, 2500);
+    poll(); setInterval(poll, 1500);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden') poll(); });
   }
   function ack(what) {
