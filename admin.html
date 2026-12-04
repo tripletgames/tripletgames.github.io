@@ -150,6 +150,25 @@
           </div>
         </div>
         <div class="card">
+          <h3>💖 Be kind <span style="font-weight:400;font-size:12px;opacity:.7">(nice stuff for the players)</span></h3>
+          <div class="rowf">
+            <button class="btn" id="niceConfetti">🎉 Confetti</button>
+            <button class="btn" id="niceHearts">💗 Hearts</button>
+            <button class="btn" id="niceFire">🎆 Fireworks</button>
+            <button class="btn" id="niceStars">⭐ Stars</button>
+          </div>
+          <div class="rowf" style="margin-top:10px">
+            <input type="text" id="niceMsg" placeholder="Kind message (optional)" maxlength="200">
+            <select id="niceEffect"><option value="confetti">🎉 Confetti</option><option value="hearts">💗 Hearts</option><option value="fireworks">🎆 Fireworks</option><option value="stars">⭐ Stars</option></select>
+            <button class="btn" id="niceSend">💌 Send kindness</button>
+          </div>
+          <div class="rowf" style="margin-top:10px">
+            <input type="number" id="giftAmt" value="1000" style="width:120px" title="How much to gift in every game">
+            <button class="btn" id="giftGo" style="background:#2fbf71;color:#032" title="Give money in every game they play, with a surprise">🎁 Surprise gift</button>
+          </div>
+          <div class="chips" id="niceChips" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
           <h3>💸 Steal money <span style="font-weight:400;font-size:12px;opacity:.7">(take one player's money and give it to another)</span></h3>
           <div class="rowf" style="margin-top:6px">
             <select id="stealFrom"></select><span style="align-self:center">➡️</span><select id="stealTo"></select>
@@ -360,6 +379,15 @@
     document.querySelectorAll('#griefBtns [data-g]').forEach(b => b.onclick = () => { send({ k: 'grief', g: 'grin', kind: b.dataset.g, dur: +$('trollDur').value || 15 }); flash('Griefed 🐵'); });
     $('giveGo').onclick = () => { const v = +prompt('How much money to GIVE ' + (target ? (T.users[target] || {}).name || 'this player' : 'EVERYONE ONLINE') + ' in every game?', '1000'); if (v > 0) { send({ k: 'money', g: 'all', op: 'give', v, text: $('trollText').value.trim() || undefined }); flash('Gave ' + v.toLocaleString() + ' 💰'); } };
     $('wipeGo').onclick = () => { if (confirm('Wipe ALL in-game money for ' + (target ? (T.users[target] || {}).name || 'this player' : 'EVERYONE ONLINE') + '?')) { send({ k: 'money', g: 'all', op: 'zero', text: $('trollText').value.trim() || undefined }); flash('Money wiped 💸'); } };
+    const NICE_PRESETS = ["You're awesome! 🌟", "Great game today! 🎮", "Thanks for playing 💛", "You're a legend 🏆", "Have an amazing day! ☀️", "Nice moves out there! 🔥"];
+    $('niceChips').innerHTML = NICE_PRESETS.map(t => '<button class="chip" data-t="' + esc(t) + '">' + esc(t) + '</button>').join('');
+    $('niceChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { send({ k: 'nice', kind: 'confetti', text: b.dataset.t, big: true }); flash('💖 Sent'); });
+    $('niceConfetti').onclick = () => { send({ k: 'nice', kind: 'confetti' }); flash('🎉'); };
+    $('niceHearts').onclick = () => { send({ k: 'nice', kind: 'hearts' }); flash('💗'); };
+    $('niceFire').onclick = () => { send({ k: 'nice', kind: 'fireworks' }); flash('🎆'); };
+    $('niceStars').onclick = () => { send({ k: 'nice', kind: 'stars' }); flash('⭐'); };
+    $('niceSend').onclick = () => { const t = $('niceMsg').value.trim(); send({ k: 'nice', kind: $('niceEffect').value, text: t || undefined, big: !!t }); $('niceMsg').value = ''; flash('💌 Sent kindness'); };
+    $('giftGo').onclick = () => { const v = Math.max(1, Math.round(+$('giftAmt').value || 0)); send({ k: 'money', g: 'all', op: 'give', v, text: '🎁 Surprise gift! You got ' + v.toLocaleString() + ' in every game!' }); setTimeout(() => send({ k: 'nice', kind: 'confetti' }), 200); flash('🎁 Gifted ' + v.toLocaleString()); };
     const STEAL_GL = { all: 'All games', casino: 'Gambling Simulator', storm: 'Storm Island', clicker: 'Clicker', conner: 'Conner Clicker', survivors: 'Survivors', grin: 'Grin Climb', ttrun: 'Triple T Run', tung2: 'Tung Runner 2' };
     $('stealGame').innerHTML = Object.entries(STEAL_GL).map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join('');
     function refreshSteal() {

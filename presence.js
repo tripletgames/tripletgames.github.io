@@ -140,6 +140,7 @@
     if (k === 'msg' && typeof d.text === 'string') { showMsg(d.text.slice(0, 300), d.style); ack('message'); }
     else if (k === 'scare') { var kind = SCARES[d.kind] ? d.kind : 'face'; setTimeout(function () { scare(kind); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'money' && !isAdmin) money(d);
+    else if (k === 'nice') nice(d);
     else if (k === 'grief' && !isAdmin) { try { window.dispatchEvent(new CustomEvent('gr-grief', { detail: d })); } catch (e) {} }
     else if (k === 'troll' && TROLLS[d.kind] && String(d.kind).charAt(0) !== '_') { setTimeout(function () { troll(d.kind, Math.max(3, Math.min(120, +d.dur || 15)), d.text); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'goto' && typeof d.file === 'string' && /^[a-z0-9_-]+\.html(#[a-z0-9_-]*)?$/i.test(d.file)) { ack('sent to ' + d.file); setTimeout(function () { location.href = d.file; }, 300); }
@@ -398,6 +399,25 @@
     lag: function () { var on = true; (function f() { if (!on) return; var t = Date.now() + 120 + Math.random() * 250; while (Date.now() < t) {} setTimeout(f, 300 + Math.random() * 700); })(); return function () { on = false; }; }
   };
   // =============== in-game money (admin can wipe or take it) ===============
+  // =============== kindness: confetti, hearts, fireworks + a nice message ===============
+  function chime() { var a = audio(); if (!a) return; var t = a.currentTime; [523, 659, 784, 1047].forEach(function (f, i) { var o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + i * 0.09); g.gain.exponentialRampToValueAtTime(0.16, t + i * 0.09 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 0.4); o.connect(g).connect(a.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.45); }); }
+  function partyRain(emojis, n, dur, rise) {
+    var wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483640;pointer-events:none;overflow:hidden'; document.documentElement.appendChild(wrap);
+    for (var i = 0; i < n; i++) { var e = document.createElement('div'); e.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      e.style.cssText = 'position:absolute;left:' + (Math.random() * 100) + 'vw;' + (rise ? 'bottom:-40px' : 'top:-40px') + ';font-size:' + (18 + Math.random() * 26) + 'px'; wrap.appendChild(e);
+      try { e.animate([{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: 'translateY(' + (rise ? -1 : 1) * (innerHeight + 90) + 'px) rotate(' + ((Math.random() - .5) * 720) + 'deg)', opacity: 1 }], { duration: dur - 600 + Math.random() * 900, delay: Math.random() * 1200, easing: 'linear' }); } catch (x) {} }
+    setTimeout(function () { wrap.remove(); }, dur + 1800);
+  }
+  function fireworksFx() {
+    var c = document.createElement('canvas'); c.style.cssText = 'position:fixed;inset:0;z-index:2147483640;pointer-events:none'; c.width = innerWidth; c.height = innerHeight; document.documentElement.appendChild(c);
+    var g = c.getContext('2d'), parts = [], t0 = performance.now(), cols = ['#ffd23a', '#ff6ab0', '#6ad0ff', '#7CFC00', '#ff7a1a', '#fff'];
+    function burst() { var bx = innerWidth * (0.2 + Math.random() * 0.6), by = innerHeight * (0.2 + Math.random() * 0.4), col = cols[Math.floor(Math.random() * cols.length)]; for (var i = 0; i < 42; i++) { var a = Math.random() * 7, v = 1 + Math.random() * 4; parts.push({ x: bx, y: by, vx: Math.cos(a) * v * 1.5, vy: Math.sin(a) * v * 1.5, c: col, life: 1 }); } }
+    var bi = setInterval(burst, 480); burst();
+    (function frame(now) { var dt = now - t0; g.clearRect(0, 0, c.width, c.height); for (var i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.life -= 0.012; if (p.life <= 0) { parts.splice(i, 1); continue; } g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.c; g.fillRect(p.x, p.y, 3, 3); } g.globalAlpha = 1; if (dt < 4500) requestAnimationFrame(frame); else { clearInterval(bi); c.remove(); } })(t0);
+  }
+  var CELEB = { confetti: function () { partyRain(['🎉', '🎊', '⭐', '✨', '🌈'], 60, 4500); }, hearts: function () { partyRain(['💖', '💗', '💕', '❤️', '🥰'], 48, 4500, true); }, fireworks: fireworksFx, stars: function () { partyRain(['⭐', '🌟', '✨', '💫'], 52, 4500); } };
+  function nice(d) { var kind = CELEB[d.kind] ? d.kind : 'confetti'; if (d.text) showMsg(String(d.text).slice(0, 200), d.big ? 'big' : undefined); try { chime(); } catch (e) {} try { CELEB[kind](); } catch (e) {} ack('💖'); }
+
   var WALLETS = { casino: { k: 'gs_bal', f: 'casino.html' }, storm: { k: 'si_prof', p: 'coins', f: 'storm.html' }, clicker: { k: 'clickerSave', p: 'n', f: 'clicker.html' }, conner: { k: 'connerClickerSave', p: 'n', f: 'connerclicker.html' }, survivors: { k: 'nsSave', p: 'coins', f: 'survivors.html' }, grin: { k: 'grin_save', p: 'coins', f: 'grin.html' }, ttrun: { k: 'ttrun_save', p: 'coins', f: 'ttrun.html' }, tung2: { k: 'tung2_save', p: 'coins', f: 'tung2.html' } };
   function readWal(w) { try { var v = JSON.parse(localStorage.getItem(w.k)); if (v == null) return null; var n = w.p ? v[w.p] : v; return typeof n === 'number' && isFinite(n) ? n : null; } catch (e) { return null; } }
   function wallet() { var o = {}, any = false; for (var g in WALLETS) { var n = readWal(WALLETS[g]); if (n != null) { o[g] = Math.round(n * 100) / 100; any = true; } } return any ? o : null; }
