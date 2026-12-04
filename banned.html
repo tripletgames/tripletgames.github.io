@@ -33,6 +33,13 @@
   .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; align-items: center; }
   .note { margin-top: 22px; padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); font-size: 15px; text-align: left; }
   .note.bad { background: rgba(255,59,74,.1); border-color: rgba(255,59,74,.35); }
+  .cam { margin-top: 22px; text-align: left; }
+  .camwrap { position: relative; width: 100%; max-width: 360px; margin: 10px auto; aspect-ratio: 3 / 4; background: #000; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.15); }
+  .camwrap video, .camwrap img { width: 100%; height: 100%; object-fit: cover; }
+  .camwrap video { transform: scaleX(-1); }
+  .frameguide { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%); width: 58%; height: 70%; border: 3px dashed rgba(255,255,255,.7); border-radius: 50%; pointer-events: none; }
+  .cambadge { position: absolute; left: 10px; top: 10px; background: rgba(0,0,0,.6); padding: 5px 11px; border-radius: 20px; font-size: 13px; }
+  .camrow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -52,6 +59,7 @@
   function idb(cb) { try { var r = indexedDB.open('arcade', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { cb(r.result); }; r.onerror = function () { cb(null); }; } catch (e) { cb(null); } }
   function idbGet(k, cb) { idb(function (db) { if (!db) return cb(null); try { var q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; } catch (e) { cb(null); } }); }
   function j(p) { return fetch(FB + '/' + p + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function put(p, v) { return fetch(FB + '/' + p + '.json', { method: 'PUT', body: JSON.stringify(v) }); }
   function clearAll(done) { // only runs after the admin unbans you
     try { localStorage.removeItem(K); } catch (e) {}
     try { document.cookie = K + '=;max-age=0;path=/;SameSite=Lax'; } catch (e) {}
@@ -100,8 +108,9 @@
     var AK = 'gr_apology_' + key;
     function intro(msg, bad) {
       box.innerHTML = (msg ? '<div class="note' + (bad ? ' bad' : '') + '">' + msg + '</div>' : '') +
-        '<div class="start" style="margin-top:22px"><p>Want back in? Write a <b>10-page apology letter</b> (' + NEED.toLocaleString() + ' words). The admin will read it and decide.</p><button class="btn" id="startBtn">✍️ Write an apology letter</button></div>';
+        '<div class="start" style="margin-top:22px"><p>Want back in? Write a <b>10-page apology letter</b> (' + NEED.toLocaleString() + ' words). The admin will read it and decide.</p><button class="btn" id="startBtn">✍️ Write an apology letter</button><div style="margin-top:14px;font-size:13px;color:#8f7d80">or</div><button class="btn ghost" id="photoBtn" style="margin-top:8px">📸 Appeal with a photo of your face</button></div>';
       document.getElementById('startBtn').onclick = editor;
+      var pb = document.getElementById('photoBtn'); if (pb) pb.onclick = photo;
     }
     function editor() {
       document.querySelector('.box').classList.add('wide');
@@ -134,6 +143,41 @@
           .then(function (r) { if (!r.ok) throw 0; store(AK, null); document.querySelector('.box').classList.remove('wide'); show({ status: 'pending' }); })
           .catch(function () { send.disabled = false; send.textContent = 'Send letter'; warn('Couldn’t send. Check your internet and try again.'); });
       };
+    }
+    function photo() {
+      var media = null, over = false, shot = null;
+      document.querySelector('.box').classList.remove('wide');
+      box.innerHTML = '<div class="cam"><div class="note">📸 Take a clear photo of your face to show the admin you\'re a real person. <b>This photo is sent to the admin to review your appeal.</b> Your camera only turns on while you do this, and it turns off as soon as you send or cancel.</div>'
+        + '<div class="camwrap"><video id="pvid" autoplay playsinline muted></video><img id="pshot" hidden alt=""><div class="frameguide" id="pframe"></div><div class="cambadge" id="pst">Starting camera…</div></div>'
+        + '<div class="camrow" id="prow"></div></div>';
+      var stEl = document.getElementById('pst'), row = document.getElementById('prow'), vid = document.getElementById('pvid'), img = document.getElementById('pshot'), frame = document.getElementById('pframe');
+      function stop() { over = true; if (media) try { media.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} media = null; }
+      function live() {
+        row.innerHTML = '<button class="btn" id="snap">📸 Take photo</button><button class="btn ghost" id="cancel">Cancel</button>';
+        document.getElementById('snap').onclick = take; document.getElementById('cancel').onclick = function () { stop(); intro(); };
+      }
+      function take() {
+        var cnv = document.createElement('canvas'); cnv.width = 480; cnv.height = 640; var cc = cnv.getContext('2d');
+        var vw = vid.videoWidth || 480, vh = vid.videoHeight || 640, sc = Math.max(480 / vw, 640 / vh), dw = vw * sc, dh = vh * sc;
+        cc.drawImage(vid, (480 - dw) / 2, (640 - dh) / 2, dw, dh);
+        shot = cnv.toDataURL('image/jpeg', 0.7); img.src = shot; img.hidden = false; vid.style.display = 'none'; frame.style.display = 'none';
+        stEl.textContent = 'Look OK?';
+        row.innerHTML = '<button class="btn" id="send">✅ Send to admin</button><button class="btn ghost" id="retake">↺ Retake</button><button class="btn ghost" id="cancel2">Cancel</button>';
+        document.getElementById('retake').onclick = function () { shot = null; img.hidden = true; vid.style.display = ''; frame.style.display = ''; stEl.textContent = '🔴 Line your face up in the circle'; live(); };
+        document.getElementById('cancel2').onclick = function () { stop(); intro(); };
+        document.getElementById('send').onclick = function () {
+          var btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'Sending…';
+          var name = get('gr_name') || '';
+          put('appeals/' + key, { kind: 'photo', photo: shot, name: String(name).slice(0, 20), status: 'pending', t: { '.sv': 'timestamp' } })
+            .then(function (r) { if (!r.ok) throw 0; stop(); document.querySelector('.box').classList.remove('wide'); show({ status: 'pending' }); })
+            .catch(function () { btn.disabled = false; btn.textContent = '✅ Send to admin'; stEl.textContent = '⚠️ Could not send. Try again.'; });
+        };
+      }
+      if (TEST) { stEl.textContent = '🧪 Test'; }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 }, audio: false }).then(function (m) {
+        if (over) { try { m.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
+        media = m; vid.srcObject = m; stEl.textContent = '🔴 Line your face up in the circle'; live();
+      }).catch(function () { stEl.textContent = '🚫 Camera blocked'; row.innerHTML = '<div class="note bad" style="margin:0">You need to allow the camera to appeal with a photo. Tap the camera icon in your browser bar and allow it, then try again, or write an apology letter instead.</div><button class="btn ghost" id="cancel" style="margin-top:10px">Back</button>'; document.getElementById('cancel').onclick = function () { stop(); intro(); }; });
     }
     function show(a) {
       if (!a) return intro();

@@ -449,16 +449,19 @@
   async function unbanUser(id) { const u = T.users[id] || {}, keys = new Set(); if (T.bans[id]) keys.add('u_' + id); if (u.alt && T.bans[u.alt]) keys.add('u_' + u.alt); if (u.fp && T.fpbans[u.fp]) keys.add('f_' + u.fp); for (const [k, b] of Object.entries(T.bans)) if (b && (b.via === id || (T.bans[id] && b.via && b.via === T.bans[id].via))) keys.add('u_' + k); for (const [k, v] of Object.entries(T.users)) if (v && v.alt === id && T.bans[k]) keys.add('u_' + k); await Promise.all([...keys].map(unban)); }
   function readLetter(key) {
     const a = T.appeals[key]; if (!a) return; const root = $('modalRoot');
-    root.innerHTML = '<div class="modal"><div class="card" style="max-width:760px"><h2>📝 Apology from ' + esc(a.name || key) + ' <button class="gbtn" id="lClose">Close</button></h2>' +
-      '<div class="muted" style="margin-bottom:12px">' + (a.words || 0).toLocaleString() + ' words · ' + (a.t ? ago(a.t) : '') + ' · ' + esc(key) + '</div>' +
-      '<div style="background:#fbf8f1;color:#24201c;border-radius:8px;padding:22px 26px;max-height:60vh;overflow:auto;font:16px/1.7 Georgia,serif;white-space:pre-wrap">Dear Admin,\n\n' + esc(a.text || '') + '</div>' +
+    const photoAppeal = a.kind === 'photo' || !!a.photo;
+    root.innerHTML = '<div class="modal"><div class="card" style="max-width:760px"><h2>' + (photoAppeal ? '📸 Photo appeal' : '📝 Apology') + ' from ' + esc(a.name || key) + ' <button class="gbtn" id="lClose">Close</button></h2>' +
+      '<div class="muted" style="margin-bottom:12px">' + (photoAppeal ? 'Photo for review' : (a.words || 0).toLocaleString() + ' words') + ' · ' + (a.t ? ago(a.t) : '') + ' · ' + esc(key) + '</div>' +
+      (photoAppeal
+        ? '<div style="display:flex;justify-content:center;background:#000;border-radius:8px;padding:10px"><img src="' + (a.photo || '') + '" style="max-height:60vh;max-width:100%;border-radius:6px" alt="appeal photo"></div><div class="muted" style="margin-top:8px;font-size:12px">They chose to send this to prove they\'re a real person. It is deleted when you accept or reject.</div>'
+        : '<div style="background:#fbf8f1;color:#24201c;border-radius:8px;padding:22px 26px;max-height:60vh;overflow:auto;font:16px/1.7 Georgia,serif;white-space:pre-wrap">Dear Admin,\n\n' + esc(a.text || '') + '</div>') +
       '<input type="text" id="lNote" maxlength="200" placeholder="Note if you reject it (they\'ll see this), e.g. Not sorry enough" style="margin-top:14px">' +
       '<div class="rowf" style="margin-top:12px"><button class="btn grn" id="lYes">✅ Accept & unban</button><button class="btn red" id="lNo">❌ Reject</button></div></div></div>';
     const close = () => root.innerHTML = ''; $('lClose').onclick = close; root.querySelector('.modal').onclick = e => { if (e.target.classList.contains('modal')) close(); };
     if (key[0] === 't') { $('lYes').textContent = '✅ Accept (test)'; $('lYes').onclick = async () => { await fb('appeals/' + key, 'PATCH', { status: 'accepted' }).catch(() => {}); flash('Test letter accepted. Look at the test tab'); close(); render(); }; }
     else $('lYes').onclick = async () => { $('lYes').disabled = true; const ban = key[0] === 'u' ? T.bans[key.slice(2)] : T.fpbans[key.slice(2)]; const who = key[0] === 'u' ? (ban && ban.via) || key.slice(2) : ban && ban.uid;
       await unban(key).catch(() => {}); if (who) await unbanUser(who).catch(() => {}); await fb('appeals/' + key, 'DELETE').catch(() => {}); flash('Letter accepted, ' + (a.name || 'they') + ' is unbanned'); close(); };
-    $('lNo').onclick = async () => { $('lNo').disabled = true; await fb('appeals/' + key, 'PATCH', { status: 'rejected', note: $('lNote').value.trim() }).catch(() => {}); flash('Letter rejected'); close(); render(); };
+    $('lNo').onclick = async () => { $('lNo').disabled = true; await fb('appeals/' + key, 'PATCH', { status: 'rejected', note: $('lNote').value.trim() }).catch(() => {}); await fb('appeals/' + key + '/photo', 'DELETE').catch(() => {}); flash(photoAppeal ? 'Photo appeal rejected' : 'Letter rejected'); close(); render(); };
   }
   function loadSug(seen) {
     if (T.mode !== 'fb') return;
@@ -481,7 +484,7 @@
     const box = $('banList'); if (!list.length) { box.innerHTML = '<div class="empty">Nobody is banned.</div>'; return; }
     box.innerHTML = ''; for (const r of list) { const d = document.createElement('div'); d.className = 'brow';
       d.innerHTML = '<div class="av" style="background:' + colFor(r.id || r.key) + '">' + esc([...(r.b.name || '?')][0].toUpperCase()) + '</div><div class="who"><b>' + esc(r.b.name || '?') + '</b>' + (r.fp ? '<span class="bt" style="background:#7c4dff">COMPUTER</span>' : r.b.via ? '<span class="bt" style="background:#555">OLD ID</span>' : '') + '<div>' + (r.b.reason ? '“' + esc(r.b.reason) + '” · ' : '') + (r.b.t ? ago(r.b.t) : '') + ' · ' + esc(r.key) + '</div></div>';
-      const ap = T.appeals[r.key]; if (ap && (ap.status !== 'accepted' || r.test)) { const l = document.createElement('button'); l.className = 'btn ' + (ap.status === 'pending' ? '' : 'sec'); l.textContent = ap.status === 'pending' ? '📝 Read apology' : ap.status === 'accepted' ? '📝 Accepted letter' : '📝 Rejected letter'; l.onclick = () => readLetter(r.key); d.appendChild(l); }
+      const ap = T.appeals[r.key]; if (ap && (ap.status !== 'accepted' || r.test)) { const l = document.createElement('button'); l.className = 'btn ' + (ap.status === 'pending' ? '' : 'sec'); const isPhoto = ap.kind === 'photo' || !!ap.photo; l.textContent = (isPhoto ? '📸 ' : '📝 ') + (ap.status === 'pending' ? (isPhoto ? 'Review photo' : 'Read apology') : ap.status === 'accepted' ? 'Accepted' : 'Rejected'); l.onclick = () => readLetter(r.key); d.appendChild(l); }
       if (r.test) { const x = document.createElement('button'); x.className = 'btn sec'; x.textContent = 'Clear test'; x.onclick = () => fb('appeals/t_preview', 'DELETE').then(render); d.appendChild(x); box.appendChild(d); continue; }
       const b = document.createElement('button'); b.className = 'btn grn'; b.textContent = 'Unban'; b.onclick = () => { b.disabled = true; unban(r.key).catch(e => { b.disabled = false; flash('Failed: ' + e); }); }; d.appendChild(b); box.appendChild(d); }
   }
