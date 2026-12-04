@@ -205,6 +205,6 @@ TUNG.onload = () => { if (playing) load(lv); };
 requestAnimationFrame(frame);
 window.__feed = { load, get tungs() { return tungs; }, get grains() { return grains; }, get won() { return won; }, strokes: () => strokes, draw(pts) { const s = pts.map(p => p.slice()); strokes.push(s); for (let i = 0; i < s.length; i++) paintSeg(s[Math.max(0, i - 1)], s[i]); } };
 </script>
-<script src="presence.js"></script>
+<script src="presence.js?v=2"></script>
 </body>
 </html>

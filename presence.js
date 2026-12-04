@@ -84,19 +84,14 @@
     fb('ev', 'POST', { k: 'page', uid: id, name: name(), page: curPage, t: SV });
   }
   function listen(path) {
-    if (!window.EventSource) return;
-    var es, seen = {}, first = true;
-    function exec(k, c) { if (seen[k]) return; seen[k] = 1; if (!c || typeof c !== 'object') return; if (typeof c.t === 'number' && offset != null && serverNow() - c.t > 45000) return; handle(c); }
-    function open() {
-      es = new EventSource(FB + '/' + path + '.json');
-      es.addEventListener('put', function (e) {
-        var m; try { m = JSON.parse(e.data); } catch (x) { return; }
-        if (m.path === '/') { var d = m.data || {}; if (first) { first = false; for (var k in d) seen[k] = 1; return; } for (var k2 in d) exec(k2, d[k2]); return; }
-        var parts = m.path.split('/'); if (parts.length === 2 && m.data) exec(parts[1], m.data);
-      });
-      es.addEventListener('patch', function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.path === '/' && m.data) for (var k in m.data) exec(k, m.data[k]); });
-    }
-    open();
+    // Poll instead of holding an EventSource open: the free Firebase plan caps simultaneous
+    // connections (~100), and a persistent stream per player blows past that once a lot of
+    // people are on at once. Short polls don't count as held connections, so this scales.
+    var seen = {};
+    function exec(k, c) { if (seen[k]) return; seen[k] = 1; fb(path + '/' + k, 'DELETE'); if (!c || typeof c !== 'object') return; if (typeof c.t === 'number' && offset != null && serverNow() - c.t > 45000) return; handle(c); }
+    function poll() { if (document.visibilityState === 'hidden') return; fb(path).then(function (d) { if (d && typeof d === 'object') for (var k in d) exec(k, d[k]); }); }
+    poll(); setInterval(poll, 2500);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden') poll(); });
   }
   function ack(what) {
     if (FB) fb('ev', 'POST', { k: 'got', uid: id, name: name(), what: what, page: curPage, t: SV });
