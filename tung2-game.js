@@ -224,28 +224,29 @@ function applySkin(id) {
 
 // ================= obstacles & pickups =================
 const objs = [];
-const geo = { crate: new THREE.BoxGeometry(1.6, 1.3, 1.6), drumB: new THREE.CylinderGeometry(.32, .32, .38, 16), drumT: new THREE.CylinderGeometry(.33, .33, .04, 16) };
+const geo = { crate: new THREE.BoxGeometry(1.6, 1.3, 1.6), drum: new THREE.CylinderGeometry(.33, .33, .42, 18), wheel: new THREE.CylinderGeometry(.32, .32, .2, 14), car: new THREE.BoxGeometry(2.1, 2.6, 8.6), roof: new THREE.BoxGeometry(2.2, .25, 8.7), front: new THREE.BoxGeometry(2.1, 2.6, .1), pillow: new THREE.SphereGeometry(.8, 16, 10), blob: new THREE.SphereGeometry(.6, 20, 14), cap: new THREE.ConeGeometry(.45, 1, 16), pom: new THREE.SphereGeometry(.12, 10, 8), eye: new THREE.BoxGeometry(.18, .04, .02), post: new THREE.BoxGeometry(.15, 2.2, .15), sign: new THREE.BoxGeometry(2.1, .55, .2), stripe: new THREE.BoxGeometry(2.1, .12, .22), step: new THREE.BoxGeometry(2.1, .06, .12) };
+const drumMats = [M.drumRed, M.drumTop, M.drumTop];
 function addObj(o) { o.mesh.position.set(o.lane * LANE, o.y || 0, o.z); if (HQ && o.type !== 'drum' && o.type !== 'power') o.mesh.traverse(m => { if (m.isMesh) m.castShadow = true; }); scene.add(o.mesh); objs.push(o); return o; }
 function mkCrate(lane, z, stack) { const g = new THREE.Group(); const c = new THREE.Mesh(geo.crate, M.crate); c.position.y = .65; c.rotation.y = rr(-.08, .08); g.add(c); return addObj({ type: 'crate', lane, z, len: 1.6, h: 1.3, mesh: g }); }
-function mkBarrier(lane, z) { const g = new THREE.Group(); for (const sx of [-.95, .95]) at(g, box(.15, 2.2, .15, M.dark), sx, 1.1, 0); at(g, box(2.1, .55, .2, M.sign), 0, 1.85, 0); at(g, box(2.1, .12, .22, M.edge), 0, 1.52, 0); return addObj({ type: 'beam', lane, z, len: .5, mesh: g }); }
+function mkBarrier(lane, z) { const g = new THREE.Group(); for (const sx of [-.95, .95]) at(g, new THREE.Mesh(geo.post, M.dark), sx, 1.1, 0); at(g, new THREE.Mesh(geo.sign, M.sign), 0, 1.85, 0); at(g, new THREE.Mesh(geo.stripe, M.edge), 0, 1.52, 0); return addObj({ type: 'beam', lane, z, len: .5, mesh: g }); }
 function mkTrain(lane, z, cars, ramp, moving) {
   const g = new THREE.Group(), L = cars * 9, H = 3;
-  for (let c = 0; c < cars; c++) { const cz = -c * 9 - 4.5; at(g, box(2.1, H - .4, 8.6, M.train), 0, H / 2 + .2, cz); at(g, box(2.2, .25, 8.7, M.trainTop), 0, H + .05, cz); for (const wz of [-3, 3]) for (const sx of [-.8, .8]) { const wh = at(g, new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .2, 14), M.wheel), sx, .32, cz + wz); wh.rotation.z = Math.PI / 2; } }
-  at(g, box(2.1, H - .4, .1, M.trainFront), 0, H / 2 + .2, .02);
+  for (let c = 0; c < cars; c++) { const cz = -c * 9 - 4.5; at(g, new THREE.Mesh(geo.car, M.train), 0, H / 2 + .2, cz); at(g, new THREE.Mesh(geo.roof, M.trainTop), 0, H + .05, cz); for (const wz of [-3, 3]) for (const sx of [-.8, .8]) { const wh = at(g, new THREE.Mesh(geo.wheel, M.wheel), sx, .32, cz + wz); wh.rotation.z = Math.PI / 2; } }
+  at(g, new THREE.Mesh(geo.front, M.trainFront), 0, H / 2 + .2, .02);
   if (moving) { const hl = new THREE.PointLight(0xfff0c0, 6, 12); hl.position.set(0, 1.4, 1); g.add(hl); }
-  if (ramp) { const rg = new THREE.BufferGeometry(), w = 1.05, rl = 6; rg.setAttribute('position', new THREE.Float32BufferAttribute([-w, 0, rl, w, 0, rl, -w, H + .15, 0, w, H + .15, 0, -w, 0, 0, w, 0, 0], 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0], 2)); rg.setIndex([0, 1, 3, 0, 3, 2, 0, 2, 4, 1, 5, 3, 4, 2, 3, 4, 3, 5]); rg.computeVertexNormals(); g.add(new THREE.Mesh(rg, M.ramp)); for (let s = 1; s < 6; s++) at(g, box(2.1, .06, .12, M.dark), 0, (1 - s / 6) * (H + .15) + .03, s); }
+  if (ramp) { const rg = new THREE.BufferGeometry(), w = 1.05, rl = 6; rg.setAttribute('position', new THREE.Float32BufferAttribute([-w, 0, rl, w, 0, rl, -w, H + .15, 0, w, H + .15, 0, -w, 0, 0, w, 0, 0], 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0], 2)); rg.setIndex([0, 1, 3, 0, 3, 2, 0, 2, 4, 1, 5, 3, 4, 2, 3, 4, 3, 5]); rg.computeVertexNormals(); g.add(new THREE.Mesh(rg, M.ramp)); for (let s = 1; s < 6; s++) at(g, new THREE.Mesh(geo.step, M.dark), 0, (1 - s / 6) * (H + .15) + .03, s); }
   return addObj({ type: 'train', lane, z, len: L, ramp: ramp ? 6 : 0, top: H + .15, mesh: g, moving: moving || 0, honked: false });
 }
 const zTex = canvasTex(64, 64, (c) => { c.fillStyle = '#d8d0ff'; c.font = '900 44px system-ui'; c.fillText('Z', 14, 48); });
 function mkSleepy(lane, z) {
-  const g = new THREE.Group(); const pil = at(g, new THREE.Mesh(new THREE.SphereGeometry(.8, 16, 10), M.pillow), 0, .25, 0); pil.scale.set(1.2, .3, .8);
-  const b = at(g, new THREE.Mesh(new THREE.SphereGeometry(.6, 20, 14), M.blob), 0, .85, 0); b.scale.y = .9;
-  const cap = at(g, new THREE.Mesh(new THREE.ConeGeometry(.45, 1, 16), M.cap), .15, 1.55, 0); cap.rotation.z = -.8; at(g, new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), M.white), .6, 1.75, 0);
-  for (const sx of [-.22, .22]) at(g, box(.18, .04, .02, M.eye), sx, .9, .58);
+  const g = new THREE.Group(); const pil = at(g, new THREE.Mesh(geo.pillow, M.pillow), 0, .25, 0); pil.scale.set(1.2, .3, .8);
+  const b = at(g, new THREE.Mesh(geo.blob, M.blob), 0, .85, 0); b.scale.y = .9;
+  const cap = at(g, new THREE.Mesh(geo.cap, M.cap), .15, 1.55, 0); cap.rotation.z = -.8; at(g, new THREE.Mesh(geo.pom, M.white), .6, 1.75, 0);
+  for (const sx of [-.22, .22]) at(g, new THREE.Mesh(geo.eye, M.eye), sx, .9, .58);
   const zz = new THREE.Sprite(new THREE.SpriteMaterial({ map: zTex, transparent: true })); zz.scale.set(.6, .6, .6); zz.position.set(.5, 2.2, 0); g.add(zz);
   return addObj({ type: 'sleepy', lane, z, len: 1.4, h: 1.3, mesh: g, zz, blob: b, ph: R() * 6 });
 }
-function mkDrum(lane, z, y) { const g = new THREE.Group(); g.add(new THREE.Mesh(geo.drumB, M.drumRed)); for (const ty of [-.2, .2]) at(g, new THREE.Mesh(geo.drumT, M.drumTop), 0, ty, 0); g.rotation.x = Math.PI / 2; return addObj({ type: 'drum', lane, z, y: y + .9, mesh: g, base: y + .9 }); }
+function mkDrum(lane, z, y) { const g = new THREE.Mesh(geo.drum, drumMats); g.rotation.x = Math.PI / 2; return addObj({ type: 'drum', lane, z, y: y + .9, mesh: g, base: y + .9 }); }
 const x2Tex = canvasTex(64, 64, c => { c.fillStyle = '#ffd23a'; c.font = '900 40px system-ui'; c.textAlign = 'center'; c.fillText('x2', 32, 46); });
 function mkPower(lane, z, y, kind) {
   const g = new THREE.Group();
@@ -352,7 +353,7 @@ function hit(o) {
   if (armor > 0) { armor--; hurtT = 1.4; SFX.armor(); shake = .5; popText(player.position.clone().add(new THREE.Vector3(0, 3, 0)), '🛡️ ARMOR!', true); if (o.type !== 'train') { o.bonked = true; o.vel = new THREE.Vector3(rr(-3, 3), 8, -6); o.spin = 6; } else { const opts = [-1, 0, 1].filter(l => l !== lane && Math.abs(l - lane) === 1 && !laneBlocked(l)); if (opts.length) lane = opts[0]; else { vy = 16; } } return true; }
   why = WHY[o.type] || ''; die(); return true;
 }
-function die(quiet) { if (state !== 'play') return; state = 'dying'; deadT = 0; deathA = 0; if (!quiet) { SFX.hit(); shake = .8; burst(player.position.clone().add(new THREE.Vector3(0, 1.5, 0)), [0xb07a42, 0xffffff, 0x8a5222], 24, 8); } vy = 6; }
+function die(quiet) { if (state !== 'play') return; state = 'dying'; deadT = 0; deathA = 0; for (const o of objs) if (!o.dead && o.type !== 'drum' && o.type !== 'power' && Math.abs(o.lane - lane) <= 1 && o.z > -16 && o.z - (o.len || 0) < 4) { if (!quiet) burst(new THREE.Vector3(o.lane * LANE, 1.5, Math.min(0, o.z)), [0x7a2a1c, 0xa86c34, 0xffffff], 6, 6); removeObj(o); } if (!quiet) { SFX.hit(); shake = .8; burst(player.position.clone().add(new THREE.Vector3(0, 1.5, 0)), [0xb07a42, 0xffffff, 0x8a5222], 24, 8); } vy = 6; }
 function pickup(o) {
   removeObj(o);
   if (o.type === 'drum') { drumsGot += x2T > 0 ? 2 : 1; SFX.drum(); return; }
