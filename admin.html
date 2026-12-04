@@ -150,6 +150,16 @@
           </div>
         </div>
         <div class="card">
+          <h3>💸 Steal money <span style="font-weight:400;font-size:12px;opacity:.7">(take one player's money and give it to another)</span></h3>
+          <div class="rowf" style="margin-top:6px">
+            <select id="stealFrom"></select><span style="align-self:center">➡️</span><select id="stealTo"></select>
+            <select id="stealGame"></select>
+            <input type="text" id="stealMsg" placeholder="Message to victim (optional)" maxlength="60">
+            <button class="btn red" id="stealGo">💸 Steal it all</button>
+          </div>
+          <div class="muted" id="stealNote" style="font-size:12px;margin-top:6px">Pick who loses the money and who gets it. The receiver gains it in the games they already play.</div>
+        </div>
+        <div class="card">
           <h3>🐵 Grief Grin Climb <span style="font-weight:400;font-size:12px;opacity:.7">(works while they're playing Grin Climb)</span></h3>
           <div class="rowf" id="griefBtns">
             <button class="btn" data-g="knock">💥 Knock down</button>
@@ -350,6 +360,29 @@
     document.querySelectorAll('#griefBtns [data-g]').forEach(b => b.onclick = () => { send({ k: 'grief', g: 'grin', kind: b.dataset.g, dur: +$('trollDur').value || 15 }); flash('Griefed 🐵'); });
     $('giveGo').onclick = () => { const v = +prompt('How much money to GIVE ' + (target ? (T.users[target] || {}).name || 'this player' : 'EVERYONE ONLINE') + ' in every game?', '1000'); if (v > 0) { send({ k: 'money', g: 'all', op: 'give', v, text: $('trollText').value.trim() || undefined }); flash('Gave ' + v.toLocaleString() + ' 💰'); } };
     $('wipeGo').onclick = () => { if (confirm('Wipe ALL in-game money for ' + (target ? (T.users[target] || {}).name || 'this player' : 'EVERYONE ONLINE') + '?')) { send({ k: 'money', g: 'all', op: 'zero', text: $('trollText').value.trim() || undefined }); flash('Money wiped 💸'); } };
+    const STEAL_GL = { all: 'All games', casino: 'Gambling Simulator', storm: 'Storm Island', clicker: 'Clicker', conner: 'Conner Clicker', survivors: 'Survivors', grin: 'Grin Climb', ttrun: 'Triple T Run', tung2: 'Tung Runner 2' };
+    $('stealGame').innerHTML = Object.entries(STEAL_GL).map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join('');
+    function refreshSteal() {
+      const online = Object.entries(T.users).filter(([id, u]) => isOn(u)).sort((a, c) => String(a[1].name || '').localeCompare(String(c[1].name || '')));
+      [['stealFrom', 'From (loses it)…'], ['stealTo', 'To (gets it)…']].forEach(([sel, ph]) => {
+        const el = $(sel); if (!el) return; const cur = el.value;
+        el.innerHTML = '<option value="">' + ph + '</option>' + online.map(([id, u]) => { const wal = u.wal || {}, tot = Object.values(wal).reduce((x, v) => x + (+v || 0), 0); return '<option value="' + id + '">' + esc(u.name || '?') + (tot ? ' (' + Math.round(tot).toLocaleString() + ')' : '') + '</option>'; }).join('');
+        if ([...el.options].some(o => o.value === cur)) el.value = cur;
+      });
+    }
+    refreshSteal(); clearInterval(window._stealIv); window._stealIv = setInterval(refreshSteal, 3000);
+    $('stealGo').onclick = () => {
+      const fromId = $('stealFrom').value, toId = $('stealTo').value, game = $('stealGame').value;
+      if (!fromId || !toId) { flash('Pick both players'); return; }
+      if (fromId === toId) { flash('Pick two different players'); return; }
+      const from = T.users[fromId], to = T.users[toId], wal = (from && from.wal) || {};
+      const games = game === 'all' ? Object.keys(wal) : [game]; let total = 0; const t0 = target;
+      games.forEach(g => { const amt = Math.max(0, Math.round(+wal[g] || 0)); if (amt > 0) { total += amt; target = toId; send({ k: 'money', g, op: 'give', v: amt }); } });
+      const msg = $('stealMsg').value.trim() || (((to && to.name) || 'Someone') + ' stole all your money! 💸');
+      target = fromId; send({ k: 'money', g: game, op: 'zero', text: msg }); target = t0;
+      flash('💸 Moved ' + total.toLocaleString() + ' to ' + ((to && to.name) || '?'));
+      $('stealNote').textContent = 'Moved ' + total.toLocaleString() + ' from ' + ((from && from.name) || '?') + ' to ' + ((to && to.name) || '?') + (isOn(to) ? '' : " — they're offline, it lands when they return") + '.';
+    };
     $('trollGo').onclick = () => send({ k: 'troll', kind: trollKind, dur: +$('trollDur').value, text: $('trollText').value.trim() || undefined });
     $('msgGo').onclick = () => { const t = $('msg').value.trim(); if (!t) return; send({ k: 'msg', text: t, style: $('msgStyle').value }); $('msg').value = ''; };
     $('msg').addEventListener('keydown', e => { if (e.key === 'Enter') $('msgGo').click(); });
