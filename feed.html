@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Feed Tung · Triple T Games</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #160c05; color: #fff4e6; font-family: system-ui, sans-serif; overflow: hidden; user-select: none; }
+  .wrap { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px; }
+  .bar { width: min(900px, 100%); display: flex; align-items: center; gap: 8px; }
+  .bar a, .bar button { background: #2a180b; color: #fff4e6; border: 1px solid #5a3a1c; border-radius: 10px; padding: 7px 13px; font: 700 14px system-ui; text-decoration: none; cursor: pointer; }
+  .bar button:hover, .bar a:hover { background: #3a2410; }
+  .bar .ttl { flex: 1; text-align: center; font-family: Impact, 'Arial Black', sans-serif; font-size: 26px; color: #ffb347; letter-spacing: .02em; }
+  .stage { position: relative; width: min(900px, 100%, calc((100vh - 90px) * 1.5)); aspect-ratio: 3 / 2; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; image-rendering: pixelated; }
+  #c { cursor: crosshair; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+  .ov { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(16,8,3,.82); border-radius: 14px; text-align: center; padding: 20px; z-index: 3; }
+  .ov.on { display: flex; }
+  h1 { font-family: Impact, 'Arial Black', sans-serif; font-weight: 400; font-size: 64px; color: #ffb347; text-shadow: 0 4px 0 #6b3a10; line-height: 1; }
+  h2 { font-family: Impact, 'Arial Black', sans-serif; font-weight: 400; font-size: 46px; color: #ffb347; text-shadow: 0 4px 0 #6b3a10; }
+  .sub { color: #e8cfa9; font-weight: 600; max-width: 520px; line-height: 1.5; }
+  .btn { background: #ffb347; color: #2a1400; border: 0; border-radius: 12px; padding: 12px 34px; font: 900 20px system-ui; cursor: pointer; box-shadow: 0 4px 0 #a0601a; }
+  .sbtn { background: #2a180b; color: #fff4e6; border: 1px solid #5a3a1c; border-radius: 10px; padding: 9px 18px; font: 800 15px system-ui; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(6, 64px); gap: 10px; }
+  .lv { height: 64px; border-radius: 12px; border: 2px solid #5a3a1c; background: #2a180b; color: #fff4e6; font: 900 22px system-ui; cursor: pointer; position: relative; }
+  .lv.done { border-color: #ffb347; } .lv.done::after { content: '✓'; position: absolute; right: 5px; top: 2px; font-size: 12px; color: #ffb347; }
+  .lv:disabled { opacity: .35; cursor: default; }
+  .hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(0,0,0,.55); padding: 6px 14px; border-radius: 10px; font-size: 13px; color: #e8cfa9; pointer-events: none; z-index: 2; white-space: nowrap; }
+  #menuImg { width: 160px; transform: rotate(90deg); margin: -30px 0; filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <a href="index.html">← Games</a><button id="lvBtn">Levels</button>
+    <div class="ttl" id="ttl">Feed Tung</div>
+    <button id="undo" title="Z">↶ Undo</button><button id="reset" title="R">⟲ Reset</button><button id="snd">🔊</button>
+  </div>
+  <div class="stage">
+    <canvas id="bg" width="900" height="600"></canvas>
+    <canvas id="c" width="300" height="200"></canvas>
+    <div class="hint" id="hint">Draw lines with your mouse to steer the sugar into Tung's mouth</div>
+    <div class="ov on" id="menu">
+      <img id="menuImg" src="tt/tung.png" alt="">
+      <h1>Feed Tung</h1>
+      <div class="sub">Tung is lying down and he's hungry. Sugar pours from the spout. Draw lines to guide it into his mouth. Some levels have colored filters: he only eats the color he asks for.</div>
+      <button class="btn" id="playBtn">PLAY</button>
+    </div>
+    <div class="ov" id="levels"><h2>Levels</h2><div class="grid" id="grid"></div><button class="sbtn" id="lvBack">Back</button></div>
+    <div class="ov" id="win"><h2 id="winT">Fed!</h2><div class="sub" id="winS"></div><div style="display:flex;gap:10px"><button class="btn" id="next">NEXT LEVEL</button><button class="sbtn" id="replay">Replay</button></div></div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const GW = 300, GH = 200, S = 3;
+const cv = $('c'), cx = cv.getContext('2d'), bg = $('bg'), bx = bg.getContext('2d');
+const R = Math.random;
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+// ---------- sound ----------
+let AC = null, muted = ls.get('feed_mute', false);
+function au() { if (muted) return null; if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } if (AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, d, type, v, f2, delay) { const a = au(); if (!a) return; const t0 = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + d); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + d + .02); }
+const SFX = { nom: () => { tone(220 + R() * 60, .08, 'sine', .12, 140); }, win: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, .25, 'triangle', .14, null, i * .1)); tone(90, .5, 'sawtooth', .08, 60, .5); }, knock: () => { [0, .13, .26].forEach((d, i) => tone(i === 2 ? 240 : 200, .12, 'triangle', .3, 110, d)); } };
+$('snd').textContent = muted ? '🔇' : '🔊'; $('snd').onclick = e => { muted = !muted; ls.set('feed_mute', muted); e.target.textContent = muted ? '🔇' : '🔊'; e.target.blur(); };
+
+// ---------- colors ----------
+const COLS = [[255, 250, 240], [255, 150, 40], [255, 105, 180], [90, 170, 255], [120, 220, 110]];
+const CNAME = ['white', 'orange', 'pink', 'blue', 'green'];
+
+// ---------- levels (300 x 200 grid) ----------
+// tung: x,y = top-left, len = length, flip = head on the left, want = color, need = grains
+const LEVELS = [
+  { spouts: [{ x: 60, y: 4 }], tungs: [{ x: 150, y: 158, len: 110, need: 120 }], walls: [], hint: 'Draw a ramp from under the spout down to Tung\'s mouth' },
+  { spouts: [{ x: 250, y: 4 }], tungs: [{ x: 20, y: 158, len: 110, flip: 1, need: 150 }], walls: [] },
+  { spouts: [{ x: 150, y: 4 }], tungs: [{ x: 20, y: 158, len: 100, flip: 1, need: 150 }], walls: [[110, 60, 190, 60, 3]] },
+  { spouts: [{ x: 40, y: 4 }, { x: 260, y: 4 }], tungs: [{ x: 95, y: 158, len: 110, need: 260 }], walls: [] },
+  { spouts: [{ x: 40, y: 4 }], tungs: [{ x: 170, y: 82, len: 100, need: 160 }], walls: [[160, 120, 290, 120, 4], [225, 120, 225, 200, 4]], hint: 'Tung is up on a shelf now' },
+  { spouts: [{ x: 50, y: 4 }], tungs: [{ x: 175, y: 158, len: 105, need: 170 }], walls: [[150, 45, 150, 200, 4]] },
+  { spouts: [{ x: 50, y: 4 }], tungs: [{ x: 175, y: 158, len: 105, want: 1, need: 160 }], walls: [], filters: [{ x: 95, y: 70, w: 40, h: 8, c: 1 }], hint: 'He only eats orange! Send the sugar through the orange filter' },
+  { spouts: [{ x: 150, y: 4 }], tungs: [{ x: 20, y: 158, len: 100, flip: 1, want: 3, need: 160 }], walls: [], filters: [{ x: 128, y: 40, w: 44, h: 8, c: 2 }, { x: 225, y: 95, w: 44, h: 8, c: 3 }] },
+  { spouts: [{ x: 150, y: 4 }], tungs: [{ x: 10, y: 158, len: 95, flip: 1, need: 130 }, { x: 195, y: 158, len: 95, want: 1, need: 130 }], walls: [[150, 120, 150, 200, 3]], filters: [{ x: 200, y: 60, w: 40, h: 8, c: 1 }], hint: 'Two hungry Tungs! Feed both' },
+  { spouts: [{ x: 270, y: 4 }], tungs: [{ x: 15, y: 158, len: 100, flip: 1, need: 180 }], walls: [[150, 40, 290, 52, 3], [30, 90, 170, 80, 3], [190, 110, 300, 125, 3]] },
+  { spouts: [{ x: 60, y: 4 }, { x: 240, y: 4 }], tungs: [{ x: 100, y: 60, len: 100, want: 2, need: 220 }], walls: [[90, 98, 210, 98, 4]], filters: [{ x: 135, y: 150, w: 30, h: 8, c: 2 }], hint: 'Sugar can\'t go up... or can it? (it can\'t)' },
+  { spouts: [{ x: 150, y: 4 }], tungs: [{ x: 5, y: 160, len: 90, flip: 1, want: 3, need: 150 }, { x: 205, y: 160, len: 90, want: 1, need: 150 }], walls: [[100, 70, 200, 70, 3], [150, 130, 150, 200, 3]], filters: [{ x: 40, y: 40, w: 40, h: 8, c: 3 }, { x: 220, y: 40, w: 40, h: 8, c: 1 }], hint: 'Final level: blue for the left Tung, orange for the right' }
+];
+// make level 11 solvable: Tung is up high, the sugar must be redirected before it falls past
+LEVELS[10] = { spouts: [{ x: 30, y: 4 }, { x: 270, y: 4 }], tungs: [{ x: 100, y: 110, len: 100, want: 2, need: 220 }], walls: [[90, 148, 210, 148, 4]], filters: [{ x: 10, y: 50, w: 40, h: 8, c: 2 }, { x: 250, y: 50, w: 40, h: 8, c: 2 }], hint: 'Both spouts pass through pink filters. Bring both streams to the middle' };
+
+// ---------- Tung picture → solid cells ----------
+const TUNG = new Image(); TUNG.src = 'tt/tung.png';
+const MOUTH = { u: .445, v: .48 }; // mouth position in the upright picture (from top, from left)
+function tungShape(t) {
+  const iw = TUNG.naturalWidth || 136, ih = TUNG.naturalHeight || 370, L = t.len, H = Math.round(L * iw / ih);
+  const off = document.createElement('canvas'); off.width = L; off.height = H; const o = off.getContext('2d');
+  o.translate(L / 2, H / 2); o.rotate(t.flip ? -Math.PI / 2 : Math.PI / 2); o.drawImage(TUNG, -H / 2, -L / 2, H, L);
+  const d = o.getImageData(0, 0, L, H).data, solid = new Uint8Array(L * H);
+  for (let i = 0; i < L * H; i++) solid[i] = d[i * 4 + 3] > 120 ? 1 : 0;
+  // mouth: head on the right (clockwise) → x = (1 - u) * L ; on the left → x = u * L ; y measured from the top edge
+  const mx = Math.round((t.flip ? MOUTH.u : 1 - MOUTH.u) * L), my = Math.round((t.flip ? 1 - MOUTH.v : MOUTH.v) * H);
+  return { L, H, solid, mx, my };
+}
+
+// ---------- state ----------
+let lv = 0, best = ls.get('feed_done', {}), wall, mouth, filt, grains, occ, strokes, cur, playing = false, won = false, tungs = [], spawnAcc = 0, tick = 0, lastNom = 0;
+const idx = (x, y) => y * GW + x;
+function line(arr, x0, y0, x1, y1, r, v) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (dx * dx + dy * dy > r * r + 1) continue; const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < GW && Y < GH) arr[idx(X, Y)] = v; } } }
+function load(n) {
+  lv = n; const L = LEVELS[n]; won = false; playing = true; spawnAcc = 0; tick = 0;
+  wall = new Uint8Array(GW * GH); mouth = new Int8Array(GW * GH).fill(-1); filt = new Int8Array(GW * GH).fill(-1); occ = new Int32Array(GW * GH).fill(-1);
+  grains = []; strokes = []; cur = null;
+  for (const w of L.walls) line(wall, w[0], w[1], w[2], w[3], Math.floor(w[4] / 2), 1);
+  for (const f of L.filters || []) for (let y = f.y; y < f.y + f.h; y++) for (let x = f.x; x < f.x + f.w; x++) filt[idx(x, y)] = f.c;
+  tungs = L.tungs.map((t, ti) => {
+    const sh = tungShape(t), T = Object.assign({}, t, sh, { got: 0, want: t.want || 0, chomp: 0, i: ti });
+    for (let y = 0; y < sh.H; y++) for (let x = 0; x < sh.L; x++) if (sh.solid[y * sh.L + x]) { const X = t.x + x, Y = t.y + y; if (X < GW && Y < GH) wall[idx(X, Y)] = 2; }
+    // open the mouth: a slot from his top edge down to the mouth
+    for (let y = -2; y <= sh.my; y++) for (let x = sh.mx - 5; x <= sh.mx + 5; x++) { const X = t.x + x, Y = t.y + y; if (X < 0 || Y < 0 || X >= GW || Y >= GH) continue; if (wall[idx(X, Y)] === 2 || y < 2) { wall[idx(X, Y)] = 0; mouth[idx(X, Y)] = ti; } }
+    return T;
+  });
+  $('ttl').textContent = 'Feed Tung · Level ' + (n + 1); $('hint').textContent = L.hint || 'Draw lines to guide the sugar · Z undo · R reset'; $('hint').style.display = '';
+  ['menu', 'levels', 'win'].forEach(i => $(i).classList.remove('on')); drawBg();
+}
+function rebuildDrawn() { for (let i = 0; i < wall.length; i++) if (wall[i] === 3) wall[i] = 0; for (const s of strokes) for (let i = 1; i < s.length; i++) line(wall, s[i - 1][0], s[i - 1][1], s[i][0], s[i][1], 1, 3); for (let i = 0; i < wall.length; i++) if (wall[i] === 3 && occ[i] >= 0) { /* grain inside a new line: push it out */ } }
+
+// ---------- drawing input ----------
+function gpos(e) { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * GW), Math.floor((e.clientY - r.top) / r.height * GH)]; }
+function paintSeg(a, b) { const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1); for (let i = 0; i <= n; i++) { const x = Math.round(a[0] + (b[0] - a[0]) * i / n), y = Math.round(a[1] + (b[1] - a[1]) * i / n); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx * dx + dy * dy > 2) continue; const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= GW || Y >= GH) continue; const k = idx(X, Y); if (wall[k] || mouth[k] >= 0 || occ[k] >= 0) continue; wall[k] = 3; } } }
+cv.addEventListener('pointerdown', e => { if (!playing || won) return; au(); cv.setPointerCapture(e.pointerId); const p = gpos(e); cur = [p]; strokes.push(cur); paintSeg(p, p); $('hint').style.display = 'none'; });
+cv.addEventListener('pointermove', e => { if (!cur) return; const p = gpos(e), l = cur[cur.length - 1]; if (p[0] === l[0] && p[1] === l[1]) return; paintSeg(l, p); cur.push(p); });
+addEventListener('pointerup', () => { cur = null; });
+function undo() { if (!strokes.length) return; strokes.pop(); for (let i = 0; i < wall.length; i++) if (wall[i] === 3) wall[i] = 0; for (const s of strokes) for (let i = 0; i < s.length; i++) paintSeg(s[Math.max(0, i - 1)], s[i]); }
+$('undo').onclick = e => { e.target.blur(); undo(); }; $('reset').onclick = e => { e.target.blur(); if (playing) load(lv); };
+addEventListener('keydown', e => { if (e.code === 'KeyZ') undo(); if (e.code === 'KeyR' && playing) load(lv); });
+
+// ---------- sand simulation ----------
+function spawn() {
+  for (const s of LEVELS[lv].spouts) for (let k = 0; k < 2; k++) { const x = s.x + Math.floor(R() * 5) - 2, y = s.y + 6; const i = idx(x, y); if (occ[i] < 0 && !wall[i]) { occ[i] = grains.length; grains.push({ x, y, c: 0, dead: false, d: R() < .5 ? -1 : 1 }); } }
+}
+function free(x, y) { if (x < 0 || x >= GW) return false; if (y >= GH) return true; const i = idx(x, y); return !wall[i] && occ[i] < 0; }
+function moveTo(gi, g, x, y) {
+  occ[idx(g.x, g.y)] = -1;
+  if (y >= GH) { g.dead = true; return; }
+  const i = idx(x, y), m = mouth[i];
+  if (m >= 0) { const t = tungs[m]; if (g.c === t.want) { g.dead = true; t.got++; t.chomp = 1; if (tick - lastNom > 6) { SFX.nom(); lastNom = tick; } return; } }
+  g.x = x; g.y = y; const f = filt[i]; if (f >= 0) g.c = f; occ[i] = gi;
+}
+function wrongColorAtMouth(g, x, y) { if (y >= GH) return false; const m = mouth[idx(x, y)]; return m >= 0 && tungs[m].want !== g.c; }
+function simStep() {
+  grains.sort((a, b) => b.y - a.y);
+  for (let gi = 0; gi < grains.length; gi++) { const g = grains[gi]; if (!g.dead) occ[idx(g.x, g.y)] = gi; }
+  for (let gi = 0; gi < grains.length; gi++) {
+    const g = grains[gi]; if (g.dead) continue; const x = g.x, y = g.y;
+    if (free(x, y + 1) && !wrongColorAtMouth(g, x, y + 1)) { moveTo(gi, g, x, y + 1); continue; }
+    const d = R() < .5 ? -1 : 1;
+    if (free(x + d, y + 1) && free(x + d, y) && !wrongColorAtMouth(g, x + d, y + 1)) { g.d = d; moveTo(gi, g, x + d, y + 1); continue; }
+    if (free(x - d, y + 1) && free(x - d, y) && !wrongColorAtMouth(g, x - d, y + 1)) { g.d = -d; moveTo(gi, g, x - d, y + 1); continue; }
+    // sugar keeps flowing sideways along lines (like Sugar Sugar), turning around at walls
+    if (R() < .7) { if (free(x + g.d, y) && !wrongColorAtMouth(g, x + g.d, y)) moveTo(gi, g, x + g.d, y); else g.d = -g.d; }
+  }
+  if (tick % 30 === 0) { grains = grains.filter(g => !g.dead); occ.fill(-1); grains.forEach((g, i) => occ[idx(g.x, g.y)] = i); }
+}
+
+// ---------- render ----------
+function drawBg() {
+  const L = LEVELS[lv];
+  const g = bx.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, '#2a1a3a'); g.addColorStop(1, '#3a220e'); bx.fillStyle = g; bx.fillRect(0, 0, 900, 600);
+  bx.strokeStyle = 'rgba(255,255,255,.04)'; bx.lineWidth = 1; for (let x = 0; x < 900; x += 30) { bx.beginPath(); bx.moveTo(x, 0); bx.lineTo(x, 600); bx.stroke(); } for (let y = 0; y < 600; y += 30) { bx.beginPath(); bx.moveTo(0, y); bx.lineTo(900, y); bx.stroke(); }
+  for (const s of L.spouts) { bx.fillStyle = '#c8c0b0'; bx.fillRect((s.x - 7) * S, 0, 14 * S, (s.y + 4) * S); bx.fillStyle = '#8a8070'; bx.fillRect((s.x - 4) * S, (s.y + 4) * S, 8 * S, 3 * S); }
+}
+const img = cx.createImageData(GW, GH), px = img.data;
+function render() {
+  px.fill(0);
+  for (let i = 0; i < GW * GH; i++) { const w = wall[i]; if (w === 1) { px[i * 4] = 140; px[i * 4 + 1] = 90; px[i * 4 + 2] = 46; px[i * 4 + 3] = 255; } else if (w === 3) { px[i * 4] = 250; px[i * 4 + 1] = 240; px[i * 4 + 2] = 220; px[i * 4 + 3] = 255; } else if (filt[i] >= 0) { const c = COLS[filt[i]], y = Math.floor(i / GW), edge = filt[i - GW] !== filt[i] || filt[i + GW] !== filt[i], st = ((i % GW) + y + (tick >> 2)) % 6 < 2; px[i * 4] = c[0]; px[i * 4 + 1] = c[1]; px[i * 4 + 2] = c[2]; px[i * 4 + 3] = edge ? 255 : st ? 210 : 150; } }
+  for (const g of grains) { if (g.dead) continue; const i = idx(g.x, g.y) * 4, c = COLS[g.c], sh = ((g.x * 7 + g.y * 13) % 3) * 12; px[i] = c[0] - sh; px[i + 1] = c[1] - sh; px[i + 2] = c[2] - sh; px[i + 3] = 255; }
+  cx.putImageData(img, 0, 0);
+  // Tung on top (the picture), with the mouth slot showing through
+  for (const t of tungs) {
+    cx.save(); const sc = 1 + t.chomp * .04; cx.translate(t.x + t.L / 2, t.y + t.H / 2); cx.scale(sc, 1 / sc); cx.rotate(t.flip ? -Math.PI / 2 : Math.PI / 2); cx.imageSmoothingEnabled = true; cx.drawImage(TUNG, -t.H / 2, -t.L / 2, t.H, t.L); cx.restore();
+    t.chomp = Math.max(0, t.chomp - .08);
+    // mouth slot marker
+    cx.fillStyle = 'rgba(20,8,2,.55)'; cx.fillRect(t.x + t.mx - 5, t.y, 11, t.my); cx.fillStyle = 'rgba(255,255,255,.9)'; cx.font = '8px system-ui';
+    const pct = Math.min(1, t.got / t.need), c = COLS[t.want];
+    const bxp = t.flip ? t.x + t.L - 30 : t.x + 30; cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(bxp - 22, t.y + t.H / 2 - 4, 44, 8); cx.fillStyle = 'rgb(' + c.join(',') + ')'; cx.fillRect(bxp - 21, t.y + t.H / 2 - 3, 42 * pct, 6);
+    cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.font = 'bold 8px system-ui'; cx.fillText(Math.floor(pct * 100) + '%' + (t.want ? ' · wants ' + CNAME[t.want] : ''), bxp, t.y + t.H / 2 + 13);
+    // arrow over mouth
+    if (tick < 240 && lv === 0) { cx.fillStyle = '#ffb347'; cx.fillText('↓ mouth', t.x + t.mx, t.y - 2); }
+  }
+}
+
+// ---------- loop ----------
+function frame() {
+  if (playing && !won) {
+    tick++; spawn(); simStep(); simStep();
+    if (tungs.every(t => t.got >= t.need)) { won = true; SFX.win(); setTimeout(() => SFX.knock(), 650); best[lv] = 1; ls.set('feed_done', best); $('winT').textContent = lv === LEVELS.length - 1 ? 'All fed! 🎉' : 'Tung is full!'; $('winS').textContent = 'Level ' + (lv + 1) + ' done. Lines used: ' + strokes.length; $('next').style.display = lv < LEVELS.length - 1 ? '' : 'none'; setTimeout(() => $('win').classList.add('on'), 700); }
+  }
+  if (playing) render();
+  requestAnimationFrame(frame);
+}
+function showLevels() { const g = $('grid'); g.innerHTML = LEVELS.map((_, i) => '<button class="lv' + (best[i] ? ' done' : '') + '" data-i="' + i + '"' + (i > 0 && !best[i - 1] && !best[i] ? ' disabled' : '') + '>' + (i + 1) + '</button>').join(''); g.querySelectorAll('button').forEach(b => b.onclick = () => load(+b.dataset.i)); ['menu', 'win'].forEach(i => $(i).classList.remove('on')); $('levels').classList.add('on'); }
+$('playBtn').onclick = () => { au(); let n = 0; while (best[n] && n < LEVELS.length - 1) n++; load(n); };
+$('lvBtn').onclick = e => { e.target.blur(); showLevels(); }; $('lvBack').onclick = () => { $('levels').classList.remove('on'); if (!playing) $('menu').classList.add('on'); };
+$('next').onclick = () => load(Math.min(LEVELS.length - 1, lv + 1)); $('replay').onclick = () => load(lv);
+TUNG.onload = () => { if (playing) load(lv); };
+requestAnimationFrame(frame);
+window.__feed = { load, get tungs() { return tungs; }, get grains() { return grains; }, get won() { return won; }, strokes: () => strokes, draw(pts) { const s = pts.map(p => p.slice()); strokes.push(s); for (let i = 0; i < s.length; i++) paintSeg(s[Math.max(0, i - 1)], s[i]); } };
+</script>
+<script src="presence.js"></script>
+</body>
+</html>

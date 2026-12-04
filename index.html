@@ -170,6 +170,7 @@ function load(key) { try { return localStorage.getItem(key); } catch (e) { retur
 function loadJ(key, d) { try { const v = JSON.parse(load(key) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
 
 const GAMES = [
+  { id: 'feed', href: 'feed.html', t: 'Feed Tung', d: 'Like Sugar Sugar: sugar pours from a spout and you draw lines to steer it into Tung\'s mouth while he lies there. Color filters, two hungry Tungs and 12 levels.', i: '🍬', cat: 'puzzle', tags: ['NEW'], c: ['#2a1a3a', '#ffb347'], n: 9998 },
   { id: 'tung2', href: 'tung2.html', t: 'Tung Runner 2', d: '3D lane runner at the night station. Switch lanes, run up ramps onto trains, roll under signs and bonk sleepyheads for combos. 5 Tungs to unlock, power-ups and upgrades. Global leaderboard.', i: '🪵', cat: 'arcade', tags: ['NEW', '3D'], c: ['#3a1a10', '#ffb347'], n: 10000 },
   { id: 'ttrun', href: 'ttrun.html', t: 'Triple T Run', d: 'Run the night train station as Tung Tung Tung. Jump crates, duck beams, bonk sleepyheads with your bat. Drums buy upgrades. Global leaderboard.', i: '🪵', cat: 'arcade', tags: ['NEW'], c: ['#6b4220', '#ffb347'], n: 9999 },
   { id: 'rhythm', href: 'rhythm.html', t: 'Note Rush', d: 'Rhythm game: hit D F J K as notes reach the line and play the melody yourself. 3 original songs, 3 difficulties, grades from D to S and full-combo badges.', i: '🎵', cat: 'arcade', tags: ['NEW'], c: ['#ff5ec4', '#3ad6ff'], n: 49 },
