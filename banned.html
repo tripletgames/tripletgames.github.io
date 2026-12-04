@@ -65,13 +65,14 @@
     try { document.cookie = K + '=;max-age=0;path=/;SameSite=Lax'; } catch (e) {}
     idb(function (db) { if (!db) return done(); try { var t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete('cfg'); t.oncomplete = done; t.onerror = done; } catch (e) { done(); } });
   }
-  var TEST = /[?&]test\b/.test(location.search); // admin preview: nothing here bans or unbans anyone
+  var TEST = /[?&]test\b/.test(location.search), TESTBOT = /[?&]bot\b/.test(location.search); // admin preview: nothing here bans or unbans anyone
   function start(key) {
     if (TEST) {
       document.title = 'Banned (test)'; document.body.insertAdjacentHTML('afterbegin', '<div style="position:fixed;top:0;left:0;right:0;z-index:9;background:#ffd23a;color:#2a1a00;text-align:center;font:700 14px system-ui;padding:8px 12px">🧪 TEST MODE: this is only a preview. You are not banned. <a href="admin.html" style="color:inherit;margin-left:8px">Back to admin</a></div>');
-      document.getElementById('reason').textContent = 'This is a test ban to try out the ban screen'; document.getElementById('reasonBox').hidden = false;
+      document.getElementById('reason').textContent = TESTBOT ? 'Our system thinks you might be a bot' : 'This is a test ban to try out the ban screen'; document.getElementById('reasonBox').hidden = false;
       document.getElementById('meta').textContent = 'Banned ' + new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + ' · ID ' + key;
-      appeal(key); return;
+      if (TESTBOT) robotScreen();
+      appeal(key, TESTBOT); return;
     }
     if (!/^[uf]_[A-Za-z0-9]{4,24}$/.test(key || '')) { location.replace('index.html'); return; }
     var path = (key.charAt(0) === 'u' ? 'bans/' : 'fpbans/') + key.slice(2);
@@ -79,10 +80,16 @@
       if (b && b.reason) { document.getElementById('reason').textContent = String(b.reason).slice(0, 300); document.getElementById('reasonBox').hidden = false; }
       if (b && typeof b.t === 'number') document.getElementById('meta').textContent = 'Banned ' + new Date(b.t).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + ' · ID ' + key;
       else document.getElementById('meta').textContent = 'ID ' + key;
+      if (b && b.bot) robotScreen();
+      appeal(key, !!(b && b.bot));
     });
-    appeal(key);
     function check() { j('unban/' + key).then(function (u) { if (u) clearAll(function () { location.replace('index.html'); }); }); }
     check(); setInterval(check, 20000);
+  }
+  function robotScreen() {
+    var h = document.querySelector('h1'); if (h) h.textContent = 'Are you a robot?';
+    var ps = document.querySelectorAll('.box > p'); if (ps[0]) ps[0].textContent = 'Our system flagged this device as a suspected bot, so it\'s blocked for now.';
+    var ic = document.querySelector('.icon'); if (ic) ic.textContent = '🤖';
   }
   // ---------- the 10-page apology letter ----------
   var WORDS_PER_PAGE = 250, PAGES = 10, NEED = WORDS_PER_PAGE * PAGES, box = document.getElementById('appeal'), timer = null;
@@ -104,13 +111,19 @@
     });
     return { counted: counted, junk: junk, total: total };
   }
-  function appeal(key) {
+  function appeal(key, bot) {
     var AK = 'gr_apology_' + key;
     function intro(msg, bad) {
-      box.innerHTML = (msg ? '<div class="note' + (bad ? ' bad' : '') + '">' + msg + '</div>' : '') +
-        '<div class="start" style="margin-top:22px"><p>Want back in? Write a <b>10-page apology letter</b> (' + NEED.toLocaleString() + ' words). The admin will read it and decide.</p><button class="btn" id="startBtn">✍️ Write an apology letter</button><div style="margin-top:14px;font-size:13px;color:#8f7d80">or</div><button class="btn ghost" id="photoBtn" style="margin-top:8px">📸 Appeal with a photo of your face</button></div>';
-      document.getElementById('startBtn').onclick = editor;
-      var pb = document.getElementById('photoBtn'); if (pb) pb.onclick = photo;
+      if (bot) {
+        box.innerHTML = (msg ? '<div class="note' + (bad ? ' bad' : '') + '">' + msg + '</div>' : '') +
+          '<div class="start" style="margin-top:22px"><p>To prove you\'re a <b>real person and not a bot</b>, take a photo of your face. The admin will look at it and let you back in.</p><button class="btn" id="photoBtn">📸 Take a photo to prove you\'re human</button></div>';
+        document.getElementById('photoBtn').onclick = photo;
+      } else {
+        box.innerHTML = (msg ? '<div class="note' + (bad ? ' bad' : '') + '">' + msg + '</div>' : '') +
+          '<div class="start" style="margin-top:22px"><p>Want back in? Write a <b>10-page apology letter</b> (' + NEED.toLocaleString() + ' words). The admin will read it and decide.</p><button class="btn" id="startBtn">✍️ Write an apology letter</button><div style="margin-top:14px;font-size:13px;color:#8f7d80">or</div><button class="btn ghost" id="photoBtn" style="margin-top:8px">📸 Appeal with a photo of your face</button></div>';
+        document.getElementById('startBtn').onclick = editor;
+        var pb = document.getElementById('photoBtn'); if (pb) pb.onclick = photo;
+      }
     }
     function editor() {
       document.querySelector('.box').classList.add('wide');
@@ -168,7 +181,7 @@
         document.getElementById('send').onclick = function () {
           var btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'Sending…';
           var name = get('gr_name') || '';
-          put('appeals/' + key, { kind: 'photo', photo: shot, name: String(name).slice(0, 20), status: 'pending', t: { '.sv': 'timestamp' } })
+          put('appeals/' + key, { kind: 'photo', photo: shot, name: String(name).slice(0, 20), status: 'pending', bot: !!bot, t: { '.sv': 'timestamp' } })
             .then(function (r) { if (!r.ok) throw 0; stop(); document.querySelector('.box').classList.remove('wide'); show({ status: 'pending' }); })
             .catch(function () { btn.disabled = false; btn.textContent = '✅ Send to admin'; stEl.textContent = '⚠️ Could not send. Try again.'; });
         };

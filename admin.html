@@ -192,7 +192,7 @@
         <div id="sugList"><div class="empty">No ideas yet.</div></div></div>
     </section>
     <section id="t-bans" class="hidden">
-      <div class="card"><h2>🚫 Banned <span class="muted" id="banNote" style="margin-left:auto;margin-right:10px"></span><a class="btn" href="banned.html?test" target="_blank" style="text-decoration:none">🧪 Test ban screen</a></h2>
+      <div class="card"><h2>🚫 Banned <span class="muted" id="banNote" style="margin-left:auto;margin-right:10px"></span><a class="btn" href="banned.html?test" target="_blank" style="text-decoration:none">🧪 Test ban screen</a> <a class="btn" href="banned.html?test&bot" target="_blank" style="text-decoration:none">🤖 Test robot ban</a></h2>
         <div class="muted" style="margin-bottom:10px">Banned people get sent to a "You've been banned" page on every visit. Unban takes them off within about 20 seconds.</div>
         <div id="banList"><div class="empty">Nobody is banned.</div></div></div>
     </section>
@@ -430,13 +430,14 @@
       '<div class="muted" style="margin-bottom:10px">They\'ll be kicked right away and blocked on every visit until you unban them.</div>' +
       '<label class="muted" for="bReason" style="font-size:13px">Reason (they\'ll see this)</label><input type="text" id="bReason" maxlength="200" placeholder="e.g. Spamming messages">' +
       (u.fp ? '<label class="chkrow"><input type="checkbox" id="bFp"><span><b>Also block this computer</b><br><span class="muted">Catches incognito windows and other browsers on the same computer. School computers that are the exact same model can look identical, so this may also block classmates.</span></span></label>' : '') +
+      '<label class="chkrow"><input type="checkbox" id="bBot"><span><b>🤖 Suspected robot / bot</b><br><span class="muted">To get back in they must take a photo of their face to prove they\'re a real person. No apology letter.</span></span></label>' +
       '<div class="rowf" style="margin-top:14px"><button class="btn red" id="bGo">🚫 Ban forever</button></div></div></div>';
     const close = () => root.innerHTML = ''; $('bClose').onclick = close; root.querySelector('.modal').onclick = e => { if (e.target.classList.contains('modal')) close(); };
     $('bReason').focus(); $('bReason').addEventListener('keydown', e => { if (e.key === 'Enter') $('bGo').click(); });
-    $('bGo').onclick = async () => { $('bGo').disabled = true; try { await banUser(id, $('bReason').value.trim(), !!($('bFp') && $('bFp').checked)); close(); } catch (e) { $('bGo').disabled = false; flash('Ban failed: ' + e); } };
+    $('bGo').onclick = async () => { $('bGo').disabled = true; try { await banUser(id, $('bReason').value.trim(), !!($('bFp') && $('bFp').checked), !!($('bBot') && $('bBot').checked)); close(); } catch (e) { $('bGo').disabled = false; flash('Ban failed: ' + e); } };
   }
-  async function banUser(id, reason, alsoFp) {
-    const u = T.users[id] || {}, rec = { name: String(u.name || '?').slice(0, 20), reason: reason || '', t: SV, fp: u.fp || '' }, jobs = [];
+  async function banUser(id, reason, alsoFp, bot) {
+    const u = T.users[id] || {}, rec = { name: String(u.name || '?').slice(0, 20), reason: reason || '', t: SV, fp: u.fp || '' }, jobs = []; if (bot) rec.bot = true;
     // every ID this person has used (they get a new one if they wipe their browser; presence.js links it to the old one)
     const ids = new Set([id]); let grew = true; while (grew) { grew = false; for (const [k, v] of Object.entries(T.users)) { if (!v) continue; if (ids.has(k) && v.alt && !ids.has(v.alt)) { ids.add(v.alt); grew = true; } if (v.alt && ids.has(v.alt) && !ids.has(k)) { ids.add(k); grew = true; } } }
     for (const k of ids) jobs.push(fb('bans/' + k, 'PUT', k === id ? rec : Object.assign({}, rec, { via: id })), fb('unban/u_' + k, 'DELETE'));
@@ -483,7 +484,7 @@
     const ta = T.appeals.t_preview; if (ta) list.unshift({ key: 't_preview', id: 'test', test: true, b: { name: '🧪 Test letter', reason: ta.status === 'pending' ? 'Waiting for you to read it' : ta.status === 'accepted' ? 'You accepted it' : 'You rejected it', t: ta.t } });
     const box = $('banList'); if (!list.length) { box.innerHTML = '<div class="empty">Nobody is banned.</div>'; return; }
     box.innerHTML = ''; for (const r of list) { const d = document.createElement('div'); d.className = 'brow';
-      d.innerHTML = '<div class="av" style="background:' + colFor(r.id || r.key) + '">' + esc([...(r.b.name || '?')][0].toUpperCase()) + '</div><div class="who"><b>' + esc(r.b.name || '?') + '</b>' + (r.fp ? '<span class="bt" style="background:#7c4dff">COMPUTER</span>' : r.b.via ? '<span class="bt" style="background:#555">OLD ID</span>' : '') + '<div>' + (r.b.reason ? '“' + esc(r.b.reason) + '” · ' : '') + (r.b.t ? ago(r.b.t) : '') + ' · ' + esc(r.key) + '</div></div>';
+      d.innerHTML = '<div class="av" style="background:' + colFor(r.id || r.key) + '">' + esc([...(r.b.name || '?')][0].toUpperCase()) + '</div><div class="who"><b>' + esc(r.b.name || '?') + '</b>' + (r.b.bot ? '<span class="bt" style="background:#1f8fff">🤖 SUSPECTED ROBOT</span>' : '') + (r.fp ? '<span class="bt" style="background:#7c4dff">COMPUTER</span>' : r.b.via ? '<span class="bt" style="background:#555">OLD ID</span>' : '') + '<div>' + (r.b.reason ? '“' + esc(r.b.reason) + '” · ' : '') + (r.b.t ? ago(r.b.t) : '') + ' · ' + esc(r.key) + '</div></div>';
       const ap = T.appeals[r.key]; if (ap && (ap.status !== 'accepted' || r.test)) { const l = document.createElement('button'); l.className = 'btn ' + (ap.status === 'pending' ? '' : 'sec'); const isPhoto = ap.kind === 'photo' || !!ap.photo; l.textContent = (isPhoto ? '📸 ' : '📝 ') + (ap.status === 'pending' ? (isPhoto ? 'Review photo' : 'Read apology') : ap.status === 'accepted' ? 'Accepted' : 'Rejected'); l.onclick = () => readLetter(r.key); d.appendChild(l); }
       if (r.test) { const x = document.createElement('button'); x.className = 'btn sec'; x.textContent = 'Clear test'; x.onclick = () => fb('appeals/t_preview', 'DELETE').then(render); d.appendChild(x); box.appendChild(d); continue; }
       const b = document.createElement('button'); b.className = 'btn grn'; b.textContent = 'Unban'; b.onclick = () => { b.disabled = true; unban(r.key).catch(e => { b.disabled = false; flash('Failed: ' + e); }); }; d.appendChild(b); box.appendChild(d); }
