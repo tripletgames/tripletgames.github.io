@@ -91,6 +91,6 @@
     var f = S[g.id], parts = f ? f() : (function () { var gr = grad(g.c[0], g.c[1]); return [gr.def, R(0, 0, 320, 200, gr.url) + T(160, 112, 60, '#fff', esc(g.i || '?'))]; })();
     var sc = grad('rgba(0,0,0,0)', 'rgba(0,0,0,.78)', true), title = esc(g.t), fs = title.length > 22 ? 17 : title.length > 15 ? 20 : 24;
     return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + title + '" preserveAspectRatio="xMidYMid slice"><defs>' + parts[0] + sc.def + '</defs>' + parts[1] +
-      R(0, 120, 320, 80, sc.url) + T(15, 186, fs, '#000', title, { 'text-anchor': 'start', opacity: .35, transform: 'translate(1.5 1.5)' }) + T(15, 186, fs, '#fff', title, { 'text-anchor': 'start', 'letter-spacing': '-.3' }) + '</svg>';
+      R(0, 120, 320, 80, sc.url) + T(15, 186, fs, '#000', title, { 'text-anchor': 'start', opacity: .3, transform: 'translate(1 1)' }) + T(15, 186, fs, '#b8b8b8', title, { 'text-anchor': 'start', 'letter-spacing': '-.3', 'font-weight': 600 }) + '</svg>';
   };
 })();
