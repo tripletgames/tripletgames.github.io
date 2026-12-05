@@ -57,13 +57,14 @@
   <h2 id="pickTitle">pick ur fighter</h2>
   <div class="pick" id="pickRow"></div>
   <div class="row" id="goldRow"></div>
+  <div class="row" id="mapRow"></div>
   <div class="sub" id="pickHint"></div>
   <div class="row"><button class="b2" id="pickBack">back</button><button class="b" id="pickGo">FIGHT</button></div>
 </div>
 
 <div class="ov" id="mOnline">
   <h2>online</h2>
-  <div class="sub">make a room and send ur friend the code</div>
+  <div class="sub">make a room and send ur friend the code (whoever makes the room picks the map)</div>
   <button class="b" id="mkRoom">make room</button>
   <div class="row"><input id="joinCode" maxlength="4" placeholder="CODE"><button class="b2" id="joinBtn">join</button></div>
   <div id="code"></div>
@@ -134,18 +135,32 @@ ORDER.forEach(function (k) { ['', '_gold'].forEach(function (s) { var i = new Im
 function goldOK(k) { return (SAVE.w[k] || 0) >= 3 || SAVE.allGold; }
 
 // ---------------- stage ----------------
-var MAIN = { x1: 130, x2: 510, y: 262 };
-var PLATS = [{ x1: 178, x2: 278, y: 198 }, { x1: 362, x2: 462, y: 198 }, { x1: 270, x2: 370, y: 138 }];
-var SPAWN = [[230, 262], [410, 262]];
+var STAGES = [
+  { id: 'city', name: 'Night City', main: { x1: 130, x2: 510, y: 262 }, plats: [{ x1: 178, x2: 278, y: 198 }, { x1: 362, x2: 462, y: 198 }, { x1: 270, x2: 370, y: 138 }],
+    th: { top: '#8a5a2e', face: '#6b4220', stripe: '#ffd34a', under: '#4a2c14', beam: '#2a180b', pt: '#c8894a', pf: '#9a6430', pb: '#5a3412' } },
+  { id: 'train', name: 'Train Roof', main: { x1: 86, x2: 554, y: 250 }, plats: [],
+    th: { top: '#9aa0ae', face: '#6a7080', stripe: '#c8ccd6', under: '#3a3e4a', beam: '#22252e', pt: '#c8ccd6', pf: '#8a90a0', pb: '#4a4e5a' } },
+  { id: 'sky', name: 'Sky Drums', main: { x1: 205, x2: 435, y: 250 }, plats: [{ x1: 112, x2: 182, y: 232 }, { x1: 458, x2: 528, y: 232 }, { x1: 160, x2: 250, y: 176 }, { x1: 390, x2: 480, y: 176 }, { x1: 280, x2: 360, y: 124 }],
+    th: { top: '#f4f0e6', face: '#d8342c', stripe: '#ffd34a', under: '#a8221c', beam: '#ffd34a', pt: '#ffe0b0', pf: '#d8903a', pb: '#7a4a1a' } },
+  { id: 'lava', name: 'Volcano', main: { x1: 150, x2: 490, y: 268 }, plats: [{ x1: 98, x2: 188, y: 210 }, { x1: 452, x2: 542, y: 210 }, { x1: 276, x2: 364, y: 172 }],
+    th: { top: '#5a5058', face: '#3a3238', stripe: '#ff7a1c', under: '#2a2228', beam: '#1a1418', pt: '#7a7078', pf: '#4a4248', pb: '#2a2228' } },
+  { id: 'subway', name: 'Tung Station', main: { x1: 116, x2: 524, y: 264 }, plats: [{ x1: 150, x2: 300, y: 192 }, { x1: 340, x2: 490, y: 192 }],
+    th: { top: '#b8b4aa', face: '#8a867c', stripe: '#ffd34a', under: '#4a4840', beam: '#2a2824', pt: '#d8d4ca', pf: '#a8a49a', pb: '#5a584e' } }
+];
+var STAGE = STAGES[0], MAIN, PLATS, SPAWN;
 var bgC = document.createElement('canvas'); bgC.width = W; bgC.height = H;
-(function drawBG() {
-  var g = bgC.getContext('2d');
-  var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0a0b1e'); gr.addColorStop(.6, '#1d1838'); gr.addColorStop(1, '#3a1e22');
-  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+function setStage(id) {
+  STAGE = STAGES.filter(function (s) { return s.id === id; })[0] || STAGES[0];
+  MAIN = STAGE.main; PLATS = STAGE.plats;
+  var mid = (MAIN.x1 + MAIN.x2) / 2; SPAWN = [[mid - 90, MAIN.y], [mid + 90, MAIN.y]];
+  drawBG();
+}
+function drawBG() {
+  var g = bgC.getContext('2d'), id = STAGE.id, th = STAGE.th;
   var r = 1234; function rnd() { r = (r * 9301 + 49297) % 233280; return r / 233280; }
-  for (var i = 0; i < 90; i++) { g.fillStyle = 'rgba(255,255,255,' + (.3 + rnd() * .6) + ')'; g.fillRect(Math.floor(rnd() * W), Math.floor(rnd() * 170), 1 + (rnd() < .1), 1); }
-  for (var my = -14; my <= 14; my++) for (var mx = -14; mx <= 14; mx++) { var dd = mx * mx + my * my; if (dd <= 196) { var dk = (mx - 6) * (mx - 6) + (my + 4) * (my + 4) < 60; g.fillStyle = dd > 150 ? '#e8d8a8' : (dk ? '#e6d6a6' : '#fff3d0'); g.fillRect(534 + mx, 54 + my, 1, 1); } }
-  g.fillStyle = 'rgba(255,243,208,.07)'; g.beginPath(); g.arc(534, 54, 26, 0, 6.28); g.fill();
+  function sky(a, b, c) { var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, a); gr.addColorStop(.6, b); gr.addColorStop(1, c); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+  function stars(n, maxY) { for (var i = 0; i < n; i++) { g.fillStyle = 'rgba(255,255,255,' + (.3 + rnd() * .6) + ')'; g.fillRect(Math.floor(rnd() * W), Math.floor(rnd() * maxY), 1 + (rnd() < .1), 1); } }
+  function disc(cx0, cy0, rr, col, col2) { for (var my = -rr; my <= rr; my++) for (var mx = -rr; mx <= rr; mx++) { var dd = mx * mx + my * my; if (dd <= rr * rr) { g.fillStyle = dd > rr * rr * .78 ? col2 : col; g.fillRect(cx0 + mx, cy0 + my, 1, 1); } } }
   function city(base, col, wcol, hmin, hmax, step) {
     for (var x = -10; x < W; x += step + Math.floor(rnd() * 14)) {
       var h = hmin + Math.floor(rnd() * (hmax - hmin)), w = step + Math.floor(rnd() * 12);
@@ -153,26 +168,80 @@ var bgC = document.createElement('canvas'); bgC.width = W; bgC.height = H;
       for (var wy = base - h + 5; wy < base - 6; wy += 7) for (var wx = x + 3; wx < x + w - 3; wx += 6) if (rnd() < .35) { g.fillStyle = wcol; g.fillRect(wx, wy, 2, 3); }
     }
   }
-  city(250, '#15132a', 'rgba(255,200,110,.5)', 50, 130, 26);
-  city(290, '#0e0c1c', 'rgba(255,190,90,.8)', 30, 90, 30);
-  g.fillStyle = '#08070f'; g.fillRect(0, 300, W, 60);
-  g.fillStyle = '#2a2230'; g.fillRect(0, 318, W, 4); g.fillRect(0, 334, W, 4);
-  for (var t = 0; t < W; t += 16) { g.fillStyle = '#1a141c'; g.fillRect(t, 322, 8, 12); }
+  function cloud(x, y, s, col) { g.fillStyle = col; g.fillRect(x, y, 40 * s, 8 * s); g.fillRect(x + 6 * s, y - 6 * s, 18 * s, 8 * s); g.fillRect(x + 18 * s, y - 10 * s, 14 * s, 8 * s); }
+  if (id === 'city') {
+    sky('#0a0b1e', '#1d1838', '#3a1e22'); stars(90, 170);
+    disc(534, 54, 14, '#fff3d0', '#e8d8a8'); g.fillStyle = 'rgba(255,243,208,.07)'; g.beginPath(); g.arc(534, 54, 26, 0, 6.28); g.fill();
+    city(250, '#15132a', 'rgba(255,200,110,.5)', 50, 130, 26); city(290, '#0e0c1c', 'rgba(255,190,90,.8)', 30, 90, 30);
+    g.fillStyle = '#08070f'; g.fillRect(0, 300, W, 60);
+    g.fillStyle = '#2a2230'; g.fillRect(0, 318, W, 4); g.fillRect(0, 334, W, 4);
+    for (var t = 0; t < W; t += 16) { g.fillStyle = '#1a141c'; g.fillRect(t, 322, 8, 12); }
+  } else if (id === 'train') {
+    sky('#2a1a4a', '#d8604a', '#ffb066');
+    disc(470, 214, 34, '#ffd890', '#ffc070');
+    for (var hl = 0; hl < 3; hl++) { g.fillStyle = ['#7a3a5a', '#5a2a4a', '#3a1a34'][hl]; for (var hx = 0; hx < W; hx += 2) { var hy = 230 + hl * 22 - Math.round(Math.sin(hx * .012 + hl * 2) * 18 + Math.sin(hx * .031 + hl) * 8); g.fillRect(hx, hy, 2, H); } }
+    for (var pole = 20; pole < W; pole += 110) { g.fillStyle = '#1a1020'; g.fillRect(pole, 150, 3, 200); g.fillRect(pole - 10, 154, 24, 2); }
+    g.fillStyle = '#1a1020'; g.fillRect(0, 160, W, 1);
+    g.fillStyle = '#120a16'; g.fillRect(0, 316, W, 44);
+    // train body below the roof
+    g.fillStyle = '#4a5060'; g.fillRect(MAIN.x1, MAIN.y + 14, MAIN.x2 - MAIN.x1, 50);
+    for (var wx2 = MAIN.x1 + 16; wx2 < MAIN.x2 - 30; wx2 += 44) { g.fillStyle = '#ffd890'; g.fillRect(wx2, MAIN.y + 22, 28, 16); g.fillStyle = '#c89a50'; g.fillRect(wx2, MAIN.y + 34, 28, 4); }
+    g.fillStyle = '#d8342c'; g.fillRect(MAIN.x1, MAIN.y + 44, MAIN.x2 - MAIN.x1, 4);
+    for (var wh = MAIN.x1 + 30; wh < MAIN.x2; wh += 90) { g.fillStyle = '#111'; g.fillRect(wh, MAIN.y + 62, 18, 10); g.fillRect(wh + 26, MAIN.y + 62, 18, 10); }
+  } else if (id === 'sky') {
+    sky('#3a8ae8', '#8ac8ff', '#d8f0ff');
+    disc(90, 60, 18, '#fff6c0', '#ffe890');
+    [[30, 120, 2, 'rgba(255,255,255,.9)'], [380, 70, 1.5, 'rgba(255,255,255,.8)'], [500, 140, 2.4, 'rgba(255,255,255,.9)'], [200, 40, 1, 'rgba(255,255,255,.7)'], [-10, 300, 3, '#fff'], [300, 320, 3.4, '#fff'], [520, 310, 3, '#fff']].forEach(function (c) { cloud(c[0], c[1], c[2], c[3]); });
+    for (var bd = 0; bd < 5; bd++) { var bx2 = 260 + bd * 60 + Math.floor(rnd() * 30), by2 = 40 + Math.floor(rnd() * 60); g.fillStyle = '#2a3a5a'; g.fillRect(bx2, by2, 3, 1); g.fillRect(bx2 + 4, by2, 3, 1); g.fillRect(bx2 + 3, by2 + 1, 1, 1); }
+  } else if (id === 'lava') {
+    sky('#1a0608', '#5a1410', '#c83a10');
+    stars(30, 90);
+    g.fillStyle = '#2a0c0c'; for (var vx = 0; vx < W; vx += 2) { var vh = 140 + Math.abs(vx - 320) * .55; if (Math.abs(vx - 320) < 40) vh = 140 + 22; g.fillRect(vx, vh, 2, H); }
+    g.fillStyle = '#ff7a1c'; g.fillRect(286, 158, 68, 4); g.fillStyle = '#ffd040'; g.fillRect(300, 158, 40, 2);
+    for (var sm = 0; sm < 7; sm++) { var sx = 314 + Math.round(Math.sin(sm * 1.3) * 10) - sm * 6, sy = 140 - sm * 17, sr = 7 + sm * 2; g.fillStyle = 'rgba(60,30,30,' + (.55 - sm * .06) + ')'; g.beginPath(); g.arc(sx, sy, sr, 0, 6.28); g.fill(); }
+    var lg = g.createLinearGradient(0, 310, 0, H); lg.addColorStop(0, '#ffb020'); lg.addColorStop(1, '#c82a08'); g.fillStyle = lg; g.fillRect(0, 312, W, 48);
+    for (var lb = 0; lb < W; lb += 12) { g.fillStyle = '#ffe070'; g.fillRect(lb + Math.floor(rnd() * 6), 312 + Math.floor(rnd() * 3), 4, 2); }
+    g.fillStyle = 'rgba(255,140,40,.15)'; g.fillRect(0, 280, W, 32);
+  } else if (id === 'subway') {
+    g.fillStyle = '#d8d0c0'; g.fillRect(0, 0, W, H);
+    for (var ty = 0; ty < 250; ty += 10) for (var tx = (ty / 10 % 2) * 10; tx < W; tx += 20) { g.fillStyle = '#e8e2d4'; g.fillRect(tx, ty, 19, 9); }
+    g.fillStyle = '#2a6a3a'; g.fillRect(0, 70, W, 26); g.fillStyle = '#1a4a2a'; g.fillRect(0, 96, W, 3);
+    g.fillStyle = '#111'; g.fillRect(250, 20, 140, 36); g.fillStyle = '#fff'; g.font = 'bold 20px monospace'; g.textAlign = 'center'; g.fillText('TUNG ST', 320, 45);
+    g.fillStyle = '#ffd34a'; g.fillRect(52, 24, 26, 26); g.fillStyle = '#111'; g.font = 'bold 18px monospace'; g.fillText('T', 65, 44);
+    g.fillStyle = '#ffd34a'; g.fillRect(562, 24, 26, 26); g.fillStyle = '#111'; g.fillText('3', 575, 44);
+    for (var lt = 40; lt < W; lt += 120) { g.fillStyle = '#fffbe0'; g.fillRect(lt, 4, 60, 4); g.fillStyle = 'rgba(255,250,220,.15)'; g.fillRect(lt - 10, 8, 80, 30); }
+    for (var pl = 20; pl < W; pl += 200) { g.fillStyle = '#3a6ad8'; g.fillRect(pl, 120, 50, 70); g.fillStyle = '#fff'; g.fillRect(pl + 4, 124, 42, 30); g.fillStyle = '#d8342c'; g.fillRect(pl + 8, 130, 34, 8); g.fillStyle = '#ffd34a'; g.fillRect(pl + 8, 142, 20, 6); }
+    g.fillStyle = '#5a564c'; g.fillRect(0, 250, W, 110);
+    g.fillStyle = '#2a2824'; g.fillRect(0, 300, W, 60);
+    g.fillStyle = '#8a8a8a'; g.fillRect(0, 330, W, 3); g.fillRect(0, 346, W, 3);
+    for (var sl = 0; sl < W; sl += 14) { g.fillStyle = '#3a3026'; g.fillRect(sl, 333, 8, 13); }
+  }
   // main platform
   var x1 = MAIN.x1, x2 = MAIN.x2, y = MAIN.y;
-  g.fillStyle = '#6b4220'; g.fillRect(x1, y, x2 - x1, 14);
-  g.fillStyle = '#8a5a2e'; g.fillRect(x1, y, x2 - x1, 4);
-  g.fillStyle = '#ffd34a'; for (var k = x1; k < x2; k += 20) g.fillRect(k, y + 4, 10, 2);
-  g.fillStyle = '#4a2c14'; g.fillRect(x1 + 10, y + 14, x2 - x1 - 20, 12); g.fillRect(x1 + 40, y + 26, x2 - x1 - 80, 10);
-  g.fillStyle = '#2a180b'; for (var k2 = x1 + 14; k2 < x2 - 14; k2 += 24) g.fillRect(k2, y + 14, 3, 22);
-  g.fillStyle = '#000'; g.fillRect(x1, y + 13, x2 - x1, 1);
+  if (id === 'sky') {
+    g.fillStyle = th.face; g.fillRect(x1, y + 4, x2 - x1, 30);
+    for (var zz = x1; zz < x2; zz += 16) { g.fillStyle = th.beam; g.fillRect(zz, y + 8, 2, 22); g.fillRect(zz + 2, y + 18, 6, 2); }
+    g.fillStyle = th.under; g.fillRect(x1, y + 30, x2 - x1, 4);
+    g.fillStyle = th.top; g.fillRect(x1 - 2, y, x2 - x1 + 4, 6); g.fillStyle = '#c8c0b0'; g.fillRect(x1 - 2, y + 5, x2 - x1 + 4, 1);
+    g.fillStyle = '#000'; g.fillRect(x1 - 2, y + 34, x2 - x1 + 4, 1);
+  } else {
+    g.fillStyle = th.face; g.fillRect(x1, y, x2 - x1, 14);
+    g.fillStyle = th.top; g.fillRect(x1, y, x2 - x1, 4);
+    g.fillStyle = th.stripe; for (var k = x1; k < x2; k += 20) g.fillRect(k, y + 4, id === 'train' ? 2 : 10, 2);
+    if (id !== 'train') {
+      g.fillStyle = th.under; g.fillRect(x1 + 10, y + 14, x2 - x1 - 20, 12); g.fillRect(x1 + 40, y + 26, x2 - x1 - 80, 10);
+      g.fillStyle = th.beam; for (var k2 = x1 + 14; k2 < x2 - 14; k2 += 24) g.fillRect(k2, y + 14, 3, 22);
+    }
+    g.fillStyle = '#000'; g.fillRect(x1, y + 13, x2 - x1, 1);
+  }
   PLATS.forEach(function (p) {
-    g.fillStyle = '#9a6430'; g.fillRect(p.x1, p.y, p.x2 - p.x1, 6);
-    g.fillStyle = '#c8894a'; g.fillRect(p.x1, p.y, p.x2 - p.x1, 2);
-    g.fillStyle = '#5a3412'; g.fillRect(p.x1, p.y + 6, p.x2 - p.x1, 2);
+    g.fillStyle = th.pf; g.fillRect(p.x1, p.y, p.x2 - p.x1, 6);
+    g.fillStyle = th.pt; g.fillRect(p.x1, p.y, p.x2 - p.x1, 2);
+    g.fillStyle = th.pb; g.fillRect(p.x1, p.y + 6, p.x2 - p.x1, 2);
     g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(p.x1 + 8, p.y + 8, 2, 8); g.fillRect(p.x2 - 10, p.y + 8, 2, 8);
   });
-})();
+}
+setStage('city');
 
 // ---------------- input ----------------
 var keys = {}, pressed = {};
@@ -208,7 +277,7 @@ function snd(f, d, type, vol, slide) {
 
 // ---------------- game state ----------------
 var mode = null, P = [], projs = [], fx = [], shake = 0, frame = 0, state = 'menu', cd = 0, overT = 0, winner = -1, hitstop = 0;
-var opts = { diff: 1, stocks: 3 };
+var opts = { diff: 1, stocks: 3, map: 'random' };
 var pickCh = ['tt', 'pork'], pickGold = [false, false];
 var projId = 1;
 
@@ -219,6 +288,7 @@ function mkF(i, ch, gold, isBot) {
 }
 
 function startMatch() {
+  setStage(mode === 'online' ? NET.map : (opts.map === 'random' ? STAGES[Math.floor(Math.random() * STAGES.length)].id : opts.map));
   projs = []; fx = []; frame = 0; winner = -1; hitstop = 0;
   if (mode === 'online') {
     var me = NET.role === 'h' ? 0 : 1;
@@ -307,7 +377,7 @@ function land(p, y) {
   if (p.mv === 'air' || p.mv === 'upb') p.mv = null;
 }
 function respawn(p) {
-  p.x = 320; p.y = 60; p.vx = 0; p.vy = 0; p.pct = 0; p.inv = 120; p.mv = null; p.hs = 0; p.jumps = 1; p.ub = false; p.gnd = false;
+  p.x = (MAIN.x1 + MAIN.x2) / 2; p.y = 60; p.vx = 0; p.vy = 0; p.pct = 0; p.inv = 120; p.mv = null; p.hs = 0; p.jumps = 1; p.ub = false; p.gnd = false;
 }
 function ko(p) {
   if (p.dead > 0) return;
@@ -590,7 +660,8 @@ function makeRoom() {
   var L = 'ABCDEFGHJKMNPQRSTUVWXYZ', code = '';
   for (var i = 0; i < 4; i++) code += L[Math.floor(Math.random() * L.length)];
   NET.code = code; NET.role = 'h';
-  fb(rp(), 'PUT', { h: { n: myName(), ch: pickCh[0], g: !!pickGold[0], t: Date.now() } }).then(function (r) {
+  NET.map = opts.map === 'random' ? STAGES[Math.floor(Math.random() * STAGES.length)].id : opts.map;
+  fb(rp(), 'PUT', { h: { n: myName(), ch: pickCh[0], g: !!pickGold[0], m: NET.map, t: Date.now() } }).then(function (r) {
     if (r === null) { netMsg("couldn't reach the server, try again"); return; }
     $('code').textContent = code; netMsg('waiting for ur friend to join...');
     clearInterval(NET.poll);
@@ -613,7 +684,7 @@ function joinRoom() {
     if (!h || !h.ch || !CH[h.ch]) { netMsg('no room with that code'); return; }
     if (Date.now() - (h.t || 0) > 30 * 60000) { netMsg('that room is old, make a new one'); return; }
     fb(rp() + '/g', 'PUT', { n: myName(), ch: pickCh[0], g: !!pickGold[0], t: Date.now() }).then(function () {
-      NET.ch = [h.ch, pickCh[0]]; NET.gold = [!!h.g, !!pickGold[0]]; NET.names = [String(h.n || 'player').slice(0, 14), myName()];
+      NET.map = h.m || 'city'; NET.ch = [h.ch, pickCh[0]]; NET.gold = [!!h.g, !!pickGold[0]]; NET.names = [String(h.n || 'player').slice(0, 14), myName()];
       netMsg('joined! starting...');
       clearInterval(NET.poll);
       var tries = 0;
@@ -724,6 +795,13 @@ function buildPick() {
     b.onclick = function () { pickGold[i] = !pickGold[i]; buildPick(); };
     gr.appendChild(b);
   });
+  var mr = $('mapRow'); mr.innerHTML = '<span class="sub">map:</span>';
+  [{ id: 'random', name: '🎲 random' }].concat(STAGES).forEach(function (st) {
+    var b = document.createElement('button'); b.className = 'b2' + (opts.map === st.id ? ' on' : ''); b.textContent = st.name;
+    if (nextMode === 'online' && false) b.disabled = true;
+    b.onclick = function () { opts.map = st.id; buildPick(); };
+    mr.appendChild(b);
+  });
   var c0 = CH[pickCh[0]];
   $('pickHint').innerHTML = 'special: <b>' + c0.sp + '</b> · up+special: <b>' + c0.ub + '</b>' + (nextMode === 'bot' ? ' · bot is ' + CH[pickCh[1]].name : '');
   $('pickGo').textContent = nextMode === 'online' ? 'NEXT' : 'FIGHT';
@@ -744,6 +822,7 @@ function refreshGold() {
   $('goldTxt').textContent = got.length ? '✨ golden unlocked: ' + got.join(', ') : 'win 3 matches with a fighter to unlock their golden skin';
 }
 function drawIdle() {
+  setStage('city');
   cx.drawImage(bgC, 0, 0);
   ORDER.forEach(function (k, i) { var img = IMG[k]; if (img.complete && img.naturalWidth) cx.drawImage(img, 0, 0, FW, FH, 200 + i * 100 - AX, MAIN.y - AY, FW, FH); });
 }
