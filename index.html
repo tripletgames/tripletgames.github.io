@@ -16,9 +16,9 @@
 
   /* ---- header ---- */
   header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
-  h1#logo { font-family: 'Comic Sans MS', 'Comic Sans', 'Chewy', system-ui, cursive; font-weight: 700; font-size: clamp(38px, 7vw, 68px); line-height: .9; letter-spacing: .01em; color: #ffb347; text-shadow: 3px 4px 0 #6b3a10, 0 0 26px rgba(255,150,40,.4); cursor: pointer; user-select: none; -webkit-user-select: none; margin-right: auto; }
+  h1#logo { font-family: 'Comic Sans MS', 'Comic Sans', 'Chewy', system-ui, cursive; font-weight: 700; font-size: clamp(38px, 7vw, 66px); line-height: .9; color: #ffb347; text-shadow: 3px 4px 0 #6b3a10; cursor: pointer; user-select: none; -webkit-user-select: none; margin-right: auto; transform: rotate(-1.5deg); padding-bottom: 16px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='14' viewBox='0 0 220 14'%3E%3Cpath d='M3 9 Q 28 2 55 8 T 110 8 T 165 8 T 218 8' stroke='%23ff5a3c' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left bottom; background-size: 78% 12px; }
   #count { color: var(--muted); font-size: 13px; font-weight: 500; opacity: .8; }
-  .headimg { width: 92px; height: 72px; object-fit: cover; border-radius: 12px; border: 4px solid #fff4e6; box-shadow: 0 8px 18px rgba(0,0,0,.6); transform: rotate(-4deg); cursor: pointer; transition: transform .15s; background: #2a180b; }
+  .headimg { width: 92px; height: 72px; object-fit: cover; border-radius: 12px; border: 4px solid #fff4e6; box-shadow: 0 8px 18px rgba(0,0,0,.6); transform: rotate(-6deg); cursor: pointer; transition: transform .15s; background: #2a180b; box-shadow: none; }
   .headimg:hover { transform: rotate(0) scale(1.06); }
   .hbtns { display: flex; gap: 8px; }
   .me { background: var(--panel); border: 2px solid var(--line); color: var(--text); border-radius: 999px; padding: 9px 16px; font: 600 14px 'Comic Sans MS', 'Comic Sans', 'Fredoka', system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(6px); }
@@ -30,18 +30,23 @@
 
   /* ---- layout: grid + categories sidebar ---- */
   .home-layout { display: flex; gap: 24px; align-items: flex-start; }
-  .grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(184px, 1fr)); gap: 30px 20px; }
-  .cats { width: 148px; flex: none; position: sticky; top: 16px; display: flex; flex-direction: column; gap: 9px; }
-  .cats .chips { display: flex; flex-direction: column; gap: 9px; }
-  .chip { background: var(--panel); border: 2px solid var(--line); color: var(--muted); border-radius: 14px; padding: 11px 14px; font: 600 15px 'Comic Sans MS', 'Comic Sans', 'Fredoka', system-ui, sans-serif; cursor: pointer; text-align: left; backdrop-filter: blur(6px); transition: transform .1s; }
-  .chip:hover { color: var(--text); transform: translateX(3px); }
-  .chip.on { background: var(--accent); color: #2a1400; border-color: var(--accent); font-weight: 700; }
+  .grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 40px 22px; grid-auto-flow: dense; padding-top: 6px; }
+  .cats { width: 150px; flex: none; position: sticky; top: 16px; }
+  .catlabel { font-family: 'Comic Sans MS', 'Comic Sans', system-ui, cursive; color: #ff5a3c; font-size: 17px; margin: 2px 0 10px 4px; transform: rotate(-2deg); }
+  .cats .chips { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .chip { background: none; border: none; color: var(--muted); padding: 5px 6px; font: 500 19px 'Comic Sans MS', 'Comic Sans', system-ui, cursive; cursor: pointer; text-align: left; transition: transform .1s, color .1s; }
+  .chip:hover { color: var(--text); transform: rotate(-2deg) translateX(3px); }
+  .chip.on { color: #ffb347; transform: rotate(-2deg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10' viewBox='0 0 120 10'%3E%3Cpath d='M2 6 Q 30 1 60 5 T 118 5' stroke='%23ffb347' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left bottom; background-size: 100% 8px; padding-bottom: 9px; }
 
   /* ---- sticker cards ---- */
   .card { --r: 0deg; position: relative; display: block; text-decoration: none; color: var(--text); cursor: pointer; transform: rotate(var(--r)); transition: transform .16s; }
-  .cover { aspect-ratio: 16 / 11; border-radius: 16px; overflow: hidden; background: #2a180b; border: 4px solid #fff4e6; box-shadow: 0 9px 20px rgba(0,0,0,.55); }
+  .cover { aspect-ratio: 16 / 11; border-radius: 10px; overflow: hidden; background: #2a180b; border: 5px solid #fff4e6; }
   .cover svg { width: 100%; height: 100%; display: block; }
-  .card:hover, .card:focus-visible { transform: rotate(0) scale(1.06); z-index: 3; }
+  .card::after { content: ''; position: absolute; top: -9px; left: 50%; width: 58px; height: 20px; transform: translateX(-50%) rotate(-4deg); background: rgba(255,245,220,.28); border: 1px dashed rgba(255,255,255,.3); border-radius: 2px; z-index: 2; pointer-events: none; }
+  .card:nth-child(even)::after { transform: translateX(-50%) rotate(5deg); width: 50px; }
+  .card:nth-child(3n)::after { left: 28%; transform: rotate(-8deg); }
+  .card.big { grid-column: span 2; }
+  .card:hover, .card:focus-visible { transform: rotate(0) scale(1.05); z-index: 3; }
   .card:focus-visible { outline: none; } .card:focus-visible .cover { outline: 3px solid var(--accent); outline-offset: 3px; }
   .name { font: 600 16px 'Comic Sans MS', 'Comic Sans', 'Fredoka', system-ui, sans-serif; text-align: center; margin-top: 9px; color: #fff4e6; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
   .badge { position: absolute; top: -8px; left: -8px; z-index: 2; background: var(--accent); color: #2a1400; font: 800 12px 'Comic Sans MS', 'Comic Sans', 'Fredoka', system-ui, sans-serif; padding: 3px 9px; border-radius: 999px; border: 2px solid #fff4e6; transform: rotate(-10deg); box-shadow: 0 3px 8px rgba(0,0,0,.5); }
@@ -101,10 +106,10 @@
   </header>
 
   <section id="home" class="screen active">
-    <input class="search" id="q" type="search" placeholder="🔍 Find a game" autocomplete="off" aria-label="Search games">
+    <input class="search" id="q" type="search" placeholder="pick somethin to play…" autocomplete="off" aria-label="Search games">
     <div class="home-layout">
       <div class="grid" id="grid"></div>
-      <aside class="cats"><div class="chips" id="chips"></div></aside>
+      <aside class="cats"><div class="catlabel">↓ categories</div><div class="chips" id="chips"></div></aside>
     </div>
     <div class="empty" id="empty"></div>
   </section>
@@ -237,7 +242,9 @@ function render() {
     const a = document.createElement('a'); a.className = 'card'; a.href = g.href; a.title = g.d; a.setAttribute('aria-label', g.t);
     const ic = document.createElement('div'); ic.className = 'cover'; ic.innerHTML = COVERS[g.id] || (COVERS[g.id] = window.coverSVG ? coverSVG(g) : '');
     const n = plays(g.id);
-    a.style.setProperty('--r', (((g.id.charCodeAt(0) + g.id.length * 3) % 5) - 2) * 0.9 + 'deg');
+    const seed = g.id.charCodeAt(0) + g.id.length * 5 + (g.id.charCodeAt(1) || 0);
+    a.style.setProperty('--r', ((seed % 11) - 5) * 1.1 + 'deg');
+    if (seed % 6 === 0) a.classList.add('big');
     if (g.tags.indexOf('NEW') >= 0 && !n) { const bd = document.createElement('span'); bd.className = 'badge new'; bd.textContent = 'NEW'; a.appendChild(bd); }
     else if (g.tags.indexOf('3D') >= 0) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = '3D'; a.appendChild(bd); }
     const f = document.createElement('button'); const isFav = favs.indexOf(g.id) >= 0; f.className = 'fav' + (isFav ? ' on' : ''); f.textContent = isFav ? '★' : '☆'; f.setAttribute('aria-label', 'Favorite ' + g.t);
@@ -251,7 +258,7 @@ function render() {
   em.textContent = filter === 'fav' && !query ? 'No favorites yet. Tap the ☆ on a game.' : 'No games found.';
   const ch = document.getElementById('chips'); ch.innerHTML = '';
   CHIPS.forEach(([id, label]) => { const b = document.createElement('button'); b.className = 'chip' + (filter === id ? ' on' : ''); b.textContent = label; b.onclick = () => { filter = id; render(); }; ch.appendChild(b); });
-  document.getElementById('count').textContent = GAMES.length + ' games to play';
+  document.getElementById('count').textContent = GAMES.length + ' lil games';
 }
 document.getElementById('q').addEventListener('input', e => { query = e.target.value.trim(); render(); });
 window.addEventListener('pageshow', render);
