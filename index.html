@@ -236,8 +236,7 @@ function render() {
     const a = document.createElement('a'); a.className = 'card'; a.href = g.href; a.title = g.d; a.setAttribute('aria-label', g.t);
     const ic = document.createElement('div'); ic.className = 'cover'; ic.innerHTML = COVERS[g.id] || (COVERS[g.id] = window.coverSVG ? coverSVG(g) : '');
     const n = plays(g.id);
-    if (g.tags.indexOf('NEW') >= 0 && !n) { const bd = document.createElement('span'); bd.className = 'badge new'; bd.textContent = 'NEW'; a.appendChild(bd); }
-    else if (g.tags.indexOf('3D') >= 0) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = '3D'; a.appendChild(bd); }
+    if (g.tags.indexOf('3D') >= 0) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = '3D'; a.appendChild(bd); }
     const f = document.createElement('button'); const isFav = favs.indexOf(g.id) >= 0; f.className = 'fav' + (isFav ? ' on' : ''); f.textContent = isFav ? '★' : '☆'; f.setAttribute('aria-label', 'Favorite ' + g.t);
     f.onclick = e => { e.preventDefault(); e.stopPropagation(); const k = favs.indexOf(g.id); if (k >= 0) favs.splice(k, 1); else favs.push(g.id); save('gr_favs', JSON.stringify(favs)); render(); };
     a.append(ic, f);
