@@ -348,7 +348,7 @@ function leaderboard(box, score) {
   const post = score > 0 ? fetch(url + '/' + me + '.json').then(r => r.json()).then(cur => { if (!cur || score > cur.s) return fetch(url + '/' + me + '.json', { method: 'PUT', body: JSON.stringify({ n: String(nm).slice(0, 20), s: score }) }); }).catch(() => {}) : Promise.resolve();
   post.then(() => fetch(url + '.json')).then(r => r.json()).then(d => {
     const rows = Object.entries(d || {}).map(([k, v]) => ({ k, n: v && v.n, s: v && +v.s || 0 })).filter(r => r.n).sort((a, b) => b.s - a.s).slice(0, 8);
-    box.innerHTML = '<div class="hd">🌍 Top climbers</div>' + (rows.length ? rows.map((r, i) => '<div class="' + (r.k === me ? 'me' : '') + '"><span>' + (i + 1) + '. ' + String(r.n).replace(/[<>&"]/g, '') + '</span><span>' + r.s + 'm</span></div>').join('') : '<div class="hd">No climbs yet. Be the first!</div>');
+    box.innerHTML = '<div class="hd">🌍 Top climbers</div>' + (rows.length ? rows.map((r, i) => '<div class="' + (r.k === me ? 'me' : '') + '"><span>' + (i + 1) + '. ' + String(window.GR && GR.clean ? GR.clean(r.n) : r.n).replace(/[<>&"]/g, '') + '</span><span>' + r.s + 'm</span></div>').join('') : '<div class="hd">No climbs yet. Be the first!</div>');
   }).catch(() => { box.innerHTML = '<div class="hd">Leaderboard unavailable right now</div>'; });
 }
 setTimeout(() => leaderboard($('lb1'), 0), 600);

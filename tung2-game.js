@@ -501,7 +501,7 @@ function leaderboard(boxEl, s) {
   const post = s > 0 ? fetch(url + '/' + me + '.json').then(r => r.json()).then(cur => { if (!cur || s > cur.s) return fetch(url + '/' + me + '.json', { method: 'PUT', body: JSON.stringify({ n: String(nm).slice(0, 20), s }) }); }).catch(() => {}) : Promise.resolve();
   post.then(() => fetch(url + '.json')).then(r => r.json()).then(d => {
     const rows = Object.entries(d || {}).map(([k, v]) => ({ k, n: v && v.n, s: v && +v.s || 0 })).filter(r => r.n).sort((a, b) => b.s - a.s).slice(0, 8);
-    boxEl.innerHTML = '<div class="hd">🌍 Top runners</div>' + (rows.length ? rows.map((r, i) => '<div class="' + (r.k === me ? 'me' : '') + '"><span>' + (i + 1) + '. ' + String(r.n).replace(/[<>&"]/g, '') + '</span><span>' + r.s.toLocaleString() + '</span></div>').join('') : '<div class="hd">No runs yet. Be the first!</div>');
+    boxEl.innerHTML = '<div class="hd">🌍 Top runners</div>' + (rows.length ? rows.map((r, i) => '<div class="' + (r.k === me ? 'me' : '') + '"><span>' + (i + 1) + '. ' + String(window.GR && GR.clean ? GR.clean(r.n) : r.n).replace(/[<>&"]/g, '') + '</span><span>' + r.s.toLocaleString() + '</span></div>').join('') : '<div class="hd">No runs yet. Be the first!</div>');
   }).catch(() => { boxEl.innerHTML = '<div class="hd">Leaderboard unavailable right now</div>'; });
 }
 setTimeout(() => leaderboard($('lb1'), 0), 900);

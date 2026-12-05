@@ -14,7 +14,17 @@
   function ck(k) { try { var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; } }
   function setCk(k, v) { try { document.cookie = k + '=' + encodeURIComponent(v) + ';max-age=315360000;path=/;SameSite=Lax'; } catch (e) {} }
   var id = get('gr_uid') || ck('gr_uid'); if (!/^[a-z0-9]{4,12}$/.test(id || '')) id = Math.random().toString(36).slice(2, 10); set('gr_uid', id); setCk('gr_uid', id);
-  function name() { return get('gr_name') || ('Guest-' + id.slice(0, 4)); }
+  // ---- name filter: blocks slurs & profanity, incl. leetspeak / spacing / repeats ----
+  var BAD = ['niger', 'niga', 'nigr', 'kike', 'chink', 'gook', 'wetback', 'beaner', 'coon', 'spick', 'fagot', 'fag', 'kkk', 'klux', 'nazi', 'hitler', 'pedo', 'pedofile', 'rapist', 'molest', 'cunt', 'fuck', 'fuk', 'shit', 'bitch', 'asshole', 'ashole', 'whore', 'slut', 'pussy', 'pusy', 'penis', 'vagina', 'cock', 'dick', 'dildo', 'boner', 'retard'];
+  function nameAllowed(raw) {
+    var s = String(raw == null ? '' : raw).toLowerCase();
+    s = s.replace(/[@4]/g, 'a').replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[5$]/g, 's').replace(/7/g, 't').replace(/8/g, 'b').replace(/9/g, 'g');
+    var letters = s.replace(/[^a-z]/g, ''), collapsed = letters.replace(/(.)\1+/g, '$1');
+    for (var i = 0; i < BAD.length; i++) if (letters.indexOf(BAD[i]) >= 0 || collapsed.indexOf(BAD[i]) >= 0) return false;
+    return true;
+  }
+  function cleanName(raw) { return nameAllowed(raw) ? String(raw) : '😶 hidden'; }
+  function name() { var n = get('gr_name'); return (n && nameAllowed(n)) ? n : ('Guest-' + id.slice(0, 4)); }
   var file = location.pathname.split('/').pop() || 'index.html';
   var isAdmin = file === 'admin.html';
 
@@ -144,7 +154,7 @@
     else if (k === 'grief' && !isAdmin) { try { window.dispatchEvent(new CustomEvent('gr-grief', { detail: d })); } catch (e) {} }
     else if (k === 'troll' && TROLLS[d.kind] && String(d.kind).charAt(0) !== '_') { setTimeout(function () { troll(d.kind, Math.max(3, Math.min(120, +d.dur || 15)), d.text); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'goto' && typeof d.file === 'string' && /^[a-z0-9_-]+\.html(#[a-z0-9_-]*)?$/i.test(d.file)) { ack('sent to ' + d.file); setTimeout(function () { location.href = d.file; }, 300); }
-    else if (k === 'rename' && typeof d.name === 'string' && d.name.trim()) { set('gr_name', d.name.trim().slice(0, 20)); ack('renamed'); if (FB) beat(); else send(); }
+    else if (k === 'rename' && typeof d.name === 'string' && d.name.trim() && nameAllowed(d.name)) { set('gr_name', d.name.trim().slice(0, 20)); ack('renamed'); if (FB) beat(); else send(); }
     else if (k === 'reload' && !isAdmin) hardReload();
     else if (k === 'peek') startPeek(d);
   }
@@ -528,6 +538,6 @@
     b.onclick = function () { b.remove(); }; document.documentElement.appendChild(b); setTimeout(function () { if (b.parentNode) b.remove(); }, style === 'big' ? 6000 : 9000);
   }
 
-  window.GR = { name: name, setName: function (n) { set('gr_name', String(n).slice(0, 20)); if (FB) beat(); else send(); }, hasName: function () { return !!get('gr_name'); }, id: id, FB: FB, test: { scare: scare, troll: troll, msg: showMsg, list: function () { return { scares: Object.keys(SCARES), trolls: Object.keys(TROLLS) }; } } };
+  window.GR = { name: name, setName: function (n) { if (!nameAllowed(n)) return false; set('gr_name', String(n).slice(0, 20)); if (FB) beat(); else send(); return true; }, okName: function (n) { return nameAllowed(n); }, clean: cleanName, hasName: function () { var h = get('gr_name'); return !!h && nameAllowed(h); }, id: id, FB: FB, test: { scare: scare, troll: troll, msg: showMsg, list: function () { return { scares: Object.keys(SCARES), trolls: Object.keys(TROLLS) }; } } };
   if (!isAdmin && file !== 'banned.html') setTimeout(function () { if (FB) startFB(); else startPeer(); }, 800);
 })();

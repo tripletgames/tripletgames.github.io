@@ -260,7 +260,7 @@ window.addEventListener('pageshow', render);
 // name
 function showName() { document.getElementById('meName').textContent = window.GR ? GR.name() : 'Guest'; }
 function askName() { const m = document.getElementById('nameModal'); m.classList.add('on'); const i = document.getElementById('nameIn'); i.value = window.GR && GR.hasName() ? GR.name() : ''; setTimeout(() => i.focus(), 50); }
-document.getElementById('nameOk').onclick = () => { const v = document.getElementById('nameIn').value.trim(); if (!v) { document.getElementById('nameIn').focus(); return; } if (window.GR) GR.setName(v); document.getElementById('nameModal').classList.remove('on'); showName(); };
+document.getElementById('nameOk').onclick = () => { const i = document.getElementById('nameIn'), v = i.value.trim(); if (!v) { i.focus(); return; } if (window.GR && GR.okName && !GR.okName(v)) { let w = document.getElementById('nameWarn'); if (!w) { w = document.createElement('div'); w.id = 'nameWarn'; w.style.cssText = 'color:#ff6b6b;font-weight:700;margin-top:10px;font-size:13px'; i.parentNode.appendChild(w); } w.textContent = "Please pick a different name \u2014 that one isn't allowed."; i.focus(); return; } if (window.GR) GR.setName(v); document.getElementById('nameModal').classList.remove('on'); showName(); };
 document.getElementById('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('nameOk').click(); });
 document.getElementById('meBtn').onclick = askName;
 showName(); if (window.GR && !GR.hasName()) askName();

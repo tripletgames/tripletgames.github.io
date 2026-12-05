@@ -191,7 +191,7 @@ function leaderboard() { const box = $('lb'), FB = window.GR && window.GR.FB; if
   const me = GR.id, nm = GR.name(), url = FB + '/lb/fruit_' + mode; box.innerHTML = '<div class="hd">Loading…</div>';
   fetch(url + '/' + me + '.json').then(r => r.json()).then(cur => { if (score > 0 && (!cur || score > cur.s)) return fetch(url + '/' + me + '.json', { method: 'PUT', body: JSON.stringify({ n: String(nm).slice(0, 20), s: score }) }); }).catch(() => {})
     .then(() => fetch(url + '.json')).then(r => r.json()).then(d => { const rows = Object.entries(d || {}).map(([k, v]) => ({ k, n: v && v.n, s: v && +v.s || 0 })).filter(r => r.n).sort((a, b) => b.s - a.s).slice(0, 6);
-      box.innerHTML = '<div class="hd">🌍 Top scores · ' + mode[0].toUpperCase() + mode.slice(1) + '</div>' + (rows.length ? rows.map((r, i) => '<div class="' + (r.k === me ? 'me' : '') + '"><span>' + (i + 1) + '. ' + String(r.n).replace(/[<>&"]/g, '') + '</span><span>' + r.s + '</span></div>').join('') : '<div class="hd">No scores yet</div>'); })
+      box.innerHTML = '<div class="hd">🌍 Top scores · ' + mode[0].toUpperCase() + mode.slice(1) + '</div>' + (rows.length ? rows.map((r, i) => '<div class="' + (r.k === me ? 'me' : '') + '"><span>' + (i + 1) + '. ' + String(window.GR && GR.clean ? GR.clean(r.n) : r.n).replace(/[<>&"]/g, '') + '</span><span>' + r.s + '</span></div>').join('') : '<div class="hd">No scores yet</div>'); })
     .catch(() => { box.innerHTML = '<div class="hd">Leaderboard unavailable right now</div>'; }); }
 // ---------- loop ----------
 let last = performance.now(), demoT = 0;
