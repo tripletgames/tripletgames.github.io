@@ -151,6 +151,7 @@
     else if (k === 'scare') { var kind = SCARES[d.kind] ? d.kind : 'face'; setTimeout(function () { scare(kind); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'money' && !isAdmin) money(d);
     else if (k === 'nice') nice(d);
+    else if (k === 'brawl' && !isAdmin) { try { window.dispatchEvent(new CustomEvent('gr-brawl', { detail: d })); } catch (e) {} }
     else if (k === 'grief' && !isAdmin) { try { window.dispatchEvent(new CustomEvent('gr-grief', { detail: d })); } catch (e) {} }
     else if (k === 'troll' && TROLLS[d.kind] && String(d.kind).charAt(0) !== '_') { setTimeout(function () { troll(d.kind, Math.max(3, Math.min(120, +d.dur || 15)), d.text); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'goto' && typeof d.file === 'string' && /^[a-z0-9_-]+\.html(#[a-z0-9_-]*)?$/i.test(d.file)) { ack('sent to ' + d.file); setTimeout(function () { location.href = d.file; }, 300); }
@@ -428,7 +429,7 @@
   var CELEB = { confetti: function () { partyRain(['🎉', '🎊', '⭐', '✨', '🌈'], 60, 4500); }, hearts: function () { partyRain(['💖', '💗', '💕', '❤️', '🥰'], 48, 4500, true); }, fireworks: fireworksFx, stars: function () { partyRain(['⭐', '🌟', '✨', '💫'], 52, 4500); } };
   function nice(d) { var kind = CELEB[d.kind] ? d.kind : 'confetti'; if (d.text) showMsg(String(d.text).slice(0, 200), d.big ? 'big' : undefined); try { chime(); } catch (e) {} try { CELEB[kind](); } catch (e) {} ack('💖'); }
 
-  var WALLETS = { casino: { k: 'gs_bal', f: 'casino.html' }, storm: { k: 'si_prof', p: 'coins', f: 'storm.html' }, clicker: { k: 'clickerSave', p: 'n', f: 'clicker.html' }, conner: { k: 'connerClickerSave', p: 'n', f: 'connerclicker.html' }, survivors: { k: 'nsSave', p: 'coins', f: 'survivors.html' }, grin: { k: 'grin_save', p: 'coins', f: 'grin.html' }, ttrun: { k: 'ttrun_save', p: 'coins', f: 'ttrun.html' }, tung2: { k: 'tung2_save', p: 'coins', f: 'tung2.html' } };
+  var WALLETS = { casino: { k: 'gs_bal', f: 'casino.html' }, storm: { k: 'si_prof', p: 'coins', f: 'storm.html' }, clicker: { k: 'clickerSave', p: 'n', f: 'clicker.html' }, conner: { k: 'connerClickerSave', p: 'n', f: 'connerclicker.html' }, survivors: { k: 'nsSave', p: 'coins', f: 'survivors.html' }, grin: { k: 'grin_save', p: 'coins', f: 'grin.html' }, ttrun: { k: 'ttrun_save', p: 'coins', f: 'ttrun.html' }, tung2: { k: 'tung2_save', p: 'coins', f: 'tung2.html' }, brawl: { k: 'tb_save', p: 'coins', f: 'tungbrawl.html' } };
   function readWal(w) { try { var v = JSON.parse(localStorage.getItem(w.k)); if (v == null) return null; var n = w.p ? v[w.p] : v; return typeof n === 'number' && isFinite(n) ? n : null; } catch (e) { return null; } }
   function wallet() { var o = {}, any = false; for (var g in WALLETS) { var n = readWal(WALLETS[g]); if (n != null) { o[g] = Math.round(n * 100) / 100; any = true; } } return any ? o : null; }
   var blocked = {}, origSet = Storage.prototype.setItem;
