@@ -30,6 +30,9 @@
   .menuGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
   .menuGrid .b { min-width: 260px; }
   #coins { position: absolute; top: 10px; right: 12px; z-index: 9; font-size: 10px; color: #ffd34a; background: #000; box-shadow: 0 0 0 2px #666; padding: 6px 8px; display: none; }
+  #ctl { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 4; display: none; flex-direction: column; gap: 4px; align-items: center; pointer-events: none; }
+  #ctl div { background: rgba(0,0,0,.7); padding: 5px 9px; font-size: 8px; line-height: 1.6; white-space: nowrap; box-shadow: 0 0 0 2px #333; }
+  #ctl b { color: #fff; } #ctl span { color: #888; }
   #back { position: absolute; top: 10px; left: 10px; z-index: 9; color: #fff; text-decoration: none; background: #000; box-shadow: 0 0 0 2px #666; padding: 6px 8px; font-size: 10px; }
   /* slot panels */
   .slots { display: flex; gap: 12px; }
@@ -67,6 +70,7 @@
 <body>
 <a id="back" href="index.html">← back</a>
 <div id="coins"></div>
+<div id="ctl"></div>
 <div id="wrap"><canvas id="c" width="640" height="360"></canvas></div>
 
 <div class="ov on" id="mMenu">
@@ -135,6 +139,6 @@
 </div>
 
 <script src="presence.js?v=7"></script>
-<script src="tb/brawl.js?v=2"></script>
+<script src="tb/brawl.js?v=3"></script>
 </body>
 </html>

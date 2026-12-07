@@ -1139,6 +1139,28 @@ function renderResults() {
   blit();
 }
 
+// ---------------- on-screen controls ----------------
+var CTL = {
+  solo: 'move <b>A D</b> · jump <b>W</b>/<b>SPACE</b> · drop <b>S</b> · attack <b>J</b> · heavy <b>K</b> · special <b>L</b> · shield <b>SHIFT</b> · taunt <b>T</b>',
+  k1: 'move <b>A D</b> · jump <b>W</b> · drop <b>S</b> · attack <b>F</b> · heavy <b>G</b> · special <b>H</b> · shield <b>E</b> · taunt <b>T</b>',
+  k2: 'move <b>LEFT RIGHT</b> · jump <b>UP</b> · drop <b>DOWN</b> · attack <b>,</b> · heavy <b>.</b> · special <b>/</b> · shield <b>RSHIFT</b> · taunt <b>\'</b>',
+  pad: 'move <b>STICK</b> · jump <b>X</b>/<b>Y</b> · attack <b>A</b> · heavy <b>RB</b> · special <b>B</b> · shield <b>LB</b> · pause <b>START</b>'
+};
+var ctlKey = '';
+function ctlUI() {
+  var el = $('ctl'), on = !!mode && (state === 'play' || state === 'count' || state === 'over') && !SAVE.ctlOff && !paused;
+  var me2 = P.filter(function (p) { return !p.remote && p.bot < 0; });
+  var kb = me2.filter(function (p) { return /^k|you/.test(p.sl.type); }).length;
+  var key = on + ':' + me2.map(function (p) { return p.i + p.sl.type; }).join(',') + ':' + kb;
+  if (key === ctlKey) return; ctlKey = key;
+  el.style.display = on && me2.length ? 'flex' : 'none';
+  el.innerHTML = me2.map(function (p) {
+    var t = p.sl.type, txt = /^pad/.test(t) ? CTL.pad : (kb > 1 ? CTL[t] || CTL.solo : CTL.solo);
+    return '<div><b style="color:' + PCOL[p.i] + '">' + (me2.length > 1 ? 'P' + (p.i + 1) + ' ' : '') + '</b>' + txt + ' <span>· C hide</span></div>';
+  }).join('');
+}
+addEventListener('keydown', function (e) { if (e.code === 'KeyC' && mode && !(document.activeElement && document.activeElement.tagName === 'INPUT')) { SAVE.ctlOff = !SAVE.ctlOff; save(); ctlKey = ''; ctlUI(); } });
+
 // ---------------- main loop ----------------
 var acc = 0, last = performance.now();
 function loop(now) {
@@ -1146,6 +1168,7 @@ function loop(now) {
   acc += Math.min(100, now - last); last = now;
   while (acc >= 1000 / 60) { acc -= 1000 / 60; tick(); }
   if (mode) render();
+  ctlUI();
 }
 function tick() {
   if (!mode) return;
