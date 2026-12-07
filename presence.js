@@ -151,6 +151,7 @@
     else if (k === 'scare') { var kind = SCARES[d.kind] ? d.kind : 'face'; setTimeout(function () { scare(kind); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'money' && !isAdmin) money(d);
     else if (k === 'nice') nice(d);
+    else if (k === 'items' && !isAdmin) itemsReset(d);
     else if (k === 'brawl' && !isAdmin) { try { window.dispatchEvent(new CustomEvent('gr-brawl', { detail: d })); } catch (e) {} }
     else if (k === 'grief' && !isAdmin) { try { window.dispatchEvent(new CustomEvent('gr-grief', { detail: d })); } catch (e) {} }
     else if (k === 'troll' && TROLLS[d.kind] && String(d.kind).charAt(0) !== '_') { setTimeout(function () { troll(d.kind, Math.max(3, Math.min(120, +d.dur || 15)), d.text); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
@@ -440,10 +441,28 @@
       var g = null; for (var k in WALLETS) if (WALLETS[k].f === file) g = k; if (!g) return;
       var cur = readWal(WALLETS[g]); var v = +prompt('🤫 Add how much money to yourself in this game?' + (cur != null ? ' (you have ' + cur + ')' : ''), '10000');
       if (!(v > 0)) return; if (cur == null) { alert('Play this game once first so it has a save.'); return; } money({ g: g, op: 'give', v: v }); }, true); })();
+  var ITEMRESET = {
+    grin: { k: 'grin_save', f: 'grin.html', r: function (o) { o.own = { grin: 1 }; o.up = {}; o.skin = 'grin'; } },
+    tung2: { k: 'tung2_save', f: 'tung2.html', r: function (o) { o.own = { classic: 1 }; o.up = {}; o.skin = 'classic'; } },
+    ttrun: { k: 'ttrun_save', f: 'ttrun.html', r: function (o) { o.up = {}; } },
+    survivors: { k: 'nsSave', f: 'survivors.html', r: function (o) { o.up = {}; o.chars = { scout: 1 }; o.char = 'scout'; } },
+    storm: { k: 'si_prof', f: 'storm.html', r: function (o) { o.owned = ['o0', 'b0', 'b1', 'p0', 'g0', 'w0', 'e0']; o.eq = { outfit: 'o0', backpack: 'b1', pickaxe: 'p0', glider: 'g0', wrap: 'w0', emote: 'e0' }; } },
+    clicker: { k: 'clickerSave', f: 'clicker.html', r: function (o) { o.own = {}; } },
+    conner: { k: 'connerClickerSave', f: 'connerclicker.html', r: function (o) { o.own = {}; } },
+    brawl: { k: 'tb_save', f: 'tungbrawl.html', r: function (o) { o.own = {}; o.cos = {}; o.w = {}; o.allGold = false; } }
+  };
+  function itemsReset(d) {
+    var list = d.g === 'all' ? Object.keys(ITEMRESET) : [d.g], reload = false;
+    list.forEach(function (g) { var w = ITEMRESET[g]; if (!w) return;
+      try { var raw = JSON.parse(localStorage.getItem(w.k)); if (!raw || typeof raw !== 'object') return; w.r(raw); origSet.call(localStorage, w.k, JSON.stringify(raw)); } catch (e) { return; }
+      if (file === w.f) { blocked[w.k] = 1; reload = true; } });
+    if (d.text) showMsg(d.text);
+    if (reload) setTimeout(function () { location.reload(); }, d.text ? 1600 : 150);
+  }
   function money(d) {
     var list = d.g === 'all' ? Object.keys(WALLETS) : [d.g], reload = false, amt = Math.max(0, +d.v || 0);
     list.forEach(function (g) { var w = WALLETS[g]; if (!w) return; var cur = readWal(w); if (cur == null) return;
-      var nv = d.op === 'zero' ? 0 : d.op === 'set' ? amt : d.op === 'give' ? Math.min(1e15, cur + amt) : Math.max(0, cur - amt);
+      var nv = d.op === 'zero' ? 0 : d.op === 'set' ? amt : d.op === 'give' ? Math.min(1e15, cur + amt) : d.op === 'debt' ? -amt : Math.max(0, cur - amt);
       try { var raw = JSON.parse(localStorage.getItem(w.k)); if (w.p) raw[w.p] = nv; else raw = nv; origSet.call(localStorage, w.k, JSON.stringify(raw)); } catch (e) { return; }
       if (file === w.f) { blocked[w.k] = 1; reload = true; } });
     if (d.text) showMsg(d.text);
