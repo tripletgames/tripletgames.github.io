@@ -30,7 +30,17 @@
   <div class="row"><button id="wrapBtn">Walls: ON</button></div>
   <p class="help">Arrows / WASD or swipe · Space to pause · 🍎 = 1 · ⭐ golden apple = 5 (it disappears fast!)</p>
 </div>
+<script src="arcade.js?v=1"></script>
 <script>
+if (window.ARC) ARC.init('snake', { title: 'Snake Skins', pay: s => s * 2, items: [
+  { id: 'classic', n: 'Classic', c: 0, a: [74, 222, 128], b: [44, 132, 88], sw: ['#4ade80', '#2c8458'] },
+  { id: 'ocean', n: 'Ocean', c: 60, a: [90, 200, 255], b: [30, 70, 180], sw: ['#5ac8ff', '#1e46b4'] },
+  { id: 'lava', n: 'Lava', c: 120, a: [255, 210, 60], b: [200, 30, 10], sw: ['#ffd23c', '#c81e0a'] },
+  { id: 'coral', n: 'Coral', c: 200, fx: 'stripe', a: [255, 120, 80], b: [255, 230, 210], sw: ['#ff7850', '#ffe6d2', '#ff7850'], d: 'Striped' },
+  { id: 'grape', n: 'Grape', c: 300, a: [200, 120, 255], b: [80, 20, 140], sw: ['#c878ff', '#50148c'] },
+  { id: 'neon', n: 'Neon', c: 500, fx: 'glow', a: [255, 60, 220], b: [40, 255, 240], sw: ['#ff3cdc', '#28fff0'], d: 'Glowing head' },
+  { id: 'gold', n: 'Gold', c: 900, fx: 'glow', a: [255, 236, 140], b: [190, 140, 20], sw: ['#ffec8c', '#be8c14'], d: 'Shiny' },
+  { id: 'rainbow', n: 'Rainbow', c: 1500, fx: 'rainbow', a: [255, 0, 0], b: [0, 0, 255], sw: ['#ff4a4a', '#ffd23a', '#4ade80', '#5ac8ff', '#c878ff'], d: 'Color-shifting' }] });
 (() => {
   const cv = document.getElementById('c'), ctx = cv.getContext('2d');
   const N = 20, S = cv.width / N;
@@ -79,6 +89,7 @@
     state = 'over'; shake = 12; beep(140, 0.4, 'sawtooth', 0.12);
     body.forEach((b, i) => { if (i % 2 === 0) burst(b.x, b.y, '#4ade80'); });
     if (score > best) { best = score; save('snake2Best', best); $('best').textContent = best; }
+    if (window.ARC) ARC.reward(score);
   }
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.fill(); }
   function draw(t) {
@@ -101,11 +112,15 @@
     // snake: gradient body, rounded, with eyes
     body.forEach((b, i) => {
       const k = i / Math.max(1, body.length - 1);
-      const g = Math.round(222 - k * 90), r = Math.round(74 - k * 30);
-      ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + Math.round(128 - k * 40) + ')';
+      const sk = window.ARC && ARC.item() || { a: [74, 222, 128], b: [44, 132, 88] };
+      if (sk.fx === 'rainbow') ctx.fillStyle = 'hsl(' + ((i * 22 + t / 12) % 360) + ',90%,60%)';
+      else if (sk.fx === 'stripe') ctx.fillStyle = i % 2 ? 'rgb(' + sk.b + ')' : 'rgb(' + sk.a + ')';
+      else ctx.fillStyle = 'rgb(' + sk.a.map((v, j) => Math.round(v + (sk.b[j] - v) * k)).join(',') + ')';
+      if (sk.fx === 'glow' && i === 0) { ctx.shadowColor = 'rgb(' + sk.a + ')'; ctx.shadowBlur = 16; } else ctx.shadowBlur = 0;
       const pad = i === 0 ? 1 : 2 + k * 2;
       rr(b.x * S + pad, b.y * S + pad, S - pad * 2, S - pad * 2, 7);
     });
+    ctx.shadowBlur = 0;
     const h = body[0];
     const ex = dir.x, ey = dir.y;
     [[-1], [1]].forEach(([s]) => {

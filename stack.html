@@ -22,7 +22,17 @@
   <canvas id="c" width="500" height="800"></canvas>
   <p>Tap, click or press Space to drop the block. Line it up perfectly for a bonus!</p>
 </div>
+<script src="arcade.js?v=1"></script>
 <script>
+if (window.ARC) ARC.init('stack', { title: 'Block Colors', pay: s => Math.ceil(s * 1.5), items: [
+  { id: 'rainbow', n: 'Rainbow Fade', c: 0, sw: ['#ff6b6b', '#ffd23a', '#4ade80', '#5ac8ff'] },
+  { id: 'ocean', n: 'Ocean', c: 60, sw: ['#5ac8ff', '#1e46b4'] },
+  { id: 'fire', n: 'Fire', c: 120, sw: ['#ffd23a', '#ff3a1a'] },
+  { id: 'pastel', n: 'Pastel', c: 200, sw: ['#ffd1e8', '#d1f0ff', '#e8ffd1'] },
+  { id: 'candy', n: 'Candy Stripe', c: 300, sw: ['#ff5aa8', '#fff', '#ff5aa8'], d: 'Pink and white' },
+  { id: 'mono', n: 'Marble', c: 450, sw: ['#f4f4f4', '#555'], d: 'Black and white' },
+  { id: 'neon', n: 'Neon', c: 700, sw: ['#ff2ad0', '#2affea'] },
+  { id: 'gold', n: 'Gold Bars', c: 1200, sw: ['#fff2a8', '#c89a00'] }] });
 (() => {
   const cv = document.getElementById('c'), g = cv.getContext('2d'), W = 500, H = 800, BH = 34;
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -30,7 +40,15 @@
   let stack, cur, cam, state, score, combo, falls, parts, hue0, flash;
   let ac = null;
   function tone(f, d, vol, type) { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain(); o.type = type || 'triangle'; o.frequency.value = f; gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
-  const col = i => 'hsl(' + ((hue0 + i * 9) % 360) + ',75%,58%)';
+  const col = i => { const k = window.ARC && ARC.item() ? ARC.item().id : 'rainbow';
+    if (k === 'ocean') return 'hsl(' + (190 + Math.sin(i * .4) * 30) + ',75%,' + (45 + Math.sin(i * .7) * 12) + '%)';
+    if (k === 'fire') return 'hsl(' + (25 + Math.sin(i * .5) * 25) + ',95%,55%)';
+    if (k === 'pastel') return 'hsl(' + ((hue0 + i * 23) % 360) + ',80%,82%)';
+    if (k === 'candy') return i % 2 ? '#fff4fa' : '#ff5aa8';
+    if (k === 'mono') return 'hsl(0,0%,' + (i % 2 ? 88 : 30 + (i * 7) % 30) + '%)';
+    if (k === 'neon') return i % 2 ? '#ff2ad0' : '#2affea';
+    if (k === 'gold') return 'hsl(46,' + (85 + (i % 3) * 5) + '%,' + (50 + (i % 4) * 6) + '%)';
+    return 'hsl(' + ((hue0 + i * 9) % 360) + ',75%,58%)'; };
   function reset() {
     hue0 = Math.random() * 360; stack = [{ x: 125, w: 250 }]; cam = 0; score = 0; combo = 0; falls = []; parts = []; flash = 0;
     spawn(); state = 'ready';
@@ -58,7 +76,7 @@
     }
     score++; spawn();
   }
-  function over() { state = 'over'; if (score > best) { best = score; save('stackBest', best); } tone(160, 0.5, 0.15, 'sawtooth'); }
+  function over() { state = 'over'; if (score > best) { best = score; save('stackBest', best); } if (window.ARC) ARC.reward(score); tone(160, 0.5, 0.15, 'sawtooth'); }
   function update(dt) {
     const k = dt * 60;
     if (state === 'play') { cur.x += cur.dir * cur.sp * k; if (cur.x + cur.w > W + 40 && cur.dir > 0) cur.dir = -1; if (cur.x < -40 && cur.dir < 0) cur.dir = 1; }

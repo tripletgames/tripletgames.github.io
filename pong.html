@@ -27,7 +27,16 @@
   <canvas id="c" width="800" height="500"></canvas>
   <p class="help">Left paddle: W / S. Right paddle (2 players): ↑ / ↓. On a phone, drag on your side of the screen. First to 7 wins. Space to serve.</p>
 </div>
+<script src="arcade.js?v=1"></script>
 <script>
+if (window.ARC) ARC.init('pong', { title: 'Paddle Colors', pay: s => s, items: [
+  { id: 'classic', n: 'Classic Blue', c: 0, col: '#60a5fa', sw: ['#60a5fa'] },
+  { id: 'lime', n: 'Lime', c: 50, col: '#a3e635', sw: ['#a3e635'] },
+  { id: 'orange', n: 'Orange', c: 100, col: '#fb923c', sw: ['#fb923c'] },
+  { id: 'red', n: 'Red', c: 150, col: '#ef4444', sw: ['#ef4444'] },
+  { id: 'white', n: 'Arctic', c: 250, col: '#f0f9ff', sw: ['#ffffff', '#bfe4ff'] },
+  { id: 'gold', n: 'Gold', c: 600, col: '#ffd23a', sw: ['#fff2a8', '#c89a00'] },
+  { id: 'rainbow', n: 'Rainbow', c: 1200, rb: 1, col: '#fff', sw: ['#ff4a4a', '#ffd23a', '#4ade80', '#5ac8ff', '#c878ff'], d: 'Color-shifting' }] });
 (() => {
   const cv = document.getElementById('c'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
   const PH = 90, PW = 14;
@@ -90,13 +99,14 @@
     if (ball.x < -20) { sR++; snd(150, 0.3); point(-1); }
     if (ball.x > W + 20) { sL++; snd(150, 0.3); point(1); }
   }
-  function point(dir) { if (sL >= 7 || sR >= 7) { state = 'over'; if (mode === 'cpu') { const k = 'pongRec' + lvl, r = JSON.parse(ld(k, '{"w":0,"l":0}')); r[sL > sR ? 'w' : 'l']++; sv(k, JSON.stringify(r)); showRec(); } [523, 659, 784].forEach((f, i) => setTimeout(() => snd(f, 0.15), i * 120)); } else { state = 'ready'; } serve(dir); }
+  function point(dir) { if (sL >= 7 || sR >= 7) { state = 'over'; if (window.ARC) ARC.reward(mode === 'cpu' ? sL * 3 + (sL > sR ? 15 : 0) : sL + sR); if (mode === 'cpu') { const k = 'pongRec' + lvl, r = JSON.parse(ld(k, '{"w":0,"l":0}')); r[sL > sR ? 'w' : 'l']++; sv(k, JSON.stringify(r)); showRec(); } [523, 659, 784].forEach((f, i) => setTimeout(() => snd(f, 0.15), i * 120)); } else { state = 'ready'; } serve(dir); }
   function draw() {
     ctx.fillStyle = '#05060e'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#24274a'; for (let y = 10; y < H; y += 30) ctx.fillRect(W / 2 - 2, y, 4, 16);
     ctx.font = '48px "Press Start 2P", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#3a3e6a';
     ctx.fillText(sL, W / 2 - 80, 70); ctx.fillText(sR, W / 2 + 80, 70);
-    ctx.shadowBlur = 16; ctx.shadowColor = '#60a5fa'; ctx.fillStyle = '#60a5fa'; ctx.fillRect(30 - PW / 2, L - PH / 2, PW, PH);
+    const sk = window.ARC && ARC.item() || { col: '#60a5fa' }, pc = sk.rb ? 'hsl(' + (Date.now() / 8 % 360) + ',90%,62%)' : sk.col;
+    ctx.shadowBlur = 16; ctx.shadowColor = pc; ctx.fillStyle = pc; ctx.fillRect(30 - PW / 2, L - PH / 2, PW, PH);
     ctx.shadowColor = '#f472b6'; ctx.fillStyle = '#f472b6'; ctx.fillRect(W - 30 - PW / 2, R - PH / 2, PW, PH);
     trail.forEach((t, i) => { ctx.globalAlpha = i / trail.length * 0.4; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(t.x, t.y, 6, 0, 7); ctx.fill(); });
     ctx.globalAlpha = 1; ctx.shadowColor = '#fff'; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ball.x, ball.y, 8, 0, 7); ctx.fill(); ctx.shadowBlur = 0;

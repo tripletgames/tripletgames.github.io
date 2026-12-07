@@ -22,7 +22,17 @@
   <canvas id="c" width="680" height="510"></canvas>
   <p class="help">Move with the mouse, finger or arrow keys. Click / Space to launch. Catch the falling power-ups!</p>
 </div>
+<script src="arcade.js?v=1"></script>
 <script>
+if (window.ARC) ARC.init('breakout', { title: 'Paddles & Balls', pay: s => Math.ceil(s / 20), items: [
+  { id: 'classic', n: 'Classic Blue', c: 0, p: ['#9ad0ff', '#3b82f6'], ball: '#fff', glow: '#9ad0ff', sw: ['#9ad0ff', '#3b82f6'] },
+  { id: 'mint', n: 'Mint', c: 60, p: ['#b8ffd8', '#22c55e'], ball: '#eaffef', glow: '#4ade80', sw: ['#b8ffd8', '#22c55e'] },
+  { id: 'sunset', n: 'Sunset', c: 120, p: ['#ffd27a', '#f05a28'], ball: '#fff3d0', glow: '#ff9a3c', sw: ['#ffd27a', '#f05a28'] },
+  { id: 'berry', n: 'Berry', c: 200, p: ['#ffb0e0', '#c0268a'], ball: '#ffe0f4', glow: '#ff5ab4', sw: ['#ffb0e0', '#c0268a'] },
+  { id: 'shadow', n: 'Shadow', c: 300, p: ['#666', '#111'], ball: '#222', glow: '#fff', sw: ['#666', '#111'], d: 'Dark ball, bright glow' },
+  { id: 'fire', n: 'Fireball', c: 500, p: ['#ffe08a', '#e0301a'], ball: '#ffb02a', glow: '#ff3a1a', sw: ['#ffe08a', '#ff7a2a', '#e0301a'], d: 'Glowing hot ball' },
+  { id: 'gold', n: 'Gold', c: 900, p: ['#fff2a8', '#c89a00'], ball: '#ffe14a', glow: '#ffd23a', sw: ['#fff2a8', '#c89a00'] },
+  { id: 'rainbow', n: 'Rainbow', c: 1500, rb: 1, p: ['#fff', '#fff'], ball: '#fff', glow: '#fff', sw: ['#ff4a4a', '#ffd23a', '#4ade80', '#5ac8ff', '#c878ff'], d: 'Color-shifting' }] });
 (() => {
   const cv = document.getElementById('c'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -71,10 +81,10 @@
       }
     });
     balls = balls.filter(b => b.y < H + 20);
-    if (!balls.length) { lives--; snd(150, 0.4, 'sawtooth', 0.1); if (lives <= 0) { state = 'over'; if (score > best) { best = score; save('breakoutBest', best); } } else balls = [newBall(true)]; }
+    if (!balls.length) { lives--; snd(150, 0.4, 'sawtooth', 0.1); if (lives <= 0) { state = 'over'; if (score > best) { best = score; save('breakoutBest', best); } if (window.ARC) ARC.reward(score); } else balls = [newBall(true)]; }
     drops.forEach(d => { d.y += 3 * k; if (d.y > H - 40 && d.y < H - 16 && Math.abs(d.x - paddle.x) < paddle.w / 2 + 12) { d.got = true; snd(880, 0.15, 'triangle', 0.1); if (d.type === 'wide') paddle.t = 12; if (d.type === 'life') lives++; if (d.type === 'multi') { const src = balls[0]; if (src) for (let i = 0; i < 2; i++) balls.push({ ...src, vx: src.vx + (i ? 2 : -2), stuck: false }); } } });
     drops = drops.filter(d => !d.got && d.y < H);
-    if (bricks.every(b => b.dead)) { level++; if (level > 8) { state = 'won'; if (score > best) { best = score; save('breakoutBest', best); } } else { buildLevel(); balls = [newBall(true)]; drops = []; snd(660, 0.3, 'triangle', 0.1); } }
+    if (bricks.every(b => b.dead)) { level++; if (level > 8) { state = 'won'; if (score > best) { best = score; save('breakoutBest', best); } if (window.ARC) ARC.reward(score); } else { buildLevel(); balls = [newBall(true)]; drops = []; snd(660, 0.3, 'triangle', 0.1); } }
     parts.forEach(p => { p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.2 * k; p.life -= 0.03 * k; }); parts = parts.filter(p => p.life > 0);
   }
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.fill(); }
@@ -82,9 +92,10 @@
     ctx.fillStyle = '#0a0b17'; ctx.fillRect(0, 0, W, H);
     bricks.forEach(b => { if (b.dead) return; ctx.fillStyle = b.color; ctx.globalAlpha = b.hp > 1 ? 1 : 0.85; rr(b.x, b.y, b.w, b.h, 5); if (b.hp > 1) { ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(b.x + 3, b.y + 3, b.w - 6, 5, 2); } ctx.globalAlpha = 1; });
     drops.forEach(d => { ctx.font = '22px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(d.type === 'wide' ? '↔️' : d.type === 'multi' ? '🔵' : '❤️', d.x, d.y); });
-    const g = ctx.createLinearGradient(0, H - 36, 0, H - 20); g.addColorStop(0, '#9ad0ff'); g.addColorStop(1, '#3b82f6');
+    const sk = window.ARC && ARC.item() || { p: ['#9ad0ff', '#3b82f6'], ball: '#fff', glow: '#9ad0ff' }, hh = Date.now() / 8 % 360;
+    const g = ctx.createLinearGradient(0, H - 36, 0, H - 20); g.addColorStop(0, sk.rb ? 'hsl(' + hh + ',90%,75%)' : sk.p[0]); g.addColorStop(1, sk.rb ? 'hsl(' + ((hh + 60) % 360) + ',90%,50%)' : sk.p[1]);
     ctx.fillStyle = g; rr(paddle.x - paddle.w / 2, H - 36, paddle.w, 14, 7);
-    balls.forEach(b => { ctx.fillStyle = '#fff'; ctx.shadowColor = '#9ad0ff'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; });
+    balls.forEach(b => { ctx.fillStyle = sk.rb ? 'hsl(' + ((hh + 180) % 360) + ',90%,70%)' : sk.ball; ctx.shadowColor = sk.rb ? ctx.fillStyle : sk.glow; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; });
     parts.forEach(p => { ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.fillRect(p.x - 3, p.y - 3, 6, 6); }); ctx.globalAlpha = 1;
     ctx.fillStyle = '#9aa0c7'; ctx.font = '700 16px Rubik'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillText('Score ' + score + '   Level ' + level + '   Best ' + best, 16, 28);

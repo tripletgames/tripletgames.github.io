@@ -22,7 +22,17 @@
   <canvas id="c" width="500" height="600"></canvas>
   <p class="help">← → or A / D to move, Space to fire bananas. On a phone: drag to move, it fires automatically. Defend the zoo from the Demetrius invasion!</p>
 </div>
+<script src="arcade.js?v=1"></script>
 <script>
+if (window.ARC) ARC.init('invaders', { title: 'Ships', pay: s => Math.ceil(s / 15), items: [
+  { id: 'classic', n: 'Blue Fighter', c: 0, body: '#60a5fa', glass: '#c9e4ff', fl: '#ff9a3c', sw: ['#60a5fa', '#2a5ac8'] },
+  { id: 'red', n: 'Red Comet', c: 60, body: '#ef4444', glass: '#ffd0d0', fl: '#ffd23a', sw: ['#ef4444', '#8a1a1a'] },
+  { id: 'green', n: 'Gecko', c: 120, body: '#4ade80', glass: '#eaffef', fl: '#5ac8ff', sw: ['#4ade80', '#1a7a3a'] },
+  { id: 'purple', n: 'Nebula', c: 200, body: '#a855f7', glass: '#f0d8ff', fl: '#ff5ab4', sw: ['#c084fc', '#5a1a9a'] },
+  { id: 'stealth', n: 'Stealth', c: 350, body: '#2a2e3a', glass: '#7aff9a', fl: '#7aff9a', sw: ['#3a3e4a', '#111'], d: 'Green glow' },
+  { id: 'gold', n: 'Golden Ace', c: 700, body: '#ffd23a', glass: '#fff', fl: '#ff6a1a', sw: ['#fff2a8', '#c89a00'], glow: '#ffd23a' },
+  { id: 'ice', n: 'Ice Wing', c: 1000, body: '#bfefff', glass: '#ffffff', fl: '#5ac8ff', sw: ['#ffffff', '#5ac8ff'], glow: '#9ae8ff', wing: 1, d: 'Extra wings' },
+  { id: 'rainbow', n: 'Prism', c: 1500, rb: 1, body: '#fff', glass: '#fff', fl: '#fff', sw: ['#ff4a4a', '#ffd23a', '#4ade80', '#5ac8ff', '#c878ff'], wing: 1, d: 'Color-shifting' }] });
 (() => {
   const cv = document.getElementById('c'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -70,7 +80,7 @@
   }
   function hit() {
     lives--; inv = 90; burst(ship.x, H - 50, '#60a5fa', 30); snd(200, 40, 0.5, 'sawtooth', 0.12);
-    if (lives <= 0) { state = 'over'; if (score > best) { best = score; save('invBest', best); } }
+    if (lives <= 0) { state = 'over'; if (score > best) { best = score; save('invBest', best); } if (window.ARC) ARC.reward(score); }
   }
   function drawAlien(a) {
     const r = 20, wob = Math.sin(performance.now() / 200 + a.x) * 2;
@@ -90,9 +100,13 @@
     bombs.forEach(b => { ctx.fillStyle = '#ff5a5a'; ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, 7); ctx.fill(); });
     if (state !== 'over' && (inv <= 0 || Math.floor(inv / 6) % 2)) {
       ctx.save(); ctx.translate(ship.x, H - 50);
-      ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(22, 16); ctx.lineTo(-22, 16); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#c9e4ff'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill();
-      ctx.fillStyle = '#ff9a3c'; ctx.fillRect(-10, 16, 6, 6 + Math.random() * 6); ctx.fillRect(4, 16, 6, 6 + Math.random() * 6);
+      const sk = window.ARC && ARC.item() || { body: '#60a5fa', glass: '#c9e4ff', fl: '#ff9a3c' }, hh = Date.now() / 8 % 360;
+      const bc = sk.rb ? 'hsl(' + hh + ',90%,62%)' : sk.body;
+      if (sk.wing) { ctx.fillStyle = sk.rb ? 'hsl(' + ((hh + 90) % 360) + ',90%,62%)' : sk.glass; ctx.beginPath(); ctx.moveTo(-14, 4); ctx.lineTo(-30, 18); ctx.lineTo(-12, 14); ctx.moveTo(14, 4); ctx.lineTo(30, 18); ctx.lineTo(12, 14); ctx.fill(); }
+      if (sk.glow || sk.rb) { ctx.shadowColor = sk.rb ? bc : sk.glow; ctx.shadowBlur = 14; }
+      ctx.fillStyle = bc; ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(22, 16); ctx.lineTo(-22, 16); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = sk.glass; ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill();
+      ctx.fillStyle = sk.rb ? 'hsl(' + ((hh + 180) % 360) + ',90%,60%)' : sk.fl; ctx.fillRect(-10, 16, 6, 6 + Math.random() * 6); ctx.fillRect(4, 16, 6, 6 + Math.random() * 6);
       ctx.restore();
     }
     parts.forEach(p => { ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }); ctx.globalAlpha = 1;
