@@ -83,7 +83,7 @@
       if (b && b.bot) robotScreen();
       appeal(key, !!(b && b.bot));
     });
-    function check() { j('unban/' + key).then(function (u) { if (u) clearAll(function () { location.replace('index.html'); }); }); }
+    function check() { j('unban/' + key).then(function (u) { if (u) clearAll(function () { location.replace('index.html'); }); }); j('unban/all').then(function (a) { if (typeof a === 'number' && Date.now() - a < 86400000) clearAll(function () { location.replace('index.html'); }); }); }
     check(); setInterval(check, 20000);
   }
   function robotScreen() {
