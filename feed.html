@@ -21,9 +21,10 @@
   .sub { color: #e8cfa9; font-weight: 600; max-width: 520px; line-height: 1.5; }
   .btn { background: #ffb347; color: #2a1400; border: 0; border-radius: 12px; padding: 12px 34px; font: 900 20px system-ui; cursor: pointer; box-shadow: 0 4px 0 #a0601a; }
   .sbtn { background: #2a180b; color: #fff4e6; border: 1px solid #5a3a1c; border-radius: 10px; padding: 9px 18px; font: 800 15px system-ui; cursor: pointer; }
-  .grid { display: grid; grid-template-columns: repeat(6, 64px); gap: 10px; }
-  .lv { height: 64px; border-radius: 12px; border: 2px solid #5a3a1c; background: #2a180b; color: #fff4e6; font: 900 22px system-ui; cursor: pointer; position: relative; }
-  .lv.done { border-color: #ffb347; } .lv.done::after { content: '✓'; position: absolute; right: 5px; top: 2px; font-size: 12px; color: #ffb347; }
+  .grid { display: grid; grid-template-columns: repeat(10, 48px); gap: 7px; }
+  .lv { height: 44px; border-radius: 10px; border: 2px solid #5a3a1c; background: #2a180b; color: #fff4e6; font: 900 17px system-ui; cursor: pointer; position: relative; }
+  .wl { grid-column: 1 / -1; text-align: left; font: 800 12px system-ui; color: #e8cfa9; margin-top: 4px; letter-spacing: .05em; }
+  .lv.done { border-color: #ffb347; } .lv.done::after { content: '✓'; position: absolute; right: 4px; top: 1px; font-size: 10px; color: #ffb347; }
   .lv:disabled { opacity: .35; cursor: default; }
   .hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(0,0,0,.55); padding: 6px 14px; border-radius: 10px; font-size: 13px; color: #e8cfa9; pointer-events: none; z-index: 2; white-space: nowrap; }
   #menuImg { width: 160px; transform: rotate(90deg); margin: -30px 0; filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
@@ -87,6 +88,46 @@ const LEVELS = [
 // make level 11 solvable: Tung is up high, the sugar must be redirected before it falls past
 LEVELS[10] = { spouts: [{ x: 30, y: 4 }, { x: 270, y: 4 }], tungs: [{ x: 100, y: 110, len: 100, want: 2, need: 220 }], walls: [[90, 148, 210, 148, 4]], filters: [{ x: 10, y: 50, w: 40, h: 8, c: 2 }, { x: 250, y: 50, w: 40, h: 8, c: 2 }], hint: 'Both spouts pass through pink filters. Bring both streams to the middle' };
 
+// ---------- more levels (worlds 2-6) ----------
+LEVELS.push(
+  {"spouts":[{"x":40,"y":4}],"tungs":[{"x":180,"y":158,"len":100,"need":170}],"walls":[[140,88,140,200,4]]},
+  {"spouts":[{"x":260,"y":4}],"tungs":[{"x":10,"y":158,"len":100,"need":170,"flip":1}],"walls":[[60,100,200,100,4]]},
+  {"spouts":[{"x":150,"y":4},{"x":250,"y":4}],"tungs":[{"x":15,"y":60,"len":90,"need":240,"flip":1}],"walls":[[10,96,120,96,4]],"hint":"Two spouts, one hungry Tung up on a shelf"},
+  {"spouts":[{"x":30,"y":4}],"tungs":[{"x":195,"y":160,"len":95,"need":170}],"walls":[[90,70,90,200,3],[150,100,150,200,3]]},
+  {"spouts":[{"x":150,"y":4}],"tungs":[{"x":5,"y":160,"len":90,"need":130,"flip":1},{"x":205,"y":160,"len":90,"need":130}],"walls":[[150,120,150,200,3]],"hint":"Split the stream to feed both"},
+  {"spouts":[{"x":40,"y":4}],"tungs":[{"x":185,"y":70,"len":100,"need":170}],"walls":[[180,110,295,110,4]]},
+  {"spouts":[{"x":20,"y":4}],"tungs":[{"x":10,"y":158,"len":100,"need":180,"flip":1}],"walls":[[10,50,200,70,3]]},
+  {"spouts":[{"x":150,"y":4}],"tungs":[{"x":190,"y":158,"len":100,"need":170,"want":1}],"walls":[],"filters":[{"x":60,"y":90,"w":40,"h":8,"c":1}]},
+  {"spouts":[{"x":60,"y":4}],"tungs":[{"x":10,"y":158,"len":100,"need":170,"flip":1,"want":2}],"walls":[],"filters":[{"x":200,"y":60,"w":40,"h":8,"c":2},{"x":130,"y":150,"w":30,"h":8,"c":3}]},
+  {"spouts":[{"x":150,"y":4}],"tungs":[{"x":5,"y":160,"len":90,"need":130,"flip":1,"want":3},{"x":205,"y":160,"len":90,"need":130,"want":1}],"walls":[[150,120,150,200,3]],"filters":[{"x":40,"y":70,"w":40,"h":8,"c":3},{"x":220,"y":70,"w":40,"h":8,"c":1}]},
+  {"spouts":[{"x":150,"y":4,"c":3}],"tungs":[{"x":190,"y":158,"len":100,"need":170,"want":4}],"walls":[],"filters":[{"x":40,"y":100,"w":40,"h":8,"c":4}],"hint":"This spout pours BLUE sugar. Tung wants green"},
+  {"spouts":[{"x":150,"y":4,"c":3}],"tungs":[{"x":5,"y":160,"len":90,"need":130,"flip":1,"want":3},{"x":205,"y":160,"len":90,"need":130,"want":2}],"walls":[],"filters":[{"x":220,"y":60,"w":40,"h":8,"c":2}]},
+  {"spouts":[{"x":90,"y":4},{"x":210,"y":4}],"tungs":[{"x":2,"y":165,"len":80,"need":90,"flip":1},{"x":110,"y":165,"len":80,"need":90},{"x":218,"y":165,"len":80,"need":90}],"walls":[],"hint":"Three Tungs! Everybody eats"},
+  {"spouts":[{"x":156,"y":4}],"tungs":[{"x":100,"y":158,"len":100,"need":170,"want":1}],"walls":[],"filters":[{"x":20,"y":80,"w":40,"h":8,"c":1}],"hint":"White sugar will clog his mouth. Make it orange first"},
+  {"spouts":[{"x":150,"y":4}],"tungs":[{"x":5,"y":160,"len":90,"need":140,"flip":1,"want":1},{"x":205,"y":160,"len":90,"need":140,"want":3}],"walls":[[150,90,150,200,3]],"filters":[{"x":40,"y":60,"w":40,"h":8,"c":1},{"x":110,"y":110,"w":30,"h":8,"c":2},{"x":220,"y":60,"w":40,"h":8,"c":3},{"x":170,"y":110,"w":30,"h":8,"c":4}]},
+  {"spouts":[{"x":40,"y":4}],"tungs":[{"x":190,"y":158,"len":100,"need":170}],"walls":[[150,0,150,200,4]],"portals":[{"a":[100,150],"b":[246,120]}],"hint":"Sugar that falls in the purple IN portal comes out the orange OUT portal"},
+  {"spouts":[{"x":260,"y":4}],"tungs":[{"x":10,"y":158,"len":100,"need":170,"flip":1}],"walls":[[150,0,150,200,4]],"portals":[{"a":[200,150],"b":[55,110]}]},
+  {"spouts":[{"x":250,"y":4}],"tungs":[{"x":10,"y":40,"len":90,"need":160,"flip":1}],"walls":[[5,76,110,76,4]],"portals":[{"a":[180,170],"b":[50,20]}]},
+  {"spouts":[{"x":40,"y":4}],"tungs":[{"x":205,"y":160,"len":90,"need":150}],"walls":[[100,0,100,200,4],[200,0,200,150,4]],"portals":[{"a":[60,160],"b":[150,20]},{"a":[120,170],"b":[255,120]}]},
+  {"spouts":[{"x":150,"y":4}],"tungs":[{"x":185,"y":60,"len":100,"need":170}],"walls":[[180,98,295,98,4]],"portals":[{"a":[60,170],"b":[240,35]},{"a":[250,170],"b":[50,30]}],"hint":"Careful, not every portal helps"},
+  {"spouts":[{"x":40,"y":4}],"tungs":[{"x":110,"y":160,"len":80,"need":120},{"x":205,"y":160,"len":90,"need":120}],"walls":[],"portals":[{"a":[40,100],"b":[205,20]}]},
+  {"spouts":[{"x":260,"y":4}],"tungs":[{"x":10,"y":158,"len":100,"need":170,"flip":1}],"walls":[[0,120,200,120,4]],"portals":[{"a":[240,170],"b":[55,135]}]},
+  {"spouts":[{"x":60,"y":4,"c":1},{"x":240,"y":4,"c":3}],"tungs":[{"x":5,"y":160,"len":90,"need":130,"flip":1,"want":3},{"x":205,"y":160,"len":90,"need":130,"want":1}],"walls":[[150,0,150,200,4]],"portals":[{"a":[100,150],"b":[255,120]},{"a":[200,150],"b":[45,120]}],"hint":"Swap them with the portals"},
+  {"spouts":[{"x":150,"y":4}],"tungs":[{"x":5,"y":160,"len":90,"need":130,"flip":1,"want":2},{"x":205,"y":160,"len":90,"need":130,"want":4}],"walls":[[0,110,300,110,4]],"filters":[{"x":100,"y":40,"w":30,"h":8,"c":2},{"x":170,"y":40,"w":30,"h":8,"c":4}],"portals":[{"a":[115,95],"b":[45,135]},{"a":[185,95],"b":[255,135]}]},
+  {"spouts":[{"x":150,"y":4}],"tungs":[{"x":5,"y":160,"len":90,"need":130,"flip":1},{"x":205,"y":160,"len":90,"need":130}],"walls":[],"ink":1563},
+  {"spouts":[{"x":260,"y":4}],"tungs":[{"x":10,"y":60,"len":90,"need":160,"flip":1}],"walls":[[5,96,110,96,4]],"ink":1017},
+  {"spouts":[{"x":40,"y":4}],"tungs":[{"x":190,"y":158,"len":100,"need":170}],"walls":[[150,0,150,200,4]],"portals":[{"a":[100,150],"b":[246,120]}],"ink":671},
+  {"spouts":[{"x":150,"y":4}],"tungs":[{"x":190,"y":158,"len":100,"need":170}],"walls":[[100,60,145,90,3],[200,60,155,90,3]],"hint":"Use the funnel to save ink","ink":528},
+  {"spouts":[{"x":90,"y":4},{"x":210,"y":4}],"tungs":[{"x":2,"y":165,"len":80,"need":90,"flip":1},{"x":110,"y":165,"len":80,"need":90},{"x":218,"y":165,"len":80,"need":90}],"walls":[],"ink":1753},
+  {"spouts":[{"x":20,"y":4}],"tungs":[{"x":10,"y":158,"len":100,"need":180,"flip":1}],"walls":[[10,50,200,70,3]],"ink":867},
+  {"spouts":[{"x":150,"y":4}],"tungs":[{"x":5,"y":160,"len":90,"need":140,"flip":1,"want":1},{"x":205,"y":160,"len":90,"need":140,"want":3}],"walls":[[150,90,150,200,3]],"filters":[{"x":40,"y":60,"w":40,"h":8,"c":1},{"x":110,"y":110,"w":30,"h":8,"c":2},{"x":220,"y":60,"w":40,"h":8,"c":3},{"x":170,"y":110,"w":30,"h":8,"c":4}],"ink":1626},
+  {"spouts":[{"x":40,"y":4}],"tungs":[{"x":185,"y":40,"len":100,"need":200,"want":3}],"walls":[[180,78,295,78,4]],"filters":[{"x":100,"y":150,"w":40,"h":8,"c":3}],"portals":[{"a":[120,175],"b":[240,15]}]},
+  {"spouts":[{"x":38,"y":4,"c":3},{"x":154,"y":4,"c":2},{"x":262,"y":4,"c":1}],"tungs":[{"x":2,"y":165,"len":80,"need":120,"flip":1,"want":1},{"x":110,"y":165,"len":80,"need":120,"want":2},{"x":218,"y":165,"len":80,"need":120,"want":3}],"walls":[],"portals":[{"a":[230,120],"b":[38,140]},{"a":[70,120],"b":[262,140]}],"hint":"Wrong colors are falling on the wrong Tungs!"},
+  {"spouts":[{"x":150,"y":4}],"tungs":[{"x":5,"y":160,"len":90,"need":250,"flip":1},{"x":205,"y":160,"len":90,"need":250}],"walls":[[150,120,150,200,3]],"ink":1563},
+  {"spouts":[{"x":40,"y":4}],"tungs":[{"x":205,"y":160,"len":90,"need":200,"want":2}],"walls":[[100,0,100,200,4],[200,0,200,150,4]],"filters":[{"x":140,"y":90,"w":30,"h":8,"c":2}],"portals":[{"a":[60,160],"b":[150,20]},{"a":[120,170],"b":[255,120]}]},
+  {"spouts":[{"x":260,"y":4,"c":1}],"tungs":[{"x":10,"y":50,"len":90,"need":200,"flip":1,"want":4}],"walls":[[5,86,110,86,4]],"filters":[{"x":180,"y":22,"w":30,"h":6,"c":4}],"hint":"Orange in, green out"},
+  {"spouts":[{"x":60,"y":4,"c":1},{"x":240,"y":4,"c":3}],"tungs":[{"x":5,"y":160,"len":90,"need":300,"flip":1,"want":3},{"x":205,"y":160,"len":90,"need":300,"want":1}],"walls":[[150,0,150,200,4]],"portals":[{"a":[100,150],"b":[255,120]},{"a":[200,150],"b":[45,120]}],"ink":1277}
+);
 // ---------- Tung picture → solid cells ----------
 const TUNG = new Image(); TUNG.src = 'tt/tung.png';
 const MOUTH = { u: .445, v: .48 }; // mouth position in the upright picture (from top, from left)
@@ -102,15 +143,16 @@ function tungShape(t) {
 }
 
 // ---------- state ----------
-let lv = 0, best = ls.get('feed_done', {}), wall, mouth, filt, grains, occ, strokes, cur, playing = false, won = false, tungs = [], spawnAcc = 0, tick = 0, lastNom = 0;
+let lv = 0, best = ls.get('feed_done', {}), wall, mouth, filt, port, inkUsed = 0, grains, occ, strokes, cur, playing = false, won = false, tungs = [], spawnAcc = 0, tick = 0, lastNom = 0;
 const idx = (x, y) => y * GW + x;
 function line(arr, x0, y0, x1, y1, r, v) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (dx * dx + dy * dy > r * r + 1) continue; const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < GW && Y < GH) arr[idx(X, Y)] = v; } } }
 function load(n) {
   lv = n; const L = LEVELS[n]; won = false; playing = true; spawnAcc = 0; tick = 0;
-  wall = new Uint8Array(GW * GH); mouth = new Int8Array(GW * GH).fill(-1); filt = new Int8Array(GW * GH).fill(-1); occ = new Int32Array(GW * GH).fill(-1);
+  wall = new Uint8Array(GW * GH); mouth = new Int8Array(GW * GH).fill(-1); filt = new Int8Array(GW * GH).fill(-1); port = new Int8Array(GW * GH).fill(-1); occ = new Int32Array(GW * GH).fill(-1); inkUsed = 0;
   grains = []; strokes = []; cur = null;
   for (const w of L.walls) line(wall, w[0], w[1], w[2], w[3], Math.floor(w[4] / 2), 1);
   for (const f of L.filters || []) for (let y = f.y; y < f.y + f.h; y++) for (let x = f.x; x < f.x + f.w; x++) filt[idx(x, y)] = f.c;
+  (L.portals || []).forEach((p, pi) => { for (let y = p.a[1]; y < p.a[1] + 6; y++) for (let x = p.a[0] - 8; x <= p.a[0] + 8; x++) if (x >= 0 && x < GW && y >= 0 && y < GH) { port[idx(x, y)] = pi; wall[idx(x, y)] = 0; } });
   tungs = L.tungs.map((t, ti) => {
     const sh = tungShape(t), T = Object.assign({}, t, sh, { got: 0, want: t.want || 0, chomp: 0, i: ti });
     for (let y = 0; y < sh.H; y++) for (let x = 0; x < sh.L; x++) if (sh.solid[y * sh.L + x]) { const X = t.x + x, Y = t.y + y; if (X < GW && Y < GH) wall[idx(X, Y)] = 2; }
@@ -118,24 +160,24 @@ function load(n) {
     for (let y = -2; y <= sh.my; y++) for (let x = sh.mx - 5; x <= sh.mx + 5; x++) { const X = t.x + x, Y = t.y + y; if (X < 0 || Y < 0 || X >= GW || Y >= GH) continue; if (wall[idx(X, Y)] === 2 || y < 2) { wall[idx(X, Y)] = 0; mouth[idx(X, Y)] = ti; } }
     return T;
   });
-  $('ttl').textContent = 'Feed Tung · Level ' + (n + 1); $('hint').textContent = L.hint || 'Draw lines to guide the sugar · Z undo · R reset'; $('hint').style.display = '';
+  $('ttl').textContent = 'Feed Tung · Level ' + (n + 1); $('hint').textContent = L.hint || (L.ink ? 'Limited ink this time! Watch the bar top-left' : 'Draw lines to guide the sugar · Z undo · R reset'); $('hint').style.display = '';
   ['menu', 'levels', 'win'].forEach(i => $(i).classList.remove('on')); drawBg();
 }
 function rebuildDrawn() { for (let i = 0; i < wall.length; i++) if (wall[i] === 3) wall[i] = 0; for (const s of strokes) for (let i = 1; i < s.length; i++) line(wall, s[i - 1][0], s[i - 1][1], s[i][0], s[i][1], 1, 3); for (let i = 0; i < wall.length; i++) if (wall[i] === 3 && occ[i] >= 0) { /* grain inside a new line: push it out */ } }
 
 // ---------- drawing input ----------
 function gpos(e) { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * GW), Math.floor((e.clientY - r.top) / r.height * GH)]; }
-function paintSeg(a, b) { const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1); for (let i = 0; i <= n; i++) { const x = Math.round(a[0] + (b[0] - a[0]) * i / n), y = Math.round(a[1] + (b[1] - a[1]) * i / n); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx * dx + dy * dy > 2) continue; const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= GW || Y >= GH) continue; const k = idx(X, Y); if (wall[k] || mouth[k] >= 0 || occ[k] >= 0) continue; wall[k] = 3; } } }
+function paintSeg(a, b) { const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1); for (let i = 0; i <= n; i++) { const x = Math.round(a[0] + (b[0] - a[0]) * i / n), y = Math.round(a[1] + (b[1] - a[1]) * i / n); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (dx * dx + dy * dy > 2) continue; const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= GW || Y >= GH) continue; const k = idx(X, Y); if (wall[k] || mouth[k] >= 0 || occ[k] >= 0 || port[k] >= 0) continue; const ink = LEVELS[lv].ink; if (ink && inkUsed >= ink) return; wall[k] = 3; inkUsed++; } } }
 cv.addEventListener('pointerdown', e => { if (!playing || won) return; au(); cv.setPointerCapture(e.pointerId); const p = gpos(e); cur = [p]; strokes.push(cur); paintSeg(p, p); $('hint').style.display = 'none'; });
 cv.addEventListener('pointermove', e => { if (!cur) return; const p = gpos(e), l = cur[cur.length - 1]; if (p[0] === l[0] && p[1] === l[1]) return; paintSeg(l, p); cur.push(p); });
 addEventListener('pointerup', () => { cur = null; });
-function undo() { if (!strokes.length) return; strokes.pop(); for (let i = 0; i < wall.length; i++) if (wall[i] === 3) wall[i] = 0; for (const s of strokes) for (let i = 0; i < s.length; i++) paintSeg(s[Math.max(0, i - 1)], s[i]); }
+function undo() { if (!strokes.length) return; strokes.pop(); inkUsed = 0; for (let i = 0; i < wall.length; i++) if (wall[i] === 3) wall[i] = 0; for (const s of strokes) for (let i = 0; i < s.length; i++) paintSeg(s[Math.max(0, i - 1)], s[i]); }
 $('undo').onclick = e => { e.target.blur(); undo(); }; $('reset').onclick = e => { e.target.blur(); if (playing) load(lv); };
 addEventListener('keydown', e => { if (e.code === 'KeyZ') undo(); if (e.code === 'KeyR' && playing) load(lv); });
 
 // ---------- sand simulation ----------
 function spawn() {
-  for (const s of LEVELS[lv].spouts) for (let k = 0; k < 2; k++) { const x = s.x + Math.floor(R() * 5) - 2, y = s.y + 6; const i = idx(x, y); if (occ[i] < 0 && !wall[i]) { occ[i] = grains.length; grains.push({ x, y, c: 0, dead: false, d: R() < .5 ? -1 : 1 }); } }
+  for (const s of LEVELS[lv].spouts) for (let k = 0; k < 2; k++) { const x = s.x + Math.floor(R() * 5) - 2, y = s.y + 6; const i = idx(x, y); if (occ[i] < 0 && !wall[i]) { occ[i] = grains.length; grains.push({ x, y, c: s.c || 0, dead: false, d: R() < .5 ? -1 : 1 }); } }
 }
 function free(x, y) { if (x < 0 || x >= GW) return false; if (y >= GH) return true; const i = idx(x, y); return !wall[i] && occ[i] < 0; }
 function moveTo(gi, g, x, y) {
@@ -143,6 +185,8 @@ function moveTo(gi, g, x, y) {
   if (y >= GH) { g.dead = true; return; }
   const i = idx(x, y), m = mouth[i];
   if (m >= 0) { const t = tungs[m]; if (g.c === t.want) { g.dead = true; t.got++; t.chomp = 1; if (tick - lastNom > 6) { SFX.nom(); lastNom = tick; } return; } }
+  const pp = port[i];
+  if (pp >= 0) { const P = LEVELS[lv].portals[pp]; for (let tries = 0; tries < 14; tries++) { const X = P.b[0] + Math.floor(R() * 13) - 6, Y = P.b[1] + Math.floor(R() * 4); if (X >= 0 && X < GW && Y >= 0 && Y < GH && !wall[idx(X, Y)] && occ[idx(X, Y)] < 0 && port[idx(X, Y)] < 0) { g.x = X; g.y = Y; occ[idx(X, Y)] = gi; return; } } }
   g.x = x; g.y = y; const f = filt[i]; if (f >= 0) g.c = f; occ[i] = gi;
 }
 function wrongColorAtMouth(g, x, y) { if (y >= GH) return false; const m = mouth[idx(x, y)]; return m >= 0 && tungs[m].want !== g.c; }
@@ -164,9 +208,11 @@ function simStep() {
 // ---------- render ----------
 function drawBg() {
   const L = LEVELS[lv];
-  const g = bx.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, '#2a1a3a'); g.addColorStop(1, '#3a220e'); bx.fillStyle = g; bx.fillRect(0, 0, 900, 600);
+  const WB = [['#2a1a3a', '#3a220e'], ['#10283a', '#0e2a22'], ['#3a1020', '#2a0e30'], ['#202a10', '#3a2a0e'], ['#0e1030', '#301040'], ['#3a2a10', '#401010']][Math.min(5, Math.floor(lv / 10))];
+  const g = bx.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, WB[0]); g.addColorStop(1, WB[1]); bx.fillStyle = g; bx.fillRect(0, 0, 900, 600);
   bx.strokeStyle = 'rgba(255,255,255,.04)'; bx.lineWidth = 1; for (let x = 0; x < 900; x += 30) { bx.beginPath(); bx.moveTo(x, 0); bx.lineTo(x, 600); bx.stroke(); } for (let y = 0; y < 600; y += 30) { bx.beginPath(); bx.moveTo(0, y); bx.lineTo(900, y); bx.stroke(); }
-  for (const s of L.spouts) { bx.fillStyle = '#c8c0b0'; bx.fillRect((s.x - 7) * S, 0, 14 * S, (s.y + 4) * S); bx.fillStyle = '#8a8070'; bx.fillRect((s.x - 4) * S, (s.y + 4) * S, 8 * S, 3 * S); }
+  for (const s of L.spouts) { bx.fillStyle = '#c8c0b0'; bx.fillRect((s.x - 7) * S, 0, 14 * S, (s.y + 4) * S); bx.fillStyle = s.c ? 'rgb(' + COLS[s.c].join(',') + ')' : '#8a8070'; bx.fillRect((s.x - 4) * S, (s.y + 4) * S, 8 * S, 3 * S); }
+  (L.portals || []).forEach(p => { const ring = (x, y, c) => { bx.fillStyle = c; bx.fillRect((x - 9) * S, y * S, 18 * S, 6 * S); bx.fillStyle = 'rgba(0,0,0,.55)'; bx.fillRect((x - 7) * S, (y + 1) * S, 14 * S, 4 * S); }; ring(p.a[0], p.a[1], '#b060ff'); ring(p.b[0], p.b[1] - 3, '#ff9a30'); bx.fillStyle = '#fff'; bx.font = 'bold 13px system-ui'; bx.textAlign = 'center'; bx.fillText('IN', p.a[0] * S, (p.a[1] - 2) * S); bx.fillText('OUT', p.b[0] * S, (p.b[1] - 5) * S); });
 }
 const img = cx.createImageData(GW, GH), px = img.data;
 function render() {
@@ -186,6 +232,8 @@ function render() {
     // arrow over mouth
     if (tick < 240 && lv === 0) { cx.fillStyle = '#ffb347'; cx.fillText('↓ mouth', t.x + t.mx, t.y - 2); }
   }
+  const ink = LEVELS[lv].ink;
+  if (ink) { const left = Math.max(0, 1 - inkUsed / ink); cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(5, 5, 64, 8); cx.fillStyle = left < .2 ? '#ff5a3c' : '#fff4e6'; cx.fillRect(6, 6, 62 * left, 6); cx.fillStyle = '#fff'; cx.font = 'bold 7px system-ui'; cx.textAlign = 'left'; cx.fillText('INK', 72, 12); }
 }
 
 // ---------- loop ----------
@@ -197,13 +245,14 @@ function frame() {
   if (playing) render();
   requestAnimationFrame(frame);
 }
-function showLevels() { const g = $('grid'); g.innerHTML = LEVELS.map((_, i) => '<button class="lv' + (best[i] ? ' done' : '') + '" data-i="' + i + '"' + (i > 0 && !best[i - 1] && !best[i] ? ' disabled' : '') + '>' + (i + 1) + '</button>').join(''); g.querySelectorAll('button').forEach(b => b.onclick = () => load(+b.dataset.i)); ['menu', 'win'].forEach(i => $(i).classList.remove('on')); $('levels').classList.add('on'); }
+const WORLDS = { 0: '1 · Snack Time', 12: '2 · Shelves & Walls', 19: '3 · Picky Eater', 27: '4 · Portals', 36: '5 · Ink Shortage', 43: '6 · Sahur Feast' };
+function showLevels() { const g = $('grid'); g.innerHTML = LEVELS.map((_, i) => (WORLDS[i] ? '<div class="wl">WORLD ' + WORLDS[i] + '</div>' : '') + '<button class="lv' + (best[i] ? ' done' : '') + '" data-i="' + i + '"' + (i > 0 && !best[i - 1] && !best[i] ? ' disabled' : '') + '>' + (i + 1) + '</button>').join(''); g.querySelectorAll('button').forEach(b => b.onclick = () => load(+b.dataset.i)); ['menu', 'win'].forEach(i => $(i).classList.remove('on')); $('levels').classList.add('on'); }
 $('playBtn').onclick = () => { au(); let n = 0; while (best[n] && n < LEVELS.length - 1) n++; load(n); };
 $('lvBtn').onclick = e => { e.target.blur(); showLevels(); }; $('lvBack').onclick = () => { $('levels').classList.remove('on'); if (!playing) $('menu').classList.add('on'); };
 $('next').onclick = () => load(Math.min(LEVELS.length - 1, lv + 1)); $('replay').onclick = () => load(lv);
 TUNG.onload = () => { if (playing) load(lv); };
 requestAnimationFrame(frame);
-window.__feed = { load, get tungs() { return tungs; }, get grains() { return grains; }, get won() { return won; }, strokes: () => strokes, draw(pts) { const s = pts.map(p => p.slice()); strokes.push(s); for (let i = 0; i < s.length; i++) paintSeg(s[Math.max(0, i - 1)], s[i]); } };
+window.__feed = { load, step(n) { for (let k = 0; k < n && !won; k++) { tick++; spawn(); simStep(); simStep(); if (tungs.every(t => t.got >= t.need)) won = true; } return won; }, get ink() { return inkUsed; }, LEVELS, get tungs() { return tungs; }, get grains() { return grains; }, get won() { return won; }, strokes: () => strokes, draw(pts) { const s = pts.map(p => p.slice()); strokes.push(s); for (let i = 0; i < s.length; i++) paintSeg(s[Math.max(0, i - 1)], s[i]); } };
 </script>
 <script src="presence.js?v=2"></script>
 </body>
