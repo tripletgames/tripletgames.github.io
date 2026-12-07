@@ -308,7 +308,19 @@
     buildControls(); loadGames(); setInterval(render, 5000); render();
     return true;
   }
-  $('unlock').onclick = async () => { $('err').textContent = ''; if (!(await tryUnlock($('code').value.trim(), $('remember').checked))) { $('err').textContent = 'Wrong code.'; $('code').select(); } };
+  // lockout: 3 wrong codes locks this device for 30s, then 1 min, 2 min, 4 min... (max 30 min)
+  const LOCKK = 'adm_lock';
+  const lockState = () => { try { return JSON.parse(localStorage.getItem(LOCKK)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
+  $('unlock').onclick = async () => {
+    const st = lockState();
+    if (Date.now() < st.until) { $('err').textContent = '🔒 Too many wrong tries. Locked for ' + Math.ceil((st.until - Date.now()) / 1000) + 's.'; return; }
+    $('err').textContent = '';
+    if (await tryUnlock($('code').value.trim(), $('remember').checked)) { try { localStorage.removeItem(LOCKK); } catch (e) {} return; }
+    st.n++; st.until = st.n >= 3 ? Date.now() + Math.min(30 * 60e3, 30e3 * Math.pow(2, st.n - 3)) : 0;
+    try { localStorage.setItem(LOCKK, JSON.stringify(st)); } catch (e) {}
+    $('err').textContent = 'Wrong code.' + (st.until ? ' 🔒 Locked for ' + Math.round((st.until - Date.now()) / 1000) + 's.' : ' (' + (3 - st.n) + ' tries left)');
+    $('code').select();
+  };
   $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('unlock').click(); });
   $('lockBtn').onclick = () => { try { localStorage.removeItem('gr_admin_code'); } catch (e) {} location.reload(); };
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); ['live', 'users', 'stats', 'bans', 'sug', 'scores'].forEach(t => $('t-' + t).classList.toggle('hidden', t !== b.dataset.t)); if (b.dataset.t === 'stats') loadStats(); if (b.dataset.t === 'sug') loadSug(true); if (b.dataset.t === 'scores') loadScores(); render(); });
