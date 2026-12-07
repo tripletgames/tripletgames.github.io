@@ -28,6 +28,35 @@
   var file = location.pathname.split('/').pop() || 'index.html';
   var isAdmin = file === 'admin.html';
 
+
+  // =============== security: only the real admin panel can sign commands, bans and unbans ===============
+  var SEC = {"salt": "MIz2f1gXwe8FWWRpHl9ung==", "iter": 250000, "hash": "b6254e051bf669e5b25ee17e130efe01acbf9cd2e0f142f34caeddc6cfcfcd02", "pub": {"kty": "EC", "crv": "P-256", "x": "ztgV9eG1cpFnCVlfqGUEeWCpHApt_0eKV5mMgx8qiuE", "y": "g0u_TWCnN2dSiKhp29oM5hiQgeYNoO2LhOELA4eHp9A"}, "enc": "XrRNWnowEVncUYApMinzHUpp2YdMD6xnBpXwR32EOBmap/5jC0Yk5onRPFVwS6whI3f+AwYeNJwS1rpm5Fe+kdQIn8feIzzxcJ30AmdawSDo4etUbKLkZFQZ277VT9ybCX/ugZLSxR7DD+C6Ojw58Jis1I63ORkkXcWm9iDPkuOuyIStD8GeHcWzD5ekA8Xbnr8PdeI7CQAABO4YRHTG2YXNkmJHYSsWdUDTYQSnz4cIboEygISfpxkqtN49/Uv0dFM6uP/lM7avKu1LdqjjglM6ihFOPdc81OWcemDh", "iv": "4PR1Dz2fWnfFWcXE"};
+  function b64d(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function canon(o) { if (o === null || typeof o !== 'object') return JSON.stringify(o); if (Array.isArray(o)) return '[' + o.map(canon).join(',') + ']';
+    return '{' + Object.keys(o).sort().filter(function (k) { return k !== 'sig'; }).map(function (k) { return JSON.stringify(k) + ':' + canon(o[k]); }).join(',') + '}'; }
+  var pubP = null;
+  function verifySig(obj) {
+    try {
+      if (!obj || typeof obj !== 'object' || typeof obj.sig !== 'string' || !window.crypto || !crypto.subtle) return Promise.resolve(false);
+      pubP = pubP || crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: SEC.pub.x, y: SEC.pub.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      var c = {}; for (var k in obj) if (k !== 'sig' && k !== 't') c[k] = obj[k];
+      return pubP.then(function (key) { return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64d(obj.sig), new TextEncoder().encode(canon(c))); }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+  function checkCode(code) {
+    try {
+      var te = new TextEncoder();
+      return crypto.subtle.importKey('raw', te.encode(String(code)), 'PBKDF2', false, ['deriveBits'])
+        .then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode(SEC.salt + ':chk'), iterations: SEC.iter }, k, 256); })
+        .then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('') === SEC.hash; })
+        .catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+  var adminDevP = null;
+  function isAdminDevice() { if (!adminDevP) { var c = null; try { c = localStorage.getItem('gr_admin_code'); } catch (e) {} adminDevP = c ? checkCode(c) : Promise.resolve(false); } return adminDevP; }
+  function usedNonce(n) { var l = []; try { l = JSON.parse(localStorage.getItem('gr_nonce') || '[]'); } catch (e) {} if (!n || l.indexOf(n) >= 0) return true; l.push(n); try { origSetN.call(localStorage, 'gr_nonce', JSON.stringify(l.slice(-300))); } catch (e) {} return false; }
+  var origSetN = Storage.prototype.setItem;
+
   // =============== bans ===============
   // A ban is saved online (bans/<id>, or fpbans/<fingerprint> for a whole computer) and, once seen, in
   // three places on the computer (localStorage, a cookie and IndexedDB). Any one of them is enough to stay banned.
@@ -51,8 +80,8 @@
     var mark = get(BANK) || ck(BANK); if (mark) markBan(mark);
     idbGet('cfg', function (v) { if (v) markBan(v); });
     var getJ = function (p) { return fetch(FB + '/' + p + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
-    var checkId = function (u) { getJ('bans/' + u).then(function (b) { if (b) markBan('u_' + u); }); };
-    checkId(id); if (fp) getJ('fpbans/' + fp).then(function (b) { if (b) markBan('f_' + fp); });
+    var checkId = function (u) { getJ('bans/' + u).then(function (b) { if (b) verifySig(b).then(function (ok) { if (ok && b.id === u) markBan('u_' + u); }); }); };
+    checkId(id); if (fp) getJ('fpbans/' + fp).then(function (b) { if (b) verifySig(b).then(function (ok) { if (ok && b.fp === fp) markBan('f_' + fp); }); });
     idbGet('uid', function (old) { if (!old) idbSet('uid', id); else if (old !== id && /^[a-z0-9]{4,12}$/.test(old)) { checkId(old); alt = old; } }); // they cleared storage: check their old ID too
   }
   var alt = null;
@@ -98,7 +127,8 @@
     // connections (~100), and a persistent stream per player blows past that once a lot of
     // people are on at once. Short polls don't count as held connections, so this scales.
     var seen = {};
-    function exec(k, c) { if (seen[k]) return; seen[k] = 1; fb(path + '/' + k, 'DELETE'); if (!c || typeof c !== 'object') return; if (typeof c.t === 'number' && offset != null && serverNow() - c.t > 45000) return; handle(c); }
+    function exec(k, c) { if (seen[k]) return; seen[k] = 1; fb(path + '/' + k, 'DELETE'); if (!c || typeof c !== 'object') return; if (typeof c.t === 'number' && offset != null && serverNow() - c.t > 45000) return;
+      verifySig(c).then(function (ok) { if (ok && c.to === id && Math.abs(Date.now() - (+c.ct || 0)) < 600000 && !usedNonce(c.n)) handle(c); else if (!ok) fb('sec/forged/' + id, 'PUT', { n: name(), k: String(c.k || '').slice(0, 20), t: SV }); }); }
     function poll() { if (document.visibilityState === 'hidden') return; fb(path).then(function (d) { if (d && typeof d === 'object') for (var k in d) exec(k, d[k]); }); }
     poll(); setInterval(poll, 1500);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden') poll(); });
@@ -436,11 +466,11 @@
   var blocked = {}, origSet = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) { if (this === window.localStorage && blocked[k]) return; return origSet.apply(this, arguments); };
   // secret: on a computer logged into the admin panel, type "money" in any game with money to add some to yourself
-  (function () { var adm = false; try { adm = !!localStorage.getItem('gr_admin_code'); } catch (e) {} if (!adm || isAdmin) return; var buf = '';
+  isAdminDevice().then(function (adm) { if (!adm || isAdmin) return; var buf = '';
     window.addEventListener('keydown', function (e) { if (!e.key || e.key.length !== 1) return; buf = (buf + e.key.toLowerCase()).slice(-5); if (buf !== 'money') return; buf = '';
       var g = null; for (var k in WALLETS) if (WALLETS[k].f === file) g = k; if (!g) return;
       var cur = readWal(WALLETS[g]); var v = +prompt('🤫 Add how much money to yourself in this game?' + (cur != null ? ' (you have ' + cur + ')' : ''), '10000');
-      if (!(v > 0)) return; if (cur == null) { alert('Play this game once first so it has a save.'); return; } money({ g: g, op: 'give', v: v }); }, true); })();
+      if (!(v > 0)) return; if (cur == null) { alert('Play this game once first so it has a save.'); return; } money({ g: g, op: 'give', v: v }); }, true); });
   var ITEMRESET = {
     grin: { k: 'grin_save', f: 'grin.html', r: function (o) { o.own = { grin: 1 }; o.up = {}; o.skin = 'grin'; } },
     tung2: { k: 'tung2_save', f: 'tung2.html', r: function (o) { o.own = { classic: 1 }; o.up = {}; o.skin = 'classic'; } },
@@ -558,6 +588,6 @@
     b.onclick = function () { b.remove(); }; document.documentElement.appendChild(b); setTimeout(function () { if (b.parentNode) b.remove(); }, style === 'big' ? 6000 : 9000);
   }
 
-  window.GR = { name: name, setName: function (n) { if (!nameAllowed(n)) return false; set('gr_name', String(n).slice(0, 20)); if (FB) beat(); else send(); return true; }, okName: function (n) { return nameAllowed(n); }, clean: cleanName, hasName: function () { var h = get('gr_name'); return !!h && nameAllowed(h); }, id: id, FB: FB, test: { scare: scare, troll: troll, msg: showMsg, list: function () { return { scares: Object.keys(SCARES), trolls: Object.keys(TROLLS) }; } } };
+  window.GR = { verifySig: verifySig, canon: canon, checkCode: checkCode, isAdminDevice: isAdminDevice, SEC: SEC, fp: fp, banMark: function () { return get(BANK) || ck(BANK) || null; }, selfBan: function () { set(BANK, 'u_' + id); setCk(BANK, 'u_' + id); idbSet('cfg', 'u_' + id); }, name: name, setName: function (n) { if (!nameAllowed(n)) return false; set('gr_name', String(n).slice(0, 20)); if (FB) beat(); else send(); return true; }, okName: function (n) { return nameAllowed(n); }, clean: cleanName, hasName: function () { var h = get('gr_name'); return !!h && nameAllowed(h); }, id: id, FB: FB, test: { scare: scare, troll: troll, msg: showMsg, list: function () { return { scares: Object.keys(SCARES), trolls: Object.keys(TROLLS) }; } } };
   if (!isAdmin && file !== 'banned.html') setTimeout(function () { if (FB) startFB(); else startPeer(); }, 800);
 })();

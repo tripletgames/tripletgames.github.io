@@ -83,7 +83,11 @@
       if (b && b.bot) robotScreen();
       appeal(key, !!(b && b.bot));
     });
-    function check() { j('unban/' + key).then(function (u) { if (u) clearAll(function () { location.replace('index.html'); }); }); }
+    var PUBK = {"kty": "EC", "crv": "P-256", "x": "ztgV9eG1cpFnCVlfqGUEeWCpHApt_0eKV5mMgx8qiuE", "y": "g0u_TWCnN2dSiKhp29oM5hiQgeYNoO2LhOELA4eHp9A"};
+    function canonB(o) { if (o === null || typeof o !== 'object') return JSON.stringify(o); if (Array.isArray(o)) return '[' + o.map(canonB).join(',') + ']'; return '{' + Object.keys(o).sort().filter(function (k) { return k !== 'sig'; }).map(function (k) { return JSON.stringify(k) + ':' + canonB(o[k]); }).join(',') + '}'; }
+    function okSig(o) { try { if (!o || typeof o.sig !== 'string') return Promise.resolve(false); var c = {}; for (var k in o) if (k !== 'sig' && k !== 't') c[k] = o[k]; var sb = atob(o.sig), a = new Uint8Array(sb.length); for (var i = 0; i < sb.length; i++) a[i] = sb.charCodeAt(i);
+      return crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: PUBK.x, y: PUBK.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']).then(function (key) { return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, a, new TextEncoder().encode(canonB(c))); }).catch(function () { return false; }); } catch (e) { return Promise.resolve(false); } }
+    function check() { j('unban/' + key).then(function (u) { if (u) okSig(u).then(function (ok) { if (ok && u.key === key) clearAll(function () { location.replace('index.html'); }); }); }); }
     check(); setInterval(check, 20000);
   }
   function robotScreen() {
