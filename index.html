@@ -37,6 +37,14 @@
   .chip.on { color: #ffb347; transform: rotate(-2deg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10' viewBox='0 0 120 10'%3E%3Cpath d='M2 6 Q 30 1 60 5 T 118 5' stroke='%23ffb347' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left bottom; background-size: 100% 8px; padding-bottom: 9px; }
 
   /* ---- sticker cards ---- */
+  .poprow { margin: 4px 0 34px; }
+  .poph { font: 800 22px 'Comic Sans MS', 'Comic Sans', 'Fredoka', system-ui, sans-serif; color: var(--accent); margin-bottom: 14px; }
+  .poph span { font-size: 13px; opacity: .7; font-weight: 600; margin-left: 8px; }
+  .popgrid { display: flex; flex-wrap: nowrap; gap: 18px; overflow-x: auto; padding: 12px 4px 10px 12px; scrollbar-width: thin; }
+  .popgrid .card { flex: 0 0 150px; }
+  .popgrid .badge { display: none; }
+  .rank { position: absolute; top: -10px; left: -10px; z-index: 2; background: #ff5a2a; color: #fff; font: 900 14px system-ui, sans-serif; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #fff4e6; box-shadow: 0 3px 8px rgba(0,0,0,.5); }
+  .rank.r1 { background: #ffc23a; color: #2a1400; } .rank.r2 { background: #d8dce8; color: #222; } .rank.r3 { background: #d08a4a; color: #fff; }
   .card { position: relative; display: block; text-decoration: none; color: var(--text); cursor: pointer; }
   .cover { aspect-ratio: 16 / 11; border-radius: 3px; overflow: hidden; background: #111; border: 1px solid #444; }
   .cover svg { width: 100%; height: 100%; display: block; }
@@ -101,6 +109,7 @@
 
   <section id="home" class="screen active">
     <input class="search" id="q" type="search" placeholder="pick somethin to play…" autocomplete="off" aria-label="Search games">
+    <div class="poprow" id="poprow" style="display:none"><div class="poph">🔥 Popular right now <span id="popsub"></span></div><div class="grid popgrid" id="pop"></div></div>
     <div class="home-layout">
       <div class="grid" id="grid"></div>
       <aside class="cats"><div class="catlabel">↓ categories</div><div class="chips" id="chips"></div></aside>
@@ -234,10 +243,7 @@ function matches(g) {
   if (filter !== 'all') return g.cat === filter;
   return true;
 }
-function render() {
-  const grid = document.getElementById('grid'); grid.innerHTML = '';
-  const list = GAMES.filter(matches).sort((a, b) => (favs.indexOf(b.id) >= 0) - (favs.indexOf(a.id) >= 0) || b.n - a.n);
-  for (const g of list) {
+function card(g, rank) {
     const a = document.createElement('a'); a.className = 'card'; a.href = g.href; a.title = g.d; a.setAttribute('aria-label', g.t);
     const ic = document.createElement('div'); ic.className = 'cover'; ic.innerHTML = COVERS[g.id] || (COVERS[g.id] = window.coverSVG ? coverSVG(g) : '');
     const n = plays(g.id);
@@ -246,8 +252,40 @@ function render() {
     f.onclick = e => { e.preventDefault(); e.stopPropagation(); const k = favs.indexOf(g.id); if (k >= 0) favs.splice(k, 1); else favs.push(g.id); save('gr_favs', JSON.stringify(favs)); render(); };
     a.append(ic, f);
     a.addEventListener('click', e => { opened(g.id); if (g.href[0] === '#') { e.preventDefault(); show(g.id); } });
-    grid.appendChild(a);
-  }
+    if (rank) { const r = document.createElement('span'); r.className = 'rank' + (rank <= 3 ? ' r' + rank : ''); r.textContent = rank; a.appendChild(r); }
+    return a;
+}
+// ---- Popular right now: ranked by real play time over the last 14 days (rebuilt at most every 12 hours) ----
+let POP = loadJ('gr_pop', null);
+const POP_ALIAS = { 'casino': 'casino' };
+function renderPop() {
+  const row = document.getElementById('poprow'); if (!row) return;
+  const ids = POP && POP.list ? POP.list.map(x => x.id).filter(id => GAMES.some(g => g.id === id)).slice(0, 8) : [];
+  if (filter !== 'all' || query || ids.length < 4) { row.style.display = 'none'; return; }
+  row.style.display = ''; const box = document.getElementById('pop'); box.innerHTML = '';
+  ids.forEach((id, i) => box.appendChild(card(GAMES.find(g => g.id === id), i + 1)));
+  document.getElementById('popsub').textContent = 'most played the last 2 weeks';
+}
+async function refreshPop() {
+  const FB = window.GR && GR.FB; if (!FB) { setTimeout(refreshPop, 1500); return; }
+  try {
+    const cur = await (await fetch(FB + '/pop.json')).json();
+    if (cur && cur.list && Date.now() - (cur.t || 0) < 12 * 3600e3) { POP = cur; save('gr_pop', JSON.stringify(cur)); render(); return; }
+    const h = await (await fetch(FB + '/h.json')).json() || {}, since = Date.now() - 14 * 864e5, byT = {}, tm = {}, ppl = {};
+    GAMES.forEach(g => byT[g.t.toLowerCase()] = g.id); Object.assign(byT, POP_ALIAS);
+    for (const uid in h) for (const k in h[uid] || {}) { const v = h[uid][k]; if (!v || v.s < since) continue; const id = byT[String(v.p || '').replace(/:.*/, '').trim().toLowerCase()]; if (!id) continue; tm[id] = (tm[id] || 0) + Math.min(+v.d || 0, 10800); (ppl[id] = ppl[id] || {})[uid] = 1; }
+    const list = Object.keys(tm).map(id => ({ id, h: Math.round(tm[id] / 360) / 10, p: Object.keys(ppl[id]).length })).filter(x => x.p >= 3).sort((a, b) => (b.h + b.p * .25) - (a.h + a.p * .25)).slice(0, 12);
+    if (list.length < 4) return;
+    POP = { t: Date.now(), list }; save('gr_pop', JSON.stringify(POP)); render();
+    fetch(FB + '/pop.json', { method: 'PUT', body: JSON.stringify(POP) }).catch(() => {});
+  } catch (e) {}
+}
+setTimeout(refreshPop, 800);
+function render() {
+  const grid = document.getElementById('grid'); grid.innerHTML = '';
+  const list = GAMES.filter(matches).sort((a, b) => (favs.indexOf(b.id) >= 0) - (favs.indexOf(a.id) >= 0) || b.n - a.n);
+  for (const g of list) grid.appendChild(card(g));
+  renderPop();
   const em = document.getElementById('empty');
   em.style.display = list.length ? 'none' : 'block';
   em.textContent = filter === 'fav' && !query ? 'No favorites yet. Tap the ☆ on a game.' : 'No games found.';
