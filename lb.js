@@ -24,6 +24,7 @@
     blocks: { key: 'blocksBest', t: 'Blocks', u: 'pts' },
     swing: { key: 'swingBest', t: 'Demetrius Swing', u: 'm' },
     strike: { key: 'strikeBest', t: 'Spin Strike', u: 'pts' },
+    rocket: { key: 'rocketBest', t: 'Rocket Rise', u: 'm', fmt: function (m) { return m >= 10000 ? (m / 1000).toFixed(1) + ' km' : Math.floor(m).toLocaleString() + ' m'; } },
     survivors: { t: 'Survivors', u: 's', fmt: function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } }
   };
   var C = CFG[page]; if (!C) return;
