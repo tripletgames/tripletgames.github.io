@@ -114,10 +114,6 @@
     <div class="banner hidden" id="modeBanner"></div>
     <!-- LIVE -->
     <section id="t-live">
-      <div class="card" id="secCard" style="display:none;border:2px solid #ff4a5a">
-        <h3>🚨 Security log <span style="font-weight:400;font-size:12px;opacity:.7">(wrong admin codes + fake commands someone tried to send)</span> <button class="btn" id="secClear" style="float:right">Clear log</button></h3>
-        <div id="secList" style="font-size:13px;line-height:1.7"></div>
-      </div>
       <div class="stats">
         <div class="stat"><span>Online now</span><b id="sOn">0</b></div>
         <div class="stat"><span>Users ever</span><b id="sAll">0</b></div>
@@ -286,7 +282,7 @@
   </div>
 </main>
 <div id="modalRoot"></div>
-<script src="presence.js?v=4"></script>
+<script src="presence.js?v=2"></script>
 <script>
 (() => {
   'use strict';
@@ -303,60 +299,16 @@
   const isBanned = id => { const u = T.users[id]; return !!(T.bans[id] || (u && u.fp && T.fpbans[u.fp]) || (u && u.alt && T.bans[u.alt])); };
 
   // ---------- unlock ----------
-  // ---------- security: signing key, lockout, intruder log ----------
-  let signKey = null;
-  const te = new TextEncoder();
-  const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  async function loadKey(code) {
-    const S = GR.SEC, k = await crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveBits']);
-    const raw = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode(S.salt + ':key'), iterations: S.iter }, k, 256);
-    const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-    const jwk = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(S.iv) }, aes, b64d(S.enc))));
-    signKey = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
-  }
-  function clean(o) { const r = {}; for (const k in o) { const v = o[k]; if (v === '' || v == null || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)) continue; r[k] = v; } return r; }
-  async function signed(obj) {
-    const c = clean(obj); delete c.t; c.ct = Date.now(); c.n = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
-    const s = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signKey, te.encode(GR.canon(c)));
-    c.sig = btoa(String.fromCharCode(...new Uint8Array(s))); return c;
-  }
-  const FAILK = 'adm_fail';
-  const failState = () => { try { return JSON.parse(localStorage.getItem(FAILK)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
-  function logFail(len, n) { fetch(FB + '/sec/fails.json', { method: 'POST', body: JSON.stringify({ id: GR.id || '', name: GR.name ? GR.name() : '', fp: GR.fp || '', len, n, ua: navigator.userAgent.slice(0, 90), t: { '.sv': 'timestamp' } }) }).catch(() => {}); }
-  async function loadSec() {
-    const [f, g] = await Promise.all([fb('sec/fails').catch(() => null), fb('sec/forged').catch(() => null)]);
-    const rows = [];
-    for (const k in (f || {})) { const e = f[k]; if (e) rows.push({ t: e.t || 0, html: '🔑 <b>' + esc(e.name || '?') + '</b> typed a wrong admin code (try #' + (e.n | 0) + ')' + (e.id ? ' · id ' + esc(e.id) : '') + (e.id && T.users[e.id] ? ' <button class="btn red" data-secban="' + esc(e.id) + '" style="padding:2px 8px">Ban</button>' : '') }); }
-    for (const k in (g || {})) { const e = g[k]; if (e) rows.push({ t: e.t || 0, html: '🧨 Someone sent a FAKE <b>' + esc(e.k || '?') + '</b> command to <b>' + esc(e.n || k) + '</b> (blocked)' }); }
-    rows.sort((a, b) => b.t - a.t);
-    $('secCard').style.display = rows.length ? '' : 'none';
-    $('secList').innerHTML = rows.slice(0, 25).map(r => '<div>' + new Date(r.t).toLocaleString() + ' · ' + r.html + '</div>').join('');
-    $('secList').querySelectorAll('[data-secban]').forEach(b => b.onclick = () => banDialog(b.dataset.secban));
-  }
   async function tryUnlock(code, remember) {
-    if (!code || !(await GR.checkCode(code))) return false;
-    try { await loadKey(code); } catch (e) { return false; }
+    if (!code || await sha('chk:' + code) !== CHECK) return false;
     if (remember) ls.set('gr_admin_code', code);
-    loadSec(); setInterval(loadSec, 20000);
     $('lockBox').classList.add('hidden'); $('panel').classList.remove('hidden'); ['tabs', 'statusBox', 'lockBtn'].forEach(i => $(i).classList.remove('hidden'));
     const hub = 'gameroom-hub-' + (await sha('hub:' + code)).slice(0, 20);
     if (FB) startFB(); else startPeer(hub);
     buildControls(); loadGames(); setInterval(render, 5000); render();
     return true;
   }
-  $('unlock').onclick = async () => {
-    if (GR.banMark && GR.banMark()) { $('err').textContent = 'This device is blocked.'; return; }
-    const fs = failState();
-    if (Date.now() < fs.until) { $('err').textContent = 'Too many wrong tries. Locked for ' + Math.ceil((fs.until - Date.now()) / 1000) + 's.'; return; }
-    $('err').textContent = 'Checking...'; const code = $('code').value.trim();
-    if (await tryUnlock(code, $('remember').checked)) { try { localStorage.removeItem(FAILK); } catch (e) {} $('err').textContent = ''; return; }
-    fs.n++; fs.until = fs.n >= 3 ? Date.now() + Math.min(3600e3, 30e3 * Math.pow(2, fs.n - 3)) : 0;
-    try { localStorage.setItem(FAILK, JSON.stringify(fs)); } catch (e) {}
-    logFail(code.length, fs.n);
-    if (fs.n >= 8 && GR.selfBan) GR.selfBan();
-    $('err').textContent = 'Wrong code.' + (fs.until ? ' Locked for ' + Math.round((fs.until - Date.now()) / 1000) + 's.' : ''); $('code').select();
-  };
-  $('secClear').onclick = async () => { if (!confirm('Clear the security log?')) return; await Promise.all([fb('sec/fails', 'DELETE'), fb('sec/forged', 'DELETE')]); loadSec(); };
+  $('unlock').onclick = async () => { $('err').textContent = ''; if (!(await tryUnlock($('code').value.trim(), $('remember').checked))) { $('err').textContent = 'Wrong code.'; $('code').select(); } };
   $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('unlock').click(); });
   $('lockBtn').onclick = () => { try { localStorage.removeItem('gr_admin_code'); } catch (e) {} location.reload(); };
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); ['live', 'users', 'stats', 'bans', 'sug', 'scores'].forEach(t => $('t-' + t).classList.toggle('hidden', t !== b.dataset.t)); if (b.dataset.t === 'stats') loadStats(); if (b.dataset.t === 'sug') loadSug(true); if (b.dataset.t === 'scores') loadScores(); render(); });
@@ -438,18 +390,15 @@
   function send(cmd) {
     const tgt = target;
     if (T.mode === 'fb') {
-      if (tgt) { sendTo(tgt, cmd).then(() => flash('Sent ✓')).catch(e => flash('Failed: ' + e)); return; }
-      // everyone: a signed copy straight into each online player's own inbox
-      (async () => {
-        const key = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), up = {}; let n = 0;
-        for (const id in T.users) if (isOn(T.users[id])) { up['cmd/' + id + '/' + key] = Object.assign(await signed(Object.assign({}, cmd, { to: id })), { t: SV }); n++; }
-        const r = await fetch(FB + '/.json', { method: 'PATCH', body: JSON.stringify(up) }); flash(r.ok ? 'Sent to ' + n + ' ✓' : 'Failed: ' + r.status);
-      })().catch(e => flash('Failed: ' + e));
-      return; }
+      if (tgt) { fb('cmd/' + tgt, 'POST', Object.assign({ t: SV }, cmd)).then(() => flash('Sent ✓')).catch(e => flash('Failed: ' + e)); return; }
+      // everyone: write straight into each online player's own inbox (players only keep one connection open now)
+      const key = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), up = {}; let n = 0;
+      for (const id in T.users) if (isOn(T.users[id])) { up['cmd/' + id + '/' + key] = Object.assign({ t: SV }, cmd); n++; }
+      up['cmd/all/' + key] = Object.assign({ t: SV }, cmd); // for players still on the old version
+      fetch(FB + '/.json', { method: 'PATCH', body: JSON.stringify(up) }).then(r => r.ok ? flash('Sent to ' + n + ' ✓') : flash('Failed: ' + r.status)).catch(e => flash('Failed: ' + e)); return; }
     let n = 0; for (const id in conns) { if (tgt && id !== tgt) continue; const c = conns[id]; if (c && c.open && isOn(T.users[id])) { try { c.send(Object.assign({ t: cmd.k }, cmd)); n++; } catch (e) {} } }
     flash(n ? 'Sent to ' + n + ' ✓' : 'Nobody online');
   }
-  async function sendTo(id, cmd) { return fb('cmd/' + id, 'POST', Object.assign(await signed(Object.assign({}, cmd, { to: id })), { t: SV })); }
   function flash(t) { const b = $('flashTmp') || Object.assign(document.createElement('div'), { id: 'flashTmp' }); b.className = 'toast'; b.style.background = '#2fbf71'; b.style.color = '#032'; b.textContent = t; document.body.appendChild(b); clearTimeout(b._t); b._t = setTimeout(() => b.remove(), 1600); }
   function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.style.bottom = '70px'; d.textContent = '👻 ' + t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
   function buildControls() {
@@ -602,13 +551,13 @@
     const u = T.users[id] || {}, rec = { name: String(u.name || '?').slice(0, 20), reason: reason || '', t: SV, fp: u.fp || '' }, jobs = []; if (bot) rec.bot = true;
     // every ID this person has used (they get a new one if they wipe their browser; presence.js links it to the old one)
     const ids = new Set([id]); let grew = true; while (grew) { grew = false; for (const [k, v] of Object.entries(T.users)) { if (!v) continue; if (ids.has(k) && v.alt && !ids.has(v.alt)) { ids.add(v.alt); grew = true; } if (v.alt && ids.has(v.alt) && !ids.has(k)) { ids.add(k); grew = true; } } }
-    for (const k of ids) { const r2 = Object.assign(await signed(Object.assign({}, rec, k === id ? {} : { via: id }, { id: k })), { t: SV }); jobs.push(fb('bans/' + k, 'PUT', r2), fb('unban/u_' + k, 'DELETE')); }
-    if (alsoFp && u.fp) jobs.push(fb('fpbans/' + u.fp, 'PUT', Object.assign(await signed(Object.assign({ uid: id }, rec)), { t: SV })), fb('unban/f_' + u.fp, 'DELETE'));
+    for (const k of ids) jobs.push(fb('bans/' + k, 'PUT', k === id ? rec : Object.assign({}, rec, { via: id })), fb('unban/u_' + k, 'DELETE'));
+    if (alsoFp && u.fp) jobs.push(fb('fpbans/' + u.fp, 'PUT', Object.assign({ uid: id }, rec)), fb('unban/f_' + u.fp, 'DELETE'));
     await Promise.all(jobs);
-    for (const k of ids) sendTo(k, { k: 'ban' }).catch(() => {}); // kicks them right now if they're online
+    for (const k of ids) fb('cmd/' + k, 'POST', { k: 'ban', t: SV }).catch(() => {}); // kicks them right now if they're online
     flash((u.name || 'They') + ' is banned'); render();
   }
-  async function unban(key) { const uid = key.slice(2); await Promise.all([fb((key[0] === 'u' ? 'bans/' : 'fpbans/') + uid, 'DELETE'), fb('unban/' + key, 'PUT', Object.assign(await signed({ key }), { t: SV }))]); flash('Unbanned ✓'); render(); }
+  async function unban(key) { const uid = key.slice(2); await Promise.all([fb((key[0] === 'u' ? 'bans/' : 'fpbans/') + uid, 'DELETE'), fb('unban/' + key, 'PUT', SV)]); flash('Unbanned ✓'); render(); }
   async function unbanUser(id) { const u = T.users[id] || {}, keys = new Set(); if (T.bans[id]) keys.add('u_' + id); if (u.alt && T.bans[u.alt]) keys.add('u_' + u.alt); if (u.fp && T.fpbans[u.fp]) keys.add('f_' + u.fp); for (const [k, b] of Object.entries(T.bans)) if (b && (b.via === id || (T.bans[id] && b.via && b.via === T.bans[id].via))) keys.add('u_' + k); for (const [k, v] of Object.entries(T.users)) if (v && v.alt === id && T.bans[k]) keys.add('u_' + k); await Promise.all([...keys].map(unban)); }
   function readLetter(key) {
     const a = T.appeals[key]; if (!a) return; const root = $('modalRoot');
@@ -697,14 +646,14 @@
   };
 
   const saved = ls.get('gr_admin_code');
-  if (saved && !(GR.banMark && GR.banMark())) tryUnlock(saved, true).then(ok => { if (!ok) { try { localStorage.removeItem('gr_admin_code'); } catch (e) {} $('code').focus(); } }); else $('code').focus();
+  if (saved) tryUnlock(saved, true); else $('code').focus();
   // ---------- live screen peek ----------
   const P = {}; let peekStream = null, peekModal = null, wallOn = false, peekRenew = null;
   function ensurePeekStream() {
     if (peekStream) return;
     peekStream = stream('peek.json', null, (p, d, patch) => { apply(P, p, d, patch); drawWall(); drawPeek(); });
   }
-  function askPeek(tgt, w, every) { sendTo(tgt, { k: 'peek', dur: 25, w, every }).catch(() => {}); }
+  function askPeek(tgt, w, every) { fb('cmd/' + tgt, 'POST', { t: SV, k: 'peek', dur: 25, w, every }).catch(() => {}); }
   function renew() {
     clearInterval(peekRenew); if (!wallOn && !peekModal) return;
     const go = () => { if (peekModal) askPeek(peekModal, 640, 1200); if (wallOn) askPeek('all', 320, 2500); };

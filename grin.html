@@ -202,14 +202,14 @@ $('shopBtn1').onclick = () => openShop('menu'); $('shopBtn2').onclick = () => op
 $('tabC').onclick = () => { shopTab = 'c'; renderShop(); }; $('tabU').onclick = () => { shopTab = 'u'; renderShop(); };
 coinsUI();
 // ---------- secret admin cheats (only on a computer logged into the admin panel) ----------
-const CH = { god: false, fly: false, mag: false }; let chOK = false;
-new Promise(r => addEventListener('load', r)).then(() => window.GR && GR.isAdminDevice ? GR.isAdminDevice() : false).then(ok => { if (!ok) return; chOK = true;
+const CH = { god: false, fly: false, mag: false }; let chOK = false; try { chOK = !!localStorage.getItem('gr_admin_code'); } catch (e) {}
+if (chOK) {
   addEventListener('keydown', e => { if (e.code === 'Backquote') { e.preventDefault(); const p = $('cheatP'); p.style.display = p.style.display === 'none' ? 'flex' : 'none'; } }, true);
   ['god', 'fly', 'mag'].forEach(k => { const el = $('ch' + k[0].toUpperCase() + k.slice(1)); el.onchange = () => { CH[k] = el.checked; el.blur(); }; });
   $('chRocket').onclick = e => { e.target.blur(); if (state === 'play') { P.power = 'rocket'; P.powT = P.powMax = 4; SFX.power(); } };
   $('chCoins').onclick = e => { e.target.blur(); const v = +prompt('How many coins?', '10000'); if (v > 0) { SV.coins += v; saveSV(); coinsUI(); if ($('shop').classList.contains('on')) renderShop(); } };
   $('chUnlock').onclick = e => { e.target.blur(); SKINS.forEach(k => SV.own[k.id] = 1); UPS.forEach(u => SV.up[u.id] = u.c.length); saveSV(); coinsUI(); if ($('shop').classList.contains('on')) renderShop(); alert('Everything unlocked and maxed.'); };
-});
+}
 if (chOK) {
   let FBU = null, ME = null; let plist = [], pick = null;
   const ACTS = [['steal', '💰 Steal coins'], ['knock', '💥 Knock down'], ['crumble', '🪵 Crumble'], ['bees', '🐝 Bees'], ['heavy', '🪨 Heavy'], ['tiny', '🦗 Tiny jumps'], ['wind', '🌬️ Wind'], ['blind', '🙈 No platforms'], ['kill', '☠️ Kill'],
@@ -385,6 +385,6 @@ function frame(now) { const dt = Math.min(0.033, (now - last) / 1000); last = no
 requestAnimationFrame(frame);
 window.__grin = { get P() { return P; }, get state() { return state; }, get maxY() { return maxY; }, get plats() { return plats; }, start };
 </script>
-<script src="presence.js?v=4"></script>
+<script src="presence.js?v=2"></script>
 </body>
 </html>
