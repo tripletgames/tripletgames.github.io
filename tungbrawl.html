@@ -35,6 +35,9 @@
   .slots { display: flex; gap: 12px; }
   .slot { width: 186px; background: #111; box-shadow: 0 0 0 4px #333; padding: 8px 8px 10px; display: flex; flex-direction: column; gap: 6px; align-items: center; position: relative; }
   .slot.off { opacity: .55; }
+  .roster { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 820px; }
+  .roster canvas { width: 40px; height: 40px; image-rendering: pixelated; background: #1a1d33; box-shadow: 0 0 0 2px #444; cursor: pointer; }
+  .roster canvas:hover { box-shadow: 0 0 0 2px #fff; } .roster canvas.on { box-shadow: 0 0 0 3px #ffd34a; }
   .slot .hd { width: 100%; font-size: 10px; padding: 4px 0; color: #000; }
   .slot canvas { width: 144px; height: 120px; image-rendering: pixelated; background: #1a1d33; }
   .slot .nm { font-size: 10px; display: flex; gap: 6px; align-items: center; justify-content: space-between; width: 100%; }
@@ -82,6 +85,7 @@
 
 <div class="ov" id="mPick">
   <h2 id="pickTitle">pick ur fighters</h2>
+  <div class="roster" id="roster"></div>
   <div class="slots" id="slots"></div>
   <div class="setrow" id="rowMap"></div>
   <div class="setrow" id="rowStock"></div>
@@ -131,6 +135,6 @@
 </div>
 
 <script src="presence.js?v=3"></script>
-<script src="tb/brawl.js?v=1"></script>
+<script src="tb/brawl.js?v=2"></script>
 </body>
 </html>

@@ -69,6 +69,41 @@ var CH = {
     } }
 };
 var ORDER = ['tt', 'pork', 'mo'];
+CH.tt.dsk = 'slam'; CH.pork.dsk = 'counter'; CH.mo.dsk = 'intang';
+(function () {
+  function cl(o) { return JSON.parse(JSON.stringify(o)); }
+  var TPL = { light: CH.mo.mv, mid: CH.tt.mv, heavy: CH.pork.mv };
+  var DS = { slam: CH.tt.mv.dspec, counter: CH.pork.mv.dspec, intang: CH.mo.mv.dspec };
+  var HEADS = {"tral": [13, 0, 18, 18], "bomb": [8, 1, 18, 18], "bale": [16, 0, 18, 18], "capa": [14, 0, 18, 18], "brr": [12, 0, 18, 18], "chimp": [11, 2, 18, 18], "lir": [11, 0, 18, 18], "goose": [15, 0, 18, 18], "bonec": [14, 0, 18, 18], "trip": [15, 0, 17, 17], "frigo": [14, 0, 18, 18], "vaca": [12, 1, 18, 18], "glorbo": [15, 0, 18, 18], "burb": [14, 0, 18, 18], "spij": [16, 0, 18, 18], "orang": [14, 0, 18, 18]};
+  var LIST = [
+    ['tral', 'Tralalero', 'speedy shark in sneakers', 'mid', [2.8, 2.4, 7.6, .35, 5.6, 92, 22, 58], 'Shark Wave', { k: 'wave', vx: 5, life: 60, d: 6, bkb: 25, kbg: 40, an: 30, w: 22, h: 14 }, 'Fin Spin', 9.4, 'slam', 'Belly Flop'],
+    ['bomb', 'Bombardiro', 'bomber croc. drops bombs', 'heavy', [2.0, 2.0, 6.8, .36, 5.8, 118, 28, 60], 'Air Raid', { k: 'tbomb', vx: 2.2, vy: -3, g: .3, life: 70, d: 16, bkb: 50, kbg: 85, an: 70, w: 14, h: 16, cool: 60 }, 'Takeoff', 10, 'slam', 'Dive Bomb'],
+    ['bale', 'Ballerina', 'graceful & fast. spins', 'light', [3.1, 2.6, 7.9, .33, 5.2, 78, 18, 60], 'Pirouette', { s: 6, a: 12, e: 12, hb: [0, -36, 52, 40], d: 9, bkb: 35, kbg: 70, an: 55, lunge: 4, both: 1 }, 'Grand Jete', 10, 'intang', 'Twirl'],
+    ['capa', 'Cappuccino Assassino', 'ninja. dashes right thru u', 'light', [3.0, 2.5, 7.6, .35, 5.6, 84, 22, 60], 'Espresso Dash', { s: 8, a: 8, e: 16, hb: [20, -40, 46, 26], d: 11, bkb: 35, kbg: 80, an: 25, lunge: 8 }, 'Steam Jump', 9.6, 'counter', 'Shadow Step'],
+    ['brr', 'Brr Brr Patapim', 'huge tree. huge feet. huge hits', 'heavy', [1.8, 1.7, 6.6, .39, 6.2, 128, 28, 64], 'Root Smash', { s: 18, a: 6, e: 22, hb: [24, -24, 50, 40], d: 17, bkb: 45, kbg: 95, an: 45, lunge: 2 }, 'Branch Up', 8.4, 'slam', 'Stomp'],
+    ['chimp', 'Chimpanzini', 'tricky. banana peels trip u', 'light', [2.9, 2.5, 7.8, .34, 5.4, 80, 22, 60], 'Peel', { k: 'peel', vx: 3, vy: -1, g: .3, life: 150, d: 3, bkb: 10, kbg: 10, an: 80, stun: 60, w: 16, h: 8, cool: 50 }, 'Monkey Flip', 9.8, 'intang', 'Peel Out'],
+    ['lir', 'Lirili Larila', 'cactus elephant. spiky', 'mid', [2.2, 2.0, 7.0, .37, 5.8, 108, 24, 62], 'Needle Shot', { k: 'spike', vx: 6, life: 50, d: 6, bkb: 22, kbg: 40, an: 20, w: 16, h: 8 }, 'Trunk Spring', 9, 'counter', 'Cactus Hug'],
+    ['goose', 'Bombombini Gusini', 'pilot goose. floaty. HONK', 'mid', [2.6, 2.6, 7.2, .28, 4.6, 88, 22, 62], 'HONK', { k: 'honk', vx: 2.5, life: 20, d: 8, bkb: 40, kbg: 55, an: 40, w: 36, h: 36 }, 'Takeoff', 9, 'slam', 'Goose Dive'],
+    ['bonec', 'Boneca Ambalabu', 'frog on a tire. rolls over u', 'mid', [2.5, 2.1, 7.2, .36, 5.6, 102, 24, 60], 'Tire Roll', { s: 6, a: 14, e: 14, hb: [12, -20, 34, 30], d: 10, bkb: 35, kbg: 70, an: 35, lunge: 7 }, 'Frog Hop', 10, 'slam', 'Belly Bounce'],
+    ['trip', 'Trippi Troppi', 'shrimp cat. bubbles trap u', 'light', [2.8, 2.6, 7.6, .33, 5.2, 76, 22, 58], 'Bubble', { k: 'bubble', vx: 2.6, vy: -.3, life: 100, d: 4, bkb: 15, kbg: 15, an: 60, stun: 40, w: 18, h: 18 }, 'Tail Flick', 9.6, 'intang', 'Shell Shock'],
+    ['frigo', 'Frigo Camelo', 'fridge camel. freezes u', 'heavy', [1.9, 1.8, 6.6, .38, 6.0, 124, 28, 62], 'Ice Cube', { k: 'ice', vx: 4.5, life: 70, d: 6, bkb: 15, kbg: 20, an: 20, stun: 55, w: 14, h: 14 }, 'Hump Jump', 8.6, 'counter', 'Cold Storage'],
+    ['vaca', 'La Vaca Saturno', 'space cow. floaty but heavy', 'heavy', [2.0, 2.2, 7.0, .30, 4.8, 116, 26, 60], 'Ring Toss', { k: 'ring', vx: 5, life: 70, d: 9, bkb: 30, kbg: 60, an: 40, w: 26, h: 10 }, 'Orbit', 9, 'slam', 'Meteor Moo'],
+    ['glorbo', 'Glorbo Fruttodrillo', 'watermelon croc. seed spam', 'mid', [2.4, 2.1, 7.1, .36, 5.6, 104, 24, 60], 'Seed Spit', { k: 'seed', vx: 7.5, life: 40, d: 3, bkb: 20, kbg: 25, an: 15, w: 8, h: 8, cool: 14 }, 'Melon Pop', 9, 'counter', 'Rind Guard'],
+    ['burb', 'Burbaloni', 'capybara in a coconut. chill', 'mid', [2.2, 2.1, 7.0, .36, 5.6, 100, 24, 60], 'Coconut Lob', { k: 'coco', vx: 3.6, vy: -4, g: .25, life: 90, d: 10, bkb: 35, kbg: 60, an: 45, w: 14, h: 14 }, 'Chill Jump', 9, 'intang', 'Shell Up'],
+    ['spij', 'Spijuniro', 'spy pigeon. fast & sneaky', 'light', [3.0, 2.7, 7.8, .33, 5.2, 80, 22, 60], 'Feather Dart', { k: 'feather', vx: 7.5, life: 48, d: 5, bkb: 22, kbg: 35, an: 25, w: 18, h: 8 }, 'Coo Flight', 10.2, 'intang', 'Disguise'],
+    ['orang', 'Orangutini', 'pineapple ape. long arms', 'heavy', [2.2, 2.0, 7.0, .37, 5.8, 114, 26, 62], 'Pineapple Slam', { s: 14, a: 6, e: 20, hb: [28, -36, 50, 40], d: 15, bkb: 40, kbg: 90, an: 40, lunge: 3 }, 'Vine Swing', 9.2, 'slam', 'Ape Drop']
+  ];
+  LIST.forEach(function (r) {
+    var st = r[4], mv = cl(TPL[r[3]]);
+    mv.spec = r[6].k ? { s: 10, a: 2, e: 14, proj: r[6] } : r[6];
+    mv.upb = cl(TPL[r[3]].upb); mv.upb.rise = r[8];
+    mv.dspec = cl(DS[r[9]]);
+    if (r[0] === 'orang') ['jab', 'heavy', 'air'].forEach(function (k) { mv[k].hb[0] += 5; });
+    CH[r[0]] = { name: r[1], file: r[0], desc: r[2], spd: st[0], air: st[1], jump: st[2], grav: st[3], fall: st[4], wt: st[5], hw: st[6], hh: st[7], head: HEADS[r[0]],
+      sp: r[5], ub: r[7], ds: r[10], dsk: r[9], mv: mv };
+    ORDER.push(r[0]);
+  });
+})();
 // item-held moves
 var IMV = {
   i_drum:  { s: 6, a: 5, e: 14, hb: [28, -40, 54, 40], d: 14, bkb: 40, kbg: 90, an: 45 },
@@ -363,10 +398,10 @@ function activeHB(p) {
   if (p.mt >= m.s && p.mt < m.s + (m.ha || m.a)) return m;
   return null;
 }
-function countering(p) { if (p.mv !== 'dspec' || p.ch !== 'pork') return false; var m = p.c.mv.dspec; return p.mt >= m.s && p.mt < m.s + m.a; }
+function countering(p) { if (p.mv !== 'dspec' || p.c.dsk !== 'counter') return false; var m = p.c.mv.dspec; return p.mt >= m.s && p.mt < m.s + m.a; }
 function intang(p) {
   if (p.inv > 0 || p.star > 0 || p.dead > 0 || p.climb > 0) return true;
-  if (p.mv === 'dspec' && p.ch === 'mo') { var m = p.c.mv.dspec; return p.mt >= m.s && p.mt < m.s + m.a; }
+  if (p.mv === 'dspec' && p.c.dsk === 'intang') { var m = p.c.mv.dspec; return p.mt >= m.s && p.mt < m.s + m.a; }
   return false;
 }
 
@@ -376,9 +411,9 @@ function startMove(p, k) {
   if (k === 'upb') { if (p.ub) return; p.ub = true; }
   if (k === 'spec' && m.proj && p.cool > 0) return;
   p.mv = k; p.mt = 0; p.ms = (p.ms + 1) % 100000; p.chg = 0; p.cm = 1; p.slam = false;
-  if (k === 'dspec' && p.ch === 'tt' && !p.gnd) { p.slam = true; p.vy = 2; }
-  if (k === 'dspec' && p.ch === 'pork') { p.vx *= .3; if (!p.gnd) p.vy = Math.min(p.vy, 1); }
-  if (k === 'dspec' && p.ch === 'mo') { snd(1400, .15, 'triangle', .05, 600); if (!p.gnd) p.vy = Math.min(p.vy, -1.5); }
+  if (k === 'dspec' && p.c.dsk === 'slam' && !p.gnd) { p.slam = true; p.vy = 2; }
+  if (k === 'dspec' && p.c.dsk === 'counter') { p.vx *= .3; if (!p.gnd) p.vy = Math.min(p.vy, 1); }
+  if (k === 'dspec' && p.c.dsk === 'intang') { snd(1400, .15, 'triangle', .05, 600); if (!p.gnd) p.vy = Math.min(p.vy, -1.5); }
   if (k === 'heavy' || k === 'i_bat') snd(140, .12, 'sawtooth', .05);
 }
 
@@ -479,7 +514,7 @@ function moveStep(p, inp, g, dir) {
   }
   if (p.gnd) p.vx *= .8;
   else { p.vx += dir * (Math.abs(p.lvx) > 1 ? .04 : .2); p.vx = clamp(p.vx, -c.air, c.air); }
-  if (!(k === 'upb' && p.mt <= m.s + m.a) && !p.slam) p.vy += g * (k === 'dspec' && p.ch === 'pork' && !p.gnd ? .3 : 1);
+  if (!(k === 'upb' && p.mt <= m.s + m.a) && !p.slam) p.vy += g * (k === 'dspec' && p.c.dsk === 'counter' && !p.gnd ? .3 : 1);
   if (p.mt >= m.s + m.a + m.e) {
     p.mv = null;
     if (k === 'upb' && !p.gnd) p.helpless = true;
@@ -653,7 +688,7 @@ function combat() {
       var tg = P[j];
       if (tg.remote || tg.dead || (tg.i === q.o && q.k !== 'boom')) continue;
       if (tg.hitBy['p' + q.id] || !ov(r, hurtRect(tg))) continue;
-      if (intang(tg)) { if (tg.ch === 'mo' && tg.mv === 'dspec' && q.k !== 'boom') { tg.hitBy['p' + q.id] = 1; killProj(q, i, true); popup(tg, 'BLOCKED', '#7fe0ff'); break; } continue; }
+      if (intang(tg)) { if (tg.c.dsk === 'intang' && tg.mv === 'dspec' && q.k !== 'boom') { tg.hitBy['p' + q.id] = 1; killProj(q, i, true); popup(tg, 'BLOCKED', '#7fe0ff'); break; } continue; }
       tg.hitBy['p' + q.id] = 1;
       var dirX = q.k === 'boom' ? (Math.sign(tg.x - q.x) || 1) : (q.vx > 0 ? 1 : q.vx < 0 ? -1 : (Math.sign(tg.x - q.x) || 1));
       var owner = q.o, of = byId(owner);
@@ -672,8 +707,8 @@ function killProj(q, i, blocked) {
 // ---------------- projectiles ----------------
 function spawnProj(p, pr) {
   var id = p.i * 1e6 + (projSeq++ % 1e6);
-  projs.push({ id: id, o: p.i, k: pr.k, x: p.x + p.f * 22, y: p.y - 38 * scl(p), vx: pr.vx * p.f, vy: pr.vy || 0, g: pr.g || 0, life: pr.life, m: pr, w: pr.w, h: pr.h });
-  p.cool = 40; snd(pr.k === 'phone' ? 660 : 880, .1, 'square', .05);
+  projs.push({ id: id, o: p.i, k: pr.k, x: p.x + p.f * 22, y: p.y - 38 * scl(p), vx: pr.vx * p.f, vy: pr.vy || 0, g: pr.g || 0, life: pr.life, m: pr.k === 'tbomb' ? BOOM : pr, w: pr.w, h: pr.h });
+  p.cool = pr.cool || 40; snd(pr.k === 'phone' ? 660 : 880, .1, 'square', .05);
 }
 function stepProjs() {
   for (var i = projs.length - 1; i >= 0; i--) {
@@ -687,7 +722,7 @@ function stepProjs() {
       var sy = surfaceBelow(q.x, q.y - q.vy, q.y);
       if (sy != null) {
         q.y = sy - q.h / 2;
-        if (q.k === 'tbomb') { q.vx *= .6; q.vy = -Math.abs(q.vy) * .3; if (Math.abs(q.vy) < .6) { q.vy = 0; q.g = 0; } }
+        if (q.k === 'tbomb' || q.k === 'peel') { q.vx *= .6; q.vy = -Math.abs(q.vy) * .3; if (Math.abs(q.vy) < .6) { q.vy = 0; q.g = 0; } }
         else { poof(q.x, q.y); projs.splice(i, 1); continue; }
       }
     }
@@ -801,8 +836,8 @@ function botInput(p) {
   if (!t) { if (Math.abs(p.x - mid) > 30) { if (p.x < mid) inp.r = true; else inp.l = true; } else if (Math.random() < .02) inp.t = true; return inp; }
   var threat = (t.mv && Math.abs(t.x - p.x) < 70 && Math.abs(t.y - p.y) < 50) || projs.some(function (q) { return q.o !== p.i && Math.abs(q.x - p.x) < 60 && Math.abs(q.y - (p.y - 30)) < 40; });
   if (threat && p.gnd && (ai.sh > 0 || Math.random() < [.03, .12, .25][lvl])) {
-    if (p.ch === 'pork' && lvl > 0 && Math.random() < .3 && !ai.sh) { inp.s = true; inp.d = true; return inp; }
-    if (p.ch === 'mo' && lvl > 0 && Math.random() < .3 && !ai.sh) { inp.s = true; inp.d = true; return inp; }
+    if (p.c.dsk === 'counter' && lvl > 0 && Math.random() < .3 && !ai.sh) { inp.s = true; inp.d = true; return inp; }
+    if (p.c.dsk === 'intang' && lvl > 0 && Math.random() < .3 && !ai.sh) { inp.s = true; inp.d = true; return inp; }
     ai.sh = ai.sh > 0 ? ai.sh - 1 : 14; inp.sh = true; return inp;
   }
   ai.sh = 0;
@@ -836,11 +871,11 @@ function botInput(p) {
     else if (r < .55) inp.a = true;
     else if (r < .68) { inp.a = true; inp.d = true; }
     else if (r < .82) inp.h = true;
-    else if (p.ch === 'tt' && r < .9) { inp.s = true; inp.d = true; }
+    else if (p.c.dsk === 'slam' && r < .9) { inp.s = true; inp.d = true; }
     else inp.s = true;
   } else if (!range && p.item === 'bomb' && adx < 200 && Math.abs(dy) < 40) { p.f = dx > 0 ? 1 : -1; inp.a = true; }
   else if (!range && p.c.mv.spec.proj && adx > 90 && Math.abs(dy) < 30 && Math.random() < .25 * (lvl + 1)) { p.f = dx > 0 ? 1 : -1; inp.s = true; }
-  else if (p.ch === 'tt' && !p.gnd && adx < 30 && dy > 40 && Math.random() < .3) { inp.s = true; inp.d = true; }
+  else if (p.c.dsk === 'slam' && !p.gnd && adx < 30 && dy > 40 && Math.random() < .3) { inp.s = true; inp.d = true; }
   else if (Math.random() < .04 * (lvl + 1)) inp.j = true;
   ai.inp = inp;
   return inp;
@@ -876,7 +911,7 @@ function animFor(p) {
       case 'down': return 'jab1';
       case 'heavy': case 'i_drum': case 'i_bat': return t < m.s ? 'heavy0' : (t < m.s + m.a ? 'heavy1' : 'heavy2');
       case 'spec': return t < m.s ? 'spec0' : 'spec1';
-      case 'dspec': return p.ch === 'pork' ? 'spec0' : (p.ch === 'mo' ? 'spec1' : (p.slam ? 'air' : 'heavy1'));
+      case 'dspec': return p.c.dsk === 'counter' ? 'spec0' : (p.c.dsk === 'intang' ? 'spec1' : (p.slam ? 'air' : 'heavy1'));
       case 'i_throw': return t < m.s ? 'jab0' : 'jab1';
       case 'cnt': return 'heavy1';
       case 'dair': return 'air';
@@ -929,7 +964,23 @@ function drawF(p, an) {
   var col = PCOL[p.i], ty = dy - p.c.hh * s - 16;
   cx.fillStyle = col; cx.fillRect(dx - 4, ty, 8, 2); cx.fillRect(dx - 2, ty + 2, 4, 2); cx.fillRect(dx - 1, ty + 4, 2, 2);
 }
+var PV = { wave: ['#3c8cf0', '#bfe4ff', 'b'], peel: ['#f0d43c', '#8a6a10', 'p'], spike: ['#50a246', '#ffffff', 'd'], honk: ['#ffffff', '#ffd34a', 'r'], bubble: ['#9fe0ff', '#ffffff', 'c'],
+  ice: ['#c8f6ff', '#5ab8e8', 's'], ring: ['#dcb46e', '#8a6a30', 'e'], seed: ['#222222', '#666666', 's'], coco: ['#6e4628', '#f0ecdc', 'c'], feather: ['#e6e6f0', '#8a8aa0', 'd'] };
 function drawProj(q) {
+  var pv = PV[q.k];
+  if (pv) {
+    var w = q.w, h = q.h, X = Math.round(q.x), Y = Math.round(q.y), f = q.vx >= 0 ? 1 : -1;
+    cx.fillStyle = '#000';
+    if (pv[2] === 'r') { var rr = (20 - (q.life || 0)) * 1.6 + 6; cx.strokeStyle = '#000'; cx.lineWidth = 6; cx.beginPath(); cx.arc(X, Y, rr, -1, 1); cx.stroke(); cx.strokeStyle = pv[0]; cx.lineWidth = 3; cx.stroke(); cx.font = '16px ' + PF; cx.textAlign = 'center'; cx.fillStyle = pv[1]; cx.fillText('HONK', X + f * 6, Y - rr - 4); return; }
+    if (pv[2] === 'c') { cx.beginPath(); cx.arc(X, Y, w / 2 + 2, 0, 6.28); cx.fill(); cx.fillStyle = pv[0]; cx.beginPath(); cx.arc(X, Y, w / 2, 0, 6.28); cx.fill(); cx.fillStyle = pv[1]; cx.fillRect(X - w / 4 - 2, Y - h / 4 - 2, 4, 4); return; }
+    if (pv[2] === 'e') { cx.save(); cx.translate(X, Y); cx.scale(1, h / w); cx.lineWidth = 6; cx.strokeStyle = '#000'; cx.beginPath(); cx.arc(0, 0, w / 2, 0, 6.28); cx.stroke(); cx.lineWidth = 3; cx.strokeStyle = pv[0]; cx.stroke(); cx.restore(); return; }
+    cx.fillRect(X - w / 2 - 2, Y - h / 2 - 2, w + 4, h + 4); cx.fillStyle = pv[0]; cx.fillRect(X - w / 2, Y - h / 2, w, h); cx.fillStyle = pv[1];
+    if (pv[2] === 'd') cx.fillRect(f > 0 ? X + w / 2 - 4 : X - w / 2, Y - 2, 4, 4);
+    else if (pv[2] === 'b') { cx.fillRect(X - w / 2 + 2, Y - h / 2, w - 4, 4); cx.fillRect(f > 0 ? X + w / 2 - 6 : X - w / 2 + 2, Y - h / 2 - 4, 4, 4); }
+    else if (pv[2] === 'p') { cx.fillRect(X - w / 2, Y + h / 2 - 2, 4, 2); cx.fillRect(X + w / 2 - 4, Y + h / 2 - 2, 4, 2); }
+    else cx.fillRect(X - w / 2 + 2, Y - h / 2 + 2, Math.max(2, w / 3), Math.max(2, h / 3));
+    return;
+  }
   if (q.k === 'boom') { var r = q.w / 2; cx.fillStyle = 'rgba(255,200,60,' + (q.life / 12) + ')'; cx.beginPath(); cx.arc(q.x, q.y, r, 0, 6.28); cx.fill(); return; }
   if (q.k === 'tbomb') { drawItemSprite('bomb', q.x, q.y + 8, 1); return; }
   if (q.k === 'titem') { cx.save(); cx.translate(q.x, q.y + 6); cx.rotate(frame * .4); drawItemSprite(q.it || 'drum', 0, 6, 1); cx.restore(); return; }
@@ -946,7 +997,9 @@ function drawProj(q) {
   }
   cx.restore();
 }
-var TAUNT = { tt: ['tung tung tung!', 'sahur time'], pork: ['pick up!', 'john pork calling'], mo: ['ratio + L', 'ur mid fr'] };
+var TAUNT = { tt: ['tung tung tung!', 'sahur time'], pork: ['pick up!', 'john pork calling'], mo: ['ratio + L', 'ur mid fr'], tral: ['tralalero tralala', 'nice shoes huh'], bomb: ['bombardiro!', 'incoming'], bale: ['cappuccina~', 'twirl twirl'],
+  capa: ['too slow', 'espresso yourself'], brr: ['brr brr', 'patapim!'], chimp: ['bananini!', 'slip up lol'], lir: ['lirili larila', 'prickly huh'], goose: ['HONK', 'HONK HONK'], bonec: ['ambalabu', 'ribbit'],
+  trip: ['troppi trippi', 'mrrp'], frigo: ['stay frosty', 'camelo!'], vaca: ['moo from space', 'saturnita'], glorbo: ['glorbo!', 'seeds go brr'], burb: ['im so chill', 'luliloli'], spij: ['coo coo', 'u saw nothing'], orang: ['ananasini', 'ook ook'] };
 function screenText(t, x, y, col, size, align) {
   cx.font = (size || 16) + 'px ' + PF; cx.textAlign = align || 'center';
   cx.fillStyle = '#000'; cx.fillText(t, x + 2, y + 2); cx.fillStyle = col || '#fff'; cx.fillText(t, x, y);
@@ -1175,7 +1228,7 @@ function showOv(id) {
   $('coins').style.display = id && id !== 'mPause' ? 'block' : 'none';
   coinsUI();
 }
-var pickMode = 'local';
+var pickMode = 'local', focusSlot = 0;
 var me = { type: 'you', ch: SAVE.lastCh && CH[SAVE.lastCh] ? SAVE.lastCh : 'tt', cos: 0 };
 me.cos = owns(me.ch, SAVE.cos[me.ch] || 0) ? (SAVE.cos[me.ch] || 0) : 0;
 var TYPE_LABEL = { k1: 'KEYS 1 (WASD)', k2: 'KEYS 2 (ARROWS)', pad0: 'CONTROLLER 1', pad1: 'CONTROLLER 2', pad2: 'CONTROLLER 3', pad3: 'CONTROLLER 4', bot1: 'CPU EASY', bot2: 'CPU NORMAL', bot3: 'CPU HARD', off: 'OFF', you: 'YOU' };
@@ -1207,7 +1260,7 @@ function buildPick() {
     d.querySelectorAll('.ar').forEach(function (b) {
       b.onclick = function () {
         var a = b.getAttribute('data-a');
-        if (a === 'ch+' || a === 'ch-') { var i = ORDER.indexOf(sl.ch); sl.ch = ORDER[(i + (a === 'ch+' ? 1 : 2)) % 3]; sl.cos = owns(sl.ch, SAVE.cos[sl.ch] || 0) ? (SAVE.cos[sl.ch] || 0) : 0; }
+        if (a === 'ch+' || a === 'ch-') { var i = ORDER.indexOf(sl.ch); sl.ch = ORDER[(i + (a === 'ch+' ? 1 : ORDER.length - 1)) % ORDER.length]; sl.cos = owns(sl.ch, SAVE.cos[sl.ch] || 0) ? (SAVE.cos[sl.ch] || 0) : 0; }
         else { sl.cos = (sl.cos + (a === 'cs+' ? 1 : COS.length - 1)) % COS.length; }
         if (owns(sl.ch, sl.cos) && sl.type !== 'off' && !isBot(sl.type)) { SAVE.cos[sl.ch] = sl.cos; }
         if (sl === me) SAVE.lastCh = me.ch;
@@ -1222,7 +1275,18 @@ function buildPick() {
       if (SAVE.coins < pr) { buy.textContent = 'need ' + (pr - Math.floor(SAVE.coins)) + ' more'; snd(150, .15, 'square', .05); return; }
       SAVE.coins -= pr; SAVE.own[sl.ch + ':' + sl.cos] = 1; SAVE.cos[sl.ch] = sl.cos; save(); snd(1200, .2, 'triangle', .06, 1800); buildPick();
     };
+    d.onclick = function (ev) { if (ev.target.tagName !== 'BUTTON') { focusSlot = idx; buildPick(); } };
+    if (idx === focusSlot && slotList().length > 1) d.style.boxShadow = '0 0 0 4px ' + PCOL[idx];
     box.appendChild(d);
+  });
+  var ro = $('roster'); ro.innerHTML = '';
+  ORDER.forEach(function (k) {
+    var c = document.createElement('canvas'); c.width = 18; c.height = 18; c.title = CH[k].name;
+    var gg = c.getContext('2d'); gg.imageSmoothingEnabled = false; var im = sheet(k, 0), h = CH[k].head;
+    if (im && (im.width || im.naturalWidth)) gg.drawImage(im, h[0], h[1], h[2], h[3], 0, 0, 18, 18);
+    var tg = slotList()[Math.min(focusSlot, slotList().length - 1)]; if (tg && tg.ch === k) c.className = 'on';
+    c.onclick = function () { var s2 = slotList()[Math.min(focusSlot, slotList().length - 1)]; s2.ch = k; s2.cos = owns(k, SAVE.cos[k] || 0) ? (SAVE.cos[k] || 0) : 0; if (s2 === me) SAVE.lastCh = k; save(); buildPick(); snd(600, .04, 'square', .03); };
+    ro.appendChild(c);
   });
   var showSet = pickMode === 'local' || pickMode === 'online' || (pickMode === 'relobby' && NET.host);
   ['rowMap', 'rowStock', 'rowItems'].forEach(function (r) { $(r).style.display = showSet ? '' : 'none'; });
@@ -1288,7 +1352,7 @@ function quitToMenu() { musStop(); if (mode === 'online') leaveOnline(); mode = 
 function drawIdle() {
   setStage('city');
   cx.setTransform(.5, 0, 0, .5, 0, 0); cx.imageSmoothingEnabled = true; cx.drawImage(bgC, 0, 0); cx.imageSmoothingEnabled = false;
-  ORDER.forEach(function (k, i) { var img = IMG[k]; if (img.complete && img.naturalWidth) cx.drawImage(img, 0, 0, FW, FH, 220 + i * 100 - AX, MAIN.y - AY, FW * 2, FH * 2); });
+  ORDER.slice(0, 3).forEach(function (k, i) { var img = IMG[k]; if (img.complete && img.naturalWidth) cx.drawImage(img, 0, 0, FW, FH, 220 + i * 100 - AX, MAIN.y - AY, FW * 2, FH * 2); });
   blit();
 }
 ORDER.forEach(function (k) { IMG[k].addEventListener('load', function () { if (!mode) drawIdle(); if ($('mPick').classList.contains('on')) buildPick(); }); });
@@ -1527,7 +1591,7 @@ function remoteStep() {
     var d = NET.states[r.i]; if (!r.remote || r.gone || !d) return;
     (d.pr || []).forEach(function (a) {
       if (NET.hidden[a[0]]) return;
-      var k = a[1], m = (k === 'phone' || k === 'ratio') ? r.c.mv.spec.proj : (k === 'tbomb' || k === 'boom' ? BOOM : THROWN);
+      var k = a[1], sp = r.c.mv.spec.proj, m = (k === 'tbomb' || k === 'boom') ? BOOM : (sp && sp.k === k ? sp : THROWN);
       projs.push({ id: a[0], o: r.i, k: k, x: a[2], y: a[3], vx: a[4], vy: a[5], it: a[6] || null, w: a[7] || m.w || 16, h: k === 'boom' ? a[7] : (m.h || 16), life: 12, m: m, remote: true });
     });
     (d.gh || []).forEach(function (id) {
@@ -1586,7 +1650,7 @@ $('startOn').onclick = function () { startOnlineMatch(); };
 $('addBot').onclick = function () {
   var free = -1; for (var i = 1; i < 4; i++) if (!NET.players[i]) { free = i; break; }
   if (free < 0) return;
-  NET.players[free] = { n: 'CPU', ch: ORDER[Math.floor(Math.random() * 3)], cos: 0, bot: 2, t: Date.now() };
+  NET.players[free] = { n: 'CPU', ch: ORDER[Math.floor(Math.random() * ORDER.length)], cos: 0, bot: 2, t: Date.now() };
   fb(rp() + '/p/' + free, 'PUT', NET.players[free]); renderLobby();
 };
 $('rmBot').onclick = function () {
