@@ -328,7 +328,7 @@
     state = 'end'; $('pauseBtn').style.display = 'none';
     const earned = coinsRun + Math.floor(kills / 25) + (win ? 100 : 0);
     save.coins += earned; if (T > save.best) save.best = Math.floor(T); if (kills > save.bestKills) save.bestKills = kills; persist();
-    $('endT').textContent = win ? 'YOU SURVIVED!' : 'GAME OVER'; $('endS').textContent = win ? 'The Overmind is destroyed. +100 bonus coins!' : 'The swarm got you at ' + fmtT(T) + '.';
+    if (window.TTLB) TTLB.post(Math.floor(T)); $('endT').textContent = win ? 'YOU SURVIVED!' : 'GAME OVER'; $('endS').textContent = win ? 'The Overmind is destroyed. +100 bonus coins!' : 'The swarm got you at ' + fmtT(T) + '.';
     $('endStats').innerHTML = [['Time', fmtT(T)], ['Kills', kills], ['Level', P.lvl], ['Coins earned', '🪙 ' + earned]].map(r => '<div><span>' + r[0] + '</span>' + r[1] + '</div>').join('');
     $('endless').style.display = win ? '' : 'none';
     if (!auto) show('end');
@@ -430,6 +430,7 @@
   buildMenu(); requestAnimationFrame(frame);
 })();
 </script>
+<script src="lb.js?v=1" defer></script>
 <script src="presence.js?v=7" defer></script>
 </body>
 </html>
