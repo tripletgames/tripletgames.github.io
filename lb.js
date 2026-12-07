@@ -23,6 +23,7 @@
     pig: { key: 'pigBest', t: 'Pig', u: 'pts' },
     blocks: { key: 'blocksBest', t: 'Blocks', u: 'pts' },
     swing: { key: 'swingBest', t: 'Demetrius Swing', u: 'm' },
+    strike: { key: 'strikeBest', t: 'Spin Strike', u: 'pts' },
     survivors: { t: 'Survivors', u: 's', fmt: function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } }
   };
   var C = CFG[page]; if (!C) return;
