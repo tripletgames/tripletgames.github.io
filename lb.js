@@ -25,6 +25,7 @@
     swing: { key: 'swingBest', t: 'Demetrius Swing', u: 'm' },
     strike: { key: 'strikeBest', t: 'Spin Strike', u: 'pts' },
     rocket: { key: 'rocketBest', t: 'Rocket Rise', u: 'm', fmt: function (m) { return m >= 10000 ? (m / 1000).toFixed(1) + ' km' : Math.floor(m).toLocaleString() + ' m'; } },
+    mine: { key: 'mineBest', t: 'Deep Dig', u: 'm deep', quiet: 1 },
     survivors: { t: 'Survivors', u: 's', fmt: function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } }
   };
   var C = CFG[page]; if (!C) return;
@@ -82,7 +83,7 @@
       if (cur && !better(score, +cur.s)) return null;
       return fetch(url, { method: 'PUT', body: JSON.stringify({ n: String(g.name()).slice(0, 20), s: score, t: { '.sv': 'timestamp' } }) }).then(load).then(function (rows) {
         var i = -1; rows.forEach(function (r, j) { if (r.k === g.id) i = j; });
-        say('🏆 New best posted: ' + fmt(score) + (i >= 0 ? ' · #' + (i + 1) + ' of ' + rows.length + ' worldwide' : ''));
+        if (!C.quiet) say('🏆 New best posted: ' + fmt(score) + (i >= 0 ? ' · #' + (i + 1) + ' of ' + rows.length + ' worldwide' : ''));
         if (open) render();
       });
     }).catch(function () {}).then(function () { busy = null; });

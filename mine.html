@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Dig · Triple T Games</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #14100c; color: #f4ece0; font-family: system-ui, 'Segoe UI', sans-serif; min-height: 100vh; padding: 14px 12px 28px; user-select: none; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  a.back { color: #f4ece0; background: #2e241a; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 700; }
+  h1 { font-size: 20px; font-weight: 900; color: #ffc23a; }
+  .top-btns { display: flex; gap: 6px; }
+  .top-btns button { background: #2e241a; color: #fff; border: 0; border-radius: 10px; padding: 8px 12px; font-size: 15px; cursor: pointer; font-weight: 700; }
+  .main { display: grid; grid-template-columns: 1fr 380px; gap: 12px; }
+  .stage { position: relative; }
+  canvas { width: 100%; aspect-ratio: 640 / 600; border-radius: 14px; border: 3px solid #2e241a; display: block; cursor: pointer; touch-action: manipulation; }
+  .panel { background: #1e1812; border: 3px solid #2e241a; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .stats { text-align: center; }
+  .cash { font-size: 30px; font-weight: 900; color: #7aff9a; line-height: 1.1; }
+  .sub { font-size: 13px; color: #b8a890; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { flex: 1; background: #2e241a; color: #b8a890; border: 0; border-radius: 8px; padding: 7px; font-weight: 800; cursor: pointer; font-size: 13px; }
+  .tabs button.on { background: #ffc23a; color: #2a1800; }
+  .list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 470px; padding-right: 2px; }
+  .item { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; background: #2a2118; border-radius: 10px; padding: 7px 8px; cursor: pointer; border: 2px solid transparent; }
+  .item:hover { border-color: #5a4630; }
+  .item.no { opacity: .45; cursor: default; }
+  .item.lock { filter: brightness(.4); }
+  .item .ic { font-size: 26px; text-align: center; }
+  .item b { font-size: 14px; }
+  .item .d { font-size: 11px; color: #b8a890; }
+  .item .c { font-size: 13px; font-weight: 900; color: #7aff9a; text-align: right; }
+  .item .own { font-size: 20px; font-weight: 900; color: #5a4630; text-align: right; }
+  .buyx { display: flex; gap: 4px; justify-content: flex-end; }
+  .buyx button { background: #2e241a; color: #b8a890; border: 0; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .buyx button.on { background: #5a4630; color: #fff; }
+  .abil { display: flex; gap: 6px; }
+  .abil button { flex: 1; background: #c0401a; color: #fff; border: 0; border-radius: 10px; padding: 9px 6px; font-weight: 900; cursor: pointer; font-size: 14px; }
+  .abil button:disabled { background: #3a2e22; color: #7a6a58; cursor: default; }
+  .ov { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(15, 10, 5, .85); border-radius: 14px; gap: 10px; padding: 20px; }
+  .ov.on { display: flex; }
+  .ov h2 { font-size: 34px; font-weight: 900; color: #ffc23a; }
+  .ov p { color: #d8c8b0; max-width: 440px; }
+  .btn { background: #ffc23a; color: #2a1800; border: 0; border-radius: 12px; padding: 11px 28px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #a07c00; }
+  .btn2 { background: #3a2e22; color: #fff; border: 0; border-radius: 12px; padding: 10px 20px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .help { color: #8a7a68; font-size: 13px; margin-top: 10px; text-align: center; }
+  @media (max-width: 820px) { .main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><a class="back" href="index.html">← Games</a><h1>⛏️ DEEP DIG</h1><div class="top-btns"><button id="snd">🔊</button></div></div>
+  <div class="main">
+    <div class="stage">
+      <canvas id="c" width="640" height="600"></canvas>
+      <div class="ov" id="away"><h2>⛏️ Welcome back!</h2><p id="awayT"></p><button class="btn" id="awayOk">COLLECT</button></div>
+      <div class="ov" id="pres"><h2>🏔️ Open a New Mine?</h2><p id="presT"></p><div style="display:flex;gap:8px"><button class="btn" id="presYes">NEW MINE</button><button class="btn2" id="presNo">Not yet</button></div></div>
+    </div>
+    <div class="panel">
+      <div class="stats"><div class="cash" id="cash">$0</div><div class="sub" id="rate"></div><div class="sub" id="depth"></div></div>
+      <div class="abil"><button id="tnt">🧨 Dynamite</button><button id="presBtn">🏔️ New Mine</button></div>
+      <div class="tabs"><button id="tW" class="on">Workers</button><button id="tP">Pickaxe</button><button id="tR">Relics</button></div>
+      <div class="buyx" id="buyx"><button data-x="1" class="on">x1</button><button data-x="10">x10</button><button data-x="max">MAX</button></div>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+  <div class="help">Click the rock to dig · hire workers to dig for you (they keep digging while you're away) · catch the ✨ golden nuggets · go deep, then open a new mine for permanent relic bonuses</div>
+</div>
+<script>
+'use strict';
+const cv = document.getElementById('c'), cx = cv.getContext('2d'), W = 640, H = 600, $ = id => document.getElementById(id);
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const R = Math.random;
+let AC = null, muted = ls.get('dd_mute', false);
+function au() { if (muted) return null; if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } if (AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, d, type, v, f2, delay) { const a = au(); if (!a) return; const t0 = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); g.gain.setValueAtTime(v || .15, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + d); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + d); }
+function noise(d, v, fq) { const a = au(); if (!a) return; const b = a.createBuffer(1, a.sampleRate * d, a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'lowpass'; f.frequency.value = fq || 1500; g.gain.value = v || .3; s.buffer = b; s.connect(f).connect(g).connect(a.destination); s.start(); }
+const SFX = { chip: () => { noise(.05, .12, 2500 + R() * 1500); }, brk: () => { noise(.18, .2, 800); tone(220, .1, 'triangle', .06, 110); }, buy: () => [660, 990].forEach((f, i) => tone(f, .08, 'triangle', .08, null, i * .05)), gold: () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .12, 'triangle', .1, null, i * .05)), boom: () => { noise(.8, .5, 600); tone(80, .6, 'sawtooth', .15, 30); }, layer: () => [392, 523, 659, 784].forEach((f, i) => tone(f, .18, 'triangle', .1, null, i * .08)) };
+$('snd').textContent = muted ? '🔇' : '🔊'; $('snd').onclick = e => { e.target.blur(); muted = !muted; ls.set('dd_mute', muted); $('snd').textContent = muted ? '🔇' : '🔊'; };
+
+// ---------- data ----------
+const TIERS = [
+  { id: 'miner', n: 'Miner', ic: '👷', c: 15, dps: 1, d: 'Swings a pickaxe all day' },
+  { id: 'drill', n: 'Hand Drill', ic: '🔩', c: 150, dps: 9, d: 'Brrrrrrr' },
+  { id: 'excav', n: 'Excavator', ic: '🚜', c: 1400, dps: 60, d: 'Scoops rock by the ton' },
+  { id: 'laser', n: 'Laser Cutter', ic: '🔦', c: 15000, dps: 400, d: 'Melts stone like butter' },
+  { id: 'bore', n: 'Tunnel Bore', ic: '⚙️', c: 180000, dps: 2800, d: 'A spinning wall of teeth' },
+  { id: 'quant', n: 'Quantum Drill', ic: '🌀', c: 2.5e6, dps: 22000, d: 'Digs in several universes' },
+  { id: 'sing', n: 'Singularity', ic: '🕳️', c: 4e7, dps: 180000, d: 'A tiny black hole on a leash' },
+  { id: 'god', n: 'Planet Cracker', ic: '🪐', c: 9e8, dps: 1.8e6, d: 'Why stop at one planet?' }];
+const LAYERS = [
+  { m: 0, n: 'Topsoil', a: '#7a5232', b: '#5a3a22', ore: null },
+  { m: 20, n: 'Clay', a: '#a0603a', b: '#7a4428', ore: null },
+  { m: 45, n: 'Stone', a: '#7a7a80', b: '#55555c', ore: '#c8c8d0' },
+  { m: 80, n: 'Copper Vein', a: '#6a6068', b: '#4a4048', ore: '#e8823a' },
+  { m: 120, n: 'Iron Deep', a: '#5a5258', b: '#3a343a', ore: '#d8b0a0' },
+  { m: 165, n: 'Silver Halls', a: '#4a5060', b: '#2e3240', ore: '#e0e8ff' },
+  { m: 210, n: 'Gold Seam', a: '#4a3e2a', b: '#2e261a', ore: '#ffd23a' },
+  { m: 260, n: 'Crystal Caves', a: '#3a2a5a', b: '#221838', ore: '#c88aff' },
+  { m: 310, n: 'Diamond Rock', a: '#2a3a4a', b: '#18222e', ore: '#9af0ff' },
+  { m: 370, n: 'Magma Layer', a: '#5a1a0a', b: '#3a0a05', ore: '#ff7a2a' },
+  { m: 440, n: 'The Core', a: '#7a3a00', b: '#4a1a00', ore: '#fff06a' },
+  { m: 520, n: 'The Void', a: '#1a0a2a', b: '#05020a', ore: '#ff5ad0' }];
+const layerAt = d => { let i = 0; LAYERS.forEach((L, k) => { if (d >= L.m) i = k; }); return i; };
+const hp = d => 6 * Math.pow(1.075, d), val = d => 3 * Math.pow(1.068, d);
+const RELICS = [
+  { id: 'rich', n: 'Lucky Lantern', ic: '🏮', d: l => '+' + l * 25 + '% ore value', c: l => 1 + l * 2 },
+  { id: 'strong', n: 'Titan Gloves', ic: '🧤', d: l => '+' + l * 25 + '% worker speed', c: l => 1 + l * 2 },
+  { id: 'nug', n: 'Gold Detector', ic: '📡', d: l => 'Golden nuggets ' + (l * 20) + '% more often', c: l => 2 + l * 3, max: 5 },
+  { id: 'tnt', n: 'Bigger Boom', ic: '💣', d: l => 'Dynamite x' + (1 + l) + ' power, ' + Math.max(20, 60 - l * 8) + 's cooldown', c: l => 2 + l * 3, max: 5 },
+  { id: 'away', n: 'Night Shift', ic: '🌙', d: l => 'Earn ' + (50 + l * 10) + '% while away (max ' + (8 + l * 4) + 'h)', c: l => 2 + l * 2, max: 5 }];
+const fmt = n => { if (n < 1000) return (Math.round(n * 10) / 10).toLocaleString(); const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)) + u[i]; };
+// ---------- save ----------
+const DEF = { cash: 0, d: 0, dmg: 0, own: {}, pick: 0, relics: 0, rl: {}, maxD: 0, allMax: 0, mines: 1, t: Date.now(), clicks: 0 };
+let S = Object.assign({}, DEF, ls.get('dd_save', {})); S.own = S.own || {}; S.rl = S.rl || {};
+let postedMax = -1;
+const save = function () { S.t = Date.now(); ls.set('dd_save', S); if (S.allMax > 0 && (postedMax < 0 || S.allMax >= postedMax + 10 || S.allMax !== postedMax && arguments[0] === 'final')) { postedMax = S.allMax; try { localStorage.setItem('mineBest', String(S.allMax)); } catch (e) {} } };
+const rl = id => S.rl[id] || 0;
+const mulVal = () => (1 + rl('rich') * .25) * (1 + S.relics * .05);
+const mulDps = () => (1 + rl('strong') * .25) * (1 + S.relics * .05) * (frenzy > 0 ? 5 : 1);
+const baseDps = () => TIERS.reduce((s, t) => s + (S.own[t.id] || 0) * t.dps, 0);
+const dps = () => baseDps() * mulDps();
+const clickDmg = () => (1 + S.pick) * Math.pow(2, Math.floor(S.pick / 5)) * Math.max(1, baseDps() * mulDps() * .03) * (frenzy > 0 ? 5 : 1);
+const pickCost = () => Math.round(25 * Math.pow(2.2, S.pick));
+const tierCost = (t, n) => { n = n || 1; const o = S.own[t.id] || 0; return t.c * Math.pow(1.15, o) * (Math.pow(1.15, n) - 1) / .15; };
+const unlocked = (t, i) => i === 0 || (S.own[TIERS[i - 1].id] || 0) > 0 || S.cash >= t.c * .5;
+const relicsFor = () => Math.max(0, Math.floor(Math.pow(Math.max(0, S.maxD - 100) / 20, 1.15)));
+// ---------- runtime ----------
+let T = 0, parts = [], txts = [], swing = 0, shake = 0, frenzy = 0, nug = null, nugT = 60 + R() * 60, tntCd = 0, buyX = '1', tab = 'w', curLayer = layerAt(S.d);
+function gain(v) { S.cash += v; }
+function dig(amount, fromClick) {
+  S.dmg += amount; let broke = 0, got = 0;
+  while (S.dmg >= hp(S.d) && broke < 200) { S.dmg -= hp(S.d); const v = val(S.d) * mulVal(); got += v; S.d++; broke++; }
+  if (broke >= 200) S.dmg = 0;
+  if (broke) { gain(got); if (S.d > S.maxD) S.maxD = S.d; if (S.d > S.allMax) S.allMax = S.d; const L = layerAt(S.d);
+    if (fromClick || R() < .3) { SFX.brk(); }
+    const col = LAYERS[L].ore || LAYERS[L].a; for (let i = 0; i < Math.min(12, 4 + broke); i++) parts.push({ x: W / 2 + (R() - .5) * 120, y: 430, vx: (R() - .5) * 320, vy: -150 - R() * 300, l: .9, L: .9, c: R() < .5 ? col : LAYERS[L].a, w: 4 + R() * 6 });
+    txts.push({ x: W / 2 + (R() - .5) * 80, y: 380, t: '+$' + fmt(got), c: '#7aff9a', l: 1 }); shake = Math.min(8, shake + 2);
+    if (L > curLayer) { curLayer = L; SFX.layer(); txts.push({ x: W / 2, y: 200, t: '⛏️ ' + LAYERS[L].n.toUpperCase() + ' · ' + LAYERS[L].m + 'm', c: '#ffc23a', l: 2.2, big: 1 }); }
+  }
+}
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); au(); const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+  if (nug && Math.hypot(x - nug.x, y - nug.y) < 34) { catchNug(); return; }
+  S.clicks++; swing = 1; SFX.chip(); dig(clickDmg(), true); for (let i = 0; i < 4; i++) parts.push({ x, y, vx: (R() - .5) * 200, vy: -100 - R() * 200, l: .5, L: .5, c: LAYERS[layerAt(S.d)].a, w: 3 + R() * 3 });
+  txts.push({ x: x + (R() - .5) * 20, y: y - 10, t: '-' + fmt(clickDmg()), c: '#fff', l: .6, small: 1 });
+});
+function catchNug() { const lucky = R(); SFX.gold(); if (lucky < .45) { frenzy = 20; txts.push({ x: W / 2, y: 160, t: '✨ GOLD RUSH! x5 for 20s', c: '#ffd23a', l: 2, big: 1 }); } else { const v = Math.max(50, dps() * 90 + val(S.d) * mulVal() * 10); gain(v); txts.push({ x: W / 2, y: 160, t: '✨ +$' + fmt(v), c: '#ffd23a', l: 2, big: 1 }); } for (let i = 0; i < 30; i++) parts.push({ x: nug.x, y: nug.y, vx: (R() - .5) * 400, vy: (R() - .5) * 400, l: .8, L: .8, c: R() < .5 ? '#ffd23a' : '#fff', w: 4 }); nug = null; nugT = (60 + R() * 80) / (1 + rl('nug') * .2); }
+$('tnt').onclick = () => { if (tntCd > 0) return; au(); tntCd = Math.max(20, 60 - rl('tnt') * 8); SFX.boom(); shake = 22; dig((clickDmg() * 60 + dps() * 15) * (1 + rl('tnt')), true); for (let i = 0; i < 50; i++) parts.push({ x: W / 2, y: 440, vx: (R() - .5) * 700, vy: -R() * 600, l: 1, L: 1, c: R() < .5 ? '#ff7a2a' : '#ffd23a', w: 6 + R() * 8 }); txts.push({ x: W / 2, y: 300, t: '💥 KABOOM!', c: '#ff7a2a', l: 1.4, big: 1 }); };
+// ---------- shop ----------
+function setTab(t) { tab = t; ['W', 'P', 'R'].forEach(k => $('t' + k).classList.toggle('on', tab === k.toLowerCase())); $('buyx').style.display = tab === 'w' ? '' : 'none'; render(true); }
+$('tW').onclick = () => setTab('w'); $('tP').onclick = () => setTab('p'); $('tR').onclick = () => setTab('r');
+$('buyx').querySelectorAll('button').forEach(b => b.onclick = () => { buyX = b.dataset.x; $('buyx').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); render(true); });
+function maxBuy(t) { let n = 0; while (n < 1000 && tierCost(t, n + 1) <= S.cash) n++; return n; }
+let lastSig = '';
+function render(force) {
+  $('cash').textContent = '$' + fmt(S.cash); $('rate').textContent = fmt(dps()) + ' dig/s · ⛏️ ' + fmt(clickDmg()) + ' per click' + (frenzy > 0 ? ' · ✨ GOLD RUSH ' + Math.ceil(frenzy) + 's' : '');
+  $('depth').textContent = 'Depth ' + S.d + 'm (' + LAYERS[layerAt(S.d)].n + ') · record ' + S.allMax + 'm · mine #' + S.mines + (S.relics ? ' · 🏺 ' + S.relics + ' relics' : '');
+  $('tnt').disabled = tntCd > 0; $('tnt').textContent = tntCd > 0 ? '🧨 ' + Math.ceil(tntCd) + 's' : '🧨 Dynamite';
+  const nr = relicsFor(); $('presBtn').disabled = nr < 1; $('presBtn').textContent = nr < 1 ? '🏔️ New Mine (reach ' + (S.maxD < 121 ? 121 : S.maxD + 1) + 'm)' : '🏔️ New Mine · +' + nr + ' 🏺';
+  const sig = tab + buyX + Math.floor(Math.log10(S.cash + 1) * 20) + JSON.stringify(S.own) + S.pick + JSON.stringify(S.rl) + S.relics;
+  if (!force && sig === lastSig) { return; } lastSig = sig;
+  let h = '';
+  if (tab === 'w') TIERS.forEach((t, i) => { const lock = !unlocked(t, i), n = buyX === 'max' ? Math.max(1, maxBuy(t)) : +buyX, c = tierCost(t, n), ok = !lock && S.cash >= c;
+    h += '<div class="item' + (lock ? ' lock' : ok ? '' : ' no') + '" data-t="' + t.id + '" data-n="' + n + '"><div class="ic">' + (lock ? '❓' : t.ic) + '</div><div><b>' + (lock ? '???' : t.n) + (n > 1 ? ' x' + n : '') + '</b><div class="d">' + (lock ? 'Keep digging to unlock' : t.d + ' · ' + fmt(t.dps * mulDps()) + '/s each') + '</div><div class="c">$' + fmt(c) + '</div></div><div class="own">' + (S.own[t.id] || 0) + '</div></div>'; });
+  else if (tab === 'p') { const c = pickCost(), ok = S.cash >= c, nm = ['Wooden', 'Stone', 'Copper', 'Iron', 'Steel', 'Silver', 'Gold', 'Crystal', 'Diamond', 'Obsidian', 'Plasma', 'Void'][Math.min(11, Math.floor(S.pick / 3))];
+    h += '<div class="item' + (ok ? '' : ' no') + '" data-p="1"><div class="ic">⛏️</div><div><b>Upgrade Pickaxe (lvl ' + (S.pick + 1) + ')</b><div class="d">' + nm + ' pickaxe. Clicks also scale with your workers. Every 5 levels doubles click power.</div><div class="c">$' + fmt(c) + '</div></div><div class="own">' + S.pick + '</div></div>';
+    h += '<div class="item no" style="cursor:default"><div class="ic">📊</div><div><b>Stats</b><div class="d">Clicks: ' + S.clicks.toLocaleString() + ' · Mines opened: ' + S.mines + ' · Deepest ever: ' + S.allMax + 'm<br>Next block: ' + fmt(hp(S.d)) + ' HP · worth $' + fmt(val(S.d) * mulVal()) + '</div></div><div></div></div>'; }
+  else { h += '<div class="item no" style="cursor:default"><div class="ic">🏺</div><div><b>' + S.relics + ' relics</b><div class="d">Each relic gives +5% to everything, and you can spend them here (spending doesn\'t remove the +5%). Earn more by opening a New Mine.</div></div><div></div></div>';
+    const spent = Object.keys(S.rl).reduce((s, k) => { let t = 0; for (let i = 0; i < S.rl[k]; i++) t += RELICS.find(r => r.id === k).c(i); return s + t; }, 0), free = S.relics - spent;
+    RELICS.forEach(r => { const l = rl(r.id), max = r.max && l >= r.max, c = r.c(l), ok = !max && free >= c; h += '<div class="item' + (ok ? '' : ' no') + '" data-r="' + r.id + '"><div class="ic">' + r.ic + '</div><div><b>' + r.n + ' (lvl ' + l + ')</b><div class="d">' + r.d(l + (max ? 0 : 1)) + '</div><div class="c">' + (max ? 'MAXED' : '🏺 ' + c) + '</div></div><div class="own">' + l + '</div></div>'; });
+    h += '<div class="sub" style="text-align:center">🏺 ' + free + ' to spend</div>'; }
+  const L = $('list'), st = L.scrollTop; L.innerHTML = h; L.scrollTop = st;
+  L.querySelectorAll('[data-t]').forEach(el => el.onclick = () => { const t = TIERS.find(x => x.id === el.dataset.t), n = +el.dataset.n, c = tierCost(t, n); if (S.cash < c || !unlocked(t, TIERS.indexOf(t))) return; S.cash -= c; S.own[t.id] = (S.own[t.id] || 0) + n; SFX.buy(); save(); render(true); });
+  L.querySelectorAll('[data-p]').forEach(el => el.onclick = () => { const c = pickCost(); if (S.cash < c) return; S.cash -= c; S.pick++; SFX.buy(); save(); render(true); });
+  L.querySelectorAll('[data-r]').forEach(el => el.onclick = () => { const r = RELICS.find(x => x.id === el.dataset.r), l = rl(r.id); if (r.max && l >= r.max) return; const spent = Object.keys(S.rl).reduce((s, k) => { let t = 0; for (let i = 0; i < S.rl[k]; i++) t += RELICS.find(z => z.id === k).c(i); return s + t; }, 0); if (S.relics - spent < r.c(l)) return; S.rl[r.id] = l + 1; SFX.gold(); save(); render(true); });
+}
+$('presBtn').onclick = () => { const n = relicsFor(); if (n < 1) return; $('presT').innerHTML = 'You\'ll start over at the surface with $0 and no workers, but earn <b>🏺 ' + n + ' relics</b>. Relics give +5% to everything forever and buy permanent upgrades.<br><br>Your pickaxe level is kept.'; $('pres').classList.add('on'); };
+$('presNo').onclick = () => $('pres').classList.remove('on');
+$('presYes').onclick = () => { const n = relicsFor(); if (n < 1) return; S.relics += n; S.cash = 0; S.d = 0; S.dmg = 0; S.own = {}; S.maxD = 0; S.mines++; curLayer = 0; save(); $('pres').classList.remove('on'); SFX.layer(); txts.push({ x: W / 2, y: 200, t: '🏔️ MINE #' + S.mines + '  · +' + n + ' 🏺', c: '#ffc23a', l: 2.5, big: 1 }); render(true); };
+// ---------- offline earnings ----------
+function away(since) { const gone = (Date.now() - (since || S.t || Date.now())) / 1000; if (gone < 60 || baseDps() <= 0) return; const cap = (8 + rl('away') * 4) * 3600, eff = .5 + rl('away') * .1, secs = Math.min(gone, cap);
+  const before = S.cash, d0 = S.d; dig(baseDps() * (1 + rl('strong') * .25) * (1 + S.relics * .05) * secs * eff); txts = []; parts = []; curLayer = layerAt(S.d);
+  const hrs = Math.floor(gone / 3600), mins = Math.floor(gone % 3600 / 60);
+  $('awayT').innerHTML = 'You were gone ' + (hrs ? hrs + 'h ' : '') + mins + 'm. Your crew kept digging!<br><br><b style="font-size:22px;color:#7aff9a">+$' + fmt(S.cash - before) + '</b><br>' + (S.d > d0 ? '⛏️ ' + (S.d - d0) + 'm deeper (now ' + S.d + 'm)' : '') + (gone > cap ? '<br><small>(capped at ' + (cap / 3600) + 'h · upgrade Night Shift for more)</small>' : '');
+  $('away').classList.add('on'); save(); }
+away();
+let hiddenAt = 0;
+$('awayOk').onclick = () => { $('away').classList.remove('on'); SFX.gold(); };
+// ---------- draw ----------
+function rockTex(x, y, w, h, L, seed) { const ly = LAYERS[L]; cx.fillStyle = ly.a; cx.fillRect(x, y, w, h); let s = seed; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < w * h / 900; i++) { cx.fillStyle = ly.b; cx.beginPath(); cx.ellipse(x + rnd() * w, y + rnd() * h, 6 + rnd() * 14, 4 + rnd() * 8, rnd() * 3, 0, 7); cx.fill(); }
+  if (ly.ore) for (let i = 0; i < w * h / 2200; i++) { cx.fillStyle = ly.ore; const ox = x + rnd() * w, oy = y + rnd() * h, r = 3 + rnd() * 5; cx.beginPath(); cx.moveTo(ox, oy - r); cx.lineTo(ox + r, oy); cx.lineTo(ox, oy + r); cx.lineTo(ox - r, oy); cx.fill(); if (rnd() < .3) { cx.fillStyle = 'rgba(255,255,255,' + (.4 + Math.sin(T * 3 + i) * .3) + ')'; cx.fillRect(ox - 1, oy - 1, 2, 2); } } }
+function worker(x, y, kind, ph) { cx.save(); cx.translate(x, y); const sw = Math.sin(T * 8 + ph);
+  if (kind === 'miner') { cx.fillStyle = '#3a6ad8'; cx.fillRect(-6, -14, 12, 14); cx.fillStyle = '#f0c8a0'; cx.beginPath(); cx.arc(0, -19, 6, 0, 7); cx.fill(); cx.fillStyle = '#ffc23a'; cx.beginPath(); cx.arc(0, -21, 6.5, Math.PI, 0); cx.fill(); cx.fillStyle = '#fff'; cx.fillRect(-2, -26, 4, 3); cx.save(); cx.translate(5, -10); cx.rotate(-.8 + sw * .9); cx.fillStyle = '#7a5232'; cx.fillRect(-1.5, -16, 3, 16); cx.fillStyle = '#aaa'; cx.beginPath(); cx.moveTo(-8, -16); cx.quadraticCurveTo(0, -21, 8, -16); cx.lineTo(0, -14); cx.fill(); cx.restore(); cx.fillStyle = '#333'; cx.fillRect(-6, 0, 5, 6); cx.fillRect(1, 0, 5, 6); }
+  else if (kind === 'drill') { cx.fillStyle = '#d8a03a'; cx.fillRect(-10, -12, 20, 12); cx.fillStyle = '#888'; cx.beginPath(); cx.moveTo(-5, 0); cx.lineTo(5, 0); cx.lineTo(0, 14 + sw * 2); cx.fill(); }
+  else if (kind === 'excav') { cx.fillStyle = '#ffc23a'; cx.fillRect(-18, -16, 30, 14); cx.fillStyle = '#2a2a2a'; cx.beginPath(); cx.arc(-10, 0, 6, 0, 7); cx.arc(6, 0, 6, 0, 7); cx.fill(); cx.strokeStyle = '#d8a020'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(12, -12); cx.lineTo(24, -22 + sw * 6); cx.lineTo(30, -2 + sw * 6); cx.stroke(); }
+  else { cx.rotate(T * 3 + ph); cx.fillStyle = kind === 'laser' ? '#ff3a3a' : kind === 'bore' ? '#9aa4b8' : kind === 'quant' ? '#7a8aff' : kind === 'sing' ? '#000' : '#ff5ad0'; cx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 8 : 15; cx.lineTo(Math.cos(i * .785) * r, Math.sin(i * .785) * r); } cx.fill(); if (kind === 'sing') { cx.strokeStyle = '#c88aff'; cx.lineWidth = 2; cx.beginPath(); cx.arc(0, 0, 18, 0, 5); cx.stroke(); } }
+  cx.restore(); }
+function draw() {
+  const d = S.d, L = layerAt(d);
+  cx.save(); if (shake) cx.translate((R() - .5) * shake, (R() - .5) * shake);
+  // surroundings: rock walls of the current layer with the shaft in the middle
+  rockTex(0, 0, W, H, L, 17 + L * 31);
+  cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(140, 0, 360, H);
+  // above-ground view while shallow
+  if (d < 6) { const sh = (6 - d) * 40; const g = cx.createLinearGradient(0, 0, 0, sh); g.addColorStop(0, '#7fc8ff'); g.addColorStop(1, '#cfeaff'); cx.fillStyle = g; cx.fillRect(0, 0, W, sh); cx.fillStyle = '#4fae46'; cx.fillRect(0, sh - 10, 140, 12); cx.fillRect(500, sh - 10, 140, 12); cx.fillStyle = '#8a5a32'; cx.fillRect(40, sh - 60, 70, 50); cx.fillStyle = '#c0401a'; cx.beginPath(); cx.moveTo(30, sh - 60); cx.lineTo(75, sh - 92); cx.lineTo(120, sh - 60); cx.fill(); }
+  // shaft supports
+  cx.fillStyle = '#6a4a2a'; for (let y = ((T * 0) % 120) - 20; y < 380; y += 120) { cx.fillRect(140, y, 10, 100); cx.fillRect(490, y, 10, 100); cx.fillRect(140, y, 360, 8); }
+  // lamps
+  for (let y = 60; y < 380; y += 120) { cx.fillStyle = 'rgba(255,200,100,' + (.15 + Math.sin(T * 2 + y) * .03) + ')'; cx.beginPath(); cx.arc(160, y, 40, 0, 7); cx.fill(); cx.fillStyle = '#ffd890'; cx.beginPath(); cx.arc(160, y, 5, 0, 7); cx.fill(); }
+  // depth ruler on the right
+  cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillRect(W - 60, 0, 60, H); cx.font = '700 11px system-ui'; cx.textAlign = 'right';
+  for (let k = -4; k <= 6; k++) { const m = d + k, y = 420 + k * 40; if (m < 0) continue; cx.fillStyle = m === d ? '#ffc23a' : 'rgba(255,255,255,.5)'; cx.fillRect(W - 60, y, m % 5 === 0 ? 16 : 8, 2); if (m % 5 === 0 || m === d) cx.fillText(m + 'm', W - 6, y + 4); }
+  // the block being dug
+  const bx = 180, by = 400, bw = 280, bh = 110, prog = Math.min(1, S.dmg / hp(d));
+  rockTex(bx, by, bw, bh, L, d * 13 + 7); rockTex(bx, by + bh, bw, H - by - bh, layerAt(d + 3), d * 7 + 99);
+  cx.strokeStyle = 'rgba(0,0,0,.6)'; cx.lineWidth = 3; cx.strokeRect(bx, by, bw, bh);
+  // cracks grow with damage
+  if (prog > .05) { cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.lineWidth = 2.5; let s = d * 77 + 1; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280; const n = Math.ceil(prog * 7); for (let i = 0; i < n; i++) { let x = bx + 40 + rnd() * (bw - 80), y = by + 20 + rnd() * (bh - 40); cx.beginPath(); cx.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (rnd() - .5) * 50; y += (rnd() - .5) * 30; cx.lineTo(x, y); } cx.stroke(); } }
+  // hp bar
+  cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(bx, by - 18, bw, 10); cx.fillStyle = '#ff7a3a'; cx.fillRect(bx, by - 18, bw * (1 - prog), 10);
+  cx.font = '800 12px system-ui'; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.fillText(LAYERS[L].n + ' · ' + d + 'm · $' + fmt(val(d) * mulVal()), W / 2 - 30, by - 24);
+  // workers standing on the block
+  let slot = 0; const kinds = TIERS.map(t => t.id); for (let ki = 0; ki < kinds.length; ki++) { const n = Math.min(S.own[kinds[ki]] || 0, ki === 0 ? 6 : 3); for (let i = 0; i < n; i++) { const x = 200 + (slot * 37) % 240, y = by - 2 - Math.floor(slot / 7) * 0; worker(x, y, kinds[ki], slot * 1.7); slot++; if (slot >= 14) break; } if (slot >= 14) break; }
+  // big pickaxe on click
+  if (swing > 0) { cx.save(); cx.translate(W / 2 + 60, by - 30); cx.rotate(-1.4 + (1 - swing) * 1.6); cx.fillStyle = '#7a5232'; cx.fillRect(-4, -70, 8, 70); cx.fillStyle = '#c8d0e0'; cx.beginPath(); cx.moveTo(-34, -70); cx.quadraticCurveTo(0, -88, 34, -70); cx.lineTo(0, -62); cx.fill(); cx.restore(); }
+  // golden nugget
+  if (nug) { cx.save(); cx.translate(nug.x, nug.y + Math.sin(T * 4) * 5); cx.fillStyle = 'rgba(255,220,80,' + (.3 + Math.sin(T * 8) * .15) + ')'; cx.beginPath(); cx.arc(0, 0, 34, 0, 7); cx.fill(); cx.fillStyle = '#ffd23a'; cx.beginPath(); cx.moveTo(-18, 4); cx.lineTo(-10, -14); cx.lineTo(8, -16); cx.lineTo(20, -2); cx.lineTo(10, 14); cx.lineTo(-10, 14); cx.fill(); cx.fillStyle = '#fff6b0'; cx.beginPath(); cx.arc(-4, -6, 4, 0, 7); cx.fill(); cx.restore(); }
+  for (const q of parts) { cx.globalAlpha = Math.max(0, q.l / q.L); cx.fillStyle = q.c; cx.fillRect(q.x - q.w / 2, q.y - q.w / 2, q.w, q.w); } cx.globalAlpha = 1;
+  for (const t of txts) { cx.globalAlpha = Math.min(1, t.l * 2); cx.textAlign = 'center'; cx.font = '900 ' + (t.big ? 26 : t.small ? 14 : 18) + 'px system-ui'; cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillText(t.t, t.x + 2, t.y + 2); cx.fillStyle = t.c; cx.fillText(t.t, t.x, t.y); } cx.globalAlpha = 1;
+  cx.restore();
+  if (frenzy > 0) { cx.strokeStyle = 'rgba(255,210,58,' + (.5 + Math.sin(T * 10) * .3) + ')'; cx.lineWidth = 8; cx.strokeRect(4, 4, W - 8, H - 8); }
+  // top HUD
+  cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(0, 0, W - 60, 40); cx.textAlign = 'left'; cx.font = '900 20px system-ui'; cx.fillStyle = '#7aff9a'; cx.fillText('$' + fmt(S.cash), 12, 27); cx.textAlign = 'center'; cx.fillStyle = '#ffc23a'; cx.fillText('⛏️ ' + d + 'm', (W - 60) / 2 + 40, 27); cx.textAlign = 'right'; cx.font = '700 13px system-ui'; cx.fillStyle = '#d8c8b0'; cx.fillText(fmt(dps()) + '/s', W - 72, 26);
+}
+// ---------- loop ----------
+let last = performance.now(), saveT = 0, uiT = 0;
+function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; T += dt;
+  if (!$('away').classList.contains('on')) dig(dps() * dt, false);
+  frenzy = Math.max(0, frenzy - dt); tntCd = Math.max(0, tntCd - dt); swing = Math.max(0, swing - dt * 5); shake = Math.max(0, shake - dt * 30);
+  nugT -= dt; if (!nug && nugT <= 0) { nug = { x: 200 + R() * 240, y: 120 + R() * 200, l: 10 }; } if (nug) { nug.l -= dt; if (nug.l <= 0) { nug = null; nugT = 60 + R() * 80; } }
+  for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i]; q.l -= dt; if (q.l <= 0) { parts.splice(i, 1); continue; } q.vy += 900 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+  for (let i = txts.length - 1; i >= 0; i--) { const t = txts[i]; t.l -= dt; t.y -= 40 * dt; if (t.l <= 0) txts.splice(i, 1); } if (parts.length > 300) parts.splice(0, parts.length - 300);
+  uiT -= dt; if (uiT <= 0) { uiT = .25; render(); }
+  saveT -= dt; if (saveT <= 0) { saveT = 5; save(); }
+  draw(); requestAnimationFrame(frame); }
+addEventListener('beforeunload', () => save('final')); document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); save('final'); } else if (hiddenAt) { const h = hiddenAt; hiddenAt = 0; last = performance.now(); away(h); } });
+setTab('w'); requestAnimationFrame(frame);
+window.__dd = { S: () => S, dig, dps, clickDmg };
+</script>
+<script src="lb.js?v=6" defer></script>
+<script src="presence.js?v=7" defer></script>
+</body>
+</html>
