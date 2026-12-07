@@ -159,7 +159,11 @@
     else if (k === 'rename' && typeof d.name === 'string' && d.name.trim() && nameAllowed(d.name)) { set('gr_name', d.name.trim().slice(0, 20)); ack('renamed'); if (FB) beat(); else send(); }
     else if (k === 'reload' && !isAdmin) hardReload();
     else if (k === 'peek') startPeek(d);
+    else if (k === 'captcha' && !isAdmin) capLoad(function () { window.GRCAP.open(d); });
+    else if (k === 'captchaOff' && !isAdmin) { if (window.GRCAP) window.GRCAP.close(); else try { localStorage.removeItem('gr_cap'); } catch (e) {} }
   }
+  function capLoad(cb) { if (window.GRCAP) return cb(); var s = document.createElement('script'); s.src = 'captcha.js?v=1'; s.onload = cb; (document.head || document.documentElement).appendChild(s); }
+  if (!isAdmin && file !== 'banned.html') { try { var cs = JSON.parse(localStorage.getItem('gr_cap')); if (cs && cs.until > Date.now()) capLoad(function () { window.GRCAP.resume(); }); } catch (e) {} }
 
   // =============== live screen peek ===============
   // Draws a picture of this Arcade page (canvases, images, boxes, text) and uploads it while the admin is watching.

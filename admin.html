@@ -182,6 +182,15 @@
           <div class="muted" id="stealNote" style="font-size:12px;margin-top:6px">Pick who loses the money and who gets it. The receiver gains it in the games they already play.</div>
         </div>
         <div class="card">
+          <h3>🤖 Fake captcha <span style="font-weight:400;font-size:12px;opacity:.7">("verify you are not a robot", comes back if they refresh)</span></h3>
+          <div class="rowf">
+            <select id="capDiff" style="width:170px"><option value="easy">Easy (3 tests)</option><option value="normal" selected>Normal (6 tests)</option><option value="hard">Hard (10 tests)</option><option value="evil">Evil (14 tests)</option></select>
+            <select id="capDur" style="width:170px"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="0" selected>Until released (max 10 min)</option></select>
+            <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="capLoop"> "AI bot suspected" loop (must restart until released)</label>
+          </div>
+          <div class="rowf" style="margin-top:8px"><button class="btn red" id="capGo">🤖 Send captcha</button><button class="btn" id="capOff" style="background:#2fbf71;color:#032">✅ Release them</button></div>
+        </div>
+        <div class="card">
           <h3>🥊 Troll Tung Brawl <span style="font-weight:400;font-size:12px;opacity:.7">(works while they're in a Tung Brawl match)</span></h3>
           <div class="rowf" id="brawlBtns">
             <button class="btn" data-b="giant">🦍 Giant</button>
@@ -282,7 +291,7 @@
   </div>
 </main>
 <div id="modalRoot"></div>
-<script src="presence.js?v=6"></script>
+<script src="presence.js?v=7"></script>
 <script>
 (() => {
   'use strict';
@@ -426,6 +435,8 @@
     $('pugBlkGo').onclick = () => send({ k: 'troll', kind: 'pugblock', dur: +$('trollDur').value || 15 });
     $('reloadAll').onclick = () => { if (confirm('Refresh the page for ' + (target ? (T.users[target] || {}).name || 'this player' : 'EVERYONE ONLINE') + '?')) send({ k: 'reload' }); };
     $('meltGo').onclick = () => { if (confirm('MELTDOWN ' + (target ? (T.users[target] || {}).name || 'this player' : 'EVERYONE ONLINE') + ' for 45 seconds?')) send({ k: 'troll', kind: 'meltdown', dur: 45, text: $('trollText').value.trim() || undefined }); };
+    $('capGo').onclick = () => { send({ k: 'captcha', diff: $('capDiff').value, dur: +$('capDur').value, loop: $('capLoop').checked }); flash('Captcha sent 🤖'); };
+    $('capOff').onclick = () => { send({ k: 'captchaOff' }); flash('Released ✅'); };
     document.querySelectorAll('#brawlBtns [data-b]').forEach(b => b.onclick = () => { send({ k: 'brawl', fx: b.dataset.b, dur: +$('trollDur').value || 15 }); flash('Brawl trolled 🥊'); });
     document.querySelectorAll('#helpBtns [data-g]').forEach(b => b.onclick = () => { send({ k: 'grief', g: 'grin', kind: b.dataset.g, dur: +$('trollDur').value || 15 }); flash('Helped 😇'); });
     document.querySelectorAll('#griefBtns [data-g]').forEach(b => b.onclick = () => { send({ k: 'grief', g: 'grin', kind: b.dataset.g, dur: +$('trollDur').value || 15 }); flash('Griefed 🐵'); });
