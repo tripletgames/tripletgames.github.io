@@ -380,6 +380,6 @@ $('again').onclick = restart; $('toMenu').onclick = menu; $('next').onclick = ()
 window.__ts = { load: i => { carMesh.visible = true; loadTrack(i); }, auto: v => { auto = v; }, cam: m => { camMode = m; camPos = null; }, st: () => ({ state, t: car && car.time, sp: car && car.speed, cp: car && car.cp, fin: car && car.finished, p: car && car.p, up: car && axes(car.q)[1][1] }) };
 trackIdx = 0; track = buildTrack(TRACKS[0]); buildWorld(track); menu(); window.__tsReady = true; requestAnimationFrame(frame);
 </script>
-<script src="presence.js?v=5" defer></script>
+<script src="presence.js?v=4" defer></script>
 </body>
 </html>
