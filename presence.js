@@ -148,7 +148,7 @@
     var k = d.k || d.t;
     if (k === 'ban' && !isAdmin) { markBan('u_' + id); return; }
     if (k === 'msg' && typeof d.text === 'string') { showMsg(d.text.slice(0, 300), d.style); ack('message'); }
-    else if (k === 'scare') { var kind = SCARES[d.kind] ? d.kind : 'face'; setTimeout(function () { scare(kind); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
+    else if (k === 'scare') { var kind = SCARES[d.kind] ? d.kind : 'face', fc = { pug: 'pug.jpg', lady: 'ladydog.jpg' }[d.face]; setTimeout(function () { scare(kind, fc); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'money' && !isAdmin) money(d);
     else if (k === 'nice') nice(d);
     else if (k === 'items' && !isAdmin) itemsReset(d);
@@ -309,6 +309,30 @@
   var faceOv = null;
   function imgFace(file, go) { var im = new Image(), done = false; function g() { if (done) return; done = true; if (im.naturalWidth) faceOv = im; go(); } im.onload = g; im.onerror = g; setTimeout(g, 2500); im.src = POP_SRC.replace('monkeypop.jpg', file); }
   var SCARES = {
+    // ---------- season 2 jumpscares: longer build-ups ----------
+    calm: function (ov, go) { ov.style.background = 'linear-gradient(160deg,#9ad8e8,#c8b8ff)'; ov.style.cursor = 'default';
+      ov.innerHTML = '<div style="text-align:center;color:#2a3a5a;font:300 30px system-ui,sans-serif"><div class="c" style="width:140px;height:140px;border-radius:50%;margin:0 auto 34px;background:rgba(255,255,255,.55);transition:transform 2.8s ease-in-out"></div><div class="t">relax and breathe in…</div><div style="font-size:14px;margin-top:14px;opacity:.6">a 10 second calm break</div></div>';
+      var a = audio(); if (a) { [261.6, 329.6, 392].forEach(function (f, i) { var o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(.025, a.currentTime + 1.5); g.gain.linearRampToValueAtTime(0, a.currentTime + 6.5); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 6.6); }); }
+      var c = ov.querySelector('.c'), t = ov.querySelector('.t'), n = 0, iv = setInterval(function () { n++; c.style.transform = n % 2 ? 'scale(1.5)' : 'scale(1)'; t.textContent = n % 2 ? 'and breathe out…' : 'breathe in…'; }, 2900);
+      requestAnimationFrame(function () { c.style.transform = 'scale(1.5)'; }); setTimeout(function () { clearInterval(iv); go(); }, 6600 + Math.random() * 1500); },
+    call: function (ov, go) { ov.style.background = 'linear-gradient(#1c2a3a,#0a0f18)'; ov.style.cursor = 'default'; var done = false;
+      ov.innerHTML = '<div style="text-align:center;color:#fff;font:400 18px system-ui,sans-serif"><div style="font-size:15px;opacity:.7;letter-spacing:2px">INCOMING CALL</div><div style="width:120px;height:120px;border-radius:50%;background:#3a4a5a;margin:26px auto;display:flex;align-items:center;justify-content:center;font-size:60px;animation:grWob 1s ease-in-out infinite">👤</div><div style="font-size:32px;font-weight:600">Unknown</div><div style="opacity:.6;margin-top:6px">calling you…</div><div style="display:flex;gap:70px;justify-content:center;margin-top:60px"><button class="no" style="width:76px;height:76px;border-radius:50%;border:0;background:#e5484d;font-size:32px;cursor:pointer">📵</button><button class="yes" style="width:76px;height:76px;border-radius:50%;border:0;background:#30a46c;font-size:32px;cursor:pointer;animation:grWob .6s ease-in-out infinite">📞</button></div></div>';
+      var a = audio(), ring = setInterval(function () { if (!a) return; [0, .25].forEach(function (off) { var o = a.createOscillator(), g = a.createGain(); o.frequency.value = 480; var o2 = a.createOscillator(); o2.frequency.value = 620; g.gain.setValueAtTime(.06, a.currentTime + off); g.gain.setValueAtTime(0, a.currentTime + off + .2); o.connect(g); o2.connect(g); g.connect(a.destination); o.start(a.currentTime + off); o2.start(a.currentTime + off); o.stop(a.currentTime + off + .21); o2.stop(a.currentTime + off + .21); }); }, 1600);
+      var fin = function () { if (done) return; done = true; clearInterval(ring); go(); }; ov.querySelector('.yes').onclick = function () { ov.querySelector('.yes').parentNode.parentNode.innerHTML = '<div style="font-size:26px">Connected</div><div style="opacity:.6;margin-top:10px">… hello?</div>'; setTimeout(fin, 1700); }; ov.querySelector('.no').onclick = function () { setTimeout(fin, 300); }; setTimeout(fin, 8000); },
+    spot: function (ov, go) { ov.style.background = '#f4efe4'; ov.style.cursor = 'crosshair';
+      var pic = function (diff) { var s = '<svg viewBox="0 0 300 220" width="40vw" style="max-width:520px;border:4px solid #333;border-radius:8px;background:#bfe8ff"><rect y="150" width="300" height="70" fill="#7ac45a"/><circle cx="250" cy="45" r="26" fill="' + (diff ? '#ffb03a' : '#ffd23a') + '"/><rect x="60" y="90" width="90" height="70" fill="#d8573a"/><polygon points="50,92 105,50 160,92" fill="#7a3a22"/><rect x="92" y="125" width="26" height="35" fill="#5a2a12"/>' + (diff ? '' : '<rect x="70" y="102" width="20" height="18" fill="#bfe8ff"/>') + '<rect x="122" y="102" width="20" height="18" fill="#bfe8ff"/><circle cx="215" cy="150" r="' + (diff ? 20 : 24) + '" fill="#2f8a2a"/><rect x="211" y="150" width="8" height="25" fill="#6a4a22"/>' + (diff ? '<circle cx="40" cy="40" r="10" fill="#fff"/>' : '') + '</svg>'; return s; };
+      ov.innerHTML = '<div style="text-align:center;color:#333;font:700 26px system-ui,sans-serif">🔍 Find the 5 differences<div style="font-size:14px;font-weight:400;opacity:.7;margin:6px 0 18px">look really closely…</div><div style="display:flex;gap:20px;justify-content:center">' + pic(0) + pic(1) + '</div></div>';
+      setTimeout(go, 7500 + Math.random() * 2500); },
+    countdown: function (ov, go) { ov.style.background = '#000'; var d = document.createElement('div'); d.style.cssText = 'color:#c00;font:900 22vh system-ui,sans-serif;text-shadow:0 0 40px #f00'; ov.appendChild(d); var n = 5, a = audio(); if (a) heartbeat(a.currentTime, 6, true);
+      (function tick() { if (n === 0) { go(); return; } d.textContent = n; d.style.transform = 'scale(1.4)'; d.style.transition = 'none'; requestAnimationFrame(function () { d.style.transition = 'transform .8s'; d.style.transform = 'scale(1)'; }); n--; setTimeout(tick, 950 - (5 - n) * 90); })(); },
+    tvoff: function (ov, go) { ov.style.background = 'transparent'; ov.style.pointerEvents = 'none'; var el = document.documentElement, old = el.style.transform;
+      el.style.transition = 'transform .25s ease-in, filter .25s'; el.style.filter = 'brightness(3)'; el.style.transform = 'scaleY(.005)';
+      setTimeout(function () { el.style.transform = 'scale(.002,.005)'; }, 280); setTimeout(function () { ov.style.background = '#000'; ov.style.pointerEvents = 'auto'; el.style.transition = 'none'; el.style.transform = old; el.style.filter = ''; var a = audio(); if (a) drone(a.currentTime, 2.2); }, 620); setTimeout(go, 2600); },
+    search: function (ov, go) { ov.style.background = '#000'; ov.style.cursor = 'none'; var mx = innerWidth / 2, my = innerHeight / 2, hx = innerWidth * (.15 + Math.random() * .7), hy = innerHeight * (.2 + Math.random() * .6), done = false, t0 = Date.now();
+      var light = document.createElement('div'); light.style.cssText = 'position:absolute;inset:0;pointer-events:none'; ov.appendChild(light); var txt = document.createElement('div'); txt.style.cssText = 'position:absolute;top:8%;width:100%;text-align:center;color:#888;font:italic 22px Georgia,serif;letter-spacing:3px'; ov.appendChild(txt); typeText(txt, 'something is in here with you…', 80);
+      var a = audio(); if (a) drone(a.currentTime, 8);
+      var mv = function (e) { mx = e.clientX; my = e.clientY; }; ov.addEventListener('mousemove', mv);
+      (function f() { if (done) return; light.style.background = 'radial-gradient(circle at ' + mx + 'px ' + my + 'px, rgba(255,240,200,.22) 0, rgba(0,0,0,0) 110px, #000 170px)'; if (Math.hypot(mx - hx, my - hy) < 90 || Date.now() - t0 > 9000) { done = true; go(); return; } requestAnimationFrame(f); })(); },
     pug: function (ov, go) { imgFace('pug.jpg', go); },
     ladydog: function (ov, go) { var im = new Image(), done = false; function g() { if (done) return; done = true; if (im.naturalWidth) faceOv = im; go(); } im.onload = g; im.onerror = g; setTimeout(g, 2500); im.src = POP_SRC.replace('monkeypop.jpg', 'ladydog.jpg'); },
     face: function (ov, go) { go(); },
@@ -323,10 +347,12 @@
     blackout: function (ov, go) { var a = audio(); if (a) { drone(a.currentTime, 3); heartbeat(a.currentTime + 0.4, 4, 0.08); } var t = document.createElement('div'); t.style.cssText = 'color:#555;font:600 14px monospace'; t.textContent = 'connection lost'; ov.appendChild(t); setTimeout(function () { t.textContent = ''; }, 1500); setTimeout(go, 3000); }
   };
   var scaring = false;
-  function scare(kind) {
+  function scare(kind, faceFile) {
     if (scaring || !document.body) return; scaring = true; css(); audio();
     var ov = overlay();
-    try { SCARES[kind](ov, function () { showFace(ov, function () { scaring = false; }); }); } catch (e) { showFace(ov, function () { scaring = false; }); }
+    if (faceFile) { var pre = new Image(); pre.src = POP_SRC.replace('monkeypop.jpg', faceFile); }
+    var reveal = function () { if (faceFile && !faceOv) imgFace(faceFile, function () { showFace(ov, function () { scaring = false; }); }); else showFace(ov, function () { scaring = false; }); };
+    try { SCARES[kind](ov, reveal); } catch (e) { showFace(ov, function () { scaring = false; }); }
   }
 
   // =============== trolls ===============

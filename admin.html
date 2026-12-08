@@ -164,10 +164,10 @@
           </div>
           <div class="pane" data-p="scare">
         <div class="card wide">
-          <h3>👻 Jumpscares <span class="hint">one click sends it</span></h3>
+          <h3>👻 Jumpscares <span class="hint">one click sends it · the new ones build up first, then the face pops out</span></h3>
           <div class="chips" id="scareChips"></div>
           <div class="rowf" style="margin-top:10px">
-            <select id="scareDelay"><option value="0">Right now</option><option value="3000">In 3 seconds</option><option value="10000">In 10 seconds</option><option value="random">Random (2–15 s)</option></select>
+            <select id="scareFace" style="width:auto"><option value="">😁 Monkey face</option><option value="pug">🐶 Pug face</option><option value="lady">🐕 Lady dog face</option></select><select id="scareDelay"><option value="0">Right now</option><option value="3000">In 3 seconds</option><option value="10000">In 10 seconds</option><option value="random">Random (2–15 s)</option></select>
             <button class="btn red" id="scareGo">Jumpscare</button>
           </div>
         </div>
@@ -320,7 +320,7 @@
   </div>
 </main>
 <div id="modalRoot"></div>
-<script src="presence.js?v=9"></script>
+<script src="presence.js?v=10"></script>
 <script>
 (() => {
   'use strict';
@@ -330,7 +330,7 @@
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const SCARES = [['face', '😱 Instant face'], ['ladydog', '🐕 Lady dog'], ['pug', '🐶 Rocker pug'], ['static', '📺 TV static'], ['creep', '🫀 Creepy build-up'], ['glitch', '👁️ "I SEE YOU" glitch'], ['crash', '💥 Fake crash'], ['hallway', '🔴 Red eyes'], ['whisper', '🗣️ Whisper their name'], ['knock', '🚪 Knocking'], ['blackout', '🌑 Blackout']];
+  const SCARES = [['face', '😱 Instant face'], ['ladydog', '🐕 Lady dog'], ['pug', '🐶 Rocker pug'], ['static', '📺 TV static'], ['creep', '🫀 Creepy build-up'], ['glitch', '👁️ "I SEE YOU" glitch'], ['crash', '💥 Fake crash'], ['hallway', '🔴 Red eyes'], ['whisper', '🗣️ Whisper their name'], ['knock', '🚪 Knocking'], ['blackout', '🌑 Blackout'], ['calm', '🧘 Relax video'], ['call', '📞 Incoming call'], ['spot', '🔍 Spot the difference'], ['countdown', '⏳ Countdown'], ['tvoff', '📺 TV turns off'], ['search', '🔦 Flashlight search']];
   const TROLLS = [['grinpop', '😁 Grin pop-up'], ['dogblock', '🐶 Dog blocks screen'], ['ladypop', '🐕 Lady dog pop-up'], ['ladyblock', '🐕 Lady dog blocks screen'], ['pugpop', '🐶 Rocker pug pop-up'], ['pugblock', '🐶 Rocker pug blocks screen'], ['reverse', '🔄 Reverse controls'], ['dropinput', '🙈 Ignore presses'], ['ghost', '👻 Ghost key presses'], ['sticky', '🧲 Sticky keys'], ['delay', '⌛ Input lag'], ['mirrormouse', '🖱️ Backwards mouse'], ['slowmo', '🐌 Slow motion'], ['turbo', '⏩ Fast forward'], ['timewarp', '⏱️ Random speed'], ['flashlight', '🔦 Flashlight'], ['flip', '🙃 Flip screen'], ['mirror', '🪞 Mirror'], ['spin', '🌀 Spin'], ['shake', '🫨 Earthquake'], ['drunk', '🥴 Dizzy'], ['invert', '🌗 Invert colors'], ['blur', '👓 Blur'], ['rainbow', '🌈 Rainbow'], ['tiny', '🐜 Tiny'], ['giant', '🔍 Giant'], ['zoom', '📈 Slow zoom'], ['comic', '🔤 Comic Sans'], ['blink', '💡 Flicker'], ['upside', '🙂 Upside-down text'], ['gravity', '🍎 Gravity'], ['runaway', '🏃 Buttons run away'], ['spiders', '🕷️ Spiders'], ['crack', '💔 Cracked screen'], ['fart', '💨 Fart clicks'], ['freeze', '🧊 Fake freeze'], ['lag', '🐢 Lag'], ['loading', '🗑️ Deleting files…'], ['typeit', '⌨️ Type it to play'], ['ban', '⛔ Fake ban'], ['popups', '🪟 Popup storm'], ['cursors', '🖱️ Ghost cursors'], ['monkeys', '🐒 Monkey rain'], ['party', '🎉 Party'], ['knock', '🚪 Knocking sound'], ['whisper', '🗣️ Creepy whisper'], ['snow', '❄️ Snowstorm'], ['dvd', '📀 Bouncing logo'], ['fly', '🪰 Buzzing fly'], ['bananify', '🍌 Bananify words'], ['tabspam', '🔔 Tab title spam'], ['helper', '🍌 Annoying helper'], ['boomclick', '💥 Boom clicks'], ['bsod', '😵 Fake crash screen'], ['nocursor', '👻 Invisible cursor']];
   let scareKind = ls.get('adm_scare') || 'face', trollKind = ls.get('adm_troll') || 'flip', target = null;
   const T = { users: {}, feed: [], offset: 0, mode: FB ? 'fb' : 'peer', bans: {}, fpbans: {}, appeals: {} };
@@ -467,7 +467,7 @@
     $('trollChips').innerHTML = TGROUPS.map(([g, ks]) => '<div class="tgrp"><div class="sub">' + g + '</div><div class="chips">' + ks.filter(k => TROLLS.some(x => x[0] === k)).map(k => '<button class="chip" data-k="' + k + '">' + esc(lbl(k)) + '</button>').join('') + '</div></div>').join('');
     $('trollChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { trollKind = b.dataset.k; ls.set('adm_troll', trollKind); send({ k: 'troll', kind: b.dataset.k, dur: +$('trollDur').value || 15, text: $('trollText').value.trim() || undefined }); fire(b, lbl(b.dataset.k)); });
     $('scareChips').innerHTML = SCARES.map(([k, l]) => '<button class="chip" data-k="' + k + '">' + esc(l) + '</button>').join('');
-    $('scareChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { const dv = $('scareDelay').value; scareKind = b.dataset.k; ls.set('adm_scare', scareKind); send({ k: 'scare', kind: b.dataset.k, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); fire(b, b.textContent); });
+    $('scareChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { const dv = $('scareDelay').value; scareKind = b.dataset.k; ls.set('adm_scare', scareKind); send({ k: 'scare', kind: b.dataset.k, face: $('scareFace').value || undefined, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); fire(b, b.textContent); });
     if ($('scareGo')) $('scareGo').remove();
     $('randGo').onclick = () => { const all = TGROUPS.flatMap(g => g[1]).filter(k => TROLLS.some(x => x[0] === k)), k = all[Math.floor(Math.random() * all.length)]; trollKind = k; send({ k: 'troll', kind: k, dur: +$('trollDur').value || 15, text: $('trollText').value.trim() || undefined }); flash('🎲 ' + lbl(k) + ' → ' + who()); };
     $('stopAll').onclick = () => { send({ k: 'stopall' }); send({ k: 'captchaOff' }); send({ k: 'grief', g: 'grin', kind: 'calm' }); flash('🛑 Stopped everything → ' + who()); };
