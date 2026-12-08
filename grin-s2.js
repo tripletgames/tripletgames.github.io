@@ -38,8 +38,8 @@ function fixSV() { SV.own = SV.own || { grin: 1 }; SV.up = SV.up || {}; SV.s2 = 
 fixSV();
 function saveSV() { ls.set('grin_save', SV); }
 function reloadSV() { const keep = { skin: SV.skin, trail: SV.trail }; SV = Object.assign(SV, ls.get('grin_save', {}), keep); fixSV(); }
-const lv = id => (mode === 'daily' ? 0 : SV.up[id] || 0), skinOf = () => SKINS.find(k => k.id === SV.skin) || SKINS[0];
-const perk = id => mode !== 'daily' && SV.skin === id;
+const lv = id => (mode !== 'normal' ? 0 : SV.up[id] || 0), skinOf = () => SKINS.find(k => k.id === SV.skin) || SKINS[0];
+const perk = id => mode === 'normal' && SV.skin === id;
 const IMGS = {}; SKINS.forEach(k => { if (!IMGS[k.img]) { const im = new Image(); im.src = k.img; im.onload = () => menuFace(); IMGS[k.img] = im; } });
 
 // ================= season pass =================
@@ -197,14 +197,14 @@ window.addEventListener('gr-grief', e => { const d = e.detail || {}; if (d.g !==
 // ================= run setup =================
 function reset() {
   for (const k in GF) if (typeof GF[k] === 'number' && k !== 'wd') GF[k] = 0;
-  RG = mode === 'daily' ? seeded(today() * 31 + 17) : R;
+  RG = mode === 'daily' ? seeded(today() * 31 + 17) : mode === 'race' && window.RACE ? seeded(RACE.seed) : R;
   JM = 1 + lv('legs') * .04 + (perk('shaggy') ? .15 : 0); MAG = (lv('mag') ? 40 + lv('mag') * 40 : 0) + (perk('specs') ? 90 : 0);
   P = { x: W / 2, y: -40, vx: 0, vy: JUMP, sx: 1, sy: 1, rot: 0, power: null, powT: 0, hurt: false, shields: lv('shield') + (perk('pug') ? 1 : 0), dbl: 0, boots: 0, bub: 0, revived: false };
   if (lv('start')) { P.power = 'rocket'; P.powT = P.powMax = [0, 1.5, 3, 4.5][lv('start')]; }
   plats = [{ x: W / 2 - PW / 2, y: 0, type: 'norm', vx: 0, squash: 0, w: 0 }]; bees = []; items = []; parts = []; floatTxt = []; cam = -H + 140; maxY = 0; bananas = 0; nextY = 0; deadT = 0;
   for (let i = 0; i < 4; i++) plats.push({ x: 40 + i * 110, y: -60 - (i % 2) * 70, type: 'norm', vx: 0, squash: 0, w: 0 });
   nextY = -130; lastMain = 'norm'; while (nextY > cam - 200) addRow();
-  curW = 0; banner = { t: mode === 'daily' ? '📅 DAILY CLIMB' : 'WORLD 1 · ' + WORLDS[0].n.toUpperCase(), s: mode === 'daily' ? 'same course for everyone today' : WORLDS[0].hint, l: 2.6 }; hazT = 3;
+  curW = 0; banner = { t: mode === 'daily' ? '📅 DAILY CLIMB' : mode === 'race' ? '🏁 RACE TO ' + (window.RACE ? RACE.goal : 250) + 'm!' : 'WORLD 1 · ' + WORLDS[0].n.toUpperCase(), s: mode === 'daily' ? 'same course for everyone today' : mode === 'race' ? 'same course for everyone · falling just respawns you' : WORLDS[0].hint, l: 2.6 }; hazT = 3;
   RUN = { nanas: 0, stomps: 0, powers: 0, gum: 0, golden: 0, springs: 0, world: 0 };
 }
 // ================= effects =================
@@ -223,14 +223,14 @@ function trailFx() {
 }
 
 // ================= input & menus =================
-addEventListener('keydown', e => { keys[e.code] = true; if ((e.code === 'Space' || e.code === 'Enter') && (state === 'menu' || state === 'over') && !anyPanel()) { e.preventDefault(); start(); } if ((e.code === 'KeyP' || e.code === 'Escape') && (state === 'play' || state === 'pause')) togglePause(); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); });
+addEventListener('keydown', e => { keys[e.code] = true; if ((e.code === 'Space' || e.code === 'Enter') && (state === 'menu' || state === 'over') && !anyPanel()) { e.preventDefault(); start(); } if ((e.code === 'KeyP' || e.code === 'Escape') && (state === 'play' || state === 'pause') && mode !== 'race') togglePause(); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); mouseX = (e.clientX - r.left) / r.width * W; mouseT = 1.5; });
 cv.addEventListener('mouseleave', () => { mouseX = null; });
-const PANELS = ['shop', 'pass', 'daily', 'revive'];
+const PANELS = ['shop', 'pass', 'daily', 'revive', 'race'];
 const anyPanel = () => PANELS.some(p => $(p).classList.contains('on'));
 let shopTab = 'c', shopFrom = 'menu';
-function showOnly(id) { ['menu', 'over', 'pause', 'shop', 'pass', 'daily', 'revive'].forEach(k => $(k).classList.toggle('on', k === id)); }
+function showOnly(id) { ['menu', 'over', 'pause', 'shop', 'pass', 'daily', 'revive', 'race'].forEach(k => $(k).classList.toggle('on', k === id)); }
 function openShop(from) { shopFrom = from; showOnly('shop'); renderShop(); }
 function coinsUI() { ['mCoins', 'sCoins'].forEach(i => $(i).textContent = '🪙 ' + Math.floor(SV.coins).toLocaleString()); menuFace(); xpBar($('mXp')); renderMs($('mMs')); }
 function renderShop() { coinsUI(); ['C', 'U', 'T'].forEach(t => $('tab' + t).className = shopTab === t.toLowerCase() ? 'on' : ''); const g = $('sGrid'), tier = tierOf(SV.s2.xp);
@@ -249,8 +249,8 @@ $('tabC').onclick = () => { shopTab = 'c'; renderShop(); }; $('tabU').onclick = 
 $('passBtn').onclick = () => { showOnly('pass'); renderPass(); }; $('passBack').onclick = () => { showOnly('menu'); coinsUI(); };
 $('dailyBtn').onclick = () => { showOnly('daily'); const db = ls.get('grin_daily', {}); $('dBest').textContent = db.day === today() ? 'Your best today: ' + db.h + 'm' : 'You haven\'t climbed today yet'; leaderboard($('lbD'), 0, 'lb/grin_daily/' + today(), '📅 Today\'s top climbers'); };
 $('dBack').onclick = () => { showOnly('menu'); }; $('dPlay').onclick = () => { mode = 'daily'; start(); };
-$('playBtn').onclick = () => { mode = 'normal'; start(); }; $('againBtn').onclick = () => start(); $('resBtn').onclick = togglePause;
-$('quitBtn').onclick = () => { if (state === 'pause') { state = 'play'; $('pause').classList.remove('on'); P.revived = true; gameOver(); } };
+$('playBtn').onclick = () => { mode = 'normal'; start(); }; window.__grinAgainMode = () => mode; $('againBtn').onclick = () => { if (mode === 'race') mode = 'normal'; start(); }; $('resBtn').onclick = togglePause;
+$('quitBtn').onclick = () => { if (mode === 'race' && window.RACE) { RACE.quit(); return; } if (state === 'pause') { state = 'play'; $('pause').classList.remove('on'); P.revived = true; gameOver(); } };
 function togglePause() { if (state === 'play') { state = 'pause'; $('pause').classList.add('on'); } else if (state === 'pause') { state = 'play'; $('pause').classList.remove('on'); } }
 function start() { if ($('shop').classList.contains('on') || $('pass').classList.contains('on')) return; au(); reset(); state = 'play'; showOnly(null); }
 
@@ -290,6 +290,7 @@ function die(dx, why) {
 }
 const reviveCost = () => 50 + Math.floor(meters(-maxY) / 2);
 function offerRevive() {
+  if (mode === 'race') { if (window.RACE) RACE.respawn(); return; }
   if (P.revived || mode === 'daily' || CH.god || SV.coins < reviveCost()) { state = 'dying'; return; }
   state = 'revive'; rvT = 4; $('rvYes').textContent = '🪙 ' + reviveCost() + ' · KEEP CLIMBING'; $('rvT').textContent = '4'; $('revive').classList.add('on');
 }
@@ -390,13 +391,14 @@ function update(dt) {
     // camera + score
     const target = P.y - H * 0.42; if (target < cam) cam += (target - cam) * Math.min(1, dt * 10);
     maxY = Math.max(maxY, -P.y); while (nextY > cam - 300) addRow();
+    if (mode === 'race' && window.RACE) RACE.tick(dt);
     plats = plats.filter(p => p.y < cam + H + 120); items = items.filter(i => !i.got && i.y < cam + H + 80);
     bees = bees.filter(b => b.y < cam + H + 220 && !(b.kind === 'fire' && b.y < cam - 200));
     P.sx += (1 - P.sx) * Math.min(1, dt * 10); P.sy += (1 - P.sy) * Math.min(1, dt * 10); P.rot = P.hurt ? P.rot + dt * 9 : P.vx * 0.0007;
     if (P.vy < 0 && !P.power) { P.sy = Math.max(P.sy, 1 + Math.min(.12, -P.vy / 9000)); }
     if ((CH.god || GF.net > 0) && state === 'play' && P.y > cam + H - 40) { P.y = cam + H - 40; P.vy = SPRING * 1.1; SFX.spring(); }
     if (P.y > cam + H + 60) {
-      if (state === 'play') { SFX.fall(); P.hurt = true; offerRevive(); if (state === 'revive') return; }
+      if (state === 'play') { SFX.fall(); P.hurt = true; offerRevive(); if (state === 'revive' || mode === 'race') return; }
       deadT += dt; cam += (P.y - H * 0.6 - cam) * Math.min(1, dt * 4); if (deadT > 0.9) gameOver();
     }
   }
@@ -583,6 +585,7 @@ function draw() {
     if (q.txt) { cx.font = q.w + 'px system-ui'; cx.textAlign = 'center'; cx.fillText(q.txt, q.x, q.y); }
     else if (q.ring) { cx.lineWidth = 1.5; cx.beginPath(); cx.arc(q.x, q.y, q.w / 2, 0, 7); cx.stroke(); }
     else { cx.save(); cx.translate(q.x, q.y); cx.rotate(q.r); cx.fillRect(-q.w / 2, -q.w / 2, q.w, q.w * (q.leaf ? .5 : 1)); cx.restore(); } } cx.globalAlpha = 1;
+  if (mode === 'race' && window.RACE && state !== 'menu') RACE.drawWorld(cx);
   for (const f of floatTxt) { cx.globalAlpha = Math.min(1, f.l * 2); cx.font = '900 20px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.4)'; cx.fillText(f.t, f.x + 2, f.y + 2); cx.fillStyle = f.c; cx.fillText(f.t, f.x, f.y); } cx.globalAlpha = 1;
   cx.restore();
   // HUD
@@ -599,6 +602,7 @@ function draw() {
     if (P.bub > 0) { cx.fillStyle = '#7ad8ff'; cx.fillText('🫧 BUBBLE ' + Math.ceil(P.bub) + 's', W - 16, hy); hy += 18; }
     if (P.power) { const tot = P.powMax || 3; cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(140, 30, 120, 8); cx.fillStyle = '#7affb0'; cx.fillRect(140, 30, 120 * Math.max(0, P.powT / tot), 8); }
   }
+  if (mode === 'race' && window.RACE && state !== 'menu') RACE.drawHud(cx);
   if (banner && state !== 'menu') { const a = Math.min(1, banner.l * 2, (3 - banner.l) * 3 + .2); cx.globalAlpha = Math.max(0, a); cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(0, H * .2 - 40, W, 78); cx.textAlign = 'center'; cx.font = '900 26px system-ui'; cx.fillStyle = '#fff'; cx.fillText(banner.t, W / 2, H * .2); cx.font = '700 14px system-ui'; cx.fillStyle = '#ffd23a'; cx.fillText(banner.s, W / 2, H * .2 + 24); cx.globalAlpha = 1; }
   if (GF.wind > 0) { cx.strokeStyle = 'rgba(255,255,255,.45)'; cx.lineWidth = 2; for (let i = 0; i < 14; i++) { const y = (i * 61) % H, x = ((i * 137 + T * 700 * GF.wd) % (W + 120) + W + 120) % (W + 120) - 60; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - 50 * GF.wd, y); cx.stroke(); } }
   if (GF.dark > 0 && P) { const sy = P.y - cam; const gg = cx.createRadialGradient(P.x, sy, 40, P.x, sy, 150); gg.addColorStop(0, 'rgba(0,0,0,0)'); gg.addColorStop(1, 'rgba(0,0,0,.97)'); cx.fillStyle = gg; cx.fillRect(0, 0, W, H); }
@@ -626,4 +630,4 @@ reset(); state = 'menu';
 let last = performance.now();
 function frame(now) { const dt = Math.min(0.033, (now - last) / 1000); last = now; if (state === 'menu') { T += dt; cam = -H + 140; } else if (state !== 'pause' && state !== 'over') update(dt); draw(); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-window.__grin = { get P() { return P; }, get state() { return state; }, get maxY() { return maxY; }, get plats() { return plats; }, get bees() { return bees; }, start, set mode(v) { mode = v; }, SV: () => SV, WORLDS };
+window.__grin = { get P() { return P; }, get state() { return state; }, set state(v) { state = v; }, get maxY() { return maxY; }, get plats() { return plats; }, get bees() { return bees; }, get cam() { return cam; }, get T() { return T; }, get mode() { return mode; }, start, set mode(v) { mode = v; }, SV: () => SV, WORLDS, drawFace: (...a) => drawFace(...a), meters, showOnly, saveSV, reloadSV, coinsUI, grantTiers, burst, float, SFX, W, H, PR, SKINS };

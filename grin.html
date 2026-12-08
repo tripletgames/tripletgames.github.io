@@ -64,7 +64,7 @@
     <p style="font-size:13px">Jungle → Sky → Candy → Space → Lava → Rainbow. How high can you go?</p>
     <div class="coins" id="mCoins">🪙 0</div>
     <button class="btn" id="playBtn">PLAY</button>
-    <div class="mrow"><button class="sbtn" id="dailyBtn">📅 Daily Climb</button><button class="sbtn" id="passBtn">🎟️ Season Pass</button><button class="sbtn" id="shopBtn1">🛒 Shop</button></div>
+    <div class="mrow"><button class="sbtn" id="raceBtn" style="background:#ff5a2a;border-color:#ff8a5a">🏁 Race</button><button class="sbtn" id="dailyBtn">📅 Daily Climb</button><button class="sbtn" id="passBtn">🎟️ Season Pass</button><button class="sbtn" id="shopBtn1">🛒 Shop</button></div>
     <div class="xpbar" id="mXp"></div>
     <div class="ms" id="mMs"></div>
     <div class="keys"><b>←</b> <b>→</b> or <b>A</b> <b>D</b> or the mouse · <b>P</b> pause</div>
@@ -118,6 +118,29 @@
     <div class="lb" id="lbD"></div>
     <button class="sbtn" id="dBack">Back</button>
   </div>
+  <div class="ov" id="race">
+    <h2>🏁 <span>Race</span></h2>
+    <div id="rStart" style="display:flex;flex-direction:column;gap:10px;align-items:center">
+      <p>Race other players up the <b>same course</b> to <b>250m</b>.<br>No upgrades, falling just respawns you. First to the top wins!</p>
+      <button class="btn" id="rQuick">⚡ QUICK MATCH</button>
+      <div class="mrow"><button class="sbtn" id="rCreate">➕ Create room</button><input id="rCode" maxlength="4" placeholder="CODE" style="width:90px;text-transform:uppercase;text-align:center;border-radius:12px;border:1px solid #2e5a38;background:#0d1f12;color:#fff;font:800 16px system-ui;padding:8px"><button class="sbtn" id="rJoin">Join</button></div>
+    </div>
+    <div id="rLobby" style="display:none;flex-direction:column;gap:10px;align-items:center;width:100%">
+      <div class="keys">Room code <b id="rCodeShow" style="font-size:20px;letter-spacing:3px">----</b> · tell your friends</div>
+      <div class="lb" id="rPlayers"></div>
+      <label class="keys" id="rBotsL"><input type="checkbox" id="rBots" checked> add 2 bots if not enough players</label>
+      <button class="btn" id="rGo">START RACE</button>
+      <div class="keys" id="rWait"></div>
+    </div>
+    <div id="rCount" style="display:none;font:900 110px system-ui;color:#ffd23a;text-shadow:0 6px 0 #6a4a00"></div>
+    <div id="rRes" style="display:none;flex-direction:column;gap:10px;align-items:center;width:100%">
+      <div class="lb" id="rResList"></div>
+      <div class="rew" id="rRew"></div>
+      <div class="mrow"><button class="btn" id="rAgain">RACE AGAIN</button><button class="sbtn" id="rMenu">Menu</button></div>
+    </div>
+    <div class="keys" id="rMsg"></div>
+    <button class="sbtn" id="rBack">Back</button>
+  </div>
   <div class="ov" id="revive">
     <h2>Second <span>chance?</span></h2>
     <div class="cd" id="rvT">4</div>
@@ -125,7 +148,8 @@
     <button class="sbtn" id="rvNo">No thanks</button>
   </div>
 </div>
-<script src="grin-s2.js?v=2"></script>
+<script src="grin-s2.js?v=3"></script>
+<script src="grin-race.js?v=1"></script>
 <script src="presence.js?v=11"></script>
 </body>
 </html>
