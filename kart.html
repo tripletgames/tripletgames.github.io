@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Kart Clash 3D · Triple T Games</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff; font-family: system-ui, 'Segoe UI', sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+  canvas { display: block; }
+  body.playing #ttlbB { display: none !important; }
+  .ov { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; overflow: auto; background: radial-gradient(ellipse at 50% 20%, rgba(255,120,40,.55), rgba(20,10,40,.95) 70%); z-index: 20; text-align: center; }
+  .ov.on { display: flex; justify-content: flex-start; } .ov.on > :first-child { margin-top: auto; } .ov.on > :last-child { margin-bottom: auto; }
+  .ov h1 { font-size: clamp(42px, 8vw, 76px); font-weight: 900; font-style: italic; line-height: .9; letter-spacing: 1px; color: #ffd23a; text-shadow: 0 5px 0 #c2410c, 0 10px 24px rgba(0,0,0,.6); transform: rotate(-3deg); }
+  .ov h1 span { color: #fff; text-shadow: 0 5px 0 #2563eb, 0 10px 24px rgba(0,0,0,.6); }
+  .ov h2 { font-size: 36px; font-weight: 900; font-style: italic; color: #ffd23a; text-shadow: 0 4px 0 #c2410c; }
+  .sec { font-size: 12px; font-weight: 900; letter-spacing: 2px; color: #ffcf9a; margin-top: 4px; }
+  .grid { display: grid; gap: 7px; width: min(720px, 96vw); }
+  .drv { grid-template-columns: repeat(4, 1fr); }
+  .opt { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; width: min(720px, 96vw); }
+  .card { background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.12); border-radius: 12px; padding: 7px; cursor: pointer; text-align: left; position: relative; }
+  .card:hover { background: rgba(255,255,255,.14); }
+  .card.on { border-color: #ffd23a; background: rgba(255,210,58,.16); box-shadow: 0 0 14px rgba(255,210,58,.35); }
+  .card.lock { opacity: .45; cursor: default; }
+  .card b { font-size: 14px; display: block; } .card small { font-size: 11px; color: #ccd; display: block; line-height: 1.3; }
+  .dot { width: 26px; height: 26px; border-radius: 50%; float: left; margin: 2px 7px 0 0; border: 3px solid rgba(255,255,255,.7); }
+  .bars { clear: both; font-size: 10px; color: #aab; margin-top: 4px; }
+  .bars i { display: inline-block; height: 5px; background: #ffd23a; border-radius: 3px; vertical-align: middle; margin-left: 3px; }
+  .opt .card { flex: 1 1 150px; text-align: center; }
+  .btn { background: linear-gradient(#ffd23a, #ff8a1a); color: #3a1500; border: 0; border-radius: 14px; padding: 13px 46px; font-size: 24px; font-weight: 900; font-style: italic; cursor: pointer; box-shadow: 0 5px 0 #a03a00, 0 8px 20px rgba(0,0,0,.4); }
+  .btn:hover { filter: brightness(1.08); } .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #a03a00; }
+  .btn2 { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 10px; padding: 9px 18px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .keys { font-size: 12px; color: #ddc; max-width: 640px; line-height: 1.5; } .keys b { color: #ffd23a; }
+  .stat { font-size: 14px; color: #ffcf9a; }
+  #hud { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 5; }
+  #hud.on { display: block; }
+  #item { position: absolute; left: 14px; top: 14px; width: 84px; height: 84px; border-radius: 16px; background: rgba(0,0,0,.45); border: 3px solid rgba(255,255,255,.75); display: flex; align-items: center; justify-content: center; font-size: 48px; }
+  #item.roll { border-color: #ffd23a; }
+  #itemN { position: absolute; right: 4px; bottom: 0; font-size: 16px; font-weight: 900; }
+  #board { position: absolute; left: 14px; top: 110px; display: flex; flex-direction: column; gap: 3px; }
+  .bro { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.45); border-radius: 8px; padding: 3px 9px 3px 4px; font-size: 13px; font-weight: 800; min-width: 150px; }
+  .bro.me { background: rgba(255,210,58,.35); }
+  .bro.out { opacity: .35; text-decoration: line-through; }
+  .bro i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .bro span:last-child { margin-left: auto; }
+  #timer { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); font-size: 30px; font-weight: 900; text-shadow: 0 3px 6px #000; }
+  #map { position: absolute; right: 14px; top: 14px; width: 150px; height: 150px; border-radius: 50%; background: rgba(0,0,0,.35); border: 2px solid rgba(255,255,255,.5); }
+  #feed { position: absolute; right: 14px; top: 176px; display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
+  #feed div { background: rgba(0,0,0,.5); padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+  #big { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: clamp(50px, 10vw, 110px); font-weight: 900; font-style: italic; color: #ffd23a; text-shadow: 0 6px 0 #c2410c, 0 10px 30px rgba(0,0,0,.6); white-space: nowrap; }
+  #sub { position: absolute; left: 50%; top: 52%; transform: translateX(-50%); font-size: 20px; font-weight: 800; text-shadow: 0 2px 6px #000; white-space: nowrap; }
+  #spec { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); pointer-events: auto; display: none; }
+  #touch { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 6; }
+  body.touch.playing #touch { display: block; }
+  .tb { position: absolute; pointer-events: auto; border-radius: 50%; background: rgba(255,255,255,.2); border: 3px solid rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; }
+  #tL { left: 18px; bottom: 26px; width: 92px; height: 92px; font-size: 34px; } #tR { left: 124px; bottom: 26px; width: 92px; height: 92px; font-size: 34px; }
+  #tItem { right: 22px; bottom: 120px; width: 96px; height: 96px; background: rgba(255,210,58,.35); } #tDrift { right: 132px; bottom: 40px; width: 84px; height: 84px; } #tBrake { right: 30px; bottom: 26px; width: 70px; height: 70px; font-size: 12px; }
+  #tPause { right: 182px; top: 14px; width: 46px; height: 46px; border-radius: 12px; }
+  a.back { position: fixed; left: 12px; top: 12px; z-index: 30; color: #fff; background: rgba(0,0,0,.55); padding: 7px 13px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .res { width: min(440px, 94vw); display: flex; flex-direction: column; gap: 4px; }
+  .res div { display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,.08); padding: 7px 12px; border-radius: 10px; font-weight: 800; }
+  .res div.me { background: rgba(255,210,58,.3); }
+  .res div span:last-child { margin-left: auto; }
+</style>
+</head>
+<body>
+<a class="back" id="back" href="index.html">← Games</a>
+<div id="hud">
+  <div id="item"><span id="itemI"></span><span id="itemN"></span></div>
+  <div id="board"></div>
+  <div id="timer"></div>
+  <canvas id="map" width="300" height="300"></canvas>
+  <div id="feed"></div>
+  <div id="big"></div><div id="sub"></div>
+  <button class="btn" id="spec">SKIP TO RESULTS</button>
+</div>
+<div id="touch"><div class="tb" id="tL">◀</div><div class="tb" id="tR">▶</div><div class="tb" id="tItem">ITEM</div><div class="tb" id="tDrift">DRIFT</div><div class="tb" id="tBrake">BRAKE</div><div class="tb" id="tPause">II</div></div>
+
+<div class="ov on" id="menu">
+  <h1>KART <span>CLASH</span> 3D</h1>
+  <div class="sec">DRIVER</div><div class="grid drv" id="drivers"></div>
+  <div class="sec">MODE</div><div class="opt" id="modes"></div>
+  <div class="sec">ARENA</div><div class="opt" id="arenas"></div>
+  <div class="sec">CPU SKILL</div><div class="opt" id="diffs"></div>
+  <button class="btn" id="go">RACE IN!</button>
+  <div class="stat" id="mStat"></div>
+  <div class="keys" id="keys"><b>W/↑</b> gas · <b>S/↓</b> brake · <b>A D / ← →</b> steer · hold <b>Shift</b> or <b>Space</b> while turning to drift (let go for a turbo) · <b>E / F / Click</b> use item · <b>C</b> look back · <b>Esc</b> pause</div>
+</div>
+<div class="ov" id="pause" style="background:rgba(0,0,0,.6)"><h2>PAUSED</h2><button class="btn" id="resume">RESUME</button><button class="btn2" id="quit">Quit match</button></div>
+<div class="ov" id="over"><h2 id="oT"></h2><div class="stat" id="oS"></div><div class="res" id="oR"></div><div style="display:flex;gap:8px"><button class="btn" id="again">REMATCH</button><button class="btn2" id="toMenu">Menu</button></div></div>
+
+<script type="module">
+import * as THREE from './lib/three.module.min.js';
+const $ = id => document.getElementById(id);
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const TOUCH = matchMedia('(pointer: coarse)').matches; if (TOUCH) document.body.classList.add('touch');
+const R = Math.random, rnd = (a, b) => a + R() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v, pick = a => a[R() * a.length | 0];
+const wrapA = a => { while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; return a; };
+
+// ---------------- audio ----------------
+let AC = null, master = null, eng = null;
+function au() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .6; master.connect(AC.destination); } catch (e) { return null; } if (AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, d, type, v, f2, delay) { const a = au(); if (!a) return; const t = a.currentTime + (delay || 0), o = a.createOscillator(), gn = a.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(gn); gn.connect(master); o.start(t); o.stop(t + d + .02); }
+let NB = null;
+function noise(d, v, f, delay) { const a = au(); if (!a) return; if (!NB) { NB = a.createBuffer(1, a.sampleRate, a.sampleRate); const c = NB.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = R() * 2 - 1; } const t = a.currentTime + (delay || 0), s = a.createBufferSource(), fl = a.createBiquadFilter(), gn = a.createGain(); s.buffer = NB; fl.type = 'lowpass'; fl.frequency.value = f; gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(fl); fl.connect(gn); gn.connect(master); s.start(t, R() * .4); s.stop(t + d); }
+function engineOn(on) {
+  const a = au(); if (!a) return;
+  if (on && !eng) { const o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), gn = a.createGain(); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 600; gn.gain.value = 0; o.connect(f); o2.connect(f); f.connect(gn); gn.connect(master); o.start(); o2.start(); eng = { o, o2, gn }; }
+  if (!on && eng) { eng.gn.gain.value = 0; eng.o.stop(); eng.o2.stop(); eng = null; }
+}
+const SFX = {
+  beep: hi => tone(hi ? 880 : 440, hi ? .5 : .25, 'square', .1),
+  boom: () => { noise(.7, .4, 700); tone(80, .6, 'sine', .3, 30); },
+  pop: () => { noise(.12, .25, 4000); tone(900, .08, 'triangle', .1, 200); },
+  hit: () => { tone(300, .3, 'sawtooth', .12, 80); noise(.2, .15, 2000); },
+  item: () => tone(1200, .04, 'square', .03),
+  got: () => [660, 990, 1320].forEach((f, i) => tone(f, .08, 'triangle', .08, null, i * .05)),
+  fire: () => { noise(.3, .15, 3000); tone(500, .3, 'sawtooth', .06, 1500); },
+  boost: () => { tone(200, .6, 'sawtooth', .08, 900); noise(.5, .1, 1500); },
+  bump: v => { noise(.15, Math.min(.25, v * .015), 500); },
+  coin: () => { tone(1320, .06, 'square', .05); tone(1760, .12, 'square', .05, null, .06); },
+  jump: () => tone(300, .3, 'triangle', .1, 800),
+  shield: () => tone(600, .4, 'sine', .1, 1200), drift: () => tone(1500, .05, 'square', .02),
+  win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .12, null, i * .13)),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, .3, 'triangle', .1, null, i * .2)),
+};
+
+// ---------------- data ----------------
+const CLS = { light: { max: 26, acc: 24, turn: 2.6, mass: .8, n: 'Light' }, mid: { max: 28, acc: 19, turn: 2.3, mass: 1, n: 'Medium' }, heavy: { max: 30, acc: 15, turn: 2.0, mass: 1.45, n: 'Heavy' } };
+const DRIVERS = [
+  { id: 'blaze', n: 'Blaze', c: 0xff3b3b, cls: 'mid' }, { id: 'frost', n: 'Frost', c: 0x3ad8ff, cls: 'light' },
+  { id: 'volt', n: 'Volt', c: 0xffe03a, cls: 'light' }, { id: 'ivy', n: 'Ivy', c: 0x3ad86a, cls: 'mid' },
+  { id: 'bruno', n: 'Bruno', c: 0x8a5a2a, cls: 'heavy' }, { id: 'pinky', n: 'Pinky', c: 0xff6ad5, cls: 'light' },
+  { id: 'shade', n: 'Shade', c: 0x8a4aff, cls: 'heavy' }, { id: 'sunny', n: 'Sunny', c: 0xff8a1a, cls: 'mid' },
+];
+const hex = c => '#' + c.toString(16).padStart(6, '0');
+const ARENAS = {
+  bowl: { n: 'Sunny Bowl', d: 'Grass arena with a big fountain', shape: 'circle', R: 52, grip: 1, need: 0, sky: 0x8fd4ff, fog: 0xbfe6ff, cyl: [[0, 0, 6], [24, 24, 2.6], [-24, 24, 2.6], [24, -24, 2.6], [-24, -24, 2.6]], box: [[0, 34, 12, 2.4], [0, -34, 12, 2.4], [34, 0, 2.4, 12], [-34, 0, 2.4, 12]], jump: [[13, 13], [-13, -13], [13, -13], [-13, 13]], pads: [], lava: [] },
+  ice: { n: 'Frost Rink', d: 'Slippery ice! Drift everywhere', shape: 'circle', R: 48, grip: .28, need: 0, sky: 0x2a3a6a, fog: 0x8aa0d0, cyl: [[0, 0, 4], [22, 0, 3], [-22, 0, 3], [11, 19, 3], [-11, 19, 3], [11, -19, 3], [-11, -19, 3]], box: [], jump: [], pads: [[0, 34], [0, -34], [34, 0], [-34, 0]], lava: [] },
+  lava: { n: 'Lava Fortress', d: 'Jump the lava moats. Win 1 match to unlock', shape: 'square', H: 54, grip: 1, need: 1, sky: 0x2a0a08, fog: 0x5a1a0a, cyl: [[28, 28, 3.5], [-28, 28, 3.5], [28, -28, 3.5], [-28, -28, 3.5]], box: [[0, 0, 16, 16]], jump: [[0, 30], [0, -30], [30, 0], [-30, 0]], pads: [], lava: [[0, 41, 24, 7], [0, -41, 24, 7], [41, 0, 7, 24], [-41, 0, 7, 24]] },
+  neon: { n: 'Neon City', d: 'Streets, blocks and boost pads. Win 3 to unlock', shape: 'square', H: 58, grip: 1, need: 3, sky: 0x0a0618, fog: 0x1a0a3a, cyl: [], box: [[-28, -28, 13, 13], [0, -28, 13, 13], [28, -28, 13, 13], [-28, 0, 13, 13], [28, 0, 13, 13], [-28, 28, 13, 13], [0, 28, 13, 13], [28, 28, 13, 13]], jump: [[0, 0]], pads: [[14, 0], [-14, 0], [0, 14], [0, -14], [14, 44], [-14, -44], [44, 14], [-44, -14]], lava: [] },
+};
+const MODES = { balloon: { n: '🎈 Balloon Battle', d: 'Pop balloons. Last kart standing wins', time: 180 }, coin: { n: '🪙 Coin Rush', d: 'Grab the most coins in 2 minutes', time: 120 } };
+const DIFFS = { easy: { n: 'Easy', sk: .82, aim: .5 }, normal: { n: 'Normal', sk: .93, aim: .8 }, hard: { n: 'Hard', sk: 1, aim: 1 } };
+const ITEMS = { rocket: '🚀', bouncer: '🟢', mine: '💣', oil: '🛢️', boost: '⚡', shield: '🛡️', shock: '💥' };
+
+// ---------------- settings ----------------
+let set = Object.assign({ drv: 'blaze', mode: 'balloon', arena: 'bowl', diff: 'normal' }, ls.get('kc_set', {}));
+let wins = ls.get('kc_wins', 0), medals = ls.get('kc_medals', {});
+
+// ---------------- three setup ----------------
+const renderer = new THREE.WebGLRenderer({ antialias: !TOUCH, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, .1, 600);
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+const hemi = new THREE.HemisphereLight(0xffffff, 0x445566, 1.4); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(40, 70, 25); sun.castShadow = true;
+sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 10, far: 200 }); sun.shadow.bias = -.0005;
+scene.add(sun); scene.add(sun.target);
+
+function canvasTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); } return t; }
+const M = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
+const MS = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .5, metalness: .1 }, o || {}));
+
+// ---------------- particles ----------------
+const PMAX = 600, pGeo = new THREE.BoxGeometry(1, 1, 1), pMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const pMesh = new THREE.InstancedMesh(pGeo, pMat, PMAX); pMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); pMesh.frustumCulled = false; scene.add(pMesh);
+const PS = []; for (let i = 0; i < PMAX; i++) { PS.push({ life: 0 }); pMesh.setColorAt(i, new THREE.Color(1, 1, 1)); }
+let pIdx = 0; const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
+function puff(x, y, z, vx, vy, vz, life, size, col, grav) { const p = PS[pIdx]; Object.assign(p, { x, y, z, vx, vy, vz, life, max: life, size, grav: grav == null ? 1 : grav }); pMesh.setColorAt(pIdx, _c.set(col)); pIdx = (pIdx + 1) % PMAX; pMesh.instanceColor.needsUpdate = true; }
+function burst(x, y, z, n, col, sp, size, life) { for (let i = 0; i < n; i++) { const a = R() * 6.283, b = R() * 1.5; puff(x, y, z, Math.cos(a) * Math.cos(b) * sp * R(), Math.sin(b) * sp * R() + sp * .3, Math.sin(a) * Math.cos(b) * sp * R(), (life || .8) * rnd(.6, 1.2), (size || .4) * rnd(.6, 1.3), Array.isArray(col) ? pick(col) : col); } }
+function updParts(dt) {
+  for (let i = 0; i < PMAX; i++) {
+    const p = PS[i];
+    if (p.life <= 0) { _m4.makeScale(0, 0, 0); pMesh.setMatrixAt(i, _m4); continue; }
+    p.life -= dt; p.vy -= 18 * p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .1) { p.y = .1; p.vy *= -.3; p.vx *= .8; p.vz *= .8; }
+    const s = p.size * Math.max(0, p.life / p.max); _m4.compose(_v.set(p.x, p.y, p.z), _q, _s.set(s, s, s)); pMesh.setMatrixAt(i, _m4);
+  }
+  pMesh.instanceMatrix.needsUpdate = true;
+}
+// explosion spheres
+const boomGeo = new THREE.SphereGeometry(1, 16, 12), booms = [];
+function boomFx(x, z, r, col) { const m = new THREE.Mesh(boomGeo, new THREE.MeshBasicMaterial({ color: col || 0xffa030, transparent: true, opacity: .9, depthWrite: false })); m.position.set(x, 1, z); scene.add(m); booms.push({ m, t: 0, r }); burst(x, 1, z, 40, [0xffd23a, 0xff6a1a, 0xff3a1a, 0x444444], 16, .6, .9); }
+function updBooms(dt) { for (let i = booms.length - 1; i >= 0; i--) { const b = booms[i]; b.t += dt; const k = b.t / .45; b.m.scale.setScalar(b.r * (.3 + k)); b.m.material.opacity = Math.max(0, .9 * (1 - k)); if (k >= 1) { scene.remove(b.m); b.m.material.dispose(); booms.splice(i, 1); } } }
+
+// ---------------- arena ----------------
+let A = null, arenaGroup = null, lavaTex = null;
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+function buildArena(id) {
+  if (arenaGroup) { scene.remove(arenaGroup); arenaGroup.traverse(o => { if (o.geometry && o.geometry !== boxGeo && o.geometry !== pGeo) o.geometry.dispose(); }); }
+  A = ARENAS[id]; A.id = id; const G = arenaGroup = new THREE.Group(); scene.add(G);
+  scene.background = new THREE.Color(A.sky); scene.fog = new THREE.Fog(A.fog, 90, 260);
+  hemi.intensity = id === 'neon' ? .8 : id === 'lava' ? 1.0 : 1.4; sun.intensity = id === 'neon' ? .9 : id === 'lava' ? 1.6 : 2.4; sun.color.set(id === 'lava' ? 0xffb080 : id === 'ice' ? 0xcfe0ff : 0xffffff);
+  const add = (m, cast, recv) => { m.castShadow = !!cast; m.receiveShadow = recv !== false; G.add(m); return m; };
+  const big = A.shape === 'circle' ? A.R : A.H;
+  // outer ground
+  const outer = { bowl: ['#3a8a2a', '#347d26'], ice: ['#e8f0ff', '#dce8fa'], lava: ['#3a1a10', '#2a120a'], neon: ['#14101e', '#1a1428'] }[id];
+  const gTex = canvasTex(64, 64, (g, w, h) => { g.fillStyle = outer[0]; g.fillRect(0, 0, w, h); g.fillStyle = outer[1]; g.fillRect(0, 0, w / 2, h / 2); g.fillRect(w / 2, h / 2, w / 2, h / 2); }, 60);
+  const ground = add(new THREE.Mesh(new THREE.PlaneGeometry(600, 600), M(0xffffff, { map: gTex })), false, true); ground.rotation.x = -Math.PI / 2; ground.position.y = -.02;
+  // floor
+  const fTex = canvasTex(256, 256, (g, w, h) => {
+    if (id === 'bowl') { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#5ac83a' : '#4fb832'; g.fillRect(i * 32, 0, 32, h); } }
+    else if (id === 'ice') { g.fillStyle = '#cfeaff'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 30; i++) { g.lineWidth = R() * 2; g.beginPath(); const x = R() * w, y = R() * h; g.moveTo(x, y); g.lineTo(x + rnd(-60, 60), y + rnd(-20, 20)); g.stroke(); } }
+    else if (id === 'lava') { g.fillStyle = '#5a4a44'; g.fillRect(0, 0, w, h); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = `hsl(15,10%,${28 + R() * 10}%)`; g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60); } }
+    else { g.fillStyle = '#1c1830'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3af0ff'; g.globalAlpha = .5; g.lineWidth = 3; g.strokeRect(0, 0, w, h); g.globalAlpha = .15; g.lineWidth = 1; g.strokeRect(w / 4, h / 4, w / 2, h / 2); }
+  }, id === 'bowl' ? 6 : 10);
+  const floorGeo = A.shape === 'circle' ? new THREE.CircleGeometry(A.R + 1, 64) : new THREE.PlaneGeometry(A.H * 2 + 2, A.H * 2 + 2);
+  const floor = add(new THREE.Mesh(floorGeo, id === 'ice' ? MS(0xffffff, { map: fTex, roughness: .15, metalness: .2 }) : M(0xffffff, { map: fTex })), false, true); floor.rotation.x = -Math.PI / 2;
+  if (id === 'bowl') { const ring = add(new THREE.Mesh(new THREE.RingGeometry(14, 14.6, 64), M(0xffffff)), false, true); ring.rotation.x = -Math.PI / 2; ring.position.y = .02; }
+  // boundary walls with stripes
+  const stripe = canvasTex(64, 16, (g, w, h) => { const cols = { bowl: ['#ff3b3b', '#fff'], ice: ['#3a8aff', '#fff'], lava: ['#2a2a2a', '#ffb03a'], neon: ['#ff3aff', '#3af0ff'] }[id]; for (let i = 0; i < 8; i++) { g.fillStyle = cols[i % 2]; g.fillRect(i * 8, 0, 8, h); } });
+  stripe.wrapS = THREE.RepeatWrapping;
+  if (A.shape === 'circle') { stripe.repeat.set(40, 1); const w = add(new THREE.Mesh(new THREE.CylinderGeometry(A.R + .6, A.R + .6, 1.8, 96, 1, true), M(0xffffff, { map: stripe, side: THREE.DoubleSide })), false, true); w.position.y = .9; const cap = add(new THREE.Mesh(new THREE.RingGeometry(A.R + .6, A.R + 2, 96), M(0xdddddd, { side: THREE.DoubleSide }))); cap.rotation.x = -Math.PI / 2; cap.position.y = 1.8; }
+  else { stripe.repeat.set(14, 1); for (let i = 0; i < 4; i++) { const w = add(new THREE.Mesh(new THREE.BoxGeometry(A.H * 2 + 4, 2.2, 2), M(0xffffff, { map: stripe })), true, true); const a = i * Math.PI / 2; w.position.set(Math.sin(a) * (A.H + 1), 1.1, Math.cos(a) * (A.H + 1)); w.rotation.y = a; } }
+  // obstacles
+  const obsMat = { bowl: M(0xd8d0c0), ice: MS(0xaee8ff, { transparent: true, opacity: .85, roughness: .1 }), lava: M(0x4a3a36), neon: M(0x2a2440) }[id];
+  for (const c of A.cyl) {
+    if (id === 'bowl' && c[2] === 6) { // fountain
+      add(new THREE.Mesh(new THREE.CylinderGeometry(6, 6.3, 1.4, 32), M(0xd8d0c0)), true).position.set(c[0], .7, c[1]);
+      const wat = add(new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.4, .2, 32), MS(0x3ab0ff, { roughness: .1, emissive: 0x0a3a6a }))); wat.position.set(c[0], 1.35, c[1]);
+      add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1.4, 4, 12), M(0xd8d0c0)), true).position.set(c[0], 2.5, c[1]);
+      const top = add(new THREE.Mesh(new THREE.SphereGeometry(1.6, 16, 10), MS(0x6ad0ff, { transparent: true, opacity: .7, emissive: 0x2a6aaa })), true); top.position.set(c[0], 4.8, c[1]); top.userData.spin = 1;
+      continue;
+    }
+    if (id === 'ice' && c[2] === 4) { // snowman
+      const s = M(0xffffff); add(new THREE.Mesh(new THREE.SphereGeometry(4, 20, 14), s), true).position.set(c[0], 3, c[1]); add(new THREE.Mesh(new THREE.SphereGeometry(2.8, 20, 14), s), true).position.set(c[0], 8, c[1]); add(new THREE.Mesh(new THREE.SphereGeometry(1.9, 20, 14), s), true).position.set(c[0], 11.8, c[1]);
+      const nose = add(new THREE.Mesh(new THREE.ConeGeometry(.4, 2, 8), M(0xff8a1a)), true); nose.position.set(c[0], 11.8, c[1] + 2.4); nose.rotation.x = Math.PI / 2;
+      for (const s2 of [-1, 1]) add(new THREE.Mesh(new THREE.SphereGeometry(.28, 8, 6), M(0x111111))).position.set(c[0] + s2 * .7, 12.4, c[1] + 1.6);
+      const hat = add(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 2, 16), M(0x222222)), true); hat.position.set(c[0], 14, c[1]); add(new THREE.Mesh(new THREE.CylinderGeometry(2, 2, .2, 16), M(0x222222))).position.set(c[0], 13, c[1]);
+      continue;
+    }
+    const h = id === 'lava' ? 9 : 4.5;
+    add(new THREE.Mesh(new THREE.CylinderGeometry(c[2], c[2] * 1.05, h, 20), obsMat), true).position.set(c[0], h / 2, c[1]);
+    if (id === 'lava') { const roof = add(new THREE.Mesh(new THREE.ConeGeometry(c[2] * 1.3, 4, 20), M(0x8a1a1a)), true); roof.position.set(c[0], h + 2, c[1]); const fl = add(new THREE.Mesh(new THREE.SphereGeometry(.6, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffa030 }))); fl.position.set(c[0], h + 4.5, c[1]); }
+    if (id === 'bowl') add(new THREE.Mesh(new THREE.SphereGeometry(c[2] * .9, 14, 10), M(0xffd23a)), true).position.set(c[0], h + .8, c[1]);
+  }
+  for (const b of A.box) {
+    const h = id === 'neon' ? rnd(14, 30) : id === 'lava' ? 7 : 2.4;
+    let mat = obsMat;
+    if (id === 'neon') { const hue = pick(['#ff3aff', '#3af0ff', '#ffd23a', '#7aff5a']); const wt = canvasTex(64, 128, (g, w, hh) => { g.fillStyle = '#1a1630'; g.fillRect(0, 0, w, hh); for (let y = 4; y < hh; y += 10) for (let x = 4; x < w; x += 10) { g.fillStyle = R() < .55 ? hue : '#0a0814'; g.globalAlpha = R() * .6 + .4; g.fillRect(x, y, 6, 6); } }); mat = M(0xffffff, { map: wt, emissive: 0xffffff, emissiveMap: wt, emissiveIntensity: .7 }); }
+    const m = add(new THREE.Mesh(new THREE.BoxGeometry(b[2], h, b[3]), mat), true); m.position.set(b[0], h / 2, b[1]);
+    if (id === 'lava') { for (let i = -1; i <= 1; i += 2) for (let j = -1; j <= 1; j += 2) add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), M(0x4a3a36)), true).position.set(b[0] + i * (b[2] / 2 - 1), h + 1, b[1] + j * (b[3] / 2 - 1)); const flag = add(new THREE.Mesh(new THREE.BoxGeometry(.3, 6, .3), M(0x333333))); flag.position.set(b[0], h + 3, b[1]); const fl = add(new THREE.Mesh(new THREE.PlaneGeometry(3, 2), M(0xff3a1a, { side: THREE.DoubleSide }))); fl.position.set(b[0] + 1.5, h + 5, b[1]); fl.userData.flag = 1; }
+    if (id === 'bowl') { const top = add(new THREE.Mesh(new THREE.BoxGeometry(b[2] + .2, .3, b[3] + .2), M(0xff3b3b)), true); top.position.set(b[0], h, b[1]); }
+    if (id === 'neon') { const edge = add(new THREE.Mesh(new THREE.BoxGeometry(b[2] + .3, .4, b[3] + .3), new THREE.MeshBasicMaterial({ color: pick([0xff3aff, 0x3af0ff]) }))); edge.position.set(b[0], .2, b[1]); }
+  }
+  // lava
+  lavaTex = null;
+  if (A.lava.length) {
+    lavaTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#ff5a10'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { g.fillStyle = pick(['#ffb030', '#ff3a0a', '#ffe060', '#c02a00']); g.beginPath(); g.arc(R() * w, R() * h, rnd(4, 16), 0, 6.283); g.fill(); } }, 1);
+    for (const l of A.lava) { const t = lavaTex.clone(); t.needsUpdate = true; t.repeat.set(l[2] / 8, l[3] / 8); const m = add(new THREE.Mesh(new THREE.PlaneGeometry(l[2], l[3]), new THREE.MeshBasicMaterial({ map: t })), false, false); m.rotation.x = -Math.PI / 2; m.position.set(l[0], .03, l[1]); m.userData.lava = t; const edge = add(new THREE.Mesh(new THREE.BoxGeometry(l[2] + .6, .25, l[3] + .6), M(0x2a1a14)), false, true); edge.position.set(l[0], .0, l[1]); }
+    const sea = add(new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshBasicMaterial({ color: 0xff4a0a })), false, false); sea.rotation.x = -Math.PI / 2; sea.position.y = -.5; ground.position.y = -1;
+  }
+  // jump pads & boost pads
+  const jTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(64, 64, 62, 0, 6.283); g.fill(); g.fillStyle = '#ff8a1a'; g.beginPath(); g.arc(64, 64, 46, 0, 6.283); g.fill(); g.fillStyle = '#fff'; g.font = '900 64px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('▲', 64, 66); });
+  for (const j of A.jump) { const m = add(new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, .3, 24), [M(0xc87a1a), M(0xffffff, { map: jTex, emissive: 0x553300 }), M(0xc87a1a)]), false, true); m.position.set(j[0], .15, j[1]); }
+  const bTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#1a0a3a'; g.fillRect(0, 0, w, h); g.fillStyle = '#3af0ff'; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(20, 100 - i * 34); g.lineTo(64, 70 - i * 34); g.lineTo(108, 100 - i * 34); g.lineTo(108, 84 - i * 34); g.lineTo(64, 54 - i * 34); g.lineTo(20, 84 - i * 34); g.fill(); } });
+  for (const p of A.pads) { const m = add(new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), new THREE.MeshBasicMaterial({ map: bTex })), false, false); m.rotation.x = -Math.PI / 2; m.position.set(p[0], .04, p[1]); m.userData.pad = 1; }
+  // decor
+  if (id === 'bowl') {
+    const crowd = new THREE.InstancedMesh(boxGeo, M(0xffffff), 420); let ci = 0;
+    for (let row = 0; row < 4; row++) { const r = A.R + 4 + row * 3; const st = add(new THREE.Mesh(new THREE.CylinderGeometry(r + 1.5, r + 1.5, 1 + row * 1.6, 64, 1, true), M(0x7a8aa0, { side: THREE.DoubleSide }))); st.position.y = (1 + row * 1.6) / 2; const tp = add(new THREE.Mesh(new THREE.RingGeometry(r - 1.5, r + 1.5, 64), M(row % 2 ? 0x9aa8bc : 0x8a98ac, { side: THREE.DoubleSide }))); tp.rotation.x = -Math.PI / 2; tp.position.y = 1 + row * 1.6;
+      for (let i = 0; i < 105 && ci < 420; i++) { const a = i / 105 * 6.283 + row; _m4.compose(_v.set(Math.cos(a) * r, 1.6 + row * 1.6, Math.sin(a) * r), _q, _s.set(.8, 1.1, .8)); crowd.setMatrixAt(ci, _m4); crowd.setColorAt(ci, _c.setHSL(R(), .7, .55)); ci++; } }
+    crowd.userData.crowd = 1; G.add(crowd);
+    for (let i = 0; i < 40; i++) { const a = R() * 6.283, r = rnd(A.R + 22, 140); const tr = new THREE.Group(); const t1 = new THREE.Mesh(new THREE.CylinderGeometry(.5, .7, 3, 6), M(0x6a4a2a)); t1.position.y = 1.5; const t2 = new THREE.Mesh(new THREE.ConeGeometry(3, 7, 8), M(0x2a8a3a)); t2.position.y = 6; tr.add(t1, t2); tr.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); tr.scale.setScalar(rnd(.8, 1.5)); t2.castShadow = true; G.add(tr); }
+  }
+  if (id === 'ice') {
+    for (let i = 0; i < 26; i++) { const a = R() * 6.283, r = rnd(A.R + 12, 120); const tr = new THREE.Group(); for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(3 - k * .7, 3.5, 8), M(k === 2 ? 0xffffff : 0x1a5a3a)); c.position.y = 2.5 + k * 2.2; c.castShadow = true; tr.add(c); } tr.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); tr.scale.setScalar(rnd(.9, 1.8)); G.add(tr); }
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, m = new THREE.Mesh(new THREE.ConeGeometry(rnd(40, 70), rnd(50, 90), 7), M(0xeef4ff)); m.position.set(Math.cos(a) * 230, 20, Math.sin(a) * 230); G.add(m); }
+    scene.fog = new THREE.Fog(A.fog, 120, 330);
+  }
+  if (id === 'lava') {
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; const t = add(new THREE.Mesh(new THREE.CylinderGeometry(5, 6, 22, 12), M(0x3a2a26)), true); t.position.set(Math.cos(a) * (A.H + 10), 11, Math.sin(a) * (A.H + 10)); const r = add(new THREE.Mesh(new THREE.ConeGeometry(7, 8, 12), M(0x6a1010))); r.position.set(t.position.x, 26, t.position.z); }
+    for (let i = 0; i < 20; i++) { const a = R() * 6.283, r = rnd(90, 180); const v = add(new THREE.Mesh(new THREE.ConeGeometry(rnd(10, 25), rnd(15, 40), 7), M(0x2a1410))); v.position.set(Math.cos(a) * r, 5, Math.sin(a) * r); }
+  }
+  if (id === 'neon') {
+    for (let i = 0; i < 50; i++) { const a = R() * 6.283, r = rnd(A.H + 15, 160); const h = rnd(20, 70), hue = pick(['#ff3aff', '#3af0ff', '#ffd23a']); const wt = canvasTex(32, 64, (g, w, hh) => { g.fillStyle = '#0e0c1c'; g.fillRect(0, 0, w, hh); for (let y = 2; y < hh; y += 6) for (let x = 2; x < w; x += 6) if (R() < .4) { g.fillStyle = hue; g.fillRect(x, y, 3, 3); } }); const b = new THREE.Mesh(new THREE.BoxGeometry(rnd(10, 20), h, rnd(10, 20)), M(0xffffff, { map: wt, emissive: 0xffffff, emissiveMap: wt, emissiveIntensity: .8 })); b.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r); G.add(b); }
+    scene.fog = new THREE.Fog(A.fog, 60, 220);
+  }
+  // spawn & item spots
+  A.spawns = []; const sr = big * .72; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .3; A.spawns.push([Math.sin(a) * sr, Math.cos(a) * sr]); }
+  A.items = [];
+  const tryItem = (x, z) => { if (!blocked(x, z, 2.5) && !A.items.some(p => Math.hypot(p[0] - x, p[1] - z) < 6)) A.items.push([x, z]); };
+  if (A.shape === 'circle') { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + .39; tryItem(Math.sin(a) * big * .32, Math.cos(a) * big * .32); } for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; tryItem(Math.sin(a) * big * .78, Math.cos(a) * big * .78); } }
+  else { for (const x of [-14, 14]) for (const z of [-14, 14]) tryItem(x, z); for (const x of [-42, 0, 42]) for (const z of [-42, 0, 42]) tryItem(x, z); tryItem(0, 20); tryItem(0, -20); tryItem(20, 0); tryItem(-20, 0); }
+}
+function inLava(x, z, m) { for (const l of A.lava) if (Math.abs(x - l[0]) < l[2] / 2 + (m || 0) && Math.abs(z - l[1]) < l[3] / 2 + (m || 0)) return true; return false; }
+function blocked(x, z, m) {
+  for (const c of A.cyl) if (Math.hypot(x - c[0], z - c[1]) < c[2] + m) return true;
+  for (const b of A.box) if (Math.abs(x - b[0]) < b[2] / 2 + m && Math.abs(z - b[1]) < b[3] / 2 + m) return true;
+  if (A.shape === 'circle') { if (Math.hypot(x, z) > A.R - m) return true; } else if (Math.abs(x) > A.H - m || Math.abs(z) > A.H - m) return true;
+  return inLava(x, z, m * .6);
+}
+function resolve(o, r, e) {
+  let hit = 0;
+  const touch = (nx, nz, pen) => { o.x += nx * pen; o.z += nz * pen; const vn = o.vx * nx + o.vz * nz; if (vn < 0) { o.vx -= (1 + e) * vn * nx; o.vz -= (1 + e) * vn * nz; hit = Math.max(hit, -vn); } };
+  for (const c of A.cyl) { const dx = o.x - c[0], dz = o.z - c[1], d = Math.hypot(dx, dz), m = c[2] + r; if (d < m && d > 1e-4) touch(dx / d, dz / d, m - d); }
+  for (const b of A.box) {
+    const hx = b[2] / 2, hz = b[3] / 2, cx = clamp(o.x, b[0] - hx, b[0] + hx), cz = clamp(o.z, b[1] - hz, b[1] + hz), dx = o.x - cx, dz = o.z - cz, d = Math.hypot(dx, dz);
+    if (d < r) { if (d < 1e-4) { const px = hx - Math.abs(o.x - b[0]), pz = hz - Math.abs(o.z - b[1]); if (px < pz) touch(Math.sign(o.x - b[0]) || 1, 0, px + r); else touch(0, Math.sign(o.z - b[1]) || 1, pz + r); } else touch(dx / d, dz / d, r - d); }
+  }
+  if (A.shape === 'circle') { const d = Math.hypot(o.x, o.z), m = A.R - r; if (d > m) touch(-o.x / d, -o.z / d, d - m); }
+  else { const m = A.H - r; if (o.x > m) touch(-1, 0, o.x - m); if (o.x < -m) touch(1, 0, -m - o.x); if (o.z > m) touch(0, -1, o.z - m); if (o.z < -m) touch(0, 1, -m - o.z); }
+  return hit;
+}
+function freeSpot(m) { const big = A.shape === 'circle' ? A.R : A.H; for (let i = 0; i < 200; i++) { const x = rnd(-big, big), z = rnd(-big, big); if (!blocked(x, z, m)) return [x, z]; } return [0, big * .5]; }
+
+// ---------------- karts ----------------
+const wheelGeo = new THREE.CylinderGeometry(.5, .5, .45, 14); wheelGeo.rotateZ(Math.PI / 2);
+const balloonGeo = new THREE.SphereGeometry(.6, 14, 10); balloonGeo.scale(1, 1.2, 1);
+function nameTag(txt, col) { const t = canvasTex(256, 64, (g, w, h) => { g.font = '900 38px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(txt, w / 2, h / 2); g.fillStyle = col; g.fillText(txt, w / 2, h / 2); }); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true })); s.scale.set(3.6, .9, 1); return s; }
+function makeKartMesh(D) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const col = MS(D.c, { roughness: .35, metalness: .3 }), dark = M(0x222222), metal = MS(0xcccccc, { metalness: .8, roughness: .3 });
+  const sh = m => { m.castShadow = true; return m; };
+  const ch = sh(new THREE.Mesh(boxGeo, col)); ch.scale.set(2.2, .5, 3.2); ch.position.y = .55; body.add(ch);
+  const nose = sh(new THREE.Mesh(new THREE.CylinderGeometry(.5, 1.1, 1.2, 4, 1), col)); nose.rotation.set(Math.PI / 2, Math.PI / 4, 0); nose.scale.set(1.3, 1, .45); nose.position.set(0, .6, 1.9); body.add(nose);
+  const bump = sh(new THREE.Mesh(boxGeo, dark)); bump.scale.set(2.4, .3, .3); bump.position.set(0, .4, 2.35); body.add(bump);
+  const seat = sh(new THREE.Mesh(boxGeo, dark)); seat.scale.set(1.1, .9, .4); seat.position.set(0, 1.1, -.9); body.add(seat);
+  const sp1 = sh(new THREE.Mesh(boxGeo, col)); sp1.scale.set(2.3, .12, .6); sp1.position.set(0, 1.55, -1.75); body.add(sp1);
+  for (const s of [-1, 1]) { const st = new THREE.Mesh(boxGeo, dark); st.scale.set(.1, .6, .2); st.position.set(s * .8, 1.2, -1.75); body.add(st); const ex = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, .6, 8), metal); ex.rotation.x = Math.PI / 2; ex.position.set(s * .45, .65, -1.85); body.add(ex); }
+  // driver
+  const torso = sh(new THREE.Mesh(new THREE.CylinderGeometry(.42, .5, .9, 10), MS(0xffffff))); torso.position.set(0, 1.35, -.35); body.add(torso);
+  const head = sh(new THREE.Mesh(new THREE.SphereGeometry(.55, 16, 12), col)); head.position.set(0, 2.15, -.3); body.add(head);
+  const visor = new THREE.Mesh(new THREE.SphereGeometry(.5, 16, 10, -1, 2, 1.2, .8), MS(0x111a2a, { roughness: .1, metalness: .6 })); visor.position.set(0, 2.12, -.22); body.add(visor);
+  const stripe = new THREE.Mesh(boxGeo, M(0xffffff)); stripe.scale.set(.18, .1, 1.05); stripe.position.set(0, 2.68, -.3); body.add(stripe);
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(.35, .07, 6, 14), dark); wheel.position.set(0, 1.4, .45); wheel.rotation.x = -.9; body.add(wheel);
+  const wheels = [];
+  for (const [x, z, f] of [[-1.15, 1.25, 1], [1.15, 1.25, 1], [-1.15, -1.2, 0], [1.15, -1.2, 0]]) { const w = new THREE.Group(); const t = sh(new THREE.Mesh(wheelGeo, dark)); const hub = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .5, 8).rotateZ(Math.PI / 2), metal); w.add(t, hub); w.position.set(x, .5, z); if (!f) w.scale.set(1.2, 1.15, 1.15); w.userData.front = f; body.add(w); wheels.push(w); }
+  // balloons
+  const balloons = [], bMat = MS(D.c, { roughness: .25, emissive: D.c, emissiveIntensity: .15 });
+  for (const [x, z] of [[-.7, -1.4], [0, -1.7], [.7, -1.4]]) { const b = new THREE.Group(); const s = new THREE.Mesh(balloonGeo, bMat); s.position.y = 1.3; s.castShadow = true; const str = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 1.3, 3), M(0xffffff)); str.position.y = .65; b.add(s, str); b.position.set(x, 1.6, z); g.add(b); balloons.push(b); }
+  // shield
+  const shield = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 14), new THREE.MeshBasicMaterial({ color: 0x6ad8ff, transparent: true, opacity: .28, depthWrite: false })); shield.position.y = 1.2; shield.visible = false; g.add(shield);
+  return { g, body, wheels, balloonMeshes: balloons, shieldMesh: shield };
+}
+let karts = [], player = null, boxes = [], projs = [], mines = [], oils = [], coins = [];
+function makeKart(D, isP, i, aiSk) {
+  const C = CLS[D.cls], mesh = makeKartMesh(D), sp = A.spawns[i];
+  const k = Object.assign({ D, C, isP, x: sp[0], z: sp[1], y: 0, vy: 0, vx: 0, vz: 0, h: Math.atan2(-sp[0], -sp[1]), speed: 0, drift: 0, charge: 0, boostT: 0, ram: 0, spinT: 0, inv: 0, shield: 0, item: null, itemN: 0, roll: 0, balloons: 3, coins: 0, out: false, outAt: 0, pops: 0, steerV: 0, hopT: 0, lastHit: 0, airT: 0, lavaT: 0 }, mesh);
+  k.ai = { sk: aiSk || 1, think: 0, tgt: null, tp: null, stuck: 0, rev: 0, revSt: 0, hold: 0, wander: null };
+  if (isP) k.balloonMeshes.forEach(b => { b.children[0].material = b.children[0].material.clone(); b.children[0].material.transparent = true; b.children[0].material.opacity = .55; b.children[0].castShadow = true; });
+  if (!isP) { const tag = nameTag(D.n, hex(D.c)); tag.position.y = 4.2; k.g.add(tag); k.tag = tag; }
+  scene.add(k.g); return k;
+}
+
+// ---------------- match ----------------
+let state = 'menu', MT = 0, countT = 0, endT = 0, specIdx = 0, feed = [], matchMode = 'balloon', lookBack = false;
+const projGroup = new THREE.Group(); scene.add(projGroup);
+const qTex = canvasTex(128, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ff5aff'); gr.addColorStop(.5, '#5ad8ff'); gr.addColorStop(1, '#ffd23a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(8, 8, w - 16, h - 16); g.fillStyle = '#fff'; g.font = '900 90px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = '#2a1a5a'; g.strokeText('?', 64, 70); g.fillText('?', 64, 70); });
+const boxMat = new THREE.MeshStandardMaterial({ map: qTex, transparent: true, opacity: .9, emissive: 0x332244, roughness: .3 });
+const coinGeo = new THREE.CylinderGeometry(.75, .75, .18, 18).rotateX(Math.PI / 2), coinMat = MS(0xffd23a, { metalness: .25, roughness: .35, emissive: 0xaa7a00, emissiveIntensity: .6 });
+function clearMatch() {
+  for (const k of karts) scene.remove(k.g); karts = [];
+  for (const b of boxes) scene.remove(b.m); boxes = [];
+  projGroup.clear(); projs = []; mines = []; oils = [];
+  for (const c of coins) scene.remove(c.m); coins = [];
+  for (const p of PS) p.life = 0;
+}
+function startMatch() {
+  au(); clearMatch(); buildArena(set.arena); matchMode = set.mode;
+  const others = DRIVERS.filter(d => d.id !== set.drv).sort(() => R() - .5).slice(0, 5), sk = DIFFS[set.diff].sk;
+  const order = [DRIVERS.find(d => d.id === set.drv), ...others];
+  order.forEach((D, i) => karts.push(makeKart(D, i === 0, i, i ? sk * rnd(.97, 1.02) : 1)));
+  player = karts[0];
+  for (const p of A.items) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), boxMat); m.position.set(p[0], 1.4, p[1]); m.castShadow = true; scene.add(m); boxes.push({ x: p[0], z: p[1], m, t: 0 }); }
+  if (matchMode === 'coin') for (let i = 0; i < 24; i++) spawnCoin();
+  MT = MODES[matchMode].time; countT = 3.99; state = 'count'; feed = []; specIdx = 0; endT = 0;
+  ['menu', 'over', 'pause'].forEach(i => $(i).classList.remove('on')); $('hud').classList.add('on'); $('back').style.display = 'none'; $('spec').style.display = 'none'; document.body.classList.add('playing');
+  camPos.set(player.x - Math.sin(player.h) * 10, 6, player.z - Math.cos(player.h) * 10);
+  engineOn(true); lastBeep = 4;
+  for (const k of karts) syncMesh(k, 0);
+}
+function spawnCoin(x, z, vx, vz) {
+  if (x == null) { const p = freeSpot(1.5); x = p[0]; z = p[1]; }
+  const m = new THREE.Mesh(coinGeo, coinMat); m.castShadow = true; scene.add(m);
+  const c = { x, z, y: vx != null ? 1.5 : 1, vx: vx || 0, vz: vz || 0, vy: vx != null ? 9 : 0, m, t: vx != null ? .5 : 0 }; m.position.set(x, c.y, z); coins.push(c);
+}
+function say(s) { feed.unshift({ s, t: 4 }); if (feed.length > 5) feed.pop(); renderFeed(); }
+function renderFeed() { $('feed').innerHTML = feed.map(f => `<div style="opacity:${Math.min(1, f.t)}">${f.s}</div>`).join(''); }
+const nm = k => `<b style="color:${hex(k.D.c)}">${k.isP ? 'You' : k.D.n}</b>`;
+
+// ---------------- hits ----------------
+function hitKart(k, by, kind) {
+  if (k.out || k.inv > 0) return false;
+  if (k.shield > 0) { k.shield = 0; k.inv = .8; burst(k.x, 1.5, k.z, 24, 0x6ad8ff, 10); SFX.shield(); if (k.isP || (by && by.isP)) say(`${nm(k)}'s shield blocked it!`); return false; }
+  k.inv = 2.6; k.lastHit = 3;
+  if (kind === 'oil') { k.spinT = 1.0; k.vx *= .4; k.vz *= .4; if (k.isP) SFX.hit(); return true; }
+  k.spinT = 1.2; k.vx *= .25; k.vz *= .25; k.vy = 6; k.drift = 0; k.charge = 0;
+  if (k.isP || (by && by.isP)) SFX.hit();
+  if (matchMode === 'balloon') {
+    k.balloons--;
+    popBalloon(k);
+    if (by && by !== k) by.pops++;
+    if (by && by !== k) say(`${nm(by)} popped ${nm(k)}!`); else say(`${nm(k)} lost a balloon!`);
+    if (k.balloons <= 0) eliminate(k);
+  } else {
+    const n = Math.min(k.coins, 4); k.coins -= n;
+    for (let i = 0; i < n; i++) { const a = R() * 6.283; spawnCoin(k.x, k.z, Math.cos(a) * 8, Math.sin(a) * 8); }
+    if (by && by !== k && n) say(`${nm(by)} knocked ${n} coin${n > 1 ? 's' : ''} off ${nm(k)}!`);
+  }
+  return true;
+}
+function popBalloon(k) {
+  const i = clamp(k.balloons, 0, 2), b = k.balloonMeshes[i]; if (b) { b.visible = false; const p = new THREE.Vector3(); b.children[0].getWorldPosition(p); burst(p.x, p.y, p.z, 18, k.D.c, 9, .35, .6); }
+  if (k.isP || R() < .5) SFX.pop();
+}
+function eliminate(k) {
+  k.out = true; k.outAt = performance.now(); boomFx(k.x, k.z, 4, k.D.c); SFX.boom();
+  say(`💥 ${nm(k)} ${k.isP ? 'are' : 'is'} out!`);
+  setTimeout(() => { k.g.visible = false; }, 300);
+  if (k.isP) { $('spec').style.display = 'block'; showBig('OUT!', 'Watching the others…', 2); }
+}
+
+// ---------------- items ----------------
+function rankOf(k) { const v = x => matchMode === 'balloon' ? x.balloons * 100 + x.pops : x.coins; return karts.filter(o => !o.out && v(o) > v(k)).length; }
+function rollItem(k) {
+  const alive = karts.filter(o => !o.out).length, rk = rankOf(k), behind = rk >= alive / 2, lead = rk === 0;
+  const w = { rocket: behind ? 4 : 3, bouncer: 3, mine: lead ? 3 : 2, oil: lead ? 3 : 2, boost: 2, shield: lead ? 3 : behind ? 1 : 2, shock: lead ? 0 : behind ? 1.4 : .4 };
+  let tot = 0; for (const n in w) tot += w[n]; let r = R() * tot; for (const n in w) { r -= w[n]; if (r <= 0) return n; } return 'rocket';
+}
+function useItem(k) {
+  if (!k.item || k.roll > 0 || k.out || k.spinT > 0) return;
+  const it = k.item, fx = Math.sin(k.h), fz = Math.cos(k.h);
+  if (it === 'rocket') { let best = null, bd = 1e9; for (const o of karts) { if (o === k || o.out) continue; const dx = o.x - k.x, dz = o.z - k.z, d = Math.hypot(dx, dz), ang = Math.abs(wrapA(Math.atan2(dx, dz) - k.h)); const sc = d * (ang < 1 ? 1 : 2.5); if (sc < bd) { bd = sc; best = o; } } addRocket(k, best); SFX.fire(); }
+  if (it === 'bouncer') { addBouncer(k); SFX.fire(); }
+  if (it === 'mine') addDrop(k, 'mine');
+  if (it === 'oil') addDrop(k, 'oil');
+  if (it === 'boost') { k.boostT = 2.6; k.ram = 2.6; if (k.isP) SFX.boost(); }
+  if (it === 'shield') { k.shield = 10; SFX.shield(); }
+  if (it === 'shock') { SFX.boom(); const ring = new THREE.Mesh(new THREE.RingGeometry(.8, 1.4, 48), new THREE.MeshBasicMaterial({ color: 0xffe060, transparent: true, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(k.x, .6, k.z); scene.add(ring); booms.push({ m: ring, t: 0, r: 16 }); for (const o of karts) if (o !== k && !o.out && Math.hypot(o.x - k.x, o.z - k.z) < 16) hitKart(o, k, 'shock'); burst(k.x, 1, k.z, 40, [0xffe060, 0xffffff], 20, .35, .5); }
+  k.itemN--; if (k.itemN <= 0) k.item = null;
+  k.ai.hold = 0;
+}
+const rocketGeo = new THREE.CylinderGeometry(.25, .3, 1.4, 8).rotateX(Math.PI / 2), coneGeo = new THREE.ConeGeometry(.3, .6, 8).rotateX(Math.PI / 2);
+function addRocket(k, tgt) {
+  const g = new THREE.Group(), b = new THREE.Mesh(rocketGeo, MS(0xeeeeee)), c = new THREE.Mesh(coneGeo, MS(0xff3a2a)); c.position.z = 1; g.add(b, c); projGroup.add(g);
+  projs.push({ k: 'rocket', owner: k, tgt, x: k.x + Math.sin(k.h) * 2.5, z: k.z + Math.cos(k.h) * 2.5, h: k.h, sp: Math.max(40, Math.abs(k.speed) + 14), life: 5, m: g, age: 0 });
+}
+const bounceGeo = new THREE.SphereGeometry(.6, 14, 10), bounceMat = new THREE.MeshBasicMaterial({ color: 0x5aff7a });
+function addBouncer(k) { const m = new THREE.Mesh(bounceGeo, bounceMat); projGroup.add(m); const sp = 38 + Math.max(0, k.speed) * .5; projs.push({ k: 'bouncer', owner: k, x: k.x + Math.sin(k.h) * 2.6, z: k.z + Math.cos(k.h) * 2.6, vx: Math.sin(k.h) * sp, vz: Math.cos(k.h) * sp, life: 6, bounces: 0, m, age: 0 }); }
+const mineGeo = new THREE.IcosahedronGeometry(.7, 0), mineMat = MS(0x2a2a2a, { emissive: 0x550000 }), oilGeo = new THREE.CircleGeometry(2.7, 20), oilMat = new THREE.MeshBasicMaterial({ color: 0x14101a, transparent: true, opacity: .85 });
+function addDrop(k, type) {
+  const x = k.x - Math.sin(k.h) * 2.8, z = k.z - Math.cos(k.h) * 2.8;
+  if (type === 'mine') { const m = new THREE.Mesh(mineGeo, mineMat); m.position.set(x, .6, z); m.castShadow = true; const l = new THREE.Mesh(new THREE.SphereGeometry(.18, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff2a2a })); l.position.y = .7; m.add(l); projGroup.add(m); mines.push({ x, z, arm: .6, life: 30, m, owner: k, light: l }); }
+  else { const m = new THREE.Mesh(oilGeo, oilMat); m.rotation.x = -Math.PI / 2; m.position.set(x, .05, z); projGroup.add(m); const sh = new THREE.Mesh(new THREE.CircleGeometry(1, 12), new THREE.MeshBasicMaterial({ color: 0x5a3a8a, transparent: true, opacity: .5 })); sh.position.set(.6, .5, .01); m.add(sh); oils.push({ x, z, life: 22, m, owner: k, age: 0, uses: 3 }); }
+  tone(200, .15, 'square', .05);
+}
+function explode(x, z, r, owner) { boomFx(x, z, r, 0xffa030); SFX.boom(); for (const o of karts) if (!o.out && Math.hypot(o.x - x, o.z - z) < r + 1) hitKart(o, owner, 'boom'); }
+function updProjs(dt) {
+  for (const p of projs) {
+    p.life -= dt; p.age += dt;
+    if (p.k === 'rocket') {
+      if (p.tgt && !p.tgt.out) { const want = Math.atan2(p.tgt.x - p.x, p.tgt.z - p.z), d = wrapA(want - p.h); p.h += clamp(d, -2.6 * dt, 2.6 * dt); }
+      p.x += Math.sin(p.h) * p.sp * dt; p.z += Math.cos(p.h) * p.sp * dt; p.m.position.set(p.x, 1, p.z); p.m.rotation.y = p.h;
+      puff(p.x - Math.sin(p.h), 1, p.z - Math.cos(p.h), rnd(-1, 1), rnd(0, 2), rnd(-1, 1), .5, .45, R() < .5 ? 0xffa030 : 0x888888, -.2);
+      if (blocked(p.x, p.z, .3) && !inLava(p.x, p.z, 0) || p.life <= 0) { explode(p.x, p.z, 3.2, p.owner); p.dead = 1; continue; }
+      for (const o of karts) if (!o.out && (o !== p.owner || p.age > 1.5) && Math.hypot(o.x - p.x, o.z - p.z) < 2) { explode(p.x, p.z, 3.2, p.owner); p.dead = 1; break; }
+    } else if (p.k === 'bouncer') {
+      p.x += p.vx * dt; p.z += p.vz * dt;
+      if (resolve(p, .6, 1) > 0) { p.bounces++; tone(700, .05, 'square', .03); if (p.bounces > 7) p.dead = 1; }
+      p.m.position.set(p.x, .7 + Math.abs(Math.sin(p.age * 8)) * .4, p.z);
+      if (R() < .5) puff(p.x, .7, p.z, 0, 1, 0, .35, .3, 0x5aff7a, 0);
+      for (const o of karts) if (!o.out && (o !== p.owner || p.age > .5) && Math.hypot(o.x - p.x, o.z - p.z) < 2) { hitKart(o, p.owner, 'ball'); burst(p.x, 1, p.z, 16, 0x5aff7a, 10); p.dead = 1; break; }
+      if (p.life <= 0) { burst(p.x, 1, p.z, 10, 0x5aff7a, 6); p.dead = 1; }
+    }
+    if (p.dead) projGroup.remove(p.m);
+  }
+  projs = projs.filter(p => !p.dead);
+  for (const m of mines) { m.arm -= dt; m.life -= dt; m.m.rotation.y += dt; m.light.visible = m.arm > 0 ? true : (performance.now() / 200 | 0) % 2 === 0; if (m.arm <= 0) for (const o of karts) if (!o.out && o.y < 1 && Math.hypot(o.x - m.x, o.z - m.z) < 2.3) { m.dead = 1; break; } for (const p of projs) if (p.k !== 'mine' && Math.hypot(p.x - m.x, p.z - m.z) < 1.5) { m.dead = 1; p.dead = 1; projGroup.remove(p.m); } if (m.dead) explode(m.x, m.z, 3.6, m.owner); if (m.life <= 0) m.dead = 1; if (m.dead) projGroup.remove(m.m); }
+  mines = mines.filter(m => !m.dead);
+  for (const o of oils) { o.life -= dt; o.age += dt; if (o.life < 2) o.m.material.opacity = o.life * .4; for (const k of karts) if (!k.out && k.y < .5 && k.spinT <= 0 && (k !== o.owner || o.age > 1) && Math.hypot(k.x - o.x, k.z - o.z) < 2.6) { if (hitKart(k, o.owner, 'oil')) { o.uses--; if (k.isP || o.owner.isP) say(`${nm(k)} slipped on ${o.owner === k ? 'their own' : nm(o.owner) + "'s"} oil!`); } } if (o.life <= 0 || o.uses <= 0) { o.dead = 1; projGroup.remove(o.m); } }
+  oils = oils.filter(o => !o.dead);
+}
+
+// ---------------- physics ----------------
+function driveKart(k, inp, dt) {
+  const C = k.C, onG = k.y <= .01;
+  let fx = Math.sin(k.h), fz = Math.cos(k.h);
+  const sk = k.isP ? 1 : k.ai.sk, maxS = C.max * sk * (k.boostT > 0 ? 1.45 : 1);
+  let thr = inp.thr, st = inp.st;
+  if (k.spinT > 0) { thr = 0; st = 0; }
+  const fwd0 = k.vx * fx + k.vz * fz;
+  // drift
+  if (inp.drift && !k.drift && onG && Math.abs(st) > .3 && fwd0 > 12 && k.spinT <= 0) { k.drift = Math.sign(st); k.charge = 0; k.vy = 4.5; if (k.isP) tone(300, .1, 'triangle', .05); }
+  if (k.drift && (!inp.drift || fwd0 < 8 || k.spinT > 0)) {
+    if (k.spinT <= 0 && k.charge > .9) { const big = k.charge > 1.8; k.boostT = Math.max(k.boostT, big ? 1.3 : .7); if (k.isP) SFX.boost(); burst(k.x - fx * 1.5, .6, k.z - fz * 1.5, 14, big ? 0xff8a1a : 0x3ab0ff, 8, .3, .4); }
+    k.drift = 0; k.charge = 0;
+  }
+  let turn = st;
+  if (k.drift) { turn = k.drift * .55 + st * .6; if (onG) k.charge += dt * (1 + (Math.sign(st) === k.drift ? .8 : 0)); }
+  const turnRate = C.turn * (k.drift ? 1.35 : 1) * clamp(fwd0 / 7, -1, 1) * (onG ? 1 : .5);
+  k.h = wrapA(k.h + turn * turnRate * dt);
+  if (k.spinT > 0) k.spinT -= dt;
+  fx = Math.sin(k.h); fz = Math.cos(k.h); const rx = Math.cos(k.h), rz = -Math.sin(k.h);
+  let speed = k.vx * fx + k.vz * fz, lat = k.vx * rx + k.vz * rz;
+  if (onG) {
+    if (thr > 0) { if (speed < maxS) speed = Math.min(maxS, speed + C.acc * (k.boostT > 0 ? 2 : 1) * thr * dt); }
+    else if (thr < 0) { if (speed > 0) speed = Math.max(0, speed - 45 * dt); else speed = Math.max(-C.max * .45, speed - C.acc * .7 * dt); }
+    else speed -= Math.sign(speed) * Math.min(Math.abs(speed), 9 * dt);
+    if (speed > maxS) speed = Math.max(maxS, speed - 22 * dt);
+    if (A.grip < 1) speed *= Math.max(0, 1 - .12 * dt);
+  }
+  let grip = onG ? (k.drift ? 2.6 : 9) : .3; if (A.grip < 1 && onG) grip *= A.grip * (k.drift ? 1.5 : 1);
+  if (k.spinT > 0) grip = 1.5;
+  lat *= Math.exp(-grip * dt);
+  // sideways scrub converts a little lateral speed into forward when gripping
+  k.vx = fx * speed + rx * lat; k.vz = fz * speed + rz * lat;
+  const nfx = fx, nfz = fz;
+  k.x += k.vx * dt; k.z += k.vz * dt;
+  // vertical
+  k.vy -= 32 * dt; k.y += k.vy * dt; if (k.y <= 0) { if (k.vy < -10 && k.isP) SFX.bump(4); k.y = 0; k.vy = 0; }
+  if (!onG) k.airT += dt; else k.airT = 0;
+  // walls
+  const hit = resolve(k, 1.45, .35); if (hit > 9) { if (k.isP) SFX.bump(hit); burst(k.x + Math.sin(k.h) * 1.6, .8, k.z + Math.cos(k.h) * 1.6, 6, 0xffe0a0, 5, .25, .4); }
+  // pads
+  if (k.y <= .01) {
+    for (const j of A.jump) if (Math.hypot(k.x - j[0], k.z - j[1]) < 2.6) { k.vy = 13; const sp = Math.max(Math.hypot(k.vx, k.vz), 24); k.vx = Math.sin(k.h) * sp; k.vz = Math.cos(k.h) * sp; if (k.isP) SFX.jump(); }
+    for (const p of A.pads) if (Math.hypot(k.x - p[0], k.z - p[1]) < 2.6) { if (k.boostT < .8 && k.isP) SFX.boost(); k.boostT = Math.max(k.boostT, 1); }
+    if (inLava(k.x, k.z, -.6) && !k.out) { k.lavaT += dt; if (k.lavaT > .05) lavaFall(k); } else k.lavaT = 0;
+  }
+  if (k.boostT > 0) { k.boostT -= dt; if (R() < .7) puff(k.x - nfx * 2, .7, k.z - nfz * 2, rnd(-1, 1), rnd(1, 3), rnd(-1, 1), .35, .5, pick([0xff8a1a, 0xffd23a, 0xff3a1a]), -.3); }
+  if (k.ram > 0) k.ram -= dt;
+  if (k.inv > 0) k.inv -= dt; if (k.shield > 0) k.shield -= dt; if (k.lastHit > 0) k.lastHit -= dt;
+  // drift sparks
+  if (k.drift && onG) { const col = k.charge > 1.8 ? 0xff8a1a : k.charge > .9 ? 0x3ab0ff : 0xffffff; for (const s of [-1, 1]) if (R() < .6) puff(k.x - nfx * 1.3 + Math.cos(k.h) * s * 1.1, .3, k.z - nfz * 1.3 - Math.sin(k.h) * s * 1.1, rnd(-2, 2), rnd(1, 4), rnd(-2, 2), .3, .22, col); }
+  k.speedNow = Math.hypot(k.vx, k.vz); k.fwd = speed;
+}
+function lavaFall(k) {
+  burst(k.x, .5, k.z, 30, [0xff5a10, 0xffd23a, 0x333333], 12, .5, .8); SFX.boom();
+  const sp = A.spawns.reduce((b, s) => Math.hypot(s[0] - k.x, s[1] - k.z) < Math.hypot(b[0] - k.x, b[1] - k.z) ? s : b);
+  k.inv = 0; hitKart(k, null, 'lava'); if (k.isP) say('🔥 You fell in the lava!');
+  k.x = sp[0]; k.z = sp[1]; k.vx = k.vz = 0; k.h = Math.atan2(-sp[0], -sp[1]); k.y = 3; k.vy = 0; k.lavaT = 0; k.spinT = 0; k.inv = 2.5;
+}
+function kartCollide() {
+  for (let i = 0; i < karts.length; i++) for (let j = i + 1; j < karts.length; j++) {
+    const a = karts[i], b = karts[j]; if (a.out || b.out || Math.abs(a.y - b.y) > 1.5) continue;
+    const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d > 2.9 || d < 1e-4) continue;
+    const nx = dx / d, nz = dz / d, pen = 2.9 - d, ma = a.C.mass, mb = b.C.mass, tot = ma + mb;
+    a.x -= nx * pen * mb / tot; a.z -= nz * pen * mb / tot; b.x += nx * pen * ma / tot; b.z += nz * pen * ma / tot;
+    const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
+    if (rv < 0) { const jn = -(1.6) * rv / (1 / ma + 1 / mb); a.vx -= jn / ma * nx; a.vz -= jn / ma * nz; b.vx += jn / mb * nx; b.vz += jn / mb * nz; if ((a.isP || b.isP) && -rv > 6) SFX.bump(-rv); burst(a.x + nx * 1.45, .9, a.z + nz * 1.45, 5, 0xffffff, 6, .25, .3); }
+    if (a.ram > 0 && b.ram <= 0) hitKart(b, a, 'ram'); else if (b.ram > 0 && a.ram <= 0) hitKart(a, b, 'ram');
+  }
+}
+function syncMesh(k, dt) {
+  k.g.position.set(k.x, k.y, k.z); k.g.rotation.y = k.h;
+  k.body.rotation.y = k.spinT > 0 ? k.spinT * 14 : (k.drift ? k.drift * .35 : 0) * 1 + (k.body.rotation.y * 0);
+  k.body.rotation.z = -k.steerV * .06 * Math.min(1, (k.speedNow || 0) / 15);
+  k.body.rotation.x = k.y > .01 ? -.15 : 0;
+  k.steerV += ((k.inSt || 0) - k.steerV) * Math.min(1, dt * 10);
+  const rollW = (k.fwd || 0) * dt / .5;
+  for (const w of k.wheels) { w.children[0].rotation.x += rollW; w.children[1].rotation.x += rollW; if (w.userData.front) w.rotation.y = k.steerV * .4; }
+  const t = performance.now() / 1000;
+  k.balloonMeshes.forEach((b, i) => { b.rotation.z = Math.sin(t * 2 + i * 2) * .15; b.rotation.x = .25 + Math.sin(t * 1.6 + i) * .1; b.visible = matchMode === 'balloon' && i < k.balloons; });
+  k.shieldMesh.visible = k.shield > 0; if (k.shield > 0) k.shieldMesh.material.opacity = k.shield < 2 && (performance.now() / 120 | 0) % 2 ? .1 : .28;
+  k.g.visible = !k.out && !(k.inv > 0 && k.spinT <= 0 && (t * 14 | 0) % 2 === 0);
+}
+
+// ---------------- AI ----------------
+function aiThink(k) {
+  const ai = k.ai;
+  const foes = karts.filter(o => o !== k && !o.out);
+  const near = (arr, f) => { let b = null, bd = 1e9; for (const o of arr) { const d = Math.hypot(o.x - k.x, o.z - k.z) * (f ? f(o) : 1); if (d < bd) { bd = d; b = o; } } return [b, bd]; };
+  const [bx, bd] = near(boxes.filter(b => b.t <= 0));
+  if (matchMode === 'coin') {
+    const [c, cd] = near(coins.filter(c => c.t <= 0));
+    if (!k.item && k.roll <= 0 && bx && bd < 22 && bd < cd * 1.3) { ai.tgt = bx; return; }
+    if (k.item && foes.length && R() < .3) { ai.tgt = near(foes, o => 1 / (1 + o.coins * .1))[0]; return; }
+    ai.tgt = c || bx; return;
+  }
+  if (!k.item && k.roll <= 0 && bx && bd < 30) { ai.tgt = bx; return; }
+  if (!ai.tgtK || ai.tgtK.out || R() < .15) ai.tgtK = near(foes, o => (o.isP ? .85 : 1) * (o.lastHit > 0 ? 1.6 : 1))[0];
+  ai.tgt = ai.tgtK || bx;
+}
+function aiDrive(k, dt) {
+  const ai = k.ai; ai.think -= dt; if (ai.think <= 0) { ai.think = .25 + R() * .3; aiThink(k); }
+  if (ai.rev > 0) { ai.rev -= dt; return { thr: -1, st: ai.revSt, drift: false }; }
+  if ((k.speedNow || 0) < 2.5 && k.spinT <= 0 && k.y <= .01) ai.stuck += dt; else ai.stuck = Math.max(0, ai.stuck - dt * 2);
+  if (ai.stuck > 1.6 && blocked(k.x + Math.sin(k.h) * 3, k.z + Math.cos(k.h) * 3, 1.4) || ai.stuck > 3) { ai.stuck = 0; ai.rev = .9; ai.revSt = R() < .5 ? 1 : -1; }
+  let tx = 0, tz = 0;
+  const t = ai.tgt;
+  if (t) { tx = t.x; tz = t.z; if (t.vx != null && t.D) { const lead = Math.hypot(t.x - k.x, t.z - k.z) / 40 * DIFFS[set.diff].aim; tx += t.vx * lead; tz += t.vz * lead; } }
+  else { if (!ai.wander || Math.hypot(ai.wander[0] - k.x, ai.wander[1] - k.z) < 5) ai.wander = freeSpot(3); tx = ai.wander[0]; tz = ai.wander[1]; }
+  // flee with lead & no item in balloon mode when foe has rocket? keep simple: avoid when only 1 balloon and enemy close behind
+  const want = Math.atan2(tx - k.x, tz - k.z); let diff = wrapA(want - k.h);
+  // feelers
+  const look = 4 + Math.abs(k.speedNow || 0) * .4; let avoid = 0, frontBlocked = false;
+  const chk = (a, d) => blocked(k.x + Math.sin(k.h + a) * d, k.z + Math.cos(k.h + a) * d, 1.4);
+  if (chk(0, look) || chk(0, look * .5)) frontBlocked = true;
+  const lB = chk(.5, look * .8), rB = chk(-.5, look * .8);
+  if (frontBlocked) avoid = lB && !rB ? -1.6 : !lB && rB ? 1.6 : (diff >= 0 ? 1.6 : -1.6);
+  else if (lB && !rB) avoid = -.7; else if (rB && !lB) avoid = .7;
+  // avoid mines & oil ahead
+  for (const h of [...mines, ...oils]) { const dx = h.x - k.x, dz = h.z - k.z, d = Math.hypot(dx, dz); if (d < 9 && d > 0) { const a = wrapA(Math.atan2(dx, dz) - k.h); if (Math.abs(a) < .5) avoid += a > 0 ? -1 : 1; } }
+  let st = clamp(diff * 2.2 + avoid, -1, 1);
+  const dist = Math.hypot(tx - k.x, tz - k.z);
+  let thr = 1; if (Math.abs(diff) > 2.2 && dist < 8 && (k.speedNow || 0) > 14) thr = .5; if (frontBlocked && (k.speedNow || 0) > 18) thr = .3;
+  const drift = A.grip < 1 ? false : Math.abs(diff) > .7 && (k.speedNow || 0) > 16 && ai.sk > .9 && !frontBlocked;
+  // items
+  if (k.item && k.roll <= 0) {
+    ai.hold += dt; const foes = karts.filter(o => o !== k && !o.out);
+    const ahead = (r, cone) => foes.some(o => { const dx = o.x - k.x, dz = o.z - k.z, d = Math.hypot(dx, dz); return d < r && Math.abs(wrapA(Math.atan2(dx, dz) - k.h)) < cone; });
+    const behind = r => foes.some(o => { const dx = o.x - k.x, dz = o.z - k.z, d = Math.hypot(dx, dz); return d < r && Math.abs(wrapA(Math.atan2(dx, dz) - k.h)) > 2.3; });
+    const close = r => foes.filter(o => Math.hypot(o.x - k.x, o.z - k.z) < r).length;
+    const wait = ai.hold > .6 + (1 - ai.sk) * 4;
+    let use = false;
+    if (wait) switch (k.item) {
+      case 'rocket': use = close(45) > 0 && (ahead(45, 1.2) || ai.hold > 4); break;
+      case 'bouncer': use = ahead(28, .18 + (1 - DIFFS[set.diff].aim) * .3) || ai.hold > 9; break;
+      case 'mine': case 'oil': use = behind(16) || ai.hold > 10; break;
+      case 'boost': use = ahead(14, .35) || ai.hold > 7; break;
+      case 'shield': use = true; break;
+      case 'shock': use = close(14) >= (ai.hold > 6 ? 1 : 2); break;
+    }
+    if (use) useItem(k);
+  }
+  return { thr, st, drift };
+}
+
+// ---------------- input ----------------
+const keys = {}; let tL = false, tR = false, tDrift = false, tBrake = false;
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if ((state === 'play' || state === 'count') && (e.code === 'Escape' || e.code === 'KeyP')) pause();
+  else if (state === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) resume();
+  if (state === 'play' && ['KeyE', 'KeyF', 'Enter', 'KeyJ'].includes(e.code) && !e.repeat) useItem(player);
+});
+addEventListener('keyup', e => keys[e.code] = false);
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (state === 'play') pause(); });
+renderer.domElement.addEventListener('mousedown', () => { if (state === 'play') useItem(player); });
+const tbind = (id, on, off) => { const el = $(id); el.addEventListener('touchstart', e => { e.preventDefault(); au(); on(); }, { passive: false }); el.addEventListener('touchend', e => { e.preventDefault(); off && off(); }); el.addEventListener('touchcancel', () => off && off()); };
+tbind('tL', () => tL = true, () => tL = false); tbind('tR', () => tR = true, () => tR = false);
+tbind('tDrift', () => tDrift = true, () => tDrift = false); tbind('tBrake', () => tBrake = true, () => tBrake = false);
+tbind('tItem', () => { if (state === 'play') useItem(player); }); tbind('tPause', () => pause());
+if (TOUCH) $('keys').innerHTML = 'Auto-gas · <b>◀ ▶</b> steer · hold <b>DRIFT</b> while turning, let go for a turbo · <b>ITEM</b> to fire';
+function playerInput() {
+  let st = 0; if (keys.KeyA || keys.ArrowLeft || tL) st += 1; if (keys.KeyD || keys.ArrowRight || tR) st -= 1;
+  let thr = 0; if (keys.KeyW || keys.ArrowUp || TOUCH) thr = 1; if (keys.KeyS || keys.ArrowDown || tBrake) thr = -1;
+  return { thr, st, drift: !!(keys.ShiftLeft || keys.ShiftRight || keys.Space || tDrift) };
+}
+
+// ---------------- HUD ----------------
+let rollShow = 0;
+function hud(dt) {
+  // item
+  const it = $('item');
+  if (player.roll > 0) { rollShow += dt; if (rollShow > .07) { rollShow = 0; $('itemI').textContent = pick(Object.values(ITEMS)); SFX.item(); } it.classList.add('roll'); $('itemN').textContent = ''; }
+  else { it.classList.remove('roll'); $('itemI').textContent = player.item ? ITEMS[player.item] : ''; $('itemN').textContent = player.itemN > 1 ? '×' + player.itemN : ''; }
+  // timer
+  const s = Math.max(0, Math.ceil(MT)); $('timer').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('timer').style.color = MT < 15 ? '#ff5a5a' : '#fff';
+  // board
+  const rows = karts.slice().sort((a, b) => matchMode === 'balloon' ? (b.out ? -1 : b.balloons) - (a.out ? -1 : a.balloons) || b.pops - a.pops : b.coins - a.coins);
+  $('board').innerHTML = rows.map(k => `<div class="bro ${k.isP ? 'me' : ''} ${k.out ? 'out' : ''}"><i style="background:${hex(k.D.c)}"></i><span>${k.isP ? 'You' : k.D.n}</span><span>${matchMode === 'balloon' ? (k.out ? '💥' : '🎈'.repeat(k.balloons)) : '🪙 ' + k.coins}</span></div>`).join('');
+  // feed
+  let ch = false; for (const f of feed) { f.t -= dt; if (f.t <= 0) ch = true; } if (ch) feed = feed.filter(f => f.t > 0); renderFeed();
+  drawMap();
+  if (bigT > 0) { bigT -= dt; if (bigT <= 0) { $('big').textContent = ''; $('sub').textContent = ''; } }
+}
+let bigT = 0; function showBig(a, b, t) { $('big').textContent = a; $('sub').textContent = b || ''; bigT = t || 1.5; }
+const mctx = $('map').getContext('2d');
+function drawMap() {
+  const g = mctx, W = 300, big = (A.shape === 'circle' ? A.R : A.H) + 4, s = W / 2 / big; g.clearRect(0, 0, W, W);
+  g.save(); g.translate(W / 2, W / 2);
+  // rotate so player's heading is up
+  const ref = player.out ? (karts[specIdx] || player) : player; g.rotate(Math.PI + ref.h);
+  g.scale(-1, 1);
+  g.fillStyle = 'rgba(255,255,255,.18)'; if (A.shape === 'circle') { g.beginPath(); g.arc(0, 0, A.R * s, 0, 6.283); g.fill(); } else g.fillRect(-A.H * s, -A.H * s, A.H * 2 * s, A.H * 2 * s);
+  g.fillStyle = 'rgba(255,90,20,.8)'; for (const l of A.lava) g.fillRect((l[0] - l[2] / 2) * s, (l[1] - l[3] / 2) * s, l[2] * s, l[3] * s);
+  g.fillStyle = 'rgba(20,20,30,.85)'; for (const c of A.cyl) { g.beginPath(); g.arc(c[0] * s, c[1] * s, c[2] * s, 0, 6.283); g.fill(); } for (const b of A.box) g.fillRect((b[0] - b[2] / 2) * s, (b[1] - b[3] / 2) * s, b[2] * s, b[3] * s);
+  for (const b of boxes) if (b.t <= 0) { g.fillStyle = '#ff9aff'; g.fillRect(b.x * s - 4, b.z * s - 4, 8, 8); }
+  if (matchMode === 'coin') { g.fillStyle = '#ffd23a'; for (const c of coins) { g.beginPath(); g.arc(c.x * s, c.z * s, 3, 0, 6.283); g.fill(); } }
+  for (const k of karts) { if (k.out) continue; g.fillStyle = hex(k.D.c); g.strokeStyle = k.isP ? '#fff' : '#000'; g.lineWidth = k.isP ? 4 : 2; g.beginPath(); g.arc(k.x * s, k.z * s, k.isP ? 9 : 7, 0, 6.283); g.fill(); g.stroke(); }
+  g.restore();
+}
+
+// ---------------- camera ----------------
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+function updCam(dt) {
+  let k = player; if (player.out) { const alive = karts.filter(o => !o.out); if (alive.length) { if (!alive.includes(karts[specIdx])) specIdx = karts.indexOf(alive[0]); k = karts[specIdx]; } }
+  const back = (keys.KeyC && !player.out) ? -1 : 1, fx = Math.sin(k.h), fz = Math.cos(k.h);
+  const dist = 8.5 + Math.min(3, (k.speedNow || 0) * .06), want = new THREE.Vector3(k.x - fx * dist * back, k.y + 5.4, k.z - fz * dist * back);
+  // keep camera inside walls-ish
+  if (A.shape === 'circle') { const d = Math.hypot(want.x, want.z), m = A.R - 1; if (d > m) { want.x *= m / d; want.z *= m / d; want.y += (d - m) * .5; } } else { const m = A.H - 1; const ox = Math.max(0, Math.abs(want.x) - m), oz = Math.max(0, Math.abs(want.z) - m); want.x = clamp(want.x, -m, m); want.z = clamp(want.z, -m, m); want.y += (ox + oz) * .5; }
+  if (back === 1) camPos.lerp(want, 1 - Math.exp(-dt * 7)); else camPos.copy(want);
+  camLook.set(k.x + fx * 7 * back, k.y + 1.2, k.z + fz * 7 * back);
+  camera.position.copy(camPos); camera.lookAt(camLook);
+  const fov = 68 + Math.min(14, (k.speedNow || 0) * .3) + (k.boostT > 0 ? 6 : 0); camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
+  sun.position.set(k.x + 40, 70, k.z + 25); sun.target.position.set(k.x, 0, k.z);
+}
+
+// ---------------- game step ----------------
+let lastBeep = 4;
+function step(dt) {
+  if (state === 'count') {
+    countT -= dt; const n = Math.ceil(countT);
+    if (n !== lastBeep && n >= 1 && n <= 3) { lastBeep = n; SFX.beep(false); showBig(String(n), MODES[matchMode].d, 1); }
+    if (countT <= 0) { state = 'play'; SFX.beep(true); showBig('GO!', '', .8); if (playerInput().thr > 0) { player.boostT = .8; SFX.boost(); } }
+    for (const k of karts) { k.inSt = k.isP ? playerInput().st : 0; syncMesh(k, dt); }
+    return;
+  }
+  if (state === 'play') { MT -= dt; }
+  for (const k of karts) {
+    if (k.out) continue;
+    const inp = k.isP ? playerInput() : aiDrive(k, dt);
+    k.inSt = inp.st; driveKart(k, inp, dt);
+    // item roll
+    if (k.roll > 0) { k.roll -= dt; if (k.roll <= 0) { k.item = k.pendingItem; k.itemN = k.item === 'bouncer' ? 3 : 1; if (k.isP) SFX.got(); } }
+  }
+  kartCollide();
+  // boxes
+  for (const b of boxes) {
+    if (b.t > 0) { b.t -= dt; b.m.visible = b.t <= 0; if (b.t <= 0) b.m.scale.setScalar(.01); continue; }
+    b.m.scale.setScalar(Math.min(1, b.m.scale.x + dt * 3)); b.m.rotation.y += dt * 1.5; b.m.rotation.x += dt * .7; b.m.position.y = 1.4 + Math.sin(performance.now() / 400 + b.x) * .2;
+    for (const k of karts) if (!k.out && Math.hypot(k.x - b.x, k.z - b.z) < 2.3 && k.y < 3) { b.t = 4; b.m.visible = false; burst(b.x, 1.4, b.z, 16, [0xff5aff, 0x5ad8ff, 0xffd23a], 8, .3, .5); if (!k.item && k.roll <= 0) { k.roll = 1.1; k.pendingItem = rollItem(k); } if (k.isP) tone(1000, .08, 'triangle', .08); break; }
+  }
+  // coins
+  if (matchMode === 'coin') {
+    for (const c of coins) {
+      c.t -= dt; if (c.vy || c.y > 1) { c.vy -= 25 * dt; c.y += c.vy * dt; c.x += c.vx * dt; c.z += c.vz * dt; resolve(c, .5, .5); if (inLava(c.x, c.z, 0)) { c.dead = 1; } if (c.y <= 1) { c.y = 1; c.vy = 0; c.vx = c.vz = 0; } }
+      c.m.position.set(c.x, c.y + Math.sin(performance.now() / 300 + c.x) * .15, c.z); c.m.rotation.y += dt * 3;
+      if (c.t <= 0 && !c.dead) for (const k of karts) if (!k.out && Math.hypot(k.x - c.x, k.z - c.z) < 2.2 && k.y < 2.5) { k.coins++; c.dead = 1; if (k.isP) SFX.coin(); burst(c.x, 1, c.z, 6, 0xffd23a, 5, .25, .4); break; }
+      if (c.dead) scene.remove(c.m);
+    }
+    coins = coins.filter(c => !c.dead);
+    while (coins.length < 22) spawnCoin();
+  }
+  updProjs(dt);
+  for (const k of karts) syncMesh(k, dt);
+  // end?
+  const alive = karts.filter(k => !k.out);
+  if (state === 'play' && (MT <= 0 || (matchMode === 'balloon' && alive.length <= 1))) { state = 'ending'; endT = 2.5; showBig(MT <= 0 ? 'TIME!' : 'FINISH!', '', 2.5); SFX.beep(true); }
+  if (state === 'ending') { endT -= dt; if (endT <= 0) finish(); }
+}
+function standings() {
+  if (matchMode === 'balloon') return karts.slice().sort((a, b) => (a.out ? 0 : 1) !== (b.out ? 0 : 1) ? (a.out ? 1 : -1) : a.out ? b.outAt - a.outAt : (b.balloons - a.balloons || b.pops - a.pops));
+  return karts.slice().sort((a, b) => b.coins - a.coins || b.pops - a.pops);
+}
+function finish() {
+  state = 'over'; engineOn(false); document.body.classList.remove('playing');
+  const st = standings(), place = st.indexOf(player) + 1, tie = matchMode === 'coin' && st[0] !== player && st[0].coins === player.coins;
+  const won = place === 1 || tie;
+  if (won) { wins++; ls.set('kc_wins', wins); ls.set('kartWins', wins); SFX.win(); } else SFX.lose();
+  const prev = medals[set.arena + set.mode]; if (!prev || place < prev) { medals[set.arena + set.mode] = place; ls.set('kc_medals', medals); }
+  const ord = ['1st', '2nd', '3rd', '4th', '5th', '6th'], med = ['🥇', '🥈', '🥉', '', '', ''];
+  $('oT').textContent = won ? '🏆 YOU WIN!' : place <= 3 ? `${med[place - 1]} ${ord[place - 1]} PLACE` : `${ord[place - 1]} place`;
+  const unlocked = Object.entries(ARENAS).filter(([id, a]) => a.need && wins === a.need && won).map(([id, a]) => a.n);
+  $('oS').innerHTML = `${ARENAS[set.arena].n} · ${MODES[matchMode].n} · Total wins: <b>${wins}</b>` + (unlocked.length ? `<br>🔓 Unlocked: <b>${unlocked.join(', ')}</b>!` : '');
+  $('oR').innerHTML = st.map((k, i) => `<div class="${k.isP ? 'me' : ''}"><span>${med[i] || ord[i]}</span><i style="width:16px;height:16px;border-radius:50%;background:${hex(k.D.c)}"></i><span>${k.isP ? 'You (' + k.D.n + ')' : k.D.n}</span><span>${matchMode === 'balloon' ? (k.out ? 'out · ' : '🎈' + k.balloons + ' · ') + k.pops + ' pops' : '🪙 ' + k.coins}</span></div>`).join('');
+  $('hud').classList.remove('on'); $('over').classList.add('on'); $('back').style.display = 'block';
+}
+function pause() { if (state !== 'play' && state !== 'count') return; pausedFrom = state; state = 'pause'; $('pause').classList.add('on'); if (eng) eng.gn.gain.value = 0; }
+let pausedFrom = 'play';
+function resume() { $('pause').classList.remove('on'); state = pausedFrom; last = performance.now(); }
+$('resume').onclick = resume; $('quit').onclick = () => { $('pause').classList.remove('on'); toMenu(); };
+$('spec').onclick = () => { if (state === 'play') { state = 'ending'; endT = 0; } };
+$('again').onclick = startMatch; $('toMenu').onclick = toMenu;
+function toMenu() { state = 'menu'; engineOn(false); clearMatch(); document.body.classList.remove('playing'); ['over', 'pause'].forEach(i => $(i).classList.remove('on')); $('hud').classList.remove('on'); $('menu').classList.add('on'); $('back').style.display = 'block'; renderMenu(); buildArena(set.arena); }
+
+// ---------------- menu ----------------
+function renderMenu() {
+  const bar = (v, mx) => `<i style="width:${v / mx * 44}px"></i>`;
+  $('drivers').innerHTML = DRIVERS.map(D => { const C = CLS[D.cls]; return `<div class="card ${set.drv === D.id ? 'on' : ''}" data-d="${D.id}"><span class="dot" style="background:${hex(D.c)}"></span><b>${D.n}</b><small>${C.n}</small><div class="bars">SPD${bar(C.max - 20, 10)}<br>ACC${bar(C.acc - 8, 16)}<br>TRN${bar(C.turn - 1.5, 1.1)}</div></div>`; }).join('');
+  $('modes').innerHTML = Object.entries(MODES).map(([id, m]) => `<div class="card ${set.mode === id ? 'on' : ''}" data-m="${id}"><b>${m.n}</b><small>${m.d}</small></div>`).join('');
+  $('arenas').innerHTML = Object.entries(ARENAS).map(([id, a]) => { const lock = wins < a.need, md = medals[id + set.mode]; return `<div class="card ${set.arena === id ? 'on' : ''} ${lock ? 'lock' : ''}" data-a="${id}"><b>${lock ? '🔒 ' : ''}${a.n} ${md ? ['🥇', '🥈', '🥉'][md - 1] || '' : ''}</b><small>${a.d}</small></div>`; }).join('');
+  $('diffs').innerHTML = Object.entries(DIFFS).map(([id, d]) => `<div class="card ${set.diff === id ? 'on' : ''}" data-f="${id}" style="flex:1 1 90px"><b>${d.n}</b></div>`).join('');
+  document.querySelectorAll('[data-d]').forEach(e => e.onclick = () => { set.drv = e.dataset.d; save(); });
+  document.querySelectorAll('[data-m]').forEach(e => e.onclick = () => { set.mode = e.dataset.m; save(); });
+  document.querySelectorAll('[data-a]').forEach(e => e.onclick = () => { if (wins < ARENAS[e.dataset.a].need) { SFX.hit(); return; } set.arena = e.dataset.a; save(); buildArena(set.arena); });
+  document.querySelectorAll('[data-f]').forEach(e => e.onclick = () => { set.diff = e.dataset.f; save(); });
+  $('mStat').innerHTML = wins ? `🏆 Total wins: <b>${wins}</b>` : 'Win matches to unlock new arenas!';
+}
+function save() { ls.set('kc_set', set); tone(800, .05, 'triangle', .05); renderMenu(); }
+$('go').onclick = startMatch;
+
+// ---------------- loop ----------------
+let last = performance.now(), menuT = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.033, (now - last) / 1000); last = now;
+  if (state === 'count' || state === 'play' || state === 'ending') { step(dt); hud(dt); updCam(dt); if (eng) { const s = player.out ? 0 : player.speedNow || 0; eng.o.frequency.value = 45 + s * 4 + (player.boostT > 0 ? 30 : 0); eng.o2.frequency.value = 22 + s * 2; eng.gn.gain.value = player.out ? 0 : .035 + s * .0012; } }
+  else if (state === 'menu' || state === 'over') { menuT += dt; const r = (A.shape === 'circle' ? A.R : A.H) + 12; camera.position.set(Math.sin(menuT * .1) * r, 26, Math.cos(menuT * .1) * r); camera.lookAt(0, 0, 0); sun.position.set(40, 70, 25); sun.target.position.set(0, 0, 0); }
+  if (state !== 'pause') { updParts(dt); updBooms(dt); arenaGroup.traverse(o => { if (o.userData.lava) o.userData.lava.offset.x += dt * .05; if (o.userData.spin) o.rotation.y += dt; if (o.userData.flag) o.rotation.y = Math.sin(now / 300) * .3; if (o.userData.crowd && state !== 'menu') o.position.y = Math.abs(Math.sin(now / 150)) * .15; }); }
+  renderer.render(scene, camera);
+}
+buildArena(ARENAS[set.arena] && wins >= ARENAS[set.arena].need ? set.arena : (set.arena = 'bowl'));
+renderMenu();
+requestAnimationFrame(frame);
+</script>
+<script src="lb.js?v=11" defer></script>
+<script src="presence.js?v=11" defer></script>
+</body>
+</html>
