@@ -154,6 +154,7 @@
     else if (k === 'items' && !isAdmin) itemsReset(d);
     else if (k === 'brawl' && !isAdmin) { try { window.dispatchEvent(new CustomEvent('gr-brawl', { detail: d })); } catch (e) {} }
     else if (k === 'grief' && !isAdmin) { try { window.dispatchEvent(new CustomEvent('gr-grief', { detail: d })); } catch (e) {} }
+    else if (k === 'stopall') { stopAll(); ack('stopped everything'); }
     else if (k === 'troll' && TROLLS[d.kind] && String(d.kind).charAt(0) !== '_') { setTimeout(function () { troll(d.kind, Math.max(3, Math.min(120, +d.dur || 15)), d.text); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'goto' && typeof d.file === 'string' && /^[a-z0-9_-]+\.html(#[a-z0-9_-]*)?$/i.test(d.file)) { ack('sent to ' + d.file); setTimeout(function () { location.href = d.file; }, 300); }
     else if (k === 'rename' && typeof d.name === 'string' && d.name.trim() && nameAllowed(d.name)) { set('gr_name', d.name.trim().slice(0, 20)); ack('renamed'); if (FB) beat(); else send(); }
@@ -274,7 +275,7 @@
     st.textContent = '@keyframes grShake{0%,100%{translate:0 0}20%{translate:-22px 14px}40%{translate:18px -16px}60%{translate:-14px -18px}80%{translate:20px 15px}}@keyframes grFade{to{opacity:0}}@keyframes grSpin{to{rotate:360deg}}@keyframes grWob{0%,100%{rotate:-3deg;scale:1.02}50%{rotate:3deg;scale:.98}}@keyframes grHue{to{filter:hue-rotate(360deg) saturate(2)}}@keyframes grJit{0%,100%{translate:0 0}25%{translate:-3px 2px}50%{translate:3px -2px}75%{translate:-2px -3px}}@keyframes grBlink{0%,92%,100%{opacity:1}95%{opacity:0}}';
     document.head.appendChild(st);
   }
-  function overlay(bg) { var ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:' + (bg || '#000') + ';display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:none;user-select:none'; document.documentElement.appendChild(ov); return ov; }
+  function overlay(bg) { var ov = document.createElement('div'); ov.setAttribute('data-gr-scare', '1'); ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:' + (bg || '#000') + ';display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:none;user-select:none'; document.documentElement.appendChild(ov); return ov; }
   function proceduralFace(g, w, h, t) { // fallback creepy face
     g.fillStyle = '#0a0000'; g.fillRect(0, 0, w, h); var cx = w / 2, cy = h / 2, s = Math.min(w, h) * (0.45 + t * 0.4);
     g.fillStyle = '#d9cfc4'; g.beginPath(); g.ellipse(cx, cy, s * 0.62, s * 0.82, 0, 0, 7); g.fill();
@@ -548,6 +549,12 @@
   for (var gk in GAME_TROLLS) TROLLS[gk] = GAME_TROLLS[gk];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var active = {};
+  function stopAll() {
+    for (var k in active) { try { clearTimeout(active[k].t); active[k].stop(); } catch (e) {} delete active[k]; }
+    try { document.querySelectorAll('[data-gr-scare],[data-gr-troll]').forEach(function (n) { n.remove(); }); } catch (e) {}
+    scaring = false; try { if (window.GRCAP && window.GRCAP.close) window.GRCAP.close(); } catch (e) {}
+    try { document.documentElement.style.transform = ''; document.documentElement.style.filter = ''; document.documentElement.style.animation = ''; } catch (e) {}
+  }
   function troll(kind, dur, text) {
     if (!document.body) return; if (active[kind]) { clearTimeout(active[kind].t); active[kind].stop(); }
     var stop = function () {}; try { stop = TROLLS[kind](dur, text) || stop; } catch (e) {}

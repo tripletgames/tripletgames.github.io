@@ -88,6 +88,27 @@
   .cam .live { position: absolute; top: 7px; left: 7px; background: #e5484d; color: #fff; border-radius: 4px; font-size: 10px; font-weight: 800; padding: 2px 6px; letter-spacing: .05em; }
   .peekimg { width: 100%; border-radius: 10px; background: #000; display: block; min-height: 200px; }
   .banner { background: #1d1a10; border: 1px solid #4a3c14; color: #e6d39a; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.5; }
+  .live2 { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+  .side { position: sticky; top: 74px; max-height: calc(100vh - 86px); overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; }
+  .side .stats { grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+  .side .stat { padding: 8px 12px; } .side .stat b { font-size: 20px; }
+  .side .target { margin: 0; } .side .card { padding: 12px; }
+  .side .mini { padding: 5px 6px; font-size: 13px; }
+  .side .u { flex-wrap: wrap; gap: 6px 10px; } .side .u .who { flex: 1 1 170px; min-width: 0; } .side .u .who b { word-break: break-all; }
+  .stopall { width: 100%; padding: 12px; font-size: 16px; }
+  .atabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; position: sticky; top: 62px; z-index: 5; background: var(--bg, #0d0f14); padding: 8px 0; }
+  .atabs button { background: #1a1d26; color: #c8cde0; border: 1px solid #2a2f3d; border-radius: 10px; padding: 9px 14px; font: 700 14px system-ui, sans-serif; cursor: pointer; }
+  .atabs button.on { background: #ffcc33; color: #1a1300; border-color: #ffcc33; }
+  .pane { display: none; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pane.on { display: grid; }
+  .pane .card { padding: 14px; } .pane .card.wide { grid-column: 1 / -1; }
+  .pane h3 { font-size: 13px; margin-bottom: 9px; color: var(--m); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pane h3 select { width: auto; padding: 4px 8px; font-size: 13px; text-transform: none; }
+  .hint { font-weight: 400; font-size: 12px; opacity: .7; text-transform: none; letter-spacing: 0; }
+  .sub { font-size: 12px; font-weight: 700; color: var(--m); text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 6px; }
+  .tgrp { margin-bottom: 10px; } .tgrp .sub { margin-top: 4px; }
+  .chip.sent { background: #2fbf71 !important; color: #032 !important; border-color: #2fbf71 !important; }
+  @media (max-width: 1100px) { .live2 { grid-template-columns: 1fr; } .side { position: static; max-height: none; } .pane { grid-template-columns: 1fr; } }
   @media (max-width: 980px) { .grid, .ctl { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
@@ -114,94 +135,44 @@
     <div class="banner hidden" id="modeBanner"></div>
     <!-- LIVE -->
     <section id="t-live">
-      <div class="stats">
+      <div class="live2">
+        <aside class="side">
+          <div class="stats">
         <div class="stat"><span>Online now</span><b id="sOn">0</b></div>
         <div class="stat"><span>Users ever</span><b id="sAll">0</b></div>
         <div class="stat"><span>Online today</span><b id="sToday">0</b></div>
         <div class="stat"><span>Total play time</span><b id="sTime">0</b></div>
       </div>
-      <div class="target"><span>🎯 Target:</span><b id="tgtName">Everyone online</b><div class="sp"></div><button class="gbtn" id="tgtAll">Target everyone</button></div>
-      <div class="ctl">
-        <div class="card">
-          <h3>👻 Jumpscare</h3>
+          <div class="target"><span>🎯</span><b id="tgtName">Everyone online</b><div class="sp"></div><button class="gbtn" id="tgtAll">Everyone</button></div>
+          <button class="btn red stopall" id="stopAll" title="Instantly stops every troll, jumpscare and captcha on the target">🛑 Stop everything</button>
+          <div class="card"><h2>🟢 Online now <button class="gbtn" id="wallBtn">📹 Camera wall</button></h2><div class="muted" style="font-size:12px;margin:-4px 0 6px">click a person to target them</div><div id="online"></div></div>
+          <div class="card"><h2>⚡ Activity</h2><div class="feed" id="feed"><div class="empty">Nothing yet.</div></div></div>
+        </aside>
+        <div class="main2">
+      <div class="card hidden" id="wallBox" style="margin-bottom:16px"><h2>📹 Camera wall <span class="muted">live view of everyone's Games Site tab · click one to enlarge</span></h2><div class="wall" id="wall"></div></div>
+          <div class="atabs" id="atabs">
+            <button data-p="troll">🤡 Trolls</button><button data-p="scare">👻 Jumpscares</button><button data-p="game">🎮 In-game</button><button data-p="money">💰 Money</button><button data-p="nice">💖 Be nice</button><button data-p="msg">📣 Message &amp; control</button>
+          </div>
+          <div class="pane" data-p="troll">
+        <div class="card wide">
+          <h3>🤡 Trolls <span class="hint">one click sends it · lasts</span> <select id="trollDur"><option value="8">8 s</option><option value="15" selected>15 s</option><option value="30">30 s</option><option value="60">60 s</option></select></h3>
+          <div id="trollChips"></div>
+          <div class="rowf" style="margin-top:12px"><input type="text" id="trollText" placeholder="Custom text (for Type it / Loading)" maxlength="60"> <button class="btn red" id="meltGo" title="Everything at once for 45 seconds, getting worse">☢️ MELTDOWN</button></div>
+          <div class="sub">Quick pop-ups &amp; screen blockers</div>
+          <div class="rowf"><button class="btn" id="popGo" title="Pops the grinning monkey on their screen">😁 Grin pop</button><button class="btn" id="dogGo" title="Covers their whole screen with the dog so they can't play">🐶 Dog block</button><button class="btn" id="ladyPopGo">🐕 Lady pop</button><button class="btn" id="ladyBlkGo">🐕 Lady block</button><button class="btn" id="pugPopGo">🐶 Pug pop</button><button class="btn" id="pugBlkGo">🐶 Pug block</button></div>
+        </div>
+          </div>
+          <div class="pane" data-p="scare">
+        <div class="card wide">
+          <h3>👻 Jumpscares <span class="hint">one click sends it</span></h3>
           <div class="chips" id="scareChips"></div>
           <div class="rowf" style="margin-top:10px">
             <select id="scareDelay"><option value="0">Right now</option><option value="3000">In 3 seconds</option><option value="10000">In 10 seconds</option><option value="random">Random (2–15 s)</option></select>
             <button class="btn red" id="scareGo">Jumpscare</button>
           </div>
         </div>
-        <div class="card">
-          <h3>🤡 Troll</h3>
-          <div class="chips" id="trollChips"></div>
-          <div class="rowf" style="margin-top:10px">
-            <select id="trollDur"><option value="8">8 s</option><option value="15" selected>15 s</option><option value="30">30 s</option><option value="60">60 s</option></select>
-            <input type="text" id="trollText" placeholder="Custom text (for Type it / Loading)" maxlength="60">
-            <button class="btn" id="trollGo">Troll</button>
-            <button class="btn" id="popGo" title="Pops the grinning monkey on their screen">😁 Grin pop</button>
-            <button class="btn" id="dogGo" title="Covers their whole screen with the dog so they can't play">🐶 Dog block</button>
-            <button class="btn" id="ladyPopGo">🐕 Lady pop</button>
-            <button class="btn" id="ladyBlkGo">🐕 Lady block</button>
-            <button class="btn" id="pugPopGo">🐶 Pug pop</button>
-            <button class="btn" id="pugBlkGo">🐶 Pug block</button>
-            <button class="btn" id="reloadAll" title="Hard-refresh every player's page so they get the newest jumpscares and trolls">🔄 Refresh everyone</button>
-            <button class="btn red" id="meltGo" title="Everything at once for 45 seconds, getting worse">☢️ MELTDOWN</button>
-            <button class="btn" id="giveGo" style="background:#2fbf71;color:#032" title="Add money to every game they have">💰 Give money</button>
-            <button class="btn red" id="wipeGo" title="Set all their in-game money to 0">💸 Wipe money</button>
-            <button class="btn red" id="debtGo" title="Set their money below zero in every game">📉 Put in debt</button>
-            <select id="itemsG" style="width:150px"><option value="all">all games</option><option value="grin">Grin Climb</option><option value="tung2">Tung Runner 2</option><option value="ttrun">Triple T Run</option><option value="brawl">Tung Brawl</option><option value="survivors">Survivors</option><option value="storm">Storm</option><option value="clicker">Clicker</option><option value="conner">Conner Clicker</option></select>
-            <button class="btn red" id="itemsGo" title="Wipe their bought upgrades, skins and characters">🧹 Reset items</button>
           </div>
-        </div>
-        <div class="card">
-          <h3>💖 Be kind <span style="font-weight:400;font-size:12px;opacity:.7">(nice stuff for the players)</span></h3>
-          <div class="rowf">
-            <button class="btn" id="niceConfetti">🎉 Confetti</button>
-            <button class="btn" id="niceHearts">💗 Hearts</button>
-            <button class="btn" id="niceFire">🎆 Fireworks</button>
-            <button class="btn" id="niceStars">⭐ Stars</button>
-          </div>
-          <div class="rowf" style="margin-top:10px">
-            <input type="text" id="niceMsg" placeholder="Kind message (optional)" maxlength="200">
-            <select id="niceEffect"><option value="confetti">🎉 Confetti</option><option value="hearts">💗 Hearts</option><option value="fireworks">🎆 Fireworks</option><option value="stars">⭐ Stars</option></select>
-            <button class="btn" id="niceSend">💌 Send kindness</button>
-          </div>
-          <div class="rowf" style="margin-top:10px">
-            <input type="number" id="giftAmt" value="1000" style="width:120px" title="How much to gift in every game">
-            <button class="btn" id="giftGo" style="background:#2fbf71;color:#032" title="Give money in every game they play, with a surprise">🎁 Surprise gift</button>
-          </div>
-          <div class="chips" id="niceChips" style="margin-top:10px"></div>
-        </div>
-        <div class="card">
-          <h3>💸 Steal money <span style="font-weight:400;font-size:12px;opacity:.7">(take one player's money and give it to another)</span></h3>
-          <div class="rowf" style="margin-top:6px">
-            <select id="stealFrom"></select><span style="align-self:center">➡️</span><select id="stealTo"></select>
-            <select id="stealGame"></select>
-            <input type="text" id="stealMsg" placeholder="Message to victim (optional)" maxlength="60">
-            <button class="btn red" id="stealGo">💸 Steal it all</button>
-          </div>
-          <div class="muted" id="stealNote" style="font-size:12px;margin-top:6px">Pick who loses the money and who gets it. The receiver gains it in the games they already play.</div>
-        </div>
-        <div class="card">
-          <h3>🤖 Fake captcha <span style="font-weight:400;font-size:12px;opacity:.7">("verify you are not a robot", comes back if they refresh)</span></h3>
-          <div class="rowf">
-            <select id="capDiff" style="width:170px"><option value="easy">Easy (3 tests)</option><option value="normal" selected>Normal (6 tests)</option><option value="hard">Hard (10 tests)</option><option value="evil">Evil (14 tests)</option></select>
-            <select id="capDur" style="width:170px"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="0" selected>Until released (max 10 min)</option></select>
-            <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="capLoop"> "AI bot suspected" loop (must restart until released)</label>
-          </div>
-          <div class="rowf" style="margin-top:8px"><button class="btn red" id="capGo">🤖 Send captcha</button><button class="btn" id="capOff" style="background:#2fbf71;color:#032">✅ Release them</button></div>
-        </div>
-        <div class="card">
-          <h3>🥊 Troll Tung Brawl <span style="font-weight:400;font-size:12px;opacity:.7">(works while they're in a Tung Brawl match)</span></h3>
-          <div class="rowf" id="brawlBtns">
-            <button class="btn" data-b="giant">🦍 Giant</button>
-            <button class="btn" data-b="tiny">🐜 Tiny</button>
-            <button class="btn" data-b="lowgrav">🌙 Moon gravity</button>
-            <button class="btn" data-b="hyper">⚡ Hyper speed</button>
-            <button class="btn" data-b="slip">🧊 Ice floor</button>
-            <button class="btn" data-b="reverse">🔄 Reverse controls</button>
-            <button class="btn red" data-b="nuke">☢️ +150% damage</button>
-          </div>
-        </div>
+          <div class="pane" data-p="game">
         <div class="card">
           <h3>🐵 Grief Grin Climb <span style="font-weight:400;font-size:12px;opacity:.7">(works while they're playing Grin Climb)</span></h3>
           <div class="rowf" id="griefBtns">
@@ -239,19 +210,77 @@
           </div>
         </div>
         <div class="card">
+          <h3>🥊 Troll Tung Brawl <span style="font-weight:400;font-size:12px;opacity:.7">(works while they're in a Tung Brawl match)</span></h3>
+          <div class="rowf" id="brawlBtns">
+            <button class="btn" data-b="giant">🦍 Giant</button>
+            <button class="btn" data-b="tiny">🐜 Tiny</button>
+            <button class="btn" data-b="lowgrav">🌙 Moon gravity</button>
+            <button class="btn" data-b="hyper">⚡ Hyper speed</button>
+            <button class="btn" data-b="slip">🧊 Ice floor</button>
+            <button class="btn" data-b="reverse">🔄 Reverse controls</button>
+            <button class="btn red" data-b="nuke">☢️ +150% damage</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🤖 Fake captcha <span style="font-weight:400;font-size:12px;opacity:.7">("verify you are not a robot", comes back if they refresh)</span></h3>
+          <div class="rowf">
+            <select id="capDiff" style="width:170px"><option value="easy">Easy (3 tests)</option><option value="normal" selected>Normal (6 tests)</option><option value="hard">Hard (10 tests)</option><option value="evil">Evil (14 tests)</option></select>
+            <select id="capDur" style="width:170px"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="0" selected>Until released (max 10 min)</option></select>
+            <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="capLoop"> "AI bot suspected" loop (must restart until released)</label>
+          </div>
+          <div class="rowf" style="margin-top:8px"><button class="btn red" id="capGo">🤖 Send captcha</button><button class="btn" id="capOff" style="background:#2fbf71;color:#032">✅ Release them</button></div>
+        </div>
+          </div>
+          <div class="pane" data-p="money">
+        <div class="card">
+          <h3>💰 Their money &amp; items</h3>
+          <div class="rowf"><button class="btn" id="giveGo" style="background:#2fbf71;color:#032" title="Add money to every game they have">💰 Give money</button><button class="btn red" id="wipeGo" title="Set all their in-game money to 0">💸 Wipe money</button><button class="btn red" id="debtGo" title="Set their money below zero in every game">📉 Put in debt</button></div>
+          <div class="rowf" style="margin-top:10px"><select id="itemsG" style="width:150px"><option value="all">all games</option><option value="grin">Grin Climb</option><option value="tung2">Tung Runner 2</option><option value="ttrun">Triple T Run</option><option value="brawl">Tung Brawl</option><option value="survivors">Survivors</option><option value="storm">Storm</option><option value="clicker">Clicker</option><option value="conner">Conner Clicker</option></select><button class="btn red" id="itemsGo" title="Wipe their bought upgrades, skins and characters">🧹 Reset items</button></div>
+        </div>
+        <div class="card">
+          <h3>💸 Steal money <span style="font-weight:400;font-size:12px;opacity:.7">(take one player's money and give it to another)</span></h3>
+          <div class="rowf" style="margin-top:6px">
+            <select id="stealFrom"></select><span style="align-self:center">➡️</span><select id="stealTo"></select>
+            <select id="stealGame"></select>
+            <input type="text" id="stealMsg" placeholder="Message to victim (optional)" maxlength="60">
+            <button class="btn red" id="stealGo">💸 Steal it all</button>
+          </div>
+          <div class="muted" id="stealNote" style="font-size:12px;margin-top:6px">Pick who loses the money and who gets it. The receiver gains it in the games they already play.</div>
+        </div>
+          </div>
+          <div class="pane" data-p="nice">
+        <div class="card">
+          <h3>💖 Be kind <span style="font-weight:400;font-size:12px;opacity:.7">(nice stuff for the players)</span></h3>
+          <div class="rowf">
+            <button class="btn" id="niceConfetti">🎉 Confetti</button>
+            <button class="btn" id="niceHearts">💗 Hearts</button>
+            <button class="btn" id="niceFire">🎆 Fireworks</button>
+            <button class="btn" id="niceStars">⭐ Stars</button>
+          </div>
+          <div class="rowf" style="margin-top:10px">
+            <input type="text" id="niceMsg" placeholder="Kind message (optional)" maxlength="200">
+            <select id="niceEffect"><option value="confetti">🎉 Confetti</option><option value="hearts">💗 Hearts</option><option value="fireworks">🎆 Fireworks</option><option value="stars">⭐ Stars</option></select>
+            <button class="btn" id="niceSend">💌 Send kindness</button>
+          </div>
+          <div class="rowf" style="margin-top:10px">
+            <input type="number" id="giftAmt" value="1000" style="width:120px" title="How much to gift in every game">
+            <button class="btn" id="giftGo" style="background:#2fbf71;color:#032" title="Give money in every game they play, with a surprise">🎁 Surprise gift</button>
+          </div>
+          <div class="chips" id="niceChips" style="margin-top:10px"></div>
+        </div>
+          </div>
+          <div class="pane" data-p="msg">
+        <div class="card">
           <h3>📣 Message</h3>
           <div class="rowf"><input type="text" id="msg" maxlength="300" placeholder="e.g. Chess tournament in 5 minutes!"><select id="msgStyle" style="width:150px"><option value="toast">Pop-up</option><option value="big">Full screen</option></select><button class="btn" id="msgGo">Send</button></div>
         </div>
         <div class="card">
           <h3>🧭 Control</h3>
           <div class="rowf"><select id="gotoSel"></select><button class="btn sec" id="gotoGo">Send to game</button></div>
-          <div class="rowf" style="margin-top:8px"><input type="text" id="renameTxt" maxlength="20" placeholder="New name (target one person)"><button class="btn sec" id="renameGo">Rename</button><button class="btn sec" id="reloadGo">Refresh page</button></div>
+          <div class="rowf" style="margin-top:8px"><input type="text" id="renameTxt" maxlength="20" placeholder="New name (target one person)"><button class="btn sec" id="renameGo">Rename</button><button class="btn sec" id="reloadGo">Refresh page</button><button class="btn" id="reloadAll" title="Hard-refresh every player's page so they get the newest jumpscares and trolls">🔄 Refresh everyone</button></div>
         </div>
-      </div>
-      <div class="card hidden" id="wallBox" style="margin-bottom:16px"><h2>📹 Camera wall <span class="muted">live view of everyone's Games Site tab · click one to enlarge</span></h2><div class="wall" id="wall"></div></div>
-      <div class="grid">
-        <div class="card"><h2>🟢 Online now <button class="gbtn" id="wallBtn">📹 Camera wall</button> <span class="muted">click a person to target them</span></h2><div id="online"></div></div>
-        <div class="card"><h2>⚡ Activity</h2><div class="feed" id="feed"><div class="empty">Nothing yet.</div></div></div>
+          </div>
+        </div>
       </div>
     </section>
     <!-- USERS -->
@@ -291,7 +320,7 @@
   </div>
 </main>
 <div id="modalRoot"></div>
-<script src="presence.js?v=7"></script>
+<script src="presence.js?v=8"></script>
 <script>
 (() => {
   'use strict';
@@ -424,9 +453,27 @@
   function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.style.bottom = '70px'; d.textContent = '👻 ' + t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
   function buildControls() {
     const mk = (box, list, cur, cb) => { $(box).innerHTML = ''; list.forEach(([k, l]) => { const b = document.createElement('button'); b.className = 'chip' + (k === cur ? ' on' : ''); b.textContent = l; b.onclick = () => { cb(k); $(box).querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); }; $(box).appendChild(b); }); };
-    mk('scareChips', SCARES, scareKind, k => { scareKind = k; ls.set('adm_scare', k); });
-    mk('trollChips', TROLLS, trollKind, k => { trollKind = k; ls.set('adm_troll', k); });
-    $('scareGo').onclick = () => { const dv = $('scareDelay').value; send({ k: 'scare', kind: scareKind, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); };
+    const who = () => target ? (T.users[target] || {}).name || 'this player' : 'everyone';
+    const fire = (b, ok) => { b.classList.add('sent'); setTimeout(() => b.classList.remove('sent'), 700); flash(ok + ' → ' + who()); };
+    // one click = send. Trolls are grouped so they're easy to find.
+    const TGROUPS = [
+      ['🖥️ Mess with the screen', ['flip', 'mirror', 'spin', 'shake', 'drunk', 'invert', 'blur', 'rainbow', 'tiny', 'giant', 'zoom', 'comic', 'blink', 'upside', 'crack', 'flashlight']],
+      ['🎮 Mess with the controls', ['reverse', 'dropinput', 'ghost', 'sticky', 'delay', 'mirrormouse', 'runaway', 'gravity', 'slowmo', 'turbo', 'timewarp', 'lag', 'typeit']],
+      ['🎭 Fake stuff', ['freeze', 'loading', 'ban', 'popups', 'cursors']],
+      ['🕷️ Critters & sounds', ['spiders', 'monkeys', 'fart', 'knock', 'whisper', 'party']]];
+    const lbl = k => (TROLLS.find(x => x[0] === k) || [k, k])[1];
+    const known = new Set(TGROUPS.flatMap(g => g[1]).concat(['grinpop', 'dogblock', 'ladypop', 'ladyblock', 'pugpop', 'pugblock']));
+    const extra = TROLLS.map(x => x[0]).filter(k => !known.has(k)); if (extra.length) TGROUPS.push(['✨ More', extra]);
+    $('trollChips').innerHTML = TGROUPS.map(([g, ks]) => '<div class="tgrp"><div class="sub">' + g + '</div><div class="chips">' + ks.filter(k => TROLLS.some(x => x[0] === k)).map(k => '<button class="chip" data-k="' + k + '">' + esc(lbl(k)) + '</button>').join('') + '</div></div>').join('');
+    $('trollChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { trollKind = b.dataset.k; ls.set('adm_troll', trollKind); send({ k: 'troll', kind: b.dataset.k, dur: +$('trollDur').value || 15, text: $('trollText').value.trim() || undefined }); fire(b, lbl(b.dataset.k)); });
+    $('scareChips').innerHTML = SCARES.map(([k, l]) => '<button class="chip" data-k="' + k + '">' + esc(l) + '</button>').join('');
+    $('scareChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { const dv = $('scareDelay').value; scareKind = b.dataset.k; ls.set('adm_scare', scareKind); send({ k: 'scare', kind: b.dataset.k, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); fire(b, b.textContent); });
+    if ($('scareGo')) $('scareGo').remove();
+    $('stopAll').onclick = () => { send({ k: 'stopall' }); send({ k: 'captchaOff' }); send({ k: 'grief', g: 'grin', kind: 'calm' }); flash('🛑 Stopped everything → ' + who()); };
+    const panes = document.querySelectorAll('.pane'), tabs = document.querySelectorAll('#atabs button');
+    const showPane = p => { panes.forEach(x => x.classList.toggle('on', x.dataset.p === p)); tabs.forEach(x => x.classList.toggle('on', x.dataset.p === p)); ls.set('adm_pane', p); };
+    tabs.forEach(b => b.onclick = () => showPane(b.dataset.p)); showPane(ls.get('adm_pane') || 'troll');
+    if ($('scareGo')) $('scareGo').onclick = () => { const dv = $('scareDelay').value; send({ k: 'scare', kind: scareKind, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); };
     $('popGo').onclick = () => send({ k: 'troll', kind: 'grinpop', dur: +$('trollDur').value || 8 });
     $('dogGo').onclick = () => send({ k: 'troll', kind: 'dogblock', dur: +$('trollDur').value || 15 });
     $('ladyPopGo').onclick = () => send({ k: 'troll', kind: 'ladypop', dur: +$('trollDur').value || 8 });
@@ -476,7 +523,7 @@
       flash('💸 Moved ' + total.toLocaleString() + ' to ' + ((to && to.name) || '?'));
       $('stealNote').textContent = 'Moved ' + total.toLocaleString() + ' from ' + ((from && from.name) || '?') + ' to ' + ((to && to.name) || '?') + (isOn(to) ? '' : " — they're offline, it lands when they return") + '.';
     };
-    $('trollGo').onclick = () => send({ k: 'troll', kind: trollKind, dur: +$('trollDur').value, text: $('trollText').value.trim() || undefined });
+    if ($('trollGo')) $('trollGo').onclick = () => send({ k: 'troll', kind: trollKind, dur: +$('trollDur').value, text: $('trollText').value.trim() || undefined });
     $('msgGo').onclick = () => { const t = $('msg').value.trim(); if (!t) return; send({ k: 'msg', text: t, style: $('msgStyle').value }); $('msg').value = ''; };
     $('msg').addEventListener('keydown', e => { if (e.key === 'Enter') $('msgGo').click(); });
     $('gotoGo').onclick = () => send({ k: 'goto', file: $('gotoSel').value });
