@@ -358,6 +358,6 @@ genTerrain(); renderSlots(); let last = performance.now();
 function frame(now) { const dt = Math.min(.033, (now - last) / 1000); last = now; if (state !== 'setup') update(dt); else T += dt; draw(); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 </script>
-<script src="presence.js?v=8"></script>
+<script src="presence.js?v=9"></script>
 </body>
 </html>

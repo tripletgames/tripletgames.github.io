@@ -157,7 +157,7 @@
         <div class="card wide">
           <h3>🤡 Trolls <span class="hint">one click sends it · lasts</span> <select id="trollDur"><option value="8">8 s</option><option value="15" selected>15 s</option><option value="30">30 s</option><option value="60">60 s</option></select></h3>
           <div id="trollChips"></div>
-          <div class="rowf" style="margin-top:12px"><input type="text" id="trollText" placeholder="Custom text (for Type it / Loading)" maxlength="60"> <button class="btn red" id="meltGo" title="Everything at once for 45 seconds, getting worse">☢️ MELTDOWN</button></div>
+          <div class="rowf" style="margin-top:12px"><input type="text" id="trollText" placeholder="Custom text (for Type it / Loading)" maxlength="60"> <button class="btn" id="randGo" title="A random troll">🎲 Random troll</button> <button class="btn red" id="meltGo" title="Everything at once for 45 seconds, getting worse">☢️ MELTDOWN</button></div>
           <div class="sub">Quick pop-ups &amp; screen blockers</div>
           <div class="rowf"><button class="btn" id="popGo" title="Pops the grinning monkey on their screen">😁 Grin pop</button><button class="btn" id="dogGo" title="Covers their whole screen with the dog so they can't play">🐶 Dog block</button><button class="btn" id="ladyPopGo">🐕 Lady pop</button><button class="btn" id="ladyBlkGo">🐕 Lady block</button><button class="btn" id="pugPopGo">🐶 Pug pop</button><button class="btn" id="pugBlkGo">🐶 Pug block</button></div>
         </div>
@@ -320,7 +320,7 @@
   </div>
 </main>
 <div id="modalRoot"></div>
-<script src="presence.js?v=8"></script>
+<script src="presence.js?v=9"></script>
 <script>
 (() => {
   'use strict';
@@ -331,7 +331,7 @@
   async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const SCARES = [['face', '😱 Instant face'], ['ladydog', '🐕 Lady dog'], ['pug', '🐶 Rocker pug'], ['static', '📺 TV static'], ['creep', '🫀 Creepy build-up'], ['glitch', '👁️ "I SEE YOU" glitch'], ['crash', '💥 Fake crash'], ['hallway', '🔴 Red eyes'], ['whisper', '🗣️ Whisper their name'], ['knock', '🚪 Knocking'], ['blackout', '🌑 Blackout']];
-  const TROLLS = [['grinpop', '😁 Grin pop-up'], ['dogblock', '🐶 Dog blocks screen'], ['ladypop', '🐕 Lady dog pop-up'], ['ladyblock', '🐕 Lady dog blocks screen'], ['pugpop', '🐶 Rocker pug pop-up'], ['pugblock', '🐶 Rocker pug blocks screen'], ['reverse', '🔄 Reverse controls'], ['dropinput', '🙈 Ignore presses'], ['ghost', '👻 Ghost key presses'], ['sticky', '🧲 Sticky keys'], ['delay', '⌛ Input lag'], ['mirrormouse', '🖱️ Backwards mouse'], ['slowmo', '🐌 Slow motion'], ['turbo', '⏩ Fast forward'], ['timewarp', '⏱️ Random speed'], ['flashlight', '🔦 Flashlight'], ['flip', '🙃 Flip screen'], ['mirror', '🪞 Mirror'], ['spin', '🌀 Spin'], ['shake', '🫨 Earthquake'], ['drunk', '🥴 Dizzy'], ['invert', '🌗 Invert colors'], ['blur', '👓 Blur'], ['rainbow', '🌈 Rainbow'], ['tiny', '🐜 Tiny'], ['giant', '🔍 Giant'], ['zoom', '📈 Slow zoom'], ['comic', '🔤 Comic Sans'], ['blink', '💡 Flicker'], ['upside', '🙂 Upside-down text'], ['gravity', '🍎 Gravity'], ['runaway', '🏃 Buttons run away'], ['spiders', '🕷️ Spiders'], ['crack', '💔 Cracked screen'], ['fart', '💨 Fart clicks'], ['freeze', '🧊 Fake freeze'], ['lag', '🐢 Lag'], ['loading', '🗑️ Deleting files…'], ['typeit', '⌨️ Type it to play'], ['ban', '⛔ Fake ban'], ['popups', '🪟 Popup storm'], ['cursors', '🖱️ Ghost cursors'], ['monkeys', '🐒 Monkey rain'], ['party', '🎉 Party'], ['knock', '🚪 Knocking sound'], ['whisper', '🗣️ Creepy whisper']];
+  const TROLLS = [['grinpop', '😁 Grin pop-up'], ['dogblock', '🐶 Dog blocks screen'], ['ladypop', '🐕 Lady dog pop-up'], ['ladyblock', '🐕 Lady dog blocks screen'], ['pugpop', '🐶 Rocker pug pop-up'], ['pugblock', '🐶 Rocker pug blocks screen'], ['reverse', '🔄 Reverse controls'], ['dropinput', '🙈 Ignore presses'], ['ghost', '👻 Ghost key presses'], ['sticky', '🧲 Sticky keys'], ['delay', '⌛ Input lag'], ['mirrormouse', '🖱️ Backwards mouse'], ['slowmo', '🐌 Slow motion'], ['turbo', '⏩ Fast forward'], ['timewarp', '⏱️ Random speed'], ['flashlight', '🔦 Flashlight'], ['flip', '🙃 Flip screen'], ['mirror', '🪞 Mirror'], ['spin', '🌀 Spin'], ['shake', '🫨 Earthquake'], ['drunk', '🥴 Dizzy'], ['invert', '🌗 Invert colors'], ['blur', '👓 Blur'], ['rainbow', '🌈 Rainbow'], ['tiny', '🐜 Tiny'], ['giant', '🔍 Giant'], ['zoom', '📈 Slow zoom'], ['comic', '🔤 Comic Sans'], ['blink', '💡 Flicker'], ['upside', '🙂 Upside-down text'], ['gravity', '🍎 Gravity'], ['runaway', '🏃 Buttons run away'], ['spiders', '🕷️ Spiders'], ['crack', '💔 Cracked screen'], ['fart', '💨 Fart clicks'], ['freeze', '🧊 Fake freeze'], ['lag', '🐢 Lag'], ['loading', '🗑️ Deleting files…'], ['typeit', '⌨️ Type it to play'], ['ban', '⛔ Fake ban'], ['popups', '🪟 Popup storm'], ['cursors', '🖱️ Ghost cursors'], ['monkeys', '🐒 Monkey rain'], ['party', '🎉 Party'], ['knock', '🚪 Knocking sound'], ['whisper', '🗣️ Creepy whisper'], ['snow', '❄️ Snowstorm'], ['dvd', '📀 Bouncing logo'], ['fly', '🪰 Buzzing fly'], ['bananify', '🍌 Bananify words'], ['tabspam', '🔔 Tab title spam'], ['helper', '🍌 Annoying helper'], ['boomclick', '💥 Boom clicks'], ['bsod', '😵 Fake crash screen'], ['nocursor', '👻 Invisible cursor']];
   let scareKind = ls.get('adm_scare') || 'face', trollKind = ls.get('adm_troll') || 'flip', target = null;
   const T = { users: {}, feed: [], offset: 0, mode: FB ? 'fb' : 'peer', bans: {}, fpbans: {}, appeals: {} };
   const isBanned = id => { const u = T.users[id]; return !!(T.bans[id] || (u && u.fp && T.fpbans[u.fp]) || (u && u.alt && T.bans[u.alt])); };
@@ -459,8 +459,8 @@
     const TGROUPS = [
       ['🖥️ Mess with the screen', ['flip', 'mirror', 'spin', 'shake', 'drunk', 'invert', 'blur', 'rainbow', 'tiny', 'giant', 'zoom', 'comic', 'blink', 'upside', 'crack', 'flashlight']],
       ['🎮 Mess with the controls', ['reverse', 'dropinput', 'ghost', 'sticky', 'delay', 'mirrormouse', 'runaway', 'gravity', 'slowmo', 'turbo', 'timewarp', 'lag', 'typeit']],
-      ['🎭 Fake stuff', ['freeze', 'loading', 'ban', 'popups', 'cursors']],
-      ['🕷️ Critters & sounds', ['spiders', 'monkeys', 'fart', 'knock', 'whisper', 'party']]];
+      ['🎭 Fake stuff', ['bsod', 'freeze', 'loading', 'ban', 'popups', 'cursors', 'tabspam', 'nocursor']],
+      ['🕷️ Critters & sounds', ['fly', 'spiders', 'monkeys', 'snow', 'dvd', 'helper', 'bananify', 'boomclick', 'fart', 'knock', 'whisper', 'party']]];
     const lbl = k => (TROLLS.find(x => x[0] === k) || [k, k])[1];
     const known = new Set(TGROUPS.flatMap(g => g[1]).concat(['grinpop', 'dogblock', 'ladypop', 'ladyblock', 'pugpop', 'pugblock']));
     const extra = TROLLS.map(x => x[0]).filter(k => !known.has(k)); if (extra.length) TGROUPS.push(['✨ More', extra]);
@@ -469,6 +469,7 @@
     $('scareChips').innerHTML = SCARES.map(([k, l]) => '<button class="chip" data-k="' + k + '">' + esc(l) + '</button>').join('');
     $('scareChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { const dv = $('scareDelay').value; scareKind = b.dataset.k; ls.set('adm_scare', scareKind); send({ k: 'scare', kind: b.dataset.k, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); fire(b, b.textContent); });
     if ($('scareGo')) $('scareGo').remove();
+    $('randGo').onclick = () => { const all = TGROUPS.flatMap(g => g[1]).filter(k => TROLLS.some(x => x[0] === k)), k = all[Math.floor(Math.random() * all.length)]; trollKind = k; send({ k: 'troll', kind: k, dur: +$('trollDur').value || 15, text: $('trollText').value.trim() || undefined }); flash('🎲 ' + lbl(k) + ' → ' + who()); };
     $('stopAll').onclick = () => { send({ k: 'stopall' }); send({ k: 'captchaOff' }); send({ k: 'grief', g: 'grin', kind: 'calm' }); flash('🛑 Stopped everything → ' + who()); };
     const panes = document.querySelectorAll('.pane'), tabs = document.querySelectorAll('#atabs button');
     const showPane = p => { panes.forEach(x => x.classList.toggle('on', x.dataset.p === p)); tabs.forEach(x => x.classList.toggle('on', x.dataset.p === p)); ls.set('adm_pane', p); };
