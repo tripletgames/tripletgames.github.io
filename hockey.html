@@ -189,6 +189,6 @@ let last = performance.now(); mal = [{ x: 140, y: CY, vx: 0, vy: 0 }, { x: W - 1
 function frame(now) { const dt = Math.min(.025, (now - last) / 1000); last = now; if (state === 'play') step(dt); else { T += dt; if (state === 'over' && overT > 0) { overT -= dt; for (const q of parts) { q.l -= dt; } if (overT <= 0) over(); } } draw(); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 </script>
-<script src="presence.js?v=11"></script>
+<script src="presence.js?v=12"></script>
 </body>
 </html>
