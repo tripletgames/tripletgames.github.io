@@ -29,6 +29,7 @@
     zombies: { key: 'zombiesBest', t: 'Zombie Siege 3D', u: 'waves' },
     dungeon: { key: 'dungeonBest', t: 'Dungeon Delve', u: 'pts' },
     obby: { key: 'obbyBest', t: 'Obby Rush 3D', u: 'stages' },
+    nova: { key: 'novaBest', t: 'Nova Strike', u: 'pts' },
     survivors: { t: 'Survivors', u: 's', fmt: function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } }
   };
   var C = CFG[page]; if (!C) return;
