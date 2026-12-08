@@ -107,7 +107,7 @@ function worldAt(m) { let w = 0; for (let i = 0; i < WORLDS.length; i++) if (m >
 // ================= state =================
 const G = 1900, JUMP = -990, SPRING = -1650, PW = 80, PH = 16, PR = 30;
 let mode = 'normal', RG = R, JM = 1, MAG = 0, state = 'menu', P, plats, bees, items, parts, cam, maxY, best = ls.get('grin_best', 0), bananas, nextY, T = 0, shake = 0, keys = {}, mouseX = null, mouseT = 0, flash = 0, deadT = 0, floatTxt = [];
-let curW = 0, banner = null, hazT = 3, RUN = null, rvT = 0;
+let lastMain = 'norm', curW = 0, banner = null, hazT = 3, RUN = null, rvT = 0;
 
 // ================= sound =================
 let AC = null, muted = ls.get('grin_mute', false);
@@ -124,7 +124,10 @@ function diff() { return Math.min(1, -nextY / 26000); }
 const PTYPES_RB = ['norm', 'move', 'cloud', 'gum', 'caramel', 'warp', 'sink', 'norm'];
 function addRow() {
   const m = meters(nextY), wi = worldAt(m), w = WORLDS[wi].id, d = diff();
-  let gap = (75 + d * 120) * (0.62 + RG() * 0.38); if (w === 'space') gap *= 1.2; nextY -= gap;
+  let gap = (75 + d * 120) * (0.62 + RG() * 0.38); if (w === 'space') gap *= 1.2;
+  // a caramel platform only bounces ~150px, so the next one must be within reach
+  if (lastMain === 'caramel') gap = Math.min(gap, 125);
+  nextY -= gap;
   const r = RG(); let type = 'norm';
   if (w === 'candy') { if (r < .2) type = 'gum'; else if (r < .34) type = 'caramel'; else if (r < .44 + d * .18) type = 'move'; }
   else if (w === 'space') { if (r < .1) type = 'warp'; else if (r < .3 + d * .2) type = 'move'; }
@@ -132,7 +135,7 @@ function addRow() {
   else if (w === 'rainbow') type = PTYPES_RB[Math.floor(RG() * PTYPES_RB.length)];
   else { if (r < 0.08 + d * 0.28) type = 'move'; else if (r < 0.12 + d * 0.38 + (w === 'sky' ? .14 : 0) && -nextY > 1500) type = 'cloud'; }
   const p = { x: 20 + RG() * (W - 40 - PW), y: nextY, type, vx: type === 'move' ? (RG() < .5 ? -1 : 1) * (60 + d * 110 + RG() * 40) : 0, squash: 0, w: wi };
-  plats.push(p);
+  plats.push(p); lastMain = type;
   const ir = RG(), deep = -nextY;
   if (type !== 'cloud' && type !== 'sink' && type !== 'warp' && ir < 0.06) p.spring = { x: 10 + RG() * (PW - 30), t: 0 };
   else if (ir < 0.08 && deep > 800) items.push({ k: 'prop', x: p.x + PW / 2, y: p.y - 28, p });
@@ -200,7 +203,7 @@ function reset() {
   if (lv('start')) { P.power = 'rocket'; P.powT = P.powMax = [0, 1.5, 3, 4.5][lv('start')]; }
   plats = [{ x: W / 2 - PW / 2, y: 0, type: 'norm', vx: 0, squash: 0, w: 0 }]; bees = []; items = []; parts = []; floatTxt = []; cam = -H + 140; maxY = 0; bananas = 0; nextY = 0; deadT = 0;
   for (let i = 0; i < 4; i++) plats.push({ x: 40 + i * 110, y: -60 - (i % 2) * 70, type: 'norm', vx: 0, squash: 0, w: 0 });
-  nextY = -130; while (nextY > cam - 200) addRow();
+  nextY = -130; lastMain = 'norm'; while (nextY > cam - 200) addRow();
   curW = 0; banner = { t: mode === 'daily' ? '📅 DAILY CLIMB' : 'WORLD 1 · ' + WORLDS[0].n.toUpperCase(), s: mode === 'daily' ? 'same course for everyone today' : WORLDS[0].hint, l: 2.6 }; hazT = 3;
   RUN = { nanas: 0, stomps: 0, powers: 0, gum: 0, golden: 0, springs: 0, world: 0 };
 }
