@@ -324,7 +324,7 @@
 <script>
 (() => {
   'use strict';
-  const CHECK = '23a7cdf1ce0c7edff615996d9cc04c0ff2bb9acda73e626dc8139260af654fe5';
+  const CHECK = '6e34026013f0f8a0130e91b54552a2baec5cf2dc671dd425c9fbb51c85729148';
   const $ = id => document.getElementById(id);
   const FB = (window.GR && window.GR.FB) || '';
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -718,7 +718,7 @@
   };
 
   const saved = ls.get('gr_admin_code');
-  if (saved) tryUnlock(saved, true); else $('code').focus();
+  if (saved) tryUnlock(saved, true).then(ok => { if (!ok) { try { localStorage.removeItem('gr_admin_code'); } catch (e) {} $('code').focus(); } }); else $('code').focus();
   // ---------- live screen peek ----------
   const P = {}; let peekStream = null, peekModal = null, wallOn = false, peekRenew = null;
   function ensurePeekStream() {
