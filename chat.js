@@ -75,7 +75,7 @@
     if (hasSlur(text)) { note('That message isn\'t allowed'); I.value = ''; return; }
     if (/(.)\1{9,}/.test(text) || (text.length > 12 && text === text.toUpperCase() && /[A-Z]{12,}/.test(text))) { note('No spamming please'); return; }
     var me = window.GR && GR.id;
-    var acct = null; try { var a = JSON.parse(localStorage.getItem('tt_acct') || 'null'); acct = a && a.u && !a.pending ? a.u : null; } catch (e) {}
+    var acct = null; try { var a = JSON.parse(localStorage.getItem('tt_acct') || 'null'); acct = a && a.u && !a.pending ? a.u : null; if (a && a.fix) { note('Fix your real name first (refresh the page)'); return; } } catch (e) {}
     if (cfg.acctOnly && !acct) { note('Chat is for accounts only right now. Make one with the button at the top.'); return; }
     var mute = await fb('chat/mute/' + me); if (mute && mute > Date.now()) { note('You\'re muted for ' + Math.ceil((mute - Date.now()) / 60000) + ' more min'); return; }
     lastSend = now; lastText = text.toLowerCase(); I.value = '';

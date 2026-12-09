@@ -28,6 +28,7 @@
     if (!user() || !FB()) return;
     var a = await fb('acct/' + me.u); if (!a || a.ph !== me.ph) { logout(true); return; }
     cfg = await fb('acctcfg') || cfg;
+    if (a.fix) { me.fix = 1; put('tt_acct', me); fixName(a.fix); return; } else if (me.fix) { me.fix = 0; put('tt_acct', me); }
     if (cfg.invite && !a.ok) { me.pending = 1; put('tt_acct', me); return; }
     me.pending = 0; me.disp = a.disp || me.u; put('tt_acct', me);
     if (window.GR && GR.name() !== me.disp) GR.setName(me.disp);
@@ -36,7 +37,7 @@
   }
   function startSync() { clearInterval(syncT); last = get('ttacc_last', {}) || {}; syncT = setInterval(push, 8000); addEventListener('pagehide', push); document.addEventListener('visibilitychange', function () { if (document.hidden) push(); }); }
   function push() {
-    if (!user() || me.pending) return; var now = snapshot(), diff = {}, n = 0;
+    if (!user() || me.pending || me.fix) return; var now = snapshot(), diff = {}, n = 0;
     for (var k in now) if (now[k] !== last[k]) { diff[fbKey(k)] = now[k]; n++; }
     for (var j in last) if (!(j in now)) { diff[fbKey(j)] = null; n++; }
     if (!n) return; last = now; put('ttacc_last', last);
@@ -136,6 +137,7 @@
     var ok = a && a.salt && (await pinHash(pin, a.salt)) === a.ph;
     if (!ok) { tries.n++; if (tries.n >= 5) { tries.until = Date.now() + 60000 * Math.min(10, tries.n - 4); } put('ttacc_tries', tries); busy(false); err('Wrong username or PIN'); return; }
     tries = { n: 0, until: 0 }; put('ttacc_tries', tries);
+    if (a.fix) { me = { u: u, ph: a.ph, disp: a.disp || u, fix: 1 }; put('tt_acct', me); close(); fixName(a.fix); return; }
     cfg = await fb('acctcfg') || cfg;
     me = { u: u, ph: a.ph, disp: a.disp || u, pending: cfg.invite && !a.ok ? 1 : 0 }; put('tt_acct', me);
     if (me.pending) { busy(false); err('<span class="ok">Logged in, but the site is invite-only right now. The owner needs to approve your account.</span>'); return; }
@@ -148,6 +150,34 @@
     err('');
     M.querySelector('#aUseCloud').onclick = function () { applyCloud(cloud); location.reload(); };
     M.querySelector('#aUseLocal').onclick = async function () { await uploadAll(); location.reload(); };
+  }
+  // ---------- admin flagged this account's real name as fake: block until they fix it ----------
+  function sha(t) { return crypto.subtle.digest('SHA-256', enc.encode(t)).then(hex); }
+  function normRN(f, l) { return cap(f) + ' ' + String(l || '').trim().toUpperCase(); }
+  function fixName(badHash) {
+    if (document.getElementById('ttFix')) return;
+    var go = function () { if (!document.body) { setTimeout(go, 200); return; } el();
+      var d = document.createElement('div'); d.id = 'ttFix'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(10,5,5,.97);display:flex;align-items:center;justify-content:center;font:15px system-ui,sans-serif;color:#fff';
+      d.innerHTML = '<div style="background:#1b1410;border:2px solid #ff5a5a;border-radius:18px;width:min(420px,92vw);padding:22px"><h3 style="margin:0 0 6px;font:900 24px system-ui;color:#ff7a7a">🚫 Fix your real name</h3><div style="color:#d8c4b0;font-size:14px;line-height:1.45">The site owner flagged the real name on <b>' + esc(me.u) + '</b> as fake. Put your <b>actual</b> first name and last initial to keep using your account.<br><br>🔒 Only the owner ever sees it. Everyone else still sees your display name.</div>' +
+        '<div style="display:flex;gap:8px;margin-top:14px"><input id="fxF" placeholder="First name" maxlength="15" style="flex:1;min-width:0;background:#0f0b08;border:2px solid #4a3424;border-radius:10px;color:#fff;font:600 16px system-ui;padding:10px"><input id="fxL" placeholder="L" maxlength="1" style="width:60px;text-align:center;text-transform:uppercase;background:#0f0b08;border:2px solid #4a3424;border-radius:10px;color:#fff;font:600 16px system-ui;padding:10px"></div>' +
+        '<label style="display:flex;gap:6px;align-items:center;font-size:12px;color:#c8b498;margin-top:8px"><input type="checkbox" id="fxOdd"> My first name isn\'t being accepted</label>' +
+        '<button id="fxGo" style="width:100%;margin-top:14px;background:#ff7a5a;color:#200;border:0;border-radius:12px;padding:12px;font:900 17px system-ui;cursor:pointer">Save my real name</button><div id="fxErr" style="color:#ff9a9a;font-size:13px;margin-top:10px;min-height:16px"></div>' +
+        '<div style="text-align:center;margin-top:6px"><button id="fxOut" style="background:none;border:0;color:#aaa;text-decoration:underline;cursor:pointer;font-size:12px">log out instead</button></div></div>';
+      document.body.appendChild(d); d.addEventListener('keydown', function (e) { e.stopPropagation(); }, true);
+      d.querySelector('#fxOut').onclick = function () { logout(); };
+      d.querySelector('#fxGo').onclick = async function () {
+        var f = cap(d.querySelector('#fxF').value), l = String(d.querySelector('#fxL').value || '').trim().toUpperCase(), odd = d.querySelector('#fxOdd').checked, e = d.querySelector('#fxErr');
+        await loadNames();
+        if (!/^[A-Za-z]{2,15}$/.test(f)) { e.textContent = 'Type your real first name (letters only)'; return; }
+        if (!/^[A-Z]$/.test(l)) { e.textContent = 'Type the first letter of your last name'; return; }
+        var known = window.TT_NAMES ? window.TT_NAMES.has(f) : true; if (!known && !odd) { e.textContent = '"' + f + '" doesn\'t look like a first name. If it really is, tick the box.'; return; }
+        if (badHash && (await sha('bn:' + normRN(f, l))) === badHash) { e.textContent = 'That\'s the same name that got flagged. Use your real one.'; return; }
+        e.textContent = 'Saving…';
+        var r = await fb('acct/' + me.u, 'PATCH', { rn: await seal(normRN(f, l)), rnv: known ? 1 : 0, fix: null, fixed: { '.sv': 'timestamp' } });
+        if (!r) { e.textContent = 'Couldn\'t save. Try again.'; return; }
+        me.fix = 0; put('tt_acct', me); d.remove(); verifySession();
+      };
+    }; go();
   }
   window.TTACC = { open: open, user: user, logout: logout, push: push };
   // keep the game's name in sync with the account and start backing up

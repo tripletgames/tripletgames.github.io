@@ -346,7 +346,7 @@
   </div>
 </main>
 <div id="modalRoot"></div>
-<script src="presence.js?v=13"></script>
+<script src="presence.js?v=14"></script>
 <script>
 (() => {
   'use strict';
@@ -776,12 +776,14 @@
   function renderAccts() {
     const q = ($('acSearch').value || '').toLowerCase(), list = Object.keys(ACC).filter(u => !q || (u + ' ' + (ACC[u].disp || '') + ' ' + (ACC[u]._rn || '')).toLowerCase().includes(q)).sort((x, y) => (ACC[y].last || 0) - (ACC[x].last || 0));
     $('acNote').textContent = Object.keys(ACC).length + ' accounts' + (ACFG.invite ? ' · invite-only ON' : '');
-    $('acList').innerHTML = list.length ? '<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:var(--m)"><th>Username</th><th>Display</th><th>Real name</th><th>Last seen</th><th>Status</th><th></th></tr>' + list.map(u => { const x = ACC[u]; return '<tr style="border-top:1px solid #2a2f3d"><td style="padding:7px 4px"><b>' + esc(u) + '</b></td><td>' + esc(x.disp || '') + '</td><td>' + esc(x._rn || '?') + (x.rnv === 0 ? ' <span title="first name wasn\'t on the name list">⚠️</span>' : '') + '</td><td class="muted">' + agoA(x.last) + '</td><td>' + (x.ok === false ? '⏳ pending' : '✅') + '</td><td style="white-space:nowrap">' + (x.ok === false ? '<button class="gbtn" data-a="ok" data-u="' + esc(u) + '">Approve</button> ' : (ACFG.invite ? '<button class="gbtn" data-a="no" data-u="' + esc(u) + '">Revoke</button> ' : '')) + '<button class="gbtn" data-a="pin" data-u="' + esc(u) + '">Reset PIN</button> <button class="gbtn" data-a="disp" data-u="' + esc(u) + '">Rename</button> <button class="gbtn" data-a="del" data-u="' + esc(u) + '" style="color:#ff7a7a">Delete</button></td></tr>'; }).join('') + '</table>' : '<div class="empty">No accounts yet.</div>';
+    $('acList').innerHTML = list.length ? '<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:var(--m)"><th>Username</th><th>Display</th><th>Real name</th><th>Last seen</th><th>Status</th><th></th></tr>' + list.map(u => { const x = ACC[u]; return '<tr style="border-top:1px solid #2a2f3d"><td style="padding:7px 4px"><b>' + esc(u) + '</b></td><td>' + esc(x.disp || '') + '</td><td>' + esc(x._rn || '?') + (x.rnv === 0 ? ' <span title="first name wasn\'t on the name list">⚠️</span>' : '') + '</td><td class="muted">' + agoA(x.last) + '</td><td>' + (x.fix ? '🚫 fixing name' : x.ok === false ? '⏳ pending' : '✅') + (x.fixed ? ' <span title="changed their real name after being flagged">✏️</span>' : '') + '</td><td style="white-space:nowrap">' + (x.ok === false ? '<button class="gbtn" data-a="ok" data-u="' + esc(u) + '">Approve</button> ' : (ACFG.invite ? '<button class="gbtn" data-a="no" data-u="' + esc(u) + '">Revoke</button> ' : '')) + (x.fix ? '<button class="gbtn" data-a="unfix" data-u="' + esc(u) + '">Unflag</button> ' : '<button class="gbtn" data-a="fake" data-u="' + esc(u) + '" style="color:#ffb86a">🚫 Fake name</button> ') + '<button class="gbtn" data-a="pin" data-u="' + esc(u) + '">Reset PIN</button> <button class="gbtn" data-a="disp" data-u="' + esc(u) + '">Rename</button> <button class="gbtn" data-a="del" data-u="' + esc(u) + '" style="color:#ff7a7a">Delete</button></td></tr>'; }).join('') + '</table>' : '<div class="empty">No accounts yet.</div>';
     $('acList').querySelectorAll('button[data-a]').forEach(b => b.onclick = () => acctAct(b.dataset.a, b.dataset.u));
   }
   async function acctAct(a, u) {
     const x = ACC[u]; if (!x) return;
     if (a === 'ok' || a === 'no') { x.ok = a === 'ok'; await fbA('acct/' + u + '/ok', 'PUT', x.ok); flash((x.ok ? '✅ Approved ' : '⛔ Revoked ') + u); }
+    else if (a === 'fake') { if (!confirm('Flag "' + (x._rn || '?') + '" (' + u + ') as a fake name? They\'ll be locked out until they enter a different real name.')) return; const h = await sha('bn:' + normName(x._rn)); x.fix = h; await fbA('acct/' + u + '/fix', 'PUT', h); flash('🚫 ' + u + ' must fix their name'); }
+    else if (a === 'unfix') { x.fix = null; await fbA('acct/' + u + '/fix', 'DELETE'); flash('✅ Unflagged ' + u); }
     else if (a === 'pin') { const p = prompt('New PIN for ' + u + ' (4-6 numbers). Tell them the new PIN.'); if (!p) return; if (!/^\d{4,6}$/.test(p)) { alert('PIN must be 4-6 numbers'); return; } const salt = [...crypto.getRandomValues(new Uint8Array(12))].map(v => v.toString(16).padStart(2, '0')).join(''); await fbA('acct/' + u, 'PATCH', { salt, ph: await pinH(p, salt) }); flash('🔑 PIN reset for ' + u); }
     else if (a === 'disp') { const d = prompt('New display name for ' + u, x.disp || u); if (!d) return; x.disp = d.trim().slice(0, 16); await fbA('acct/' + u + '/disp', 'PUT', x.disp); flash('✏️ Renamed ' + u); }
     else if (a === 'del') { if (!confirm('Delete the account "' + u + '" and its saved progress? This can\'t be undone.')) return; await fbA('acct/' + u, 'DELETE'); await fbA('save/' + u, 'DELETE'); delete ACC[u]; flash('🗑️ Deleted ' + u); }
