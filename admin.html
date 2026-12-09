@@ -107,6 +107,11 @@
   .hint { font-weight: 400; font-size: 12px; opacity: .7; text-transform: none; letter-spacing: 0; }
   .sub { font-size: 12px; font-weight: 700; color: var(--m); text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 6px; }
   .tgrp { margin-bottom: 10px; } .tgrp .sub { margin-top: 4px; }
+  .photoDrop { width: 150px; height: 112px; border: 2px dashed #4a5466; border-radius: 12px; display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; overflow: hidden; background: #0b0d11; flex-shrink: 0; position: relative; }
+  .photoDrop:hover, .photoDrop.over { border-color: var(--acc); }
+  .photoDrop img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .photoDrop.has img { display: block; } .photoDrop.has .photoEmpty { display: none; }
+  .photoEmpty { font-size: 13px; font-weight: 700; opacity: .8; }
   .chip.sent { background: #2fbf71 !important; color: #032 !important; border-color: #2fbf71 !important; }
   @media (max-width: 1100px) { .live2 { grid-template-columns: 1fr; } .side { position: static; max-height: none; } .pane { grid-template-columns: 1fr; } }
   @media (max-width: 980px) { .grid, .ctl { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } }
@@ -161,6 +166,13 @@
           <div class="sub">Quick pop-ups &amp; screen blockers</div>
           <div class="rowf"><button class="btn" id="popGo" title="Pops the grinning monkey on their screen">😁 Grin pop</button><button class="btn" id="dogGo" title="Covers their whole screen with the dog so they can't play">🐶 Dog block</button><button class="btn" id="ladyPopGo">🐕 Lady pop</button><button class="btn" id="ladyBlkGo">🐕 Lady block</button><button class="btn" id="pugPopGo">🐶 Pug pop</button><button class="btn" id="pugBlkGo">🐶 Pug block</button></div>
         </div>
+        <div class="card wide photoCard">
+          <h3>🖼️ Share an image <span class="hint">puts your photo on their screen</span></h3>
+          <div class="rowf" style="align-items:center;gap:12px">
+            <label class="photoDrop" title="Click or drop a photo here"><img class="photoPrev" alt=""><span class="photoEmpty">📁 Pick a photo<br><small>or drop one here</small></span><input type="file" accept="image/*" class="photoIn" hidden></label>
+            <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px"><input type="text" id="shareText" maxlength="80" placeholder="Caption (optional)"><div class="rowf"><select id="shareMode" style="width:auto"><option value="pop">Pop-up (they can close it)</option><option value="block">Full screen (stays until time runs out)</option></select><select id="shareDur" style="width:auto"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="20">20 s</option><option value="60">60 s</option></select><button class="btn" id="shareGo">🖼️ Show it</button></div><div class="muted photoInfo" style="font-size:12px"></div></div>
+          </div>
+        </div>
           </div>
           <div class="pane" data-p="scare">
         <div class="card wide">
@@ -169,6 +181,13 @@
           <div class="rowf" style="margin-top:10px">
             <select id="scareFace" style="width:auto"><option value="">😁 Monkey face</option><option value="pug">🐶 Pug face</option><option value="lady">🐕 Lady dog face</option><option value="ghoul">💀 The Pale One (scary)</option><option value="shadow">👤 Shadow Man (scary)</option><option value="doll">🎎 Cracked Doll (scary)</option></select><select id="scareDelay"><option value="0">Right now</option><option value="3000">In 3 seconds</option><option value="10000">In 10 seconds</option><option value="random">Random (2–15 s)</option></select>
             <button class="btn red" id="scareGo">Jumpscare</button>
+          </div>
+        </div>
+        <div class="card wide photoCard">
+          <h3>📸 Your own photo jumpscare <span class="hint">pick any photo and a build-up · uses the delay you picked above</span></h3>
+          <div class="rowf" style="align-items:center;gap:12px">
+            <label class="photoDrop" title="Click or drop a photo here"><img class="photoPrev" alt=""><span class="photoEmpty">📁 Pick a photo<br><small>or drop one here</small></span><input type="file" accept="image/*" class="photoIn" hidden></label>
+            <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px"><select id="photoScareKind" style="width:auto"></select><div class="rowf"><button class="btn red" id="photoScareGo">👻 Jumpscare with my photo</button></div><div class="muted photoInfo" style="font-size:12px"></div></div>
           </div>
         </div>
           </div>
@@ -469,6 +488,16 @@
     $('scareChips').innerHTML = SCARES.map(([k, l]) => '<button class="chip" data-k="' + k + '">' + esc(l) + '</button>').join('');
     $('scareChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { const dv = $('scareDelay').value; scareKind = b.dataset.k; ls.set('adm_scare', scareKind); send({ k: 'scare', kind: b.dataset.k, face: $('scareFace').value || undefined, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); fire(b, b.textContent); });
     if ($('scareGo')) $('scareGo').remove();
+    // ---------- your own photo: jumpscare + share ----------
+    let photo = ls.get('adm_photo') || null;
+    const photoUI = () => { document.querySelectorAll('.photoDrop').forEach(d => { d.classList.toggle('has', !!photo); d.querySelector('img').src = photo || ''; }); document.querySelectorAll('.photoInfo').forEach(e => e.textContent = photo ? 'Photo ready (' + Math.round(photo.length * .75 / 1024) + ' KB) · click the box to change it' : 'No photo picked yet'); };
+    const loadPhoto = file => { if (!file || !/^image\//.test(file.type)) { flash('That is not an image'); return; } const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { let max = 900, q = .82, out = ''; for (let n = 0; n < 6; n++) { const sc = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc)); const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < 260000) break; max = Math.round(max * .8); q = Math.max(.5, q - .08); } photo = out; ls.set('adm_photo', photo); photoUI(); flash('📸 Photo ready'); }; im.onerror = () => flash('Could not read that image'); im.src = r.result; }; r.readAsDataURL(file); };
+    document.querySelectorAll('.photoDrop').forEach(d => { const inp = d.querySelector('input'); inp.onchange = () => { loadPhoto(inp.files[0]); inp.value = ''; }; d.ondragover = e => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over'); d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); loadPhoto(e.dataTransfer.files[0]); }; });
+    $('photoScareKind').innerHTML = SCARES.filter(([k]) => !['calm', 'ladydog', 'pug'].includes(k)).map(([k, l]) => '<option value="' + k + '">' + esc(l) + '</option>').join('');
+    $('photoScareKind').value = ls.get('adm_pscare') || 'face'; $('photoScareKind').onchange = () => ls.set('adm_pscare', $('photoScareKind').value);
+    $('photoScareGo').onclick = () => { if (!photo) { flash('Pick a photo first 📁'); return; } const dv = $('scareDelay').value; send({ k: 'scare', kind: $('photoScareKind').value, img: photo, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); fire($('photoScareGo'), '📸 photo jumpscare'); };
+    $('shareGo').onclick = () => { if (!photo) { flash('Pick a photo first 📁'); return; } send({ k: 'img', img: photo, text: $('shareText').value.trim() || undefined, mode: $('shareMode').value, dur: +$('shareDur').value || 10 }); fire($('shareGo'), '🖼️ image'); };
+    photoUI();
     $('randGo').onclick = () => { const all = TGROUPS.flatMap(g => g[1]).filter(k => TROLLS.some(x => x[0] === k)), k = all[Math.floor(Math.random() * all.length)]; trollKind = k; send({ k: 'troll', kind: k, dur: +$('trollDur').value || 15, text: $('trollText').value.trim() || undefined }); flash('🎲 ' + lbl(k) + ' → ' + who()); };
     $('stopAll').onclick = () => { send({ k: 'stopall' }); send({ k: 'captchaOff' }); send({ k: 'grief', g: 'grin', kind: 'calm' }); flash('🛑 Stopped everything → ' + who()); };
     const panes = document.querySelectorAll('.pane'), tabs = document.querySelectorAll('#atabs button');

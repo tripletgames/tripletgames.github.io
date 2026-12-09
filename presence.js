@@ -148,7 +148,8 @@
     var k = d.k || d.t;
     if (k === 'ban' && !isAdmin) { markBan('u_' + id); return; }
     if (k === 'msg' && typeof d.text === 'string') { showMsg(d.text.slice(0, 300), d.style); ack('message'); }
-    else if (k === 'scare') { var kind = SCARES[d.kind] ? d.kind : 'face', fc = { pug: 'pug.jpg', lady: 'ladydog.jpg', ghoul: 'm:ghoul', shadow: 'm:shadow', doll: 'm:doll' }[d.face]; setTimeout(function () { scare(kind, fc); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
+    else if (k === 'img' && okImg(d.img)) { setTimeout(function () { showImage(d.img, typeof d.text === 'string' ? d.text.slice(0, 80) : '', Math.max(3, Math.min(120, +d.dur || 10)), d.mode === 'block'); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
+    else if (k === 'scare') { var kind = SCARES[d.kind] ? d.kind : 'face', fc = okImg(d.img) ? d.img : { pug: 'pug.jpg', lady: 'ladydog.jpg', ghoul: 'm:ghoul', shadow: 'm:shadow', doll: 'm:doll' }[d.face]; setTimeout(function () { scare(kind, fc); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'money' && !isAdmin) money(d);
     else if (k === 'nice') nice(d);
     else if (k === 'items' && !isAdmin) itemsReset(d);
@@ -286,7 +287,7 @@
   function showFace(ov, done) {
     ov.innerHTML = ''; ov.style.background = '#000'; ov.style.pointerEvents = 'auto';
     var cv = document.createElement('canvas'), W = Math.min(1600, innerWidth), H = Math.round(W * innerHeight / innerWidth); cv.width = W; cv.height = H;
-    cv.style.cssText = 'width:100vw;height:100vh;animation:grShake .07s linear infinite'; ov.appendChild(cv);
+    cv.style.cssText = 'position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;animation:grShake .07s linear infinite'; ov.appendChild(cv);
     var g = cv.getContext('2d'), img = faceOv ? faceOv : faceA.complete && faceA.naturalWidth ? faceA : faceB.complete && faceB.naturalWidth ? faceB : null, t0 = performance.now(), D = 2100;
     scream(audio() ? audio().currentTime + 0.01 : 0);
     try { if (navigator.vibrate) navigator.vibrate([400, 80, 600]); } catch (e) {}
@@ -342,7 +343,25 @@
   }
   function screech(t0) { var a = audio(); if (!a) return; try { var o = out(a); [880, 1245, 1661].forEach(function (f, i) { var os = a.createOscillator(), gn = a.createGain(), lfo = a.createOscillator(), lg = a.createGain(); os.type = 'sawtooth'; os.frequency.setValueAtTime(f * .6, t0); os.frequency.exponentialRampToValueAtTime(f * 1.4, t0 + .35); os.frequency.exponentialRampToValueAtTime(f * .5, t0 + 1.8); lfo.frequency.value = 31 + i * 7; lg.gain.value = f * .08; lfo.connect(lg); lg.connect(os.frequency); gn.gain.setValueAtTime(.0001, t0); gn.gain.exponentialRampToValueAtTime(.16, t0 + .04); gn.gain.exponentialRampToValueAtTime(.001, t0 + 1.9); os.connect(gn); gn.connect(o); os.start(t0); lfo.start(t0); os.stop(t0 + 2); lfo.stop(t0 + 2); }); } catch (e) {} }
   var faceOv = null;
-  function imgFace(file, go) { var im = new Image(), done = false; function g() { if (done) return; done = true; if (im.naturalWidth) faceOv = im; go(); } im.onload = g; im.onerror = g; setTimeout(g, 2500); im.src = POP_SRC.replace('monkeypop.jpg', file); }
+  function imgFace(file, go) { var im = new Image(), done = false; function g() { if (done) return; done = true; if (im.naturalWidth) faceOv = im; go(); } im.onload = g; im.onerror = g; setTimeout(g, 2500); im.src = file.indexOf('data:') === 0 ? file : POP_SRC.replace('monkeypop.jpg', file); }
+  function okImg(u) { return typeof u === 'string' && u.length < 700000 && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u); }
+  // a photo the site owner shares onto the screen
+  function showImage(src, text, dur, block) {
+    if (!document.body) return; css(); [].forEach.call(document.querySelectorAll('[data-gr-img]'), function (n) { n.remove(); });
+    var ov = document.createElement('div'); ov.setAttribute('data-gr-troll', '1'); ov.setAttribute('data-gr-img', '1');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:' + (block ? '#000' : 'rgba(0,0,0,.72)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;transition:opacity .3s;opacity:0';
+    var im = document.createElement('img'); im.src = src; im.alt = ''; im.draggable = false;
+    im.style.cssText = block ? 'max-width:100vw;max-height:' + (text ? '86vh' : '100vh') + ';object-fit:contain' : 'max-width:82vw;max-height:' + (text ? '68vh' : '78vh') + ';border-radius:16px;border:5px solid #fff;box-shadow:0 20px 70px rgba(0,0,0,.7);transform:scale(.3) rotate(-8deg);transition:transform .45s cubic-bezier(.2,1.6,.4,1)';
+    ov.appendChild(im);
+    if (text) { var t = document.createElement('div'); t.textContent = text; t.style.cssText = 'color:#fff;font:900 clamp(20px,4vw,38px) system-ui,sans-serif;text-align:center;text-shadow:0 3px 10px #000;max-width:90vw'; ov.appendChild(t); }
+    var x = document.createElement('button'); x.textContent = '✕'; x.style.cssText = 'position:absolute;right:18px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;font:900 20px system-ui;cursor:pointer;display:none';
+    ov.appendChild(x);
+    var done = false, close = function () { if (done) return; done = true; ov.style.opacity = '0'; setTimeout(function () { ov.remove(); }, 320); };
+    x.onclick = close; if (!block) setTimeout(function () { if (!done) x.style.display = 'block'; }, 1500);
+    document.documentElement.appendChild(ov); popSnd();
+    requestAnimationFrame(function () { ov.style.opacity = '1'; im.style.transform = 'none'; });
+    setTimeout(close, dur * 1000); ack('image');
+  }
   var SCARES = {
     // ---------- season 2 jumpscares: longer build-ups ----------
     calm: function (ov, go) { ov.style.background = 'linear-gradient(160deg,#9ad8e8,#c8b8ff)'; ov.style.cursor = 'default';
@@ -386,7 +405,7 @@
     if (scaring || !document.body) return; scaring = true; css(); audio();
     var ov = overlay();
     var mon = faceFile && faceFile.indexOf('m:') === 0 ? faceFile.slice(2) : null;
-    if (faceFile && !mon) { var pre = new Image(); pre.src = POP_SRC.replace('monkeypop.jpg', faceFile); }
+    if (faceFile && !mon) { var pre = new Image(); pre.src = faceFile.indexOf('data:') === 0 ? faceFile : POP_SRC.replace('monkeypop.jpg', faceFile); }
     var reveal = function () { if (mon) { faceOv = monster(mon); screech(audio() ? audio().currentTime + .02 : 0); showFace(ov, function () { scaring = false; }); return; } if (faceFile && !faceOv) imgFace(faceFile, function () { showFace(ov, function () { scaring = false; }); }); else showFace(ov, function () { scaring = false; }); };
     try { SCARES[kind](ov, reveal); } catch (e) { showFace(ov, function () { scaring = false; }); }
   }
@@ -669,6 +688,6 @@
     b.onclick = function () { b.remove(); }; document.documentElement.appendChild(b); setTimeout(function () { if (b.parentNode) b.remove(); }, style === 'big' ? 6000 : 9000);
   }
 
-  window.GR = { name: name, setName: function (n) { if (!nameAllowed(n)) return false; set('gr_name', String(n).slice(0, 20)); if (FB) beat(); else send(); return true; }, okName: function (n) { return nameAllowed(n); }, clean: cleanName, hasName: function () { var h = get('gr_name'); return !!h && nameAllowed(h); }, id: id, FB: FB, test: { scare: scare, troll: troll, msg: showMsg, list: function () { return { scares: Object.keys(SCARES), trolls: Object.keys(TROLLS) }; } } };
+  window.GR = { name: name, setName: function (n) { if (!nameAllowed(n)) return false; set('gr_name', String(n).slice(0, 20)); if (FB) beat(); else send(); return true; }, okName: function (n) { return nameAllowed(n); }, clean: cleanName, hasName: function () { var h = get('gr_name'); return !!h && nameAllowed(h); }, id: id, FB: FB, test: { scare: scare, troll: troll, msg: showMsg, img: showImage, list: function () { return { scares: Object.keys(SCARES), trolls: Object.keys(TROLLS) }; } } };
   if (!isAdmin && file !== 'banned.html') setTimeout(function () { if (FB) startFB(); else startPeer(); }, 800);
 })();
