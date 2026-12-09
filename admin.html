@@ -116,7 +116,7 @@
 <header>
   <a href="index.html">← Games</a>
   <h1>Admin</h1>
-  <div class="tabs hidden" id="tabs"><button data-t="live" class="on">Live</button><button data-t="users">All users</button><button data-t="stats">Stats</button><button data-t="bans">Banned</button><button data-t="sug">💡 Ideas</button><button data-t="scores">🏆 Scores</button><button data-t="acct">👤 Accounts</button></div>
+  <div class="tabs hidden" id="tabs"><button data-t="live" class="on">Live</button><button data-t="users">All users</button><button data-t="stats">Stats</button><button data-t="bans">Banned</button><button data-t="sug">💡 Ideas</button><button data-t="scores">🏆 Scores</button><button data-t="acct">👤 Accounts</button><button data-t="chat">💬 Chat</button></div>
   <div class="sp"></div>
   <div class="status hidden" id="statusBox"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
   <button class="gbtn hidden" id="lockBtn">Lock</button>
@@ -309,6 +309,19 @@
         <button class="btn" id="acAllowSave" style="margin-top:8px">Save list</button> <span class="muted" id="acAllowNote"></span>
       </div>
     </section>
+    <section id="t-chat" class="hidden">
+      <div class="card"><h2>💬 Chat room <span class="muted" id="chNote" style="margin-left:auto;margin-right:10px"></span><button class="btn" id="chRef">↻ Refresh</button></h2>
+        <div class="rowf" style="gap:14px;margin-bottom:12px;flex-wrap:wrap">
+          <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="chOff" style="width:auto"> Chat OFF</label>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="chAcct" style="width:auto"> Accounts only</label>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:700">Slow mode <select id="chSlow" style="width:auto"><option value="2">2s</option><option value="3">3s</option><option value="5">5s</option><option value="10">10s</option><option value="30">30s</option></select></label>
+          <button class="btn red" id="chClear">🧹 Clear all messages</button>
+        </div>
+        <div class="muted" style="margin-bottom:8px">Slurs are blocked, swears get starred out, links are blocked. Mute = they can read but can't send.</div>
+        <div id="chList" style="max-height:60vh;overflow:auto"><div class="empty">Loading…</div></div>
+        <div class="rowf" style="margin-top:10px"><input type="text" id="chSay" maxlength="200" placeholder="Post as 🛡️ Admin…"><button class="btn" id="chSend">Send</button></div>
+      </div>
+    </section>
     <section id="t-scores" class="hidden">
       <div class="card"><h2>🏆 Edit high scores <span class="muted" id="scoreNote" style="margin-left:auto;margin-right:10px"></span>
         <select id="scoreGame" style="background:#232731;color:#fff;border:1px solid #333;border-radius:8px;padding:7px 10px;font:inherit;margin-right:8px"><option value="grin">Grin Climb</option><option value="tung2">Tung Runner 2</option><option value="ttrun">Triple T Run</option><option value="brawl">Tung Brawl (online wins)</option></select>
@@ -375,7 +388,7 @@
   };
   $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('unlock').click(); });
   $('lockBtn').onclick = () => { try { localStorage.removeItem('gr_admin_code'); } catch (e) {} location.reload(); };
-  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); ['live', 'users', 'stats', 'bans', 'sug', 'scores', 'acct'].forEach(t => $('t-' + t).classList.toggle('hidden', t !== b.dataset.t)); if (b.dataset.t === 'acct') loadAccts(); if (b.dataset.t === 'stats') loadStats(); if (b.dataset.t === 'sug') loadSug(true); if (b.dataset.t === 'scores') loadScores(); render(); });
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); ['live', 'users', 'stats', 'bans', 'sug', 'scores', 'acct', 'chat'].forEach(t => $('t-' + t).classList.toggle('hidden', t !== b.dataset.t)); if (b.dataset.t === 'acct') loadAccts(); if (b.dataset.t === 'chat') loadChat(); if (b.dataset.t === 'stats') loadStats(); if (b.dataset.t === 'sug') loadSug(true); if (b.dataset.t === 'scores') loadScores(); render(); });
   function status(cls, txt) { $('dot').className = 'dot ' + cls; $('statusText').textContent = txt; }
 
   // ---------- Firebase mode ----------
@@ -778,6 +791,27 @@
   $('acInvite').onchange = async () => { ACFG.invite = $('acInvite').checked; await fbA('acctcfg/invite', 'PUT', ACFG.invite); flash(ACFG.invite ? '🔐 Invite-only ON' : '🔓 Invite-only OFF'); await loadAccts(); };
   $('acAllowSave').onclick = async () => { const names = [...new Set($('acAllow').value.split('\n').map(normName).filter(Boolean))]; const enc = {}; for (let i = 0; i < names.length; i++) enc['n' + i] = await sealA(names[i]); await fbA('acctcfg/allow', 'PUT', enc); ALLOW = names; $('acAllow').value = names.join('\n'); $('acAllowNote').textContent = 'Saved ' + names.length + ' names ✓'; await loadAccts(); };
   setInterval(() => { if (ADMCODE && ACFG.invite) fbA('acct').then(async a => { if (!a) return; for (const u in a) { if (!ACC[u]) { ACC[u] = a[u]; ACC[u]._rn = a[u].rn ? await unseal(a[u].rn) : '?'; } else ACC[u].ok = a[u].ok; } await autoApprove(); if (!$('t-acct').classList.contains('hidden')) renderAccts(); }); }, 30000);
+
+  // ---------- chat moderation ----------
+  let CHM = {}, CHC = { off: false, slow: 3, acctOnly: false }, chT = 0;
+  async function loadChat() {
+    if (!FB) return; const [m, c, mu] = await Promise.all([fbA('chat/msgs'), fbA('chat/cfg'), fbA('chat/mute')]);
+    CHM = m || {}; CHC = Object.assign({ off: false, slow: 3, acctOnly: false }, c || {}); const MU = mu || {};
+    $('chOff').checked = !!CHC.off; $('chAcct').checked = !!CHC.acctOnly; $('chSlow').value = String(CHC.slow || 3);
+    const ks = Object.keys(CHM).sort().reverse(); $('chNote').textContent = ks.length + ' messages' + (CHC.off ? ' · OFF' : '');
+    $('chList').innerHTML = ks.length ? ks.map(k => { const x = CHM[k] || {}, muted = MU[x.u] && MU[x.u] > Date.now(); return '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-top:1px solid #2a2f3d"><div style="flex:1"><b>' + (x.a ? '👤' : '') + esc(x.n) + '</b>' + (x.a ? ' <span class="muted">(' + esc(x.a) + ')</span>' : '') + (muted ? ' <span style="color:#ff7a7a">🔇 muted</span>' : '') + ' <span class="muted" style="font-size:11px">' + (x.t ? new Date(x.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '') + '</span><div>' + esc(x.m) + '</div></div><button class="gbtn" data-d="' + k + '">Delete</button><select class="gbtn" data-mu="' + esc(x.u || '') + '" style="width:auto"><option value="">🔇 Mute…</option><option value="5">5 min</option><option value="60">1 hour</option><option value="1440">1 day</option><option value="10080">1 week</option><option value="0">Unmute</option></select></div>'; }).join('') : '<div class="empty">No messages.</div>';
+    $('chList').querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { await fbA('chat/msgs/' + b.dataset.d, 'DELETE'); flash('🗑️ Message deleted'); loadChat(); });
+    $('chList').querySelectorAll('[data-mu]').forEach(sl => sl.onchange = async () => { const v = sl.value, u = sl.dataset.mu; if (!u || v === '') return; if (v === '0') await fbA('chat/mute/' + u, 'DELETE'); else await fbA('chat/mute/' + u, 'PUT', Date.now() + (+v) * 60000); flash(v === '0' ? '🔊 Unmuted' : '🔇 Muted for ' + sl.options[sl.selectedIndex].text); loadChat(); });
+    clearTimeout(chT); if (!$('t-chat').classList.contains('hidden')) chT = setTimeout(loadChat, 5000);
+  }
+  const saveChC = async () => { await fbA('chat/cfg', 'PUT', CHC); flash('💬 Chat settings saved'); loadChat(); };
+  $('chRef').onclick = loadChat;
+  $('chOff').onchange = () => { CHC.off = $('chOff').checked; saveChC(); };
+  $('chAcct').onchange = () => { CHC.acctOnly = $('chAcct').checked; saveChC(); };
+  $('chSlow').onchange = () => { CHC.slow = +$('chSlow').value; saveChC(); };
+  $('chClear').onclick = async () => { if (!confirm('Delete every chat message?')) return; await fbA('chat/msgs', 'DELETE'); flash('🧹 Chat cleared'); loadChat(); };
+  $('chSend').onclick = async () => { const m = $('chSay').value.trim(); if (!m) return; await fbA('chat/msgs', 'POST', { n: '🛡️ Admin', u: 'admin', a: null, m: m.slice(0, 200), t: { '.sv': 'timestamp' } }); $('chSay').value = ''; loadChat(); };
+  $('chSay').addEventListener('keydown', e => { if (e.key === 'Enter') $('chSend').click(); });
 
   const saved = ls.get('gr_admin_code');
   if (saved) tryUnlock(saved, true).then(ok => { if (!ok) { try { localStorage.removeItem('gr_admin_code'); } catch (e) {} $('code').focus(); } }); else $('code').focus();
