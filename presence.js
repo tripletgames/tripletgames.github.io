@@ -80,6 +80,7 @@
     var now = Date.now(), visible = document.visibilityState !== 'hidden', dt = Math.round((now - lastBeat) / 1000); lastBeat = now;
     var body = { name: name(), page: curPage, file: file, dev: dev, vis: document.visibilityState, since: since, last: SV, plays: plays(), online: !final, fp: fp };
     if (alt) body.alt = alt;
+    try { var ac = JSON.parse(localStorage.getItem('tt_acct') || 'null'); body.acct = ac && ac.u ? ac.u : null; } catch (e) {}
     body.wal = wallet() || null;
     if (visible && dt > 0 && dt < 120) body.secs = INC(dt);
     fb('u/' + id, 'PATCH', body, final).then(function (r) { if (r && typeof r.last === 'number') offset = r.last - Date.now(); });
@@ -149,7 +150,7 @@
     if (k === 'ban' && !isAdmin) { markBan('u_' + id); return; }
     if (k === 'msg' && typeof d.text === 'string') { showMsg(d.text.slice(0, 300), d.style); ack('message'); }
     else if (k === 'img' && okImg(d.img)) { setTimeout(function () { showImage(d.img, typeof d.text === 'string' ? d.text.slice(0, 80) : '', Math.max(3, Math.min(120, +d.dur || 10)), d.mode === 'block'); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
-    else if (k === 'scare') { var kind = SCARES[d.kind] ? d.kind : 'face', fc = okImg(d.img) ? d.img : { pug: 'pug.jpg', lady: 'ladydog.jpg', ghoul: 'm:ghoul', shadow: 'm:shadow', doll: 'm:doll' }[d.face]; setTimeout(function () { scare(kind, fc); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
+    else if (k === 'scare') { var kind = SCARES[d.kind] ? d.kind : 'face', fc = okImg(d.img) ? d.img : { pug: 'pug.jpg', lady: 'ladydog.jpg', monkey: null, ghoul: 'm:ghoul', shadow: 'm:shadow', doll: 'm:doll', smiler: 'm:smiler', hollow: 'm:hollow', watcher: 'm:watcher', any: 'm:any' }[d.face]; setTimeout(function () { scare(kind, fc); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
     else if (k === 'money' && !isAdmin) money(d);
     else if (k === 'nice') nice(d);
     else if (k === 'items' && !isAdmin) itemsReset(d);
@@ -308,11 +309,55 @@
   }
   function typeText(el, text, ms, cb) { var i = 0; (function step() { el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(step, ms); else if (cb) cb(); })(); }
   // ---------- original horror faces, drawn in code ----------
+  // extra horror faces + texture
+  function grain(g, S, amt) { var d = g.getImageData(0, 0, S, S), p = d.data; for (var i = 0; i < p.length; i += 4) { var n = (Math.random() - .5) * amt; p[i] += n; p[i + 1] += n; p[i + 2] += n; } g.putImageData(d, 0, 0); }
+  function monster2(kind, g, S) {
+    var cx = S / 2, cy = S / 2, seed = 11, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    if (kind === 'smiler') {
+      g.fillStyle = '#000'; g.fillRect(0, 0, S, S);
+      var sk = g.createRadialGradient(cx, cy - 80, 30, cx, cy, 420); sk.addColorStop(0, '#efe6da'); sk.addColorStop(.55, '#b8ab9a'); sk.addColorStop(1, '#2a241e'); g.fillStyle = sk; g.beginPath(); g.ellipse(cx, cy, 300, 380, 0, 0, 7); g.fill();
+      [-1, 1].forEach(function (k) { g.fillStyle = '#000'; g.beginPath(); g.ellipse(cx + k * 110, cy - 120, 52, 34, k * .2, 0, 7); g.fill(); g.fillStyle = '#e8e0c0'; g.beginPath(); g.arc(cx + k * 110, cy - 118, 13, 0, 7); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(cx + k * 110, cy - 118, 6, 0, 7); g.fill(); });
+      g.strokeStyle = 'rgba(60,40,30,.5)'; g.lineWidth = 3; [-1, 1].forEach(function (k) { g.beginPath(); g.moveTo(cx + k * 50, cy - 170); g.quadraticCurveTo(cx + k * 110, cy - 190, cx + k * 170, cy - 165); g.stroke(); });
+      g.fillStyle = '#1a0505'; g.beginPath(); g.moveTo(cx - 270, cy + 20); g.quadraticCurveTo(cx, cy + 330, cx + 270, cy + 20); g.quadraticCurveTo(cx, cy + 150, cx - 270, cy + 20); g.fill();
+      g.fillStyle = '#f4ecd0'; for (var i = 0; i < 26; i++) { var t = i / 25, x = cx - 255 + t * 510, yTop = cy + 20 + Math.sin(t * Math.PI) * 125, w = 19; g.beginPath(); g.moveTo(x - w / 2, yTop); g.lineTo(x + w / 2, yTop); g.lineTo(x, yTop + 30 + rnd() * 10); g.fill(); var yb = cy + 20 + Math.sin(t * Math.PI) * 300 - 2; g.beginPath(); g.moveTo(x - w / 2, yb); g.lineTo(x + w / 2, yb); g.lineTo(x, yb - 28 - rnd() * 10); g.fill(); }
+      g.strokeStyle = 'rgba(60,40,30,.55)'; g.lineWidth = 3; [-1, 1].forEach(function (k) { g.beginPath(); g.moveTo(cx + k * 255, cy + 20); g.quadraticCurveTo(cx + k * 290, cy - 30, cx + k * 240, cy - 70); g.stroke(); });
+    } else if (kind === 'hollow') {
+      var bg = g.createLinearGradient(0, 0, 0, S); bg.addColorStop(0, '#0a0d10'); bg.addColorStop(1, '#000'); g.fillStyle = bg; g.fillRect(0, 0, S, S);
+      g.fillStyle = 'rgba(10,10,10,.9)'; g.beginPath(); g.ellipse(cx, cy - 120, 330, 330, 0, Math.PI, 0); g.fill(); for (var h = 0; h < 50; h++) { g.strokeStyle = 'rgba(20,20,20,.9)'; g.lineWidth = 6; var hx = cx - 320 + h * 13; g.beginPath(); g.moveTo(hx, cy - 300); g.quadraticCurveTo(hx + (rnd() - .5) * 40, cy + 100, hx + (rnd() - .5) * 60, S); g.stroke(); }
+      var sk2 = g.createRadialGradient(cx, cy - 40, 20, cx, cy + 40, 330); sk2.addColorStop(0, '#c4ccd0'); sk2.addColorStop(.6, '#7a858c'); sk2.addColorStop(1, '#1a2024'); g.fillStyle = sk2; g.beginPath(); g.moveTo(cx - 190, cy - 200); g.quadraticCurveTo(cx, cy - 290, cx + 190, cy - 200); g.quadraticCurveTo(cx + 230, cy + 160, cx + 90, cy + 420); g.quadraticCurveTo(cx, cy + 460, cx - 90, cy + 420); g.quadraticCurveTo(cx - 230, cy + 160, cx - 190, cy - 200); g.fill();
+      [-1, 1].forEach(function (k) { var eg = g.createRadialGradient(cx + k * 80, cy - 60, 5, cx + k * 80, cy - 60, 80); eg.addColorStop(0, '#000'); eg.addColorStop(.7, '#000'); eg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = eg; g.beginPath(); g.ellipse(cx + k * 80, cy - 60, 62, 86, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.moveTo(cx + k * 80 - 14, cy + 10); g.quadraticCurveTo(cx + k * 84, cy + 150, cx + k * 78, cy + 230); g.lineTo(cx + k * 80 + 12, cy + 10); g.fill(); });
+      var mg = g.createLinearGradient(0, cy + 130, 0, cy + 400); mg.addColorStop(0, '#000'); mg.addColorStop(1, '#100'); g.fillStyle = mg; g.beginPath(); g.ellipse(cx, cy + 260, 58, 150, 0, 0, 7); g.fill();
+    } else { // watcher: a face that is mostly eyes
+      var bg3 = g.createRadialGradient(cx, cy, 100, cx, cy, S * .7); bg3.addColorStop(0, '#2a0a0a'); bg3.addColorStop(1, '#000'); g.fillStyle = bg3; g.fillRect(0, 0, S, S);
+      var sk3 = g.createRadialGradient(cx, cy, 40, cx, cy, 400); sk3.addColorStop(0, '#d0b8a0'); sk3.addColorStop(1, '#3a2418'); g.fillStyle = sk3; g.beginPath(); g.ellipse(cx, cy, 330, 400, 0, 0, 7); g.fill();
+      var eyes = [[cx - 120, cy - 120, 70], [cx + 120, cy - 120, 70], [cx, cy - 10, 60], [cx - 180, cy + 60, 40], [cx + 180, cy + 60, 40], [cx - 70, cy + 140, 45], [cx + 70, cy + 140, 45], [cx, cy - 230, 42], [cx - 230, cy - 220, 28], [cx + 230, cy - 220, 28]];
+      eyes.forEach(function (e) { g.fillStyle = '#1a0a05'; g.beginPath(); g.ellipse(e[0], e[1], e[2] * 1.2, e[2] * .95, 0, 0, 7); g.fill(); g.fillStyle = '#f0ece0'; g.beginPath(); g.ellipse(e[0], e[1], e[2], e[2] * .75, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(180,40,40,.7)'; g.lineWidth = 2; for (var v = 0; v < 5; v++) { var a = rnd() * 6.3; g.beginPath(); g.moveTo(e[0] + Math.cos(a) * e[2] * .95, e[1] + Math.sin(a) * e[2] * .7); g.lineTo(e[0] + Math.cos(a) * e[2] * .55, e[1] + Math.sin(a) * e[2] * .4); g.stroke(); } g.fillStyle = '#000'; g.beginPath(); g.arc(e[0] + (cx - e[0]) * .06, e[1] + (cy - e[1]) * .06, e[2] * .32, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(e[0] - e[2] * .12, e[1] - e[2] * .12, e[2] * .09, 0, 7); g.fill(); });
+      var wm = g.createRadialGradient(cx, cy + 290, 5, cx, cy + 290, 70); wm.addColorStop(0, '#000'); wm.addColorStop(1, '#200'); g.fillStyle = wm; g.beginPath(); g.ellipse(cx, cy + 290, 48, 72, 0, 0, 7); g.fill();
+    }
+  }
+  // the scary reveal: black, then the face rushes at you with shaking, flicker and color split
+  function scaryReveal(ov, img, done) {
+    var c = document.createElement('canvas'), W = c.width = innerWidth, H = c.height = innerHeight, g = c.getContext('2d'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; ov.innerHTML = ''; ov.style.background = '#000'; ov.appendChild(c);
+    var a = audio(); if (a) { screech(a.currentTime + .14); try { var o = out(a), b = a.createBuffer(1, a.sampleRate * .6, a.sampleRate), ch = b.getChannelData(0); for (var i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2); var s = a.createBufferSource(), gn = a.createGain(); gn.gain.value = .7; s.buffer = b; s.connect(gn); gn.connect(o); s.start(a.currentTime + .14); } catch (e) {} }
+    if (navigator.vibrate) try { navigator.vibrate([0, 140, 400]); } catch (e) {}
+    var t0 = performance.now(), D = 1900;
+    (function f(now) { var t = (now - t0) / 1000; if (t * 1000 > D) { ov.remove(); faceOv = null; done(); return; }
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+      if (t > .14) { var u = t - .14, z = Math.min(1, u / .12), sc = (H / img.height) * (0.35 + z * 0.85 + u * .12), sh = (1 - Math.min(1, u / 1.2)) * 46 + 6, dx = (Math.random() - .5) * sh, dy = (Math.random() - .5) * sh, iw = img.width * sc, ih = img.height * sc, x = (W - iw) / 2 + dx, y = (H - ih) / 2 + dy;
+        var dark = Math.random() < .12 && u > .25; if (!dark) {
+          g.globalAlpha = .55; g.globalCompositeOperation = 'lighter'; g.filter = 'sepia(1) saturate(8) hue-rotate(-50deg)'; g.drawImage(img, x - 14, y, iw, ih); g.filter = 'sepia(1) saturate(8) hue-rotate(150deg)'; g.drawImage(img, x + 14, y, iw, ih); g.filter = 'none'; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+          g.drawImage(img, x, y, iw, ih);
+          for (var k = 0; k < 4; k++) if (Math.random() < .5) { var sy = Math.random() * H, hh = 8 + Math.random() * 40; g.drawImage(c, 0, sy, W, hh, (Math.random() - .5) * 80, sy, W, hh); }
+          if (Math.random() < .15) { g.globalCompositeOperation = 'difference'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+        } }
+      requestAnimationFrame(f); })(t0);
+  }
   function monster(kind) {
     var S = 900, c = document.createElement('canvas'); c.width = S; c.height = S; var g = c.getContext('2d'), cx = S / 2, cy = S / 2, r = Math.random;
     var seed = 7, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
     var crack = function (x, y, n, len, col, w) { g.strokeStyle = col; g.lineWidth = w; for (var i = 0; i < n; i++) { var px = x, py = y, a = rnd() * 6.3; g.beginPath(); g.moveTo(px, py); for (var j = 0; j < 7; j++) { a += (rnd() - .5) * 1.2; px += Math.cos(a) * len / 7; py += Math.sin(a) * len / 7; g.lineTo(px, py); } g.stroke(); } };
-    if (kind === 'ghoul') {
+    if (kind === 'smiler' || kind === 'hollow' || kind === 'watcher') { monster2(kind, g, S); }
+    else if (kind === 'ghoul') {
       var bg = g.createRadialGradient(cx, cy, 50, cx, cy, S * .7); bg.addColorStop(0, '#1a1414'); bg.addColorStop(1, '#000'); g.fillStyle = bg; g.fillRect(0, 0, S, S);
       var sk = g.createRadialGradient(cx - 60, cy - 120, 40, cx, cy, 420); sk.addColorStop(0, '#d8d4cc'); sk.addColorStop(.6, '#9a958c'); sk.addColorStop(1, '#3a3632'); g.fillStyle = sk;
       g.beginPath(); g.moveTo(cx, cy - 400); g.bezierCurveTo(cx + 300, cy - 400, cx + 320, cy - 40, cx + 230, cy + 200); g.bezierCurveTo(cx + 160, cy + 400, cx - 160, cy + 400, cx - 230, cy + 200); g.bezierCurveTo(cx - 320, cy - 40, cx - 300, cy - 400, cx, cy - 400); g.fill();
@@ -339,6 +384,7 @@
       g.fillStyle = '#000'; g.beginPath(); g.moveTo(cx + 60, cy - 250); g.lineTo(cx + 130, cy - 190); g.lineTo(cx + 90, cy - 150); g.lineTo(cx + 150, cy - 110); g.lineTo(cx + 40, cy - 160); g.closePath(); g.fill();
     }
     var v = g.createRadialGradient(cx, cy, S * .3, cx, cy, S * .72); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = v; g.fillRect(0, 0, S, S);
+    try { grain(g, S, 26); } catch (e) {}
     return c;
   }
   function screech(t0) { var a = audio(); if (!a) return; try { var o = out(a); [880, 1245, 1661].forEach(function (f, i) { var os = a.createOscillator(), gn = a.createGain(), lfo = a.createOscillator(), lg = a.createGain(); os.type = 'sawtooth'; os.frequency.setValueAtTime(f * .6, t0); os.frequency.exponentialRampToValueAtTime(f * 1.4, t0 + .35); os.frequency.exponentialRampToValueAtTime(f * .5, t0 + 1.8); lfo.frequency.value = 31 + i * 7; lg.gain.value = f * .08; lfo.connect(lg); lg.connect(os.frequency); gn.gain.setValueAtTime(.0001, t0); gn.gain.exponentialRampToValueAtTime(.16, t0 + .04); gn.gain.exponentialRampToValueAtTime(.001, t0 + 1.9); os.connect(gn); gn.connect(o); os.start(t0); lfo.start(t0); os.stop(t0 + 2); lfo.stop(t0 + 2); }); } catch (e) {} }
@@ -406,7 +452,8 @@
     var ov = overlay();
     var mon = faceFile && faceFile.indexOf('m:') === 0 ? faceFile.slice(2) : null;
     if (faceFile && !mon) { var pre = new Image(); pre.src = faceFile.indexOf('data:') === 0 ? faceFile : POP_SRC.replace('monkeypop.jpg', faceFile); }
-    var reveal = function () { if (mon) { faceOv = monster(mon); screech(audio() ? audio().currentTime + .02 : 0); showFace(ov, function () { scaring = false; }); return; } if (faceFile && !faceOv) imgFace(faceFile, function () { showFace(ov, function () { scaring = false; }); }); else showFace(ov, function () { scaring = false; }); };
+    if (mon === 'any') mon = ['ghoul', 'shadow', 'doll', 'smiler', 'hollow', 'watcher'][Math.floor(Math.random() * 6)];
+    var reveal = function () { if (mon) { scaryReveal(ov, monster(mon), function () { scaring = false; }); return; } if (faceFile && !faceOv) imgFace(faceFile, function () { showFace(ov, function () { scaring = false; }); }); else showFace(ov, function () { scaring = false; }); };
     try { SCARES[kind](ov, reveal); } catch (e) { showFace(ov, function () { scaring = false; }); }
   }
 
@@ -690,4 +737,6 @@
 
   window.GR = { name: name, setName: function (n) { if (!nameAllowed(n)) return false; set('gr_name', String(n).slice(0, 20)); if (FB) beat(); else send(); return true; }, okName: function (n) { return nameAllowed(n); }, clean: cleanName, hasName: function () { var h = get('gr_name'); return !!h && nameAllowed(h); }, id: id, FB: FB, test: { scare: scare, troll: troll, msg: showMsg, img: showImage, list: function () { return { scares: Object.keys(SCARES), trolls: Object.keys(TROLLS) }; } } };
   if (!isAdmin && file !== 'banned.html') setTimeout(function () { if (FB) startFB(); else startPeer(); }, 800);
+  // accounts + saved progress
+  try { if (!window.TTACC && !/admin\.html/.test(location.pathname)) { var as = document.createElement('script'); as.src = 'account.js?v=2'; (document.head || document.documentElement).appendChild(as); } } catch (e) {}
 })();

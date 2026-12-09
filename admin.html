@@ -121,7 +121,7 @@
 <header>
   <a href="index.html">← Games</a>
   <h1>Admin</h1>
-  <div class="tabs hidden" id="tabs"><button data-t="live" class="on">Live</button><button data-t="users">All users</button><button data-t="stats">Stats</button><button data-t="bans">Banned</button><button data-t="sug">💡 Ideas</button><button data-t="scores">🏆 Scores</button></div>
+  <div class="tabs hidden" id="tabs"><button data-t="live" class="on">Live</button><button data-t="users">All users</button><button data-t="stats">Stats</button><button data-t="bans">Banned</button><button data-t="sug">💡 Ideas</button><button data-t="scores">🏆 Scores</button><button data-t="acct">👤 Accounts</button><button data-t="chat">💬 Chat</button></div>
   <div class="sp"></div>
   <div class="status hidden" id="statusBox"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
   <button class="gbtn hidden" id="lockBtn">Lock</button>
@@ -179,7 +179,7 @@
           <h3>👻 Jumpscares <span class="hint">one click sends it · the new ones build up first, then the face pops out</span></h3>
           <div class="chips" id="scareChips"></div>
           <div class="rowf" style="margin-top:10px">
-            <select id="scareFace" style="width:auto"><option value="">😁 Monkey face</option><option value="pug">🐶 Pug face</option><option value="lady">🐕 Lady dog face</option><option value="ghoul">💀 The Pale One (scary)</option><option value="shadow">👤 Shadow Man (scary)</option><option value="doll">🎎 Cracked Doll (scary)</option></select><select id="scareDelay"><option value="0">Right now</option><option value="3000">In 3 seconds</option><option value="10000">In 10 seconds</option><option value="random">Random (2–15 s)</option></select>
+            <select id="scareFace" style="width:auto"><option value="any">🎲 Random scary face</option><option value="smiler">😁 The Smiler</option><option value="hollow">🕳️ Hollow</option><option value="watcher">👁️ The Watcher</option><option value="ghoul">💀 The Pale One</option><option value="shadow">👤 Shadow Man</option><option value="doll">🎎 Cracked Doll</option><option value="monkey">🐵 Monkey (silly)</option><option value="pug">🐶 Pug (silly)</option><option value="lady">🐕 Lady dog (silly)</option></select><select id="scareDelay"><option value="0">Right now</option><option value="3000">In 3 seconds</option><option value="10000">In 10 seconds</option><option value="random">Random (2–15 s)</option></select>
             <button class="btn red" id="scareGo">Jumpscare</button>
           </div>
         </div>
@@ -315,6 +315,32 @@
         <div class="muted" style="margin-bottom:10px">Players send these with the 💡 Suggest button on the home page.</div>
         <div id="sugList"><div class="empty">No ideas yet.</div></div></div>
     </section>
+    <section id="t-acct" class="hidden">
+      <div class="card"><h2>👤 Accounts <span class="muted" id="acNote" style="margin-left:auto;margin-right:10px"></span><button class="btn" id="acRef">↻ Refresh</button></h2>
+        <div class="muted" style="margin-bottom:10px">Real names are scrambled in the database and only unscramble here, with your admin password. ⚠️ = first name wasn't on the name list, so check it yourself.</div>
+        <input type="text" id="acSearch" placeholder="Search username, display or real name…" style="margin-bottom:10px">
+        <div id="acList"><div class="empty">Loading…</div></div></div>
+      <div class="card"><h2>🔐 Invite-only mode</h2>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="acInvite" style="width:auto"> Only approved accounts can log in</label>
+        <div class="muted" style="margin:8px 0 12px">Off = anyone can make an account (how it works now). On = new accounts wait as ⏳ pending until approved. Anyone whose real name is on the list below gets approved automatically while this panel is open. Guests without an account can still play while this is on. Turning on a full site lock would be a separate switch.</div>
+        <label class="muted" style="font-size:12px;font-weight:700">ALLOWED REAL NAMES <span style="font-weight:400">(one per line, like "Nathan D". Stored scrambled.)</span></label>
+        <textarea id="acAllow" rows="6" style="width:100%;margin-top:6px;background:var(--bg,#0d0f14);color:#fff;border:1px solid #2a2f3d;border-radius:10px;padding:10px;font:14px system-ui"></textarea>
+        <button class="btn" id="acAllowSave" style="margin-top:8px">Save list</button> <span class="muted" id="acAllowNote"></span>
+      </div>
+    </section>
+    <section id="t-chat" class="hidden">
+      <div class="card"><h2>💬 Chat room <span class="muted" id="chNote" style="margin-left:auto;margin-right:10px"></span><button class="btn" id="chRef">↻ Refresh</button></h2>
+        <div class="rowf" style="gap:14px;margin-bottom:12px;flex-wrap:wrap">
+          <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="chOff" style="width:auto"> Chat OFF</label>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="chAcct" style="width:auto"> Accounts only</label>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:700">Slow mode <select id="chSlow" style="width:auto"><option value="2">2s</option><option value="3">3s</option><option value="5">5s</option><option value="10">10s</option><option value="30">30s</option></select></label>
+          <button class="btn red" id="chClear">🧹 Clear all messages</button>
+        </div>
+        <div class="muted" style="margin-bottom:8px">Slurs are blocked, swears get starred out, links are blocked. Mute = they can read but can't send.</div>
+        <div id="chList" style="max-height:60vh;overflow:auto"><div class="empty">Loading…</div></div>
+        <div class="rowf" style="margin-top:10px"><input type="text" id="chSay" maxlength="200" placeholder="Post as 🛡️ Admin…"><button class="btn" id="chSend">Send</button></div>
+      </div>
+    </section>
     <section id="t-scores" class="hidden">
       <div class="card"><h2>🏆 Edit high scores <span class="muted" id="scoreNote" style="margin-left:auto;margin-right:10px"></span>
         <select id="scoreGame" style="background:#232731;color:#fff;border:1px solid #333;border-radius:8px;padding:7px 10px;font:inherit;margin-right:8px"><option value="grin">Grin Climb</option><option value="tung2">Tung Runner 2</option><option value="ttrun">Triple T Run</option><option value="brawl">Tung Brawl (online wins)</option></select>
@@ -339,11 +365,11 @@
   </div>
 </main>
 <div id="modalRoot"></div>
-<script src="presence.js?v=11"></script>
+<script src="presence.js?v=14"></script>
 <script>
 (() => {
   'use strict';
-  const CHECK = '23a7cdf1ce0c7edff615996d9cc04c0ff2bb9acda73e626dc8139260af654fe5';
+  const CHECK = '6e34026013f0f8a0130e91b54552a2baec5cf2dc671dd425c9fbb51c85729148';
   const $ = id => document.getElementById(id);
   const FB = (window.GR && window.GR.FB) || '';
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -358,6 +384,7 @@
   // ---------- unlock ----------
   async function tryUnlock(code, remember) {
     if (!code || await sha('chk:' + code) !== CHECK) return false;
+    ADMCODE = code;
     if (remember) ls.set('gr_admin_code', code);
     $('lockBox').classList.add('hidden'); $('panel').classList.remove('hidden'); ['tabs', 'statusBox', 'lockBtn'].forEach(i => $(i).classList.remove('hidden'));
     const hub = 'gameroom-hub-' + (await sha('hub:' + code)).slice(0, 20);
@@ -380,7 +407,7 @@
   };
   $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('unlock').click(); });
   $('lockBtn').onclick = () => { try { localStorage.removeItem('gr_admin_code'); } catch (e) {} location.reload(); };
-  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); ['live', 'users', 'stats', 'bans', 'sug', 'scores'].forEach(t => $('t-' + t).classList.toggle('hidden', t !== b.dataset.t)); if (b.dataset.t === 'stats') loadStats(); if (b.dataset.t === 'sug') loadSug(true); if (b.dataset.t === 'scores') loadScores(); render(); });
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); ['live', 'users', 'stats', 'bans', 'sug', 'scores', 'acct', 'chat'].forEach(t => $('t-' + t).classList.toggle('hidden', t !== b.dataset.t)); if (b.dataset.t === 'acct') loadAccts(); if (b.dataset.t === 'chat') loadChat(); if (b.dataset.t === 'stats') loadStats(); if (b.dataset.t === 'sug') loadSug(true); if (b.dataset.t === 'scores') loadScores(); render(); });
   function status(cls, txt) { $('dot').className = 'dot ' + cls; $('statusText').textContent = txt; }
 
   // ---------- Firebase mode ----------
@@ -486,7 +513,7 @@
     $('trollChips').innerHTML = TGROUPS.map(([g, ks]) => '<div class="tgrp"><div class="sub">' + g + '</div><div class="chips">' + ks.filter(k => TROLLS.some(x => x[0] === k)).map(k => '<button class="chip" data-k="' + k + '">' + esc(lbl(k)) + '</button>').join('') + '</div></div>').join('');
     $('trollChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { trollKind = b.dataset.k; ls.set('adm_troll', trollKind); send({ k: 'troll', kind: b.dataset.k, dur: +$('trollDur').value || 15, text: $('trollText').value.trim() || undefined }); fire(b, lbl(b.dataset.k)); });
     $('scareChips').innerHTML = SCARES.map(([k, l]) => '<button class="chip" data-k="' + k + '">' + esc(l) + '</button>').join('');
-    $('scareChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { const dv = $('scareDelay').value; scareKind = b.dataset.k; ls.set('adm_scare', scareKind); send({ k: 'scare', kind: b.dataset.k, face: $('scareFace').value || undefined, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); fire(b, b.textContent); });
+    $('scareChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { const dv = $('scareDelay').value; scareKind = b.dataset.k; ls.set('adm_scare', scareKind); send({ k: 'scare', kind: b.dataset.k, face: $('scareFace').value, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); fire(b, b.textContent); });
     if ($('scareGo')) $('scareGo').remove();
     // ---------- your own photo: jumpscare + share ----------
     let photo = ls.get('adm_photo') || null;
@@ -499,11 +526,12 @@
     $('shareGo').onclick = () => { if (!photo) { flash('Pick a photo first 📁'); return; } send({ k: 'img', img: photo, text: $('shareText').value.trim() || undefined, mode: $('shareMode').value, dur: +$('shareDur').value || 10 }); fire($('shareGo'), '🖼️ image'); };
     photoUI();
     $('randGo').onclick = () => { const all = TGROUPS.flatMap(g => g[1]).filter(k => TROLLS.some(x => x[0] === k)), k = all[Math.floor(Math.random() * all.length)]; trollKind = k; send({ k: 'troll', kind: k, dur: +$('trollDur').value || 15, text: $('trollText').value.trim() || undefined }); flash('🎲 ' + lbl(k) + ' → ' + who()); };
+    $('scareFace').value = ls.get('adm_face') || 'any'; $('scareFace').onchange = () => ls.set('adm_face', $('scareFace').value);
     $('stopAll').onclick = () => { send({ k: 'stopall' }); send({ k: 'captchaOff' }); send({ k: 'grief', g: 'grin', kind: 'calm' }); flash('🛑 Stopped everything → ' + who()); };
     const panes = document.querySelectorAll('.pane'), tabs = document.querySelectorAll('#atabs button');
     const showPane = p => { panes.forEach(x => x.classList.toggle('on', x.dataset.p === p)); tabs.forEach(x => x.classList.toggle('on', x.dataset.p === p)); ls.set('adm_pane', p); };
     tabs.forEach(b => b.onclick = () => showPane(b.dataset.p)); showPane(ls.get('adm_pane') || 'troll');
-    if ($('scareGo')) $('scareGo').onclick = () => { const dv = $('scareDelay').value; send({ k: 'scare', kind: scareKind, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); };
+    if ($('scareGo')) $('scareGo').onclick = () => { const dv = $('scareDelay').value; send({ k: 'scare', kind: scareKind, face: $('scareFace').value, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); };
     $('popGo').onclick = () => send({ k: 'troll', kind: 'grinpop', dur: +$('trollDur').value || 8 });
     $('dogGo').onclick = () => send({ k: 'troll', kind: 'dogblock', dur: +$('trollDur').value || 15 });
     $('ladyPopGo').onclick = () => send({ k: 'troll', kind: 'ladypop', dur: +$('trollDur').value || 8 });
@@ -586,7 +614,7 @@
       const u = U[id], r = document.createElement('div'); r.className = 'u' + (u.vis === 'hidden' ? ' idle' : '') + (target === id ? ' sel' : '');
       r.innerHTML = '<div class="av" style="background:' + colFor(id) + '">' + esc((u.name || '?').charAt(0).toUpperCase()) + '</div><div class="who"><b>' + esc(u.name) + '</b>' + (isBanned(id) ? '<span class="bt">BANNED</span>' : '') + '<div>' + devIcon(u.dev) + ' · on for ' + dur((Date.now() - (u.since || Date.now())) / 1000) + (u.vis === 'hidden' ? ' · 💤 tab hidden' : '') + '</div></div><div class="pg">🎮 ' + esc(u.page) + '</div>';
       const btn = (txt, title, fn) => { const b = document.createElement('button'); b.className = 'mini'; b.textContent = txt; b.title = title; b.onclick = e => { e.stopPropagation(); fn(); }; r.appendChild(b); };
-      btn('👻', 'Jumpscare (' + scareKind + ')', () => { const t0 = target; target = id; send({ k: 'scare', kind: scareKind, delay: 0 }); target = t0; });
+      btn('👻', 'Jumpscare (' + scareKind + ')', () => { const t0 = target; target = id; send({ k: 'scare', kind: scareKind, face: ($('scareFace') || {}).value || 'any', delay: 0 }); target = t0; });
       btn('🤡', 'Troll (' + trollKind + ')', () => { const t0 = target; target = id; send({ k: 'troll', kind: trollKind, dur: +$('trollDur').value, text: $('trollText').value.trim() || undefined }); target = t0; });
       if (T.mode === 'fb') btn('📺', 'Live view of their screen', () => openPeek(id));
       btn('📜', 'History', () => openUser(id));
@@ -620,7 +648,7 @@
     $('mInfo').innerHTML = (isOn(u) ? '🟢 Online now · playing <b>' + esc(u.page) + '</b>' : 'Last seen ' + (u.last ? ago(u.last) : '–')) + ' · ' + (u.visits || 0) + ' visits · ' + dur(u.secs) + ' on site · ' + devIcon(u.dev) + ' · ID ' + esc(id);
     $('mTarget').onclick = () => { target = id; close(); render(); };
     if (T.mode !== 'fb') $('mBan').remove(); else if (isBanned(id)) { $('mBan').textContent = '✅ Unban'; $('mBan').className = 'btn grn'; $('mBan').onclick = () => { unbanUser(id); close(); }; } else $('mBan').onclick = () => banDialog(id);
-    $('mScare').onclick = () => { const t0 = target; target = id; send({ k: 'scare', kind: scareKind, delay: 0 }); target = t0; };
+    $('mScare').onclick = () => { const t0 = target; target = id; send({ k: 'scare', kind: scareKind, face: ($('scareFace') || {}).value || 'any', delay: 0 }); target = t0; };
     $('mTroll').onclick = () => { const t0 = target; target = id; send({ k: 'troll', kind: trollKind, dur: +$('trollDur').value, text: $('trollText').value.trim() || undefined }); target = t0; };
     const WN = { casino: ['Gambling Simulator', '$'], storm: ['Storm Island', 'coins'], clicker: ['Clicker', ''], conner: ['Conner Clicker', ''], survivors: ['Survivors', 'coins'], grin: ['Grin Climb', 'coins'], ttrun: ['Triple T Run', 'drums'], tung2: ['Tung Runner 2', 'drums'], brawl: ['Tung Brawl', 'coins'] };
     const doMoney = (g, op, v) => { const t0 = target; target = id; send({ k: 'money', g, op, v }); target = t0; flash(op === 'zero' ? 'Wiped 💸' : 'Done'); };
@@ -745,8 +773,79 @@
     T.feed = []; flash('History deleted'); loadStats(); render();
   };
 
+
+  // ---------- accounts ----------
+  let ADMCODE = '', RNKEY = null, ACC = {}, ACFG = { invite: false }, ALLOW = [];
+  const RN_PUB = {"kty": "RSA", "n": "nsG_aKhsyc5lWe8FJsK7n95KtEY4uPt9EWU2aXVQiXrYttsn29ykgIJURIOXD4q3VFHOQ4UraqUkE58Qbys9eoEhXhVNmaMA2etjLzqsjldGB1THYCH7sJMwj7J8cbtA77dKIvwwLWsBl28bNvaiGQwxgvS5oAH14z-P5xLAc4pDacyFndjPi9A-ISDM1xaF0qBCFNlcN4o1oxDZP3GPxvZm6YD-dKH2xb11s3vf4PFAciY8MwOnxKzGW0vIAA7ANFCbdXZys-GfejDEHeysCRfgxGMib_tJkSzbd7p06LP97vS1woy6V8INAb76Qa6rMKshvXZV_OP72Mcc28zOKQ", "e": "AQAB", "alg": "RSA-OAEP-256"}, RN_WRAP = {"salt": "3Z1QNL/UUznOp/9sbKETwA==", "iv": "ibmyJRtFTorz9Flv", "ct": "0eR5AM5OE4o3OEdGzSD0nS744G9p9Sk4Vqr8yxHh8tOcxkhb1K3DtSDy6tLpQJ9eJwgyEFPMiehYTo2mxE9It649BrD+2KWCWOdskZXXhj++ffNFqYADEnj59otIdr1Dz1eAOFKjtkrm9hSiV77hEhYCeubEiXGFt3bM6qXurztuYStmcAwzQyO7nMsg7yui9Cff3TS/ZPn3w8Za6iPnUlewtmRbl6oVFRKC8bxRUnNKL1FfzxXfpauSQ38Uyx6NNIhtdFjU5NQo0y9gSCb5zj8r6l98st3FOmXGomD45A5RFRB2DO0k0FXDQZ81ksSoSc/9UnT66PV0xFo/m7RILj8/UHxKyc3MwPS0Tz437U0UM15XcZps1jc78egZ4g1BJQL+IzdQel2qtkzDaQ0PEa+2eqSuGnHFJkl1vux8CqM6ryVajYZMT76H4RC4zMjuBZTPSrv/KAsGfgr6ch6+e2XDm+5FbMmsQ0NF8rYt9L0o5Za0YlVjQaxQuTFEoJ+pcwr4TjrMUa+I7oJ4BWBY1+7AQPRiMz51fknVntmvCehc0AKHaeIa4Fo8IUwyPYskBw2o599YI4hAOXxiBFE/Q58JM/1TWI1b2Lj/MAgAolefhh6Ce7gjJKCj8Yi+ttNxtAI7NvMGBY4UiwcCyKBl++SINDo0TIwTXtfLbV0Wc8mhJiv8cfOoh4N5Gu2zc9jHBRGbs1dU4F6LSBZBDtw0sirD4RMHmLPTMMixsX1ZmJ0X3cmHU78UgO1fnsWfX5EacjYupaybnDT+qB+nPcQOpFiV10OEakcsd+vY8F9ZOReVLIYYZEMIiyZVOBNSL3wwDmRmN7oQmox64L1lMgW7NimRWjbCm+2+zs4kWpS5kkt9QxR3td3OyeHsuMawZLAzSkdFzbMh3b6EPnKRfk3flL0Xjzj5TSjP8y5rsYn33TVGuvRyDVjweFtAl5YeOJU5wJwWpG2/17iJCNZI/IdIYfoFW1MHG5XWWkIpHJ2JiPToNASXpv2UOdLYZvwVIIT4f/SeouW/0SUWmL0/WNZfXd8QWmpvkx1l0TUp1rTBBwswrAYgGCOTvfUbOirt+vIlWlcdIogqR9yUS2xWy1RanyVgMHcnDsIcHDaOOoJRA23CqOwZMaSrzQ4qtADWMGp+rpeMf88Seyi78U5iEREBnzGrBgybNWP3f+TzLUUfwQprwZ5YwSu4hWioTVj9Bqt+Q+lf5lqYgds+Tq+fz+Osp0r77eO+2tLaa7Xawisfvm3cQ02f2Llt+1rGX9aA/xH+Sl7wagUG1+ErJbAQ9g6i5rtib4W8z8ZiG3X4eWjTO0BP+cL2wTfzZkIlTh/G8sm1+o3gOWH+R2ACslVjn4Z5grfxb2Q9fKub70uRxeKPCn+d3d+xIDx1Ts83XB+hQMsGdhS/qwsKijsvq7EJtCABeXulF/rC14mFa9hheA1X5DGALcmW1iDE+iv/dpV7tVsxVnAIGq3/gpt37zqq2LegIjfhZDCsD0a5RKQRBdMI9FrDZCLkDn1D2O5vk7u3Pf7oz6sOoqh1fDyW09+HzJ0voY5aasozNd4fJaUzVoM6ezE/gxqQKdVzie0sxbra9r3F71iFAlWv3mWfIMXA4c0rkIEv2Gxtfr2209IqJ4zsZv39OQ==", "it": 200000};
+  const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64e = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+  async function rnKey() {
+    if (RNKEY) return RNKEY;
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(ADMCODE), 'PBKDF2', false, ['deriveKey']);
+    const aes = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub64(RN_WRAP.salt), iterations: RN_WRAP.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const pk = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(RN_WRAP.iv) }, aes, ub64(RN_WRAP.ct));
+    RNKEY = await crypto.subtle.importKey('pkcs8', pk, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']); return RNKEY;
+  }
+  async function unseal(c) { try { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, await rnKey(), ub64(c))); } catch (e) { return '(can\'t read)'; } }
+  async function sealA(t) { const k = await crypto.subtle.importKey('jwk', RN_PUB, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']); return b64e(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, k, new TextEncoder().encode(t))); }
+  const normName = n => { const p = String(n || '').trim().split(/\s+/); if (!p[0]) return ''; const f = p[0].toLowerCase(), l = (p[1] || '').charAt(0).toUpperCase(); return f.charAt(0).toUpperCase() + f.slice(1) + (l ? ' ' + l : ''); };
+  async function pinH(pin, salt) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveBits']); const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 60000, hash: 'SHA-256' }, k, 256); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  const fbA = (path, method, body) => fetch(FB + '/' + path + '.json', { method: method || 'GET', body: body === undefined ? undefined : JSON.stringify(body) }).then(r => r.ok ? r.json() : null).catch(() => null);
+  async function loadAccts() {
+    if (!FB) { $('acList').innerHTML = '<div class="empty">Needs the online database</div>'; return; }
+    $('acNote').textContent = 'loading…';
+    const [a, c] = await Promise.all([fbA('acct'), fbA('acctcfg')]);
+    ACC = a || {}; ACFG = c || { invite: false }; $('acInvite').checked = !!ACFG.invite;
+    ALLOW = []; if (ACFG.allow) for (const x of Object.values(ACFG.allow)) ALLOW.push(normName(await unseal(x)));
+    $('acAllow').value = ALLOW.join('\n');
+    for (const u in ACC) { const x = ACC[u]; x._rn = x.rn ? await unseal(x.rn) : '?'; }
+    await autoApprove(); renderAccts();
+  }
+  async function autoApprove() { if (!ACFG.invite) return; for (const u in ACC) { const x = ACC[u]; if (!x.ok && x._rn && ALLOW.includes(normName(x._rn))) { x.ok = true; await fbA('acct/' + u + '/ok', 'PUT', true); flash('✅ Auto-approved ' + u + ' (on your list)'); } } }
+  const agoA = t => { if (!t) return 'never'; const s = (Date.now() - t) / 1000; return s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + 'm ago' : s < 172800 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
+  function renderAccts() {
+    const q = ($('acSearch').value || '').toLowerCase(), list = Object.keys(ACC).filter(u => !q || (u + ' ' + (ACC[u].disp || '') + ' ' + (ACC[u]._rn || '')).toLowerCase().includes(q)).sort((x, y) => (ACC[y].last || 0) - (ACC[x].last || 0));
+    $('acNote').textContent = Object.keys(ACC).length + ' accounts' + (ACFG.invite ? ' · invite-only ON' : '');
+    $('acList').innerHTML = list.length ? '<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:var(--m)"><th>Username</th><th>Display</th><th>Real name</th><th>Last seen</th><th>Status</th><th></th></tr>' + list.map(u => { const x = ACC[u]; return '<tr style="border-top:1px solid #2a2f3d"><td style="padding:7px 4px"><b>' + esc(u) + '</b></td><td>' + esc(x.disp || '') + '</td><td>' + esc(x._rn || '?') + (x.rnv === 0 ? ' <span title="first name wasn\'t on the name list">⚠️</span>' : '') + '</td><td class="muted">' + agoA(x.last) + '</td><td>' + (x.fix ? '🚫 fixing name' : x.ok === false ? '⏳ pending' : '✅') + (x.fixed ? ' <span title="changed their real name after being flagged">✏️</span>' : '') + '</td><td style="white-space:nowrap">' + (x.ok === false ? '<button class="gbtn" data-a="ok" data-u="' + esc(u) + '">Approve</button> ' : (ACFG.invite ? '<button class="gbtn" data-a="no" data-u="' + esc(u) + '">Revoke</button> ' : '')) + (x.fix ? '<button class="gbtn" data-a="unfix" data-u="' + esc(u) + '">Unflag</button> ' : '<button class="gbtn" data-a="fake" data-u="' + esc(u) + '" style="color:#ffb86a">🚫 Fake name</button> ') + '<button class="gbtn" data-a="pin" data-u="' + esc(u) + '">Reset PIN</button> <button class="gbtn" data-a="disp" data-u="' + esc(u) + '">Rename</button> <button class="gbtn" data-a="del" data-u="' + esc(u) + '" style="color:#ff7a7a">Delete</button></td></tr>'; }).join('') + '</table>' : '<div class="empty">No accounts yet.</div>';
+    $('acList').querySelectorAll('button[data-a]').forEach(b => b.onclick = () => acctAct(b.dataset.a, b.dataset.u));
+  }
+  async function acctAct(a, u) {
+    const x = ACC[u]; if (!x) return;
+    if (a === 'ok' || a === 'no') { x.ok = a === 'ok'; await fbA('acct/' + u + '/ok', 'PUT', x.ok); flash((x.ok ? '✅ Approved ' : '⛔ Revoked ') + u); }
+    else if (a === 'fake') { if (!confirm('Flag "' + (x._rn || '?') + '" (' + u + ') as a fake name? They\'ll be locked out until they enter a different real name.')) return; const h = await sha('bn:' + normName(x._rn)); x.fix = h; await fbA('acct/' + u + '/fix', 'PUT', h); flash('🚫 ' + u + ' must fix their name'); }
+    else if (a === 'unfix') { x.fix = null; await fbA('acct/' + u + '/fix', 'DELETE'); flash('✅ Unflagged ' + u); }
+    else if (a === 'pin') { const p = prompt('New PIN for ' + u + ' (4-6 numbers). Tell them the new PIN.'); if (!p) return; if (!/^\d{4,6}$/.test(p)) { alert('PIN must be 4-6 numbers'); return; } const salt = [...crypto.getRandomValues(new Uint8Array(12))].map(v => v.toString(16).padStart(2, '0')).join(''); await fbA('acct/' + u, 'PATCH', { salt, ph: await pinH(p, salt) }); flash('🔑 PIN reset for ' + u); }
+    else if (a === 'disp') { const d = prompt('New display name for ' + u, x.disp || u); if (!d) return; x.disp = d.trim().slice(0, 16); await fbA('acct/' + u + '/disp', 'PUT', x.disp); flash('✏️ Renamed ' + u); }
+    else if (a === 'del') { if (!confirm('Delete the account "' + u + '" and its saved progress? This can\'t be undone.')) return; await fbA('acct/' + u, 'DELETE'); await fbA('save/' + u, 'DELETE'); delete ACC[u]; flash('🗑️ Deleted ' + u); }
+    renderAccts();
+  }
+  $('acRef').onclick = loadAccts; $('acSearch').oninput = renderAccts;
+  $('acInvite').onchange = async () => { ACFG.invite = $('acInvite').checked; await fbA('acctcfg/invite', 'PUT', ACFG.invite); flash(ACFG.invite ? '🔐 Invite-only ON' : '🔓 Invite-only OFF'); await loadAccts(); };
+  $('acAllowSave').onclick = async () => { const names = [...new Set($('acAllow').value.split('\n').map(normName).filter(Boolean))]; const enc = {}; for (let i = 0; i < names.length; i++) enc['n' + i] = await sealA(names[i]); await fbA('acctcfg/allow', 'PUT', enc); ALLOW = names; $('acAllow').value = names.join('\n'); $('acAllowNote').textContent = 'Saved ' + names.length + ' names ✓'; await loadAccts(); };
+  setInterval(() => { if (ADMCODE && ACFG.invite) fbA('acct').then(async a => { if (!a) return; for (const u in a) { if (!ACC[u]) { ACC[u] = a[u]; ACC[u]._rn = a[u].rn ? await unseal(a[u].rn) : '?'; } else ACC[u].ok = a[u].ok; } await autoApprove(); if (!$('t-acct').classList.contains('hidden')) renderAccts(); }); }, 30000);
+
+  // ---------- chat moderation ----------
+  let CHM = {}, CHC = { off: false, slow: 3, acctOnly: false }, chT = 0;
+  async function loadChat() {
+    if (!FB) return; const [m, c, mu] = await Promise.all([fbA('chat/msgs'), fbA('chat/cfg'), fbA('chat/mute')]);
+    CHM = m || {}; CHC = Object.assign({ off: false, slow: 3, acctOnly: false }, c || {}); const MU = mu || {};
+    $('chOff').checked = !!CHC.off; $('chAcct').checked = !!CHC.acctOnly; $('chSlow').value = String(CHC.slow || 3);
+    const ks = Object.keys(CHM).sort().reverse(); $('chNote').textContent = ks.length + ' messages' + (CHC.off ? ' · OFF' : '');
+    $('chList').innerHTML = ks.length ? ks.map(k => { const x = CHM[k] || {}, muted = MU[x.u] && MU[x.u] > Date.now(); return '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-top:1px solid #2a2f3d"><div style="flex:1"><b>' + (x.a ? '👤' : '') + esc(x.n) + '</b>' + (x.a ? ' <span class="muted">(' + esc(x.a) + ')</span>' : '') + (muted ? ' <span style="color:#ff7a7a">🔇 muted</span>' : '') + ' <span class="muted" style="font-size:11px">' + (x.t ? new Date(x.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '') + '</span><div>' + esc(x.m) + '</div></div><button class="gbtn" data-d="' + k + '">Delete</button><select class="gbtn" data-mu="' + esc(x.u || '') + '" style="width:auto"><option value="">🔇 Mute…</option><option value="5">5 min</option><option value="60">1 hour</option><option value="1440">1 day</option><option value="10080">1 week</option><option value="0">Unmute</option></select></div>'; }).join('') : '<div class="empty">No messages.</div>';
+    $('chList').querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { await fbA('chat/msgs/' + b.dataset.d, 'DELETE'); flash('🗑️ Message deleted'); loadChat(); });
+    $('chList').querySelectorAll('[data-mu]').forEach(sl => sl.onchange = async () => { const v = sl.value, u = sl.dataset.mu; if (!u || v === '') return; if (v === '0') await fbA('chat/mute/' + u, 'DELETE'); else await fbA('chat/mute/' + u, 'PUT', Date.now() + (+v) * 60000); flash(v === '0' ? '🔊 Unmuted' : '🔇 Muted for ' + sl.options[sl.selectedIndex].text); loadChat(); });
+    clearTimeout(chT); if (!$('t-chat').classList.contains('hidden')) chT = setTimeout(loadChat, 5000);
+  }
+  const saveChC = async () => { await fbA('chat/cfg', 'PUT', CHC); flash('💬 Chat settings saved'); loadChat(); };
+  $('chRef').onclick = loadChat;
+  $('chOff').onchange = () => { CHC.off = $('chOff').checked; saveChC(); };
+  $('chAcct').onchange = () => { CHC.acctOnly = $('chAcct').checked; saveChC(); };
+  $('chSlow').onchange = () => { CHC.slow = +$('chSlow').value; saveChC(); };
+  $('chClear').onclick = async () => { if (!confirm('Delete every chat message?')) return; await fbA('chat/msgs', 'DELETE'); flash('🧹 Chat cleared'); loadChat(); };
+  $('chSend').onclick = async () => { const m = $('chSay').value.trim(); if (!m) return; await fbA('chat/msgs', 'POST', { n: '🛡️ Admin', u: 'admin', a: null, m: m.slice(0, 200), t: { '.sv': 'timestamp' } }); $('chSay').value = ''; loadChat(); };
+  $('chSay').addEventListener('keydown', e => { if (e.key === 'Enter') $('chSend').click(); });
+
   const saved = ls.get('gr_admin_code');
-  if (saved) tryUnlock(saved, true); else $('code').focus();
+  if (saved) tryUnlock(saved, true).then(ok => { if (!ok) { try { localStorage.removeItem('gr_admin_code'); } catch (e) {} $('code').focus(); } }); else $('code').focus();
   // ---------- live screen peek ----------
   const P = {}; let peekStream = null, peekModal = null, wallOn = false, peekRenew = null;
   function ensurePeekStream() {
@@ -787,7 +886,7 @@
     const root = $('modalRoot'); root.innerHTML = '<div class="modal"><div class="card" style="max-width:1000px"><h2><span>📺 Live view</span><span class="rowf"><button class="btn red" id="pScare">👻 Jumpscare</button><button class="btn" id="pTroll">🤡 Troll</button><button class="gbtn" id="pClose">Close</button></span></h2><div class="muted" id="peekInfo" style="margin-bottom:10px"></div><img class="peekimg" id="peekImg" alt=""><div class="muted" style="margin-top:8px">Shows only their Arcade tab (not other tabs or apps). Updates about once a second while this is open.</div></div></div>';
     const close = () => { root.innerHTML = ''; peekModal = null; renew(); };
     $('pClose').onclick = close; root.querySelector('.modal').onclick = e => { if (e.target.classList.contains('modal')) close(); };
-    $('pScare').onclick = () => { const t0 = target; target = id; send({ k: 'scare', kind: scareKind, delay: 0 }); target = t0; };
+    $('pScare').onclick = () => { const t0 = target; target = id; send({ k: 'scare', kind: scareKind, face: ($('scareFace') || {}).value || 'any', delay: 0 }); target = t0; };
     $('pTroll').onclick = () => { const t0 = target; target = id; send({ k: 'troll', kind: trollKind, dur: +$('trollDur').value, text: $('trollText').value.trim() || undefined }); target = t0; };
     drawPeek();
   }
