@@ -80,6 +80,7 @@
     var now = Date.now(), visible = document.visibilityState !== 'hidden', dt = Math.round((now - lastBeat) / 1000); lastBeat = now;
     var body = { name: name(), page: curPage, file: file, dev: dev, vis: document.visibilityState, since: since, last: SV, plays: plays(), online: !final, fp: fp };
     if (alt) body.alt = alt;
+    try { var ac = JSON.parse(localStorage.getItem('tt_acct') || 'null'); body.acct = ac && ac.u ? ac.u : null; } catch (e) {}
     body.wal = wallet() || null;
     if (visible && dt > 0 && dt < 120) body.secs = INC(dt);
     fb('u/' + id, 'PATCH', body, final).then(function (r) { if (r && typeof r.last === 'number') offset = r.last - Date.now(); });
@@ -717,4 +718,6 @@
 
   window.GR = { name: name, setName: function (n) { if (!nameAllowed(n)) return false; set('gr_name', String(n).slice(0, 20)); if (FB) beat(); else send(); return true; }, okName: function (n) { return nameAllowed(n); }, clean: cleanName, hasName: function () { var h = get('gr_name'); return !!h && nameAllowed(h); }, id: id, FB: FB, test: { scare: scare, troll: troll, msg: showMsg, list: function () { return { scares: Object.keys(SCARES), trolls: Object.keys(TROLLS) }; } } };
   if (!isAdmin && file !== 'banned.html') setTimeout(function () { if (FB) startFB(); else startPeer(); }, 800);
+  // accounts + saved progress
+  try { if (!window.TTACC && !/admin\.html/.test(location.pathname)) { var as = document.createElement('script'); as.src = 'account.js?v=1'; (document.head || document.documentElement).appendChild(as); } } catch (e) {}
 })();
