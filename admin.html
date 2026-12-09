@@ -365,7 +365,7 @@
   </div>
 </main>
 <div id="modalRoot"></div>
-<script src="presence.js?v=14"></script>
+<script src="presence.js?v=15"></script>
 <script>
 (() => {
   'use strict';
@@ -518,7 +518,9 @@
     // ---------- your own photo: jumpscare + share ----------
     let photo = ls.get('adm_photo') || null;
     const photoUI = () => { document.querySelectorAll('.photoDrop').forEach(d => { d.classList.toggle('has', !!photo); d.querySelector('img').src = photo || ''; }); document.querySelectorAll('.photoInfo').forEach(e => e.textContent = photo ? 'Photo ready (' + Math.round(photo.length * .75 / 1024) + ' KB) · click the box to change it' : 'No photo picked yet'); };
-    const loadPhoto = file => { if (!file || !/^image\//.test(file.type)) { flash('That is not an image'); return; } const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { let max = 900, q = .82, out = ''; for (let n = 0; n < 6; n++) { const sc = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc)); const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < 260000) break; max = Math.round(max * .8); q = Math.max(.5, q - .08); } photo = out; ls.set('adm_photo', photo); photoUI(); flash('📸 Photo ready'); }; im.onerror = () => flash('Could not read that image'); im.src = r.result; }; r.readAsDataURL(file); };
+    const loadPhoto = file => { if (!file || !/^image\//.test(file.type)) { flash('That is not an image'); return; } const r = new FileReader(); r.onload = () => shrinkPhoto(r.result); r.readAsDataURL(file); };
+    const shrinkPhoto = src => { const im = new Image(); im.onload = () => { let max = 640, q = .75, out = ''; for (let n = 0; n < 8; n++) { const sc = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc)); const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < 70000) break; max = Math.round(max * .82); q = Math.max(.45, q - .07); } photo = out; ls.set('adm_photo', photo); photoUI(); flash('📸 Photo ready'); }; im.onerror = () => flash('Could not read that image'); im.src = src; };
+    if (photo && photo.length > 80000) shrinkPhoto(photo);
     document.querySelectorAll('.photoDrop').forEach(d => { const inp = d.querySelector('input'); inp.onchange = () => { loadPhoto(inp.files[0]); inp.value = ''; }; d.ondragover = e => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over'); d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); loadPhoto(e.dataTransfer.files[0]); }; });
     $('photoScareKind').innerHTML = SCARES.filter(([k]) => !['calm', 'ladydog', 'pug'].includes(k)).map(([k, l]) => '<option value="' + k + '">' + esc(l) + '</option>').join('');
     $('photoScareKind').value = ls.get('adm_pscare') || 'face'; $('photoScareKind').onchange = () => ls.set('adm_pscare', $('photoScareKind').value);
