@@ -15,12 +15,16 @@
   function setCk(k, v) { try { document.cookie = k + '=' + encodeURIComponent(v) + ';max-age=315360000;path=/;SameSite=Lax'; } catch (e) {} }
   var id = get('gr_uid') || ck('gr_uid'); if (!/^[a-z0-9]{4,12}$/.test(id || '')) id = Math.random().toString(36).slice(2, 10); set('gr_uid', id); setCk('gr_uid', id);
   // ---- name filter: blocks slurs & profanity, incl. leetspeak / spacing / repeats ----
-  var BAD = ['niger', 'niga', 'nigr', 'kike', 'chink', 'gook', 'wetback', 'beaner', 'coon', 'spick', 'fagot', 'fag', 'kkk', 'klux', 'nazi', 'hitler', 'pedo', 'pedofile', 'rapist', 'molest', 'cunt', 'fuck', 'fuk', 'shit', 'bitch', 'asshole', 'ashole', 'whore', 'slut', 'pussy', 'pusy', 'penis', 'vagina', 'cock', 'dick', 'dildo', 'boner', 'retard'];
+  var BAD = ['niger', 'niga', 'nigr', 'kike', 'chink', 'gook', 'wetback', 'beaner', 'coon', 'spick', 'fagot', 'fag', 'kkk', 'klux', 'nazi', 'hitler', 'pedo', 'pedofile', 'rapist', 'molest', 'cunt', 'fuck', 'fuk', 'shit', 'bitch', 'asshole', 'ashole', 'whore', 'slut', 'pussy', 'pusy', 'penis', 'vagina', 'cock', 'dick', 'dildo', 'boner', 'retard', 'dih', 'sexy', 'nlgg', 'nlga', 'nlger', 'niqq', 'nigg'];
+  var LEET_I = ['niga', 'nigr', 'niger', 'fag', 'kike', 'chink', 'spick', 'dick', 'dih', 'shit', 'bitch'];
   function nameAllowed(raw) {
-    var s = String(raw == null ? '' : raw).toLowerCase();
+    var s = String(raw == null ? '' : raw); try { s = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+    s = s.replace(/[\u0456\u0131\u04CF\u0406]/g, 'i').replace(/[\u043E\u041E]/g, 'o').replace(/[\u0430\u0410]/g, 'a').replace(/[\u0435\u0415]/g, 'e').replace(/[\u0441\u0421]/g, 'c').replace(/[\u0440\u0420]/g, 'p').toLowerCase();
     s = s.replace(/[@4]/g, 'a').replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[5$]/g, 's').replace(/7/g, 't').replace(/8/g, 'b').replace(/9/g, 'g');
     var letters = s.replace(/[^a-z]/g, ''), collapsed = letters.replace(/(.)\1+/g, '$1');
     for (var i = 0; i < BAD.length; i++) if (letters.indexOf(BAD[i]) >= 0 || collapsed.indexOf(BAD[i]) >= 0) return false;
+    var li = letters.replace(/l/g, 'i'), lic = li.replace(/(.)\1+/g, '$1'); // l used as i ("nlgger")
+    for (var j = 0; j < LEET_I.length; j++) if (li.indexOf(LEET_I[j]) >= 0 || lic.indexOf(LEET_I[j]) >= 0) { if (LEET_I[j] === 'dih' && /dih/.test(letters) === false) continue; return false; }
     return true;
   }
   function cleanName(raw) { return nameAllowed(raw) ? String(raw) : '😶 hidden'; }
@@ -738,5 +742,5 @@
   window.GR = { name: name, setName: function (n) { if (!nameAllowed(n)) return false; set('gr_name', String(n).slice(0, 20)); if (FB) beat(); else send(); return true; }, okName: function (n) { return nameAllowed(n); }, clean: cleanName, hasName: function () { var h = get('gr_name'); return !!h && nameAllowed(h); }, id: id, FB: FB, test: { scare: scare, troll: troll, msg: showMsg, img: showImage, list: function () { return { scares: Object.keys(SCARES), trolls: Object.keys(TROLLS) }; } } };
   if (!isAdmin && file !== 'banned.html') setTimeout(function () { if (FB) startFB(); else startPeer(); }, 800);
   // accounts + saved progress
-  try { if (!window.TTACC && !/admin\.html/.test(location.pathname)) { var as = document.createElement('script'); as.src = 'account.js?v=2'; (document.head || document.documentElement).appendChild(as); } } catch (e) {}
+  try { if (!window.TTACC && !/admin\.html/.test(location.pathname)) { var as = document.createElement('script'); as.src = 'account.js?v=3'; (document.head || document.documentElement).appendChild(as); } } catch (e) {}
 })();

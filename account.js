@@ -109,6 +109,8 @@
     if (!/^[A-Z]$/.test(li)) { err('Type the first letter of your last name'); return; }
     var known = window.TT_NAMES ? window.TT_NAMES.has(first) : true;
     if (!known && !odd) { err('"' + esc(first) + '" doesn\'t look like a first name. If it really is your name, tick the box above.'); return; }
+    if (window.GR && GR.okName && !GR.okName(first)) { err('That name isn\'t allowed'); return; }
+    if (!known && first.length < 3) { err('Type your full first name'); return; }
     if (!/^[a-z0-9_]{3,16}$/.test(u)) { err('Username: 3-16 letters, numbers or _'); return; }
     if (window.GR && GR.okName && (!GR.okName(u) || (d && !GR.okName(d)))) { err('That name isn\'t allowed'); return; }
     if (d && d.length < 2) { err('Display name needs at least 2 letters'); return; }
@@ -171,6 +173,7 @@
         if (!/^[A-Za-z]{2,15}$/.test(f)) { e.textContent = 'Type your real first name (letters only)'; return; }
         if (!/^[A-Z]$/.test(l)) { e.textContent = 'Type the first letter of your last name'; return; }
         var known = window.TT_NAMES ? window.TT_NAMES.has(f) : true; if (!known && !odd) { e.textContent = '"' + f + '" doesn\'t look like a first name. If it really is, tick the box.'; return; }
+        if ((window.GR && GR.okName && !GR.okName(f)) || (!known && f.length < 3)) { e.textContent = 'Type your real, full first name'; return; }
         if (badHash && (await sha('bn:' + normRN(f, l))) === badHash) { e.textContent = 'That\'s the same name that got flagged. Use your real one.'; return; }
         e.textContent = 'Saving…';
         var r = await fb('acct/' + me.u, 'PATCH', { rn: await seal(normRN(f, l)), rnv: known ? 1 : 0, fix: null, fixed: { '.sv': 'timestamp' } });
