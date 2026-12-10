@@ -91,7 +91,7 @@
         :
         '<label>Username</label><input type="text" id="aUser" maxlength="16" autocomplete="off"><label>PIN</label><input type="password" id="aPin" maxlength="6" inputmode="numeric"><button class="go" id="aGo">Log in</button>') +
       '<div class="err" id="aErr"></div>' + (window.GR && !GR.hasName || true ? '<div style="text-align:center;margin-top:8px"><button class="lnk" id="aGuest">or keep playing as a guest</button></div>' : '') + '</div>';
-    M.querySelector('.x').onclick = close; M.querySelector('#aGuest').onclick = function () { close(); if (window.askName && window.GR && !GR.hasName()) window.askName(); };
+    M.querySelector('.x').onclick = close; M.querySelector('#aGuest').onclick = function () { close(); };
     M.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; open(); }; });
     M.querySelector('#aGo').onclick = signup ? doSignup : doLogin;
     M.querySelectorAll('input').forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') M.querySelector('#aGo').click(); }); });

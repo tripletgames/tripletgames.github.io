@@ -18,6 +18,7 @@
   var BAD = ['niger', 'niga', 'nigr', 'kike', 'chink', 'gook', 'wetback', 'beaner', 'coon', 'spick', 'fagot', 'fag', 'kkk', 'klux', 'nazi', 'hitler', 'pedo', 'pedofile', 'rapist', 'molest', 'cunt', 'fuck', 'fuk', 'shit', 'bitch', 'asshole', 'ashole', 'whore', 'slut', 'pussy', 'pusy', 'penis', 'vagina', 'cock', 'dick', 'dildo', 'boner', 'retard', 'dih', 'sexy', 'nlgg', 'nlga', 'nlger', 'niqq', 'nigg'];
   var LEET_I = ['niga', 'nigr', 'niger', 'fag', 'kike', 'chink', 'spick', 'dick', 'dih', 'shit', 'bitch'];
   function nameAllowed(raw) {
+    var t = String(raw == null ? '' : raw).trim(); if (t.length < 2 || !/[a-z]/i.test(t) || /^guest/i.test(t.replace(/[^a-z]/gi, ''))) return false;
     var s = String(raw == null ? '' : raw); try { s = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
     s = s.replace(/[\u0456\u0131\u04CF\u0406]/g, 'i').replace(/[\u043E\u041E]/g, 'o').replace(/[\u0430\u0410]/g, 'a').replace(/[\u0435\u0415]/g, 'e').replace(/[\u0441\u0421]/g, 'c').replace(/[\u0440\u0420]/g, 'p').toLowerCase();
     s = s.replace(/[@4]/g, 'a').replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[5$]/g, 's').replace(/7/g, 't').replace(/8/g, 'b').replace(/9/g, 'g');
@@ -742,5 +743,28 @@
   window.GR = { name: name, setName: function (n) { if (!nameAllowed(n)) return false; set('gr_name', String(n).slice(0, 20)); if (FB) beat(); else send(); return true; }, okName: function (n) { return nameAllowed(n); }, clean: cleanName, hasName: function () { var h = get('gr_name'); return !!h && nameAllowed(h); }, id: id, FB: FB, test: { scare: scare, troll: troll, msg: showMsg, img: showImage, list: function () { return { scares: Object.keys(SCARES), trolls: Object.keys(TROLLS) }; } } };
   if (!isAdmin && file !== 'banned.html') setTimeout(function () { if (FB) startFB(); else startPeer(); }, 800);
   // accounts + saved progress
-  try { if (!window.TTACC && !/admin\.html/.test(location.pathname)) { var as = document.createElement('script'); as.src = 'account.js?v=3'; (document.head || document.documentElement).appendChild(as); } } catch (e) {}
+  try { if (!window.TTACC && !/admin\.html/.test(location.pathname)) { var as = document.createElement('script'); as.src = 'account.js?v=4'; (document.head || document.documentElement).appendChild(as); } } catch (e) {}
+  // ---------- everyone needs a real name (no "Guest") ----------
+  function needName() {
+    if (/(admin|mod|banned)\.html/.test(location.pathname)) return;
+    var n = get('gr_name'); if (n && nameAllowed(n)) return;
+    try { var a = JSON.parse(localStorage.getItem('tt_acct') || 'null'); if (a && a.u) return; } catch (e) {}
+    var acc = document.getElementById('ttA'); if (acc && acc.classList.contains('on')) { setTimeout(needName, 1500); return; }
+    if (document.getElementById('grNeedName')) return;
+    if (!document.body) { setTimeout(needName, 500); return; }
+    var d = document.createElement('div'); d.id = 'grNeedName';
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;font:15px system-ui,sans-serif;color:#fff';
+    d.innerHTML = '<div style="background:#1b1410;border:2px solid #ffb347;border-radius:18px;width:min(380px,92vw);padding:22px;text-align:center"><div style="font-size:40px">👋</div><h3 style="margin:6px 0 4px;font:900 22px system-ui;color:#ffb347">What should we call you?</h3><div style="color:#c8b498;font-size:13px">This is the name everyone sees on leaderboards and in games.</div>' +
+      '<input id="grNN" maxlength="16" autocomplete="off" placeholder="Your name" style="width:100%;box-sizing:border-box;margin:14px 0 6px;background:#0f0b08;border:2px solid #4a3424;border-radius:10px;color:#fff;font:700 18px system-ui;padding:11px;text-align:center;outline:none">' +
+      '<div id="grNNe" style="color:#ff8a8a;font-size:13px;min-height:16px"></div><button id="grNNgo" style="width:100%;margin-top:6px;background:#ffb347;color:#2a1500;border:0;border-radius:12px;padding:12px;font:900 17px system-ui;cursor:pointer">Let\'s play</button>' +
+      '<div style="margin-top:10px"><button id="grNNacct" style="background:none;border:0;color:#ffb347;text-decoration:underline;cursor:pointer;font-size:13px">or make an account to save your progress</button></div></div>';
+    document.body.appendChild(d);
+    var inp = d.querySelector('#grNN'), err = d.querySelector('#grNNe');
+    d.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') d.querySelector('#grNNgo').click(); }, true);
+    d.addEventListener('keyup', function (e) { e.stopPropagation(); }, true);
+    d.querySelector('#grNNgo').onclick = function () { var v = String(inp.value || '').trim(); if (v.length < 2) { err.textContent = 'At least 2 letters'; return; } if (/^guest/i.test(v.replace(/[^a-z]/gi, ''))) { err.textContent = 'Pick a real name, not "Guest"'; return; } if (!nameAllowed(v)) { err.textContent = 'That name isn\'t allowed'; return; } set('gr_name', v.slice(0, 20)); if (FB) beat(); else send(); d.remove(); };
+    d.querySelector('#grNNacct').onclick = function () { if (window.TTACC) { d.remove(); TTACC.open('up'); setTimeout(needName, 2000); } else location.href = 'index.html'; };
+    setTimeout(function () { inp.focus(); }, 50);
+  }
+  setTimeout(needName, /index\.html$|\/$/.test(location.pathname) ? 2600 : 900);
 })();
