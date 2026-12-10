@@ -74,6 +74,9 @@
     if (LINK.test(text)) { note('No links or socials in chat'); return; }
     if (hasSlur(text)) { note('That message isn\'t allowed'); I.value = ''; return; }
     if (/(.)\1{9,}/.test(text) || (text.length > 12 && text === text.toUpperCase() && /[A-Z]{12,}/.test(text))) { note('No spamming please'); return; }
+    var ns = text.replace(/\s/g, ''), cnt = {}, top = 0; Array.from(ns).forEach(function (ch) { cnt[ch] = (cnt[ch] || 0) + 1; if (cnt[ch] > top) top = cnt[ch]; });
+    if ((ns.length >= 12 && top / Array.from(ns).length > .5) || (ns.length >= 10 && Object.keys(cnt).length <= 3)) { note('No spamming please'); return; }
+    if (/\b(is|are|r|so|being|ur|you'?re)\s+(so\s+)?(gay|a\s+femboy|femboys?|lesbian|homo)\b|femboy|gay\s+(relationship|couple|lovers?|for)|\bhomo\b|likes?\s+(men|boys|dudes)\b/i.test(text)) { note('Don\'t use that to insult people'); return; }
     var me = window.GR && GR.id;
     var acct = null; try { var a = JSON.parse(localStorage.getItem('tt_acct') || 'null'); acct = a && a.u && !a.pending ? a.u : null; if (a && a.fix) { note('Fix your real name first (refresh the page)'); return; } } catch (e) {}
     if (cfg.acctOnly && !acct) { note('Chat is for accounts only right now. Make one with the button at the top.'); return; }
