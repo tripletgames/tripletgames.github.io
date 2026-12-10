@@ -72,8 +72,9 @@ const TROLLS = [['flip', '🙃 Flip'], ['spin', '🌀 Spin'], ['shake', '🫨 Sh
 const SCARES = [['face', '😱 Instant'], ['calm', '🧘 Relax video'], ['call', '📞 Incoming call'], ['countdown', '⏳ Countdown'], ['tvoff', '📺 TV off'], ['search', '🔦 Flashlight']];
 let H = null, HK = '', target = null, users = {};
 async function enter(code, quiet) {
-  code = String(code || '').trim(); if (!code) return false;
-  const k = await sha('mod:' + code), h = await fb('mods/' + k);
+  const raw = String(code || '').trim(); code = raw.toLowerCase().replace(/[\s\-_.]/g, ''); if (!code) return false;
+  let k = await sha('mod:' + code), h = await fb('mods/' + k);
+  if (!h && raw !== code) { k = await sha('mod:' + raw); h = await fb('mods/' + k); } // codes made before dashes were removed
   if (!h || !h.exp || h.exp < Date.now() || h.off) { if (!quiet) $('err').textContent = h && h.exp < Date.now() ? 'That code has expired' : 'Wrong or revoked code'; try { localStorage.removeItem('mod_code'); } catch (e) {} return false; }
   H = h; HK = k; try { localStorage.setItem('mod_code', code); } catch (e) {}
   $('lock').classList.add('hidden'); $('who').textContent = 'as ' + h.label;

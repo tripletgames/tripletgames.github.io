@@ -256,7 +256,7 @@ function start() { if ($('shop').classList.contains('on') || $('pass').classList
 
 // ================= secret admin cheats (only on a computer logged into the admin panel) =================
 const CH = { god: false, fly: false, mag: false }; let chOK = false;
-(async () => { try { const c = localStorage.getItem('gr_admin_code'); if (!c) return; const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chk:' + c)); chOK = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') === '6e34026013f0f8a0130e91b54552a2baec5cf2dc671dd425c9fbb51c85729148'; } catch (e) {} if (chOK) cheatsOn(); })();
+(async () => { try { const c0 = localStorage.getItem('gr_admin_code'); if (!c0) return; const c = String(c0).toLowerCase().replace(/[\s\-_.]/g, ''); const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chk:' + c)); chOK = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') === '67c178791bf71890fdb31592dab6aee513c1a41abe22ab30c6873b03fbf13d08'; } catch (e) {} if (chOK) cheatsOn(); })();
 function cheatsOn() {
   addEventListener('keydown', e => { if (e.code === 'Backquote') { e.preventDefault(); const p = $('cheatP'); p.style.display = p.style.display === 'none' ? 'flex' : 'none'; } }, true);
   ['god', 'fly', 'mag'].forEach(k => { const el = $('ch' + k[0].toUpperCase() + k.slice(1)); el.onchange = () => { CH[k] = el.checked; el.blur(); }; });
