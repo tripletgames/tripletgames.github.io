@@ -37,7 +37,7 @@
   .buyx button { background: #2e241a; color: #b8a890; border: 0; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
   .buyx button.on { background: #5a4630; color: #fff; }
   .abil { display: flex; gap: 6px; }
-  .abil button { flex: 1; background: #c0401a; color: #fff; border: 0; border-radius: 10px; padding: 9px 6px; font-weight: 900; cursor: pointer; font-size: 14px; }
+  .abil button { flex: 1; font-size: 13px !important; padding: 8px 4px !important; background: #c0401a; color: #fff; border: 0; border-radius: 10px; padding: 9px 6px; font-weight: 900; cursor: pointer; font-size: 14px; }
   .abil button:disabled { background: #3a2e22; color: #7a6a58; cursor: default; }
   .ov { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(15, 10, 5, .85); border-radius: 14px; gap: 10px; padding: 20px; }
   .ov.on { display: flex; }
@@ -60,8 +60,8 @@
     </div>
     <div class="panel">
       <div class="stats"><div class="cash" id="cash">$0</div><div class="sub" id="rate"></div><div class="sub" id="depth"></div></div>
-      <div class="abil"><button id="tnt">🧨 Dynamite</button><button id="presBtn">🏔️ New Mine</button></div>
-      <div class="tabs"><button id="tW" class="on">Workers</button><button id="tP">Pickaxe</button><button id="tR">Relics</button></div>
+      <div class="abil"><button id="tnt">🧨 Dynamite</button><button id="pFever">✨ Gold Fever</button><button id="pOver">⚡ Overdrive</button><button id="pQuake">🌋 Quake</button></div><div class="abil"><button id="presBtn">🏔️ New Mine</button></div>
+      <div class="tabs"><button id="tW" class="on">Workers</button><button id="tP">Pickaxe</button><button id="tR">Relics</button><button id="tM">🏺 Museum</button><button id="tT">🏆</button></div>
       <div class="buyx" id="buyx"><button data-x="1" class="on">x1</button><button data-x="10">x10</button><button data-x="max">MAX</button></div>
       <div class="list" id="list"></div>
     </div>
@@ -89,7 +89,18 @@ const TIERS = [
   { id: 'bore', n: 'Tunnel Bore', ic: '⚙️', c: 180000, dps: 2800, d: 'A spinning wall of teeth' },
   { id: 'quant', n: 'Quantum Drill', ic: '🌀', c: 2.5e6, dps: 22000, d: 'Digs in several universes' },
   { id: 'sing', n: 'Singularity', ic: '🕳️', c: 4e7, dps: 180000, d: 'A tiny black hole on a leash' },
-  { id: 'god', n: 'Planet Cracker', ic: '🪐', c: 9e8, dps: 1.8e6, d: 'Why stop at one planet?' }];
+  { id: 'god', n: 'Planet Cracker', ic: '🪐', c: 9e8, dps: 1.8e6, d: 'Why stop at one planet?' },
+  { id: 'golem', n: 'Lava Golem', ic: '🗿', c: 2.2e10, dps: 1.6e7, d: 'Made of rock, eats rock' },
+  { id: 'ship', n: 'Drill Ship', ic: '🚀', c: 6e11, dps: 1.5e8, d: 'Drills from orbit, straight down' },
+  { id: 'mech', n: 'Mega Mech', ic: '🤖', c: 1.8e13, dps: 1.4e9, d: 'Giant robot with drill fists' },
+  { id: 'swarm', n: 'Robot Swarm', ic: '🐜', c: 6e14, dps: 1.35e10, d: 'A million tiny diggers' },
+  { id: 'hammer', n: 'Gravity Hammer', ic: '🔨', c: 2.2e16, dps: 1.3e11, d: 'Hits like a falling moon' },
+  { id: 'time', n: 'Time Drill', ic: '⏳', c: 9e17, dps: 1.3e12, d: 'Digs tomorrow\'s holes today' },
+  { id: 'star', n: 'Star Forge', ic: '⭐', c: 4e19, dps: 1.3e13, d: 'Melts the planet from the inside' },
+  { id: 'eater', n: 'Reality Eater', ic: '👾', c: 2e21, dps: 1.35e14, d: 'Something is eating the world' }];
+const MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400];
+const tierMult = n => Math.pow(2, MILESTONES.filter(m => n >= m).length);
+const nextMile = n => MILESTONES.find(m => m > n);
 const LAYERS = [
   { m: 0, n: 'Topsoil', a: '#7a5232', b: '#5a3a22', ore: null },
   { m: 20, n: 'Clay', a: '#a0603a', b: '#7a4428', ore: null },
@@ -102,25 +113,66 @@ const LAYERS = [
   { m: 310, n: 'Diamond Rock', a: '#2a3a4a', b: '#18222e', ore: '#9af0ff' },
   { m: 370, n: 'Magma Layer', a: '#5a1a0a', b: '#3a0a05', ore: '#ff7a2a' },
   { m: 440, n: 'The Core', a: '#7a3a00', b: '#4a1a00', ore: '#fff06a' },
-  { m: 520, n: 'The Void', a: '#1a0a2a', b: '#05020a', ore: '#ff5ad0' }];
-const layerAt = d => { let i = 0; LAYERS.forEach((L, k) => { if (d >= L.m) i = k; }); return i; };
-const hp = d => 6 * Math.pow(1.075, d), val = d => 3 * Math.pow(1.068, d);
+  { m: 520, n: 'The Void', a: '#1a0a2a', b: '#05020a', ore: '#ff5ad0' },
+  { m: 600, n: 'Ancient Ruins', a: '#6a6248', b: '#4a4430', ore: '#d8c070' },
+  { m: 680, n: 'Fossil Beds', a: '#8a7a5a', b: '#6a5a3e', ore: '#f4ead0' },
+  { m: 760, n: 'Frozen Depths', a: '#8ab8d8', b: '#5a88a8', ore: '#ffffff' },
+  { m: 840, n: 'Mushroom Caverns', a: '#4a2a4a', b: '#2e182e', ore: '#7aff9a' },
+  { m: 920, n: 'Sunken Sea', a: '#1a4a6a', b: '#0e2e48', ore: '#5ad0ff' },
+  { m: 1000, n: 'The Abyss', a: '#0a0a14', b: '#000004', ore: '#4a8aff' },
+  { m: 1100, n: 'Crystal Heart', a: '#5a2a7a', b: '#3a1858', ore: '#ff9af0' },
+  { m: 1200, n: 'Dragon\'s Lair', a: '#5a140a', b: '#3a0a05', ore: '#ffd23a' },
+  { m: 1300, n: 'Lost City', a: '#4a4a3a', b: '#2e2e22', ore: '#00e8c8' },
+  { m: 1420, n: 'Underworld', a: '#3a0a0a', b: '#1a0000', ore: '#ff3a3a' },
+  { m: 1550, n: 'Mantle Rift', a: '#8a3a0a', b: '#5a1a00', ore: '#ffb02a' },
+  { m: 1700, n: 'Inner Core', a: '#c86a00', b: '#8a3a00', ore: '#fff6a0' },
+  { m: 1850, n: 'Planet Heart', a: '#ff9a2a', b: '#c85a00', ore: '#ffffff' },
+  { m: 2000, n: 'Beyond', a: '#0a0a0a', b: '#000000', ore: '#c88aff' }];
+// past 2150m the layers repeat as harder "+" versions forever
+const LOOP0 = 2150, LOOPLEN = 2150 - 600;
+const layerAt = d => { if (d >= LOOP0) { const k = (d - LOOP0) % LOOPLEN; let i = 12; for (let j = 12; j < LAYERS.length; j++) if (k + 600 >= LAYERS[j].m) i = j; return i; } let i = 0; LAYERS.forEach((L, k) => { if (d >= L.m) i = k; }); return i; };
+const layerName = d => { const L = LAYERS[layerAt(d)]; if (d < LOOP0) return L.n; return L.n + ' ' + '+'.repeat(Math.min(5, 1 + Math.floor((d - LOOP0) / LOOPLEN))); };
+const isBoss = d => d > 0 && d % 50 === 0;
+// ---------- artifacts: 2 per layer ----------
+const ARTS = [['🦴', 'Old Bone', '🪱', 'Fossil Worm'], ['🏺', 'Clay Pot', '🧱', 'First Brick'], ['🪨', 'Lucky Stone', '⚔️', 'Rusty Sword'], ['🪙', 'Copper Coin', '🔔', 'Mine Bell'], ['⚙️', 'Iron Gear', '🗝️', 'Iron Key'], ['🥈', 'Silver Cup', '🪞', 'Silver Mirror'], ['👑', 'Gold Crown', '🏆', 'Gold Idol'], ['🔮', 'Seeing Orb', '💠', 'Crystal Rose'], ['💎', 'Giant Diamond', '💍', 'Diamond Ring'], ['🌋', 'Lava Egg', '🔥', 'Eternal Flame'], ['☀️', 'Core Shard', '⚛️', 'Atom Stone'], ['🌌', 'Void Pearl', '🕳️', 'Bottled Void'], ['🗿', 'Stone Head', '📜', 'Ancient Map'], ['🦖', 'Dino Skull', '🐚', 'Ammonite'], ['🧊', 'Frozen Mammoth Hair', '❄️', 'Ice Heart'], ['🍄', 'Glow Shroom', '🍄‍🟫', 'Giant Spore'], ['🧜', 'Mermaid Scale', '⚓', 'Sunken Anchor'], ['🦑', 'Abyss Eye', '👁️', 'Thing That Watches'], ['💜', 'Heart Crystal', '🪷', 'Crystal Lotus'], ['🐉', 'Dragon Scale', '🥚', 'Dragon Egg'], ['🏛️', 'City Key', '🗡️', 'Lost King\'s Blade'], ['💀', 'Underworld Skull', '⛓️', 'Hell Chain'], ['🌡️', 'Mantle Thermometer', '🪐', 'Mini Planet'], ['⭐', 'Core Star', '⚡', 'Core Spark'], ['❤️‍🔥', 'Heart of the Planet', '🌍', 'Tiny Earth'], ['♾️', 'Infinity Stone', '👾', 'Glitch']].flatMap((a, i) => [{ id: 'a' + i + 'x', li: i, ic: a[0], n: a[1] }, { id: 'a' + i + 'y', li: i, ic: a[2], n: a[3] }]);
+// ---------- trophies (each +2% to everything) ----------
+const TROPHIES = [
+  ['d50', '⛏️', 'Reach 50m', () => S.allMax >= 50], ['d100', '⛏️', 'Reach 100m', () => S.allMax >= 100], ['d250', '⛏️', 'Reach 250m', () => S.allMax >= 250], ['d520', '🌌', 'Reach the Void', () => S.allMax >= 520], ['d1000', '🦑', 'Reach the Abyss', () => S.allMax >= 1000], ['d2000', '♾️', 'Reach Beyond', () => S.allMax >= 2000],
+  ['w100', '👷', 'Own 100 workers', () => totalOwn() >= 100], ['w500', '👷', 'Own 500 workers', () => totalOwn() >= 500], ['w1500', '👷', 'Own 1,500 workers', () => totalOwn() >= 1500],
+  ['t8', '🪐', 'Hire a Planet Cracker', () => (S.own.god || 0) > 0], ['t16', '👾', 'Hire a Reality Eater', () => (S.own.eater || 0) > 0], ['m100', '🔁', 'Own 100 of one worker', () => TIERS.some(t => (S.own[t.id] || 0) >= 100)],
+  ['c1k', '👆', 'Click 1,000 times', () => S.clicks >= 1000], ['c10k', '👆', 'Click 10,000 times', () => S.clicks >= 10000],
+  ['n10', '✨', 'Catch 10 golden nuggets', () => (S.nugs || 0) >= 10], ['n50', '✨', 'Catch 50 golden nuggets', () => (S.nugs || 0) >= 50],
+  ['b1', '💀', 'Break a boss block', () => (S.bosses || 0) >= 1], ['b10', '💀', 'Break 10 boss blocks', () => (S.bosses || 0) >= 10], ['b40', '💀', 'Break 40 boss blocks', () => (S.bosses || 0) >= 40],
+  ['a5', '🏺', 'Find 5 artifacts', () => artCount() >= 5], ['a20', '🏺', 'Find 20 artifacts', () => artCount() >= 20], ['aAll', '🏛️', 'Find every artifact', () => artCount() >= ARTS.length], ['set3', '🧩', 'Complete 3 artifact sets', () => setsDone() >= 3],
+  ['p1', '🏔️', 'Open a new mine', () => S.mines >= 2], ['p5', '🏔️', 'Open 5 mines', () => S.mines >= 6], ['r50', '🏺', 'Have 50 relics', () => S.relics >= 50],
+  ['k20', '⛏️', 'Pickaxe level 20', () => S.pick >= 20], ['k40', '⛏️', 'Pickaxe level 40', () => S.pick >= 40], ['tnt50', '🧨', 'Use dynamite 50 times', () => (S.tnts || 0) >= 50], ['pw', '⚡', 'Use every power', () => S.used && S.used.fever && S.used.over && S.used.quake]];
+const totalOwn = () => TIERS.reduce((a, t) => a + (S.own[t.id] || 0), 0);
+const artCount = () => Object.keys(S.arts || {}).length;
+const setsDone = () => { let n = 0; for (let i = 0; i < ARTS.length / 2; i++) if (S.arts && S.arts['a' + i + 'x'] && S.arts['a' + i + 'y']) n++; return n; };
+const trophyN = () => Object.keys(S.troph || {}).length;
+const metaMul = () => (1 + trophyN() * .02) * (1 + artCount() * .03 + setsDone() * .1);
+const hp = d => 6 * Math.pow(1.075, d) * (isBoss(d) ? 30 : 1), val = d => 3 * Math.pow(1.068, d);
 const RELICS = [
   { id: 'rich', n: 'Lucky Lantern', ic: '🏮', d: l => '+' + l * 25 + '% ore value', c: l => 1 + l * 2 },
   { id: 'strong', n: 'Titan Gloves', ic: '🧤', d: l => '+' + l * 25 + '% worker speed', c: l => 1 + l * 2 },
   { id: 'nug', n: 'Gold Detector', ic: '📡', d: l => 'Golden nuggets ' + (l * 20) + '% more often', c: l => 2 + l * 3, max: 5 },
   { id: 'tnt', n: 'Bigger Boom', ic: '💣', d: l => 'Dynamite x' + (1 + l) + ' power, ' + Math.max(20, 60 - l * 8) + 's cooldown', c: l => 2 + l * 3, max: 5 },
-  { id: 'away', n: 'Night Shift', ic: '🌙', d: l => 'Earn ' + (50 + l * 10) + '% while away (max ' + (8 + l * 4) + 'h)', c: l => 2 + l * 2, max: 5 }];
-const fmt = n => { if (n < 1000) return (Math.round(n * 10) / 10).toLocaleString(); const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)) + u[i]; };
+  { id: 'away', n: 'Night Shift', ic: '🌙', d: l => 'Earn ' + (50 + l * 10) + '% while away (max ' + (8 + l * 4) + 'h)', c: l => 2 + l * 2, max: 5 },
+  { id: 'boss', n: 'Treasure Hunter', ic: '💰', d: l => 'Boss chests give +' + l * 50 + '%', c: l => 3 + l * 3, max: 5 },
+  { id: 'artf', n: 'Archaeologist', ic: '🔍', d: l => 'Artifacts ' + l * 30 + '% more common', c: l => 3 + l * 4, max: 4 },
+  { id: 'seed', n: 'Seed Money', ic: '💵', d: l => 'New mines start with $' + fmt(seedCash(l)), c: l => 4 + l * 4, max: 5 },
+  { id: 'power', n: 'Power Battery', ic: '🔋', d: l => 'Powers recharge ' + l * 15 + '% faster', c: l => 4 + l * 4, max: 4 }];
+const seedCash = l => l ? Math.round(val(l * 40) * 60) : 0;
+const fmt = n => { if (!isFinite(n)) return '∞'; if (n >= 1e36) { const e = Math.floor(Math.log10(n)); return (n / Math.pow(10, e)).toFixed(2) + 'e' + e; } if (n < 1000) return (Math.round(n * 10) / 10).toLocaleString(); const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)) + u[i]; };
 // ---------- save ----------
 const DEF = { cash: 0, d: 0, dmg: 0, own: {}, pick: 0, relics: 0, rl: {}, maxD: 0, allMax: 0, mines: 1, t: Date.now(), clicks: 0 };
-let S = Object.assign({}, DEF, ls.get('dd_save', {})); S.own = S.own || {}; S.rl = S.rl || {};
+let S = Object.assign({}, DEF, ls.get('dd_save', {})); S.own = S.own || {}; S.rl = S.rl || {}; S.arts = S.arts || {}; S.troph = S.troph || {}; S.used = S.used || {};
 let postedMax = -1;
 const save = function () { S.t = Date.now(); ls.set('dd_save', S); if (S.allMax > 0 && (postedMax < 0 || S.allMax >= postedMax + 10 || S.allMax !== postedMax && arguments[0] === 'final')) { postedMax = S.allMax; try { localStorage.setItem('mineBest', String(S.allMax)); } catch (e) {} } };
 const rl = id => S.rl[id] || 0;
-const mulVal = () => (1 + rl('rich') * .25) * (1 + S.relics * .05);
-const mulDps = () => (1 + rl('strong') * .25) * (1 + S.relics * .05) * (frenzy > 0 ? 5 : 1);
-const baseDps = () => TIERS.reduce((s, t) => s + (S.own[t.id] || 0) * t.dps, 0);
+const mulVal = () => (1 + rl('rich') * .25) * (1 + S.relics * .05) * metaMul() * (fever > 0 ? 2 : 1);
+const mulDps = () => (1 + rl('strong') * .25) * (1 + S.relics * .05) * metaMul() * (frenzy > 0 ? 5 : 1) * (over > 0 ? 3 : 1);
+const baseDps = () => TIERS.reduce((s, t) => s + (S.own[t.id] || 0) * t.dps * tierMult(S.own[t.id] || 0), 0);
 const dps = () => baseDps() * mulDps();
 const clickDmg = () => (1 + S.pick) * Math.pow(2, Math.floor(S.pick / 5)) * Math.max(1, baseDps() * mulDps() * .03) * (frenzy > 0 ? 5 : 1);
 const pickCost = () => Math.round(25 * Math.pow(2.2, S.pick));
@@ -128,17 +180,24 @@ const tierCost = (t, n) => { n = n || 1; const o = S.own[t.id] || 0; return t.c 
 const unlocked = (t, i) => i === 0 || (S.own[TIERS[i - 1].id] || 0) > 0 || S.cash >= t.c * .5;
 const relicsFor = () => Math.max(0, Math.floor(Math.pow(Math.max(0, S.maxD - 100) / 20, 1.15)));
 // ---------- runtime ----------
+let fever = 0, over = 0, cdF = 0, cdO = 0, cdQ = 0;
 let T = 0, parts = [], txts = [], swing = 0, shake = 0, frenzy = 0, nug = null, nugT = 60 + R() * 60, tntCd = 0, buyX = '1', tab = 'w', curLayer = layerAt(S.d);
 function gain(v) { S.cash += v; }
+function bossChest(v) { S.bosses = (S.bosses || 0) + 1; SFX.gold(); shake = 16; txts.push({ x: W / 2, y: 250, t: '💀 BOSS BLOCK SMASHED! 🎁 +$' + fmt(v), c: '#ffd23a', l: 2.4, big: 1 }); for (let i = 0; i < 40; i++) parts.push({ x: W / 2, y: 430, vx: (R() - .5) * 600, vy: -R() * 500, l: 1.2, L: 1.2, c: R() < .5 ? '#ffd23a' : '#fff', w: 5 + R() * 6 });
+  const li = layerAt(S.d) % (ARTS.length / 2), miss = ARTS.filter(a => a.li === li && !S.arts[a.id]); if (miss.length && R() < .5) giveArt(miss[0]); }
+function maybeArt(d) { const li = layerAt(d) % (ARTS.length / 2); if (R() > (1 / 260) * (1 + rl('artf') * .3)) return; const miss = ARTS.filter(a => a.li === li && !S.arts[a.id]); if (miss.length) giveArt(miss[Math.floor(R() * miss.length)]); }
+function giveArt(a) { S.arts[a.id] = 1; SFX.gold(); const set = S.arts['a' + a.li + 'x'] && S.arts['a' + a.li + 'y']; txts.push({ x: W / 2, y: 150, t: a.ic + ' ARTIFACT: ' + a.n + (set ? ' · SET DONE +10%!' : ' · +3%'), c: '#c88aff', l: 3, big: 1 }); toastMsg(a.ic + ' Found <b>' + a.n + '</b>! It\'s in your Museum.'); save(); render(true); }
+function toastMsg(h) { let t = document.getElementById('ddToast'); if (!t) { t = document.createElement('div'); t.id = 'ddToast'; t.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:9999;background:#2e241a;border:2px solid #ffc23a;color:#fff;padding:10px 16px;border-radius:12px;font:700 15px system-ui;transition:opacity .4s;pointer-events:none'; document.body.appendChild(t); } t.innerHTML = h; t.style.opacity = 1; clearTimeout(t._t); t._t = setTimeout(() => t.style.opacity = 0, 3500); }
+function checkTrophies() { for (const [id, ic, n, f] of TROPHIES) if (!S.troph[id]) { let ok = false; try { ok = f(); } catch (e) {} if (ok) { S.troph[id] = 1; SFX.layer(); toastMsg('🏆 Trophy: <b>' + n + '</b> · +2% to everything'); } } }
 function dig(amount, fromClick) {
   S.dmg += amount; let broke = 0, got = 0;
-  while (S.dmg >= hp(S.d) && broke < 200) { S.dmg -= hp(S.d); const v = val(S.d) * mulVal(); got += v; S.d++; broke++; }
+  while (S.dmg >= hp(S.d) && broke < 200) { S.dmg -= hp(S.d); const b = isBoss(S.d); let v = val(S.d) * mulVal() * (b ? 40 * (1 + rl('boss') * .5) : 1); got += v; if (b) bossChest(v); else maybeArt(S.d); S.d++; broke++; }
   if (broke >= 200) S.dmg = 0;
   if (broke) { gain(got); if (S.d > S.maxD) S.maxD = S.d; if (S.d > S.allMax) S.allMax = S.d; const L = layerAt(S.d);
     if (fromClick || R() < .3) { SFX.brk(); }
     const col = LAYERS[L].ore || LAYERS[L].a; for (let i = 0; i < Math.min(12, 4 + broke); i++) parts.push({ x: W / 2 + (R() - .5) * 120, y: 430, vx: (R() - .5) * 320, vy: -150 - R() * 300, l: .9, L: .9, c: R() < .5 ? col : LAYERS[L].a, w: 4 + R() * 6 });
     txts.push({ x: W / 2 + (R() - .5) * 80, y: 380, t: '+$' + fmt(got), c: '#7aff9a', l: 1 }); shake = Math.min(8, shake + 2);
-    if (L > curLayer) { curLayer = L; SFX.layer(); txts.push({ x: W / 2, y: 200, t: '⛏️ ' + LAYERS[L].n.toUpperCase() + ' · ' + LAYERS[L].m + 'm', c: '#ffc23a', l: 2.2, big: 1 }); }
+    if (L !== curLayer) { curLayer = L; SFX.layer(); txts.push({ x: W / 2, y: 200, t: '⛏️ ' + layerName(S.d).toUpperCase() + ' · ' + S.d + 'm', c: '#ffc23a', l: 2.2, big: 1 }); }
   }
 }
 cv.addEventListener('pointerdown', e => {
@@ -147,27 +206,39 @@ cv.addEventListener('pointerdown', e => {
   S.clicks++; swing = 1; SFX.chip(); dig(clickDmg(), true); for (let i = 0; i < 4; i++) parts.push({ x, y, vx: (R() - .5) * 200, vy: -100 - R() * 200, l: .5, L: .5, c: LAYERS[layerAt(S.d)].a, w: 3 + R() * 3 });
   txts.push({ x: x + (R() - .5) * 20, y: y - 10, t: '-' + fmt(clickDmg()), c: '#fff', l: .6, small: 1 });
 });
-function catchNug() { const lucky = R(); SFX.gold(); if (lucky < .45) { frenzy = 20; txts.push({ x: W / 2, y: 160, t: '✨ GOLD RUSH! x5 for 20s', c: '#ffd23a', l: 2, big: 1 }); } else { const v = Math.max(50, dps() * 90 + val(S.d) * mulVal() * 10); gain(v); txts.push({ x: W / 2, y: 160, t: '✨ +$' + fmt(v), c: '#ffd23a', l: 2, big: 1 }); } for (let i = 0; i < 30; i++) parts.push({ x: nug.x, y: nug.y, vx: (R() - .5) * 400, vy: (R() - .5) * 400, l: .8, L: .8, c: R() < .5 ? '#ffd23a' : '#fff', w: 4 }); nug = null; nugT = (60 + R() * 80) / (1 + rl('nug') * .2); }
-$('tnt').onclick = () => { if (tntCd > 0) return; au(); tntCd = Math.max(20, 60 - rl('tnt') * 8); SFX.boom(); shake = 22; dig((clickDmg() * 60 + dps() * 15) * (1 + rl('tnt')), true); for (let i = 0; i < 50; i++) parts.push({ x: W / 2, y: 440, vx: (R() - .5) * 700, vy: -R() * 600, l: 1, L: 1, c: R() < .5 ? '#ff7a2a' : '#ffd23a', w: 6 + R() * 8 }); txts.push({ x: W / 2, y: 300, t: '💥 KABOOM!', c: '#ff7a2a', l: 1.4, big: 1 }); };
+function catchNug() { S.nugs = (S.nugs || 0) + 1; const lucky = R(); SFX.gold(); if (lucky < .45) { frenzy = 20; txts.push({ x: W / 2, y: 160, t: '✨ GOLD RUSH! x5 for 20s', c: '#ffd23a', l: 2, big: 1 }); } else { const v = Math.max(50, dps() * 90 + val(S.d) * mulVal() * 10); gain(v); txts.push({ x: W / 2, y: 160, t: '✨ +$' + fmt(v), c: '#ffd23a', l: 2, big: 1 }); } for (let i = 0; i < 30; i++) parts.push({ x: nug.x, y: nug.y, vx: (R() - .5) * 400, vy: (R() - .5) * 400, l: .8, L: .8, c: R() < .5 ? '#ffd23a' : '#fff', w: 4 }); nug = null; nugT = (60 + R() * 80) / (1 + rl('nug') * .2); }
+$('tnt').onclick = () => { if (tntCd > 0) return; au(); S.tnts = (S.tnts || 0) + 1; tntCd = Math.max(20, 60 - rl('tnt') * 8); SFX.boom(); shake = 22; dig((clickDmg() * 60 + dps() * 15) * (1 + rl('tnt')), true); for (let i = 0; i < 50; i++) parts.push({ x: W / 2, y: 440, vx: (R() - .5) * 700, vy: -R() * 600, l: 1, L: 1, c: R() < .5 ? '#ff7a2a' : '#ffd23a', w: 6 + R() * 8 }); txts.push({ x: W / 2, y: 300, t: '💥 KABOOM!', c: '#ff7a2a', l: 1.4, big: 1 }); };
+// ---------- powers ----------
+const pwr = c => c * (1 - rl('power') * .15);
+$('pFever').onclick = () => { if (cdF > 0 || S.allMax < 150) return; au(); fever = 30; cdF = pwr(120); S.used.fever = 1; SFX.gold(); txts.push({ x: W / 2, y: 200, t: '✨ GOLD FEVER! Ore x2 for 30s', c: '#ffd23a', l: 2, big: 1 }); };
+$('pOver').onclick = () => { if (cdO > 0 || S.allMax < 300) return; au(); over = 20; cdO = pwr(150); S.used.over = 1; SFX.layer(); txts.push({ x: W / 2, y: 200, t: '⚡ OVERDRIVE! Workers x3 for 20s', c: '#7ad8ff', l: 2, big: 1 }); };
+$('pQuake').onclick = () => { if (cdQ > 0 || S.allMax < 600) return; au(); cdQ = pwr(300); S.used.quake = 1; SFX.boom(); shake = 30; let h = 0; for (let i = 0; i < 10; i++) h += hp(S.d + i); dig(h - S.dmg + 1, true); txts.push({ x: W / 2, y: 260, t: '🌋 EARTHQUAKE! 10 blocks', c: '#ff7a2a', l: 2, big: 1 }); };
 // ---------- shop ----------
-function setTab(t) { tab = t; ['W', 'P', 'R'].forEach(k => $('t' + k).classList.toggle('on', tab === k.toLowerCase())); $('buyx').style.display = tab === 'w' ? '' : 'none'; render(true); }
-$('tW').onclick = () => setTab('w'); $('tP').onclick = () => setTab('p'); $('tR').onclick = () => setTab('r');
+function setTab(t) { tab = t; ['W', 'P', 'R', 'M', 'T'].forEach(k => $('t' + k).classList.toggle('on', tab === k.toLowerCase())); $('buyx').style.display = tab === 'w' ? '' : 'none'; render(true); }
+$('tW').onclick = () => setTab('w'); $('tP').onclick = () => setTab('p'); $('tR').onclick = () => setTab('r'); $('tM').onclick = () => setTab('m'); $('tT').onclick = () => setTab('t');
 $('buyx').querySelectorAll('button').forEach(b => b.onclick = () => { buyX = b.dataset.x; $('buyx').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); render(true); });
 function maxBuy(t) { let n = 0; while (n < 1000 && tierCost(t, n + 1) <= S.cash) n++; return n; }
 let lastSig = '';
 function render(force) {
   $('cash').textContent = '$' + fmt(S.cash); $('rate').textContent = fmt(dps()) + ' dig/s · ⛏️ ' + fmt(clickDmg()) + ' per click' + (frenzy > 0 ? ' · ✨ GOLD RUSH ' + Math.ceil(frenzy) + 's' : '');
-  $('depth').textContent = 'Depth ' + S.d + 'm (' + LAYERS[layerAt(S.d)].n + ') · record ' + S.allMax + 'm · mine #' + S.mines + (S.relics ? ' · 🏺 ' + S.relics + ' relics' : '');
+  $('depth').textContent = 'Depth ' + S.d + 'm (' + layerName(S.d) + ') · record ' + S.allMax + 'm · mine #' + S.mines + (S.relics ? ' · 🏺 ' + S.relics + ' relics' : '');
   $('tnt').disabled = tntCd > 0; $('tnt').textContent = tntCd > 0 ? '🧨 ' + Math.ceil(tntCd) + 's' : '🧨 Dynamite';
+  const pb = (id, need, cd, act, lbl) => { const b = $(id), lock = S.allMax < need; b.disabled = lock || cd > 0; b.textContent = lock ? '🔒 ' + need + 'm' : act > 0 ? lbl + ' ' + Math.ceil(act) + 's' : cd > 0 ? lbl.split(' ')[0] + ' ' + Math.ceil(cd) + 's' : lbl; };
+  pb('pFever', 150, cdF, fever, '✨ Gold Fever'); pb('pOver', 300, cdO, over, '⚡ Overdrive'); pb('pQuake', 600, cdQ, 0, '🌋 Quake');
   const nr = relicsFor(); $('presBtn').disabled = nr < 1; $('presBtn').textContent = nr < 1 ? '🏔️ New Mine (reach ' + (S.maxD < 121 ? 121 : S.maxD + 1) + 'm)' : '🏔️ New Mine · +' + nr + ' 🏺';
   const sig = tab + buyX + Math.floor(Math.log10(S.cash + 1) * 20) + JSON.stringify(S.own) + S.pick + JSON.stringify(S.rl) + S.relics;
   if (!force && sig === lastSig) { return; } lastSig = sig;
   let h = '';
   if (tab === 'w') TIERS.forEach((t, i) => { const lock = !unlocked(t, i), n = buyX === 'max' ? Math.max(1, maxBuy(t)) : +buyX, c = tierCost(t, n), ok = !lock && S.cash >= c;
-    h += '<div class="item' + (lock ? ' lock' : ok ? '' : ' no') + '" data-t="' + t.id + '" data-n="' + n + '"><div class="ic">' + (lock ? '❓' : t.ic) + '</div><div><b>' + (lock ? '???' : t.n) + (n > 1 ? ' x' + n : '') + '</b><div class="d">' + (lock ? 'Keep digging to unlock' : t.d + ' · ' + fmt(t.dps * mulDps()) + '/s each') + '</div><div class="c">$' + fmt(c) + '</div></div><div class="own">' + (S.own[t.id] || 0) + '</div></div>'; });
+    h += '<div class="item' + (lock ? ' lock' : ok ? '' : ' no') + '" data-t="' + t.id + '" data-n="' + n + '"><div class="ic">' + (lock ? '❓' : t.ic) + '</div><div><b>' + (lock ? '???' : t.n) + (n > 1 ? ' x' + n : '') + '</b><div class="d">' + (lock ? 'Keep digging to unlock' : t.d + ' · ' + fmt(t.dps * tierMult(S.own[t.id] || 0) * mulDps()) + '/s each' + (tierMult(S.own[t.id] || 0) > 1 ? ' · x' + tierMult(S.own[t.id] || 0) : '') + (nextMile(S.own[t.id] || 0) ? ' · x2 at ' + nextMile(S.own[t.id] || 0) : '')) + '</div><div class="c">$' + fmt(c) + '</div></div><div class="own">' + (S.own[t.id] || 0) + '</div></div>'; });
   else if (tab === 'p') { const c = pickCost(), ok = S.cash >= c, nm = ['Wooden', 'Stone', 'Copper', 'Iron', 'Steel', 'Silver', 'Gold', 'Crystal', 'Diamond', 'Obsidian', 'Plasma', 'Void'][Math.min(11, Math.floor(S.pick / 3))];
     h += '<div class="item' + (ok ? '' : ' no') + '" data-p="1"><div class="ic">⛏️</div><div><b>Upgrade Pickaxe (lvl ' + (S.pick + 1) + ')</b><div class="d">' + nm + ' pickaxe. Clicks also scale with your workers. Every 5 levels doubles click power.</div><div class="c">$' + fmt(c) + '</div></div><div class="own">' + S.pick + '</div></div>';
     h += '<div class="item no" style="cursor:default"><div class="ic">📊</div><div><b>Stats</b><div class="d">Clicks: ' + S.clicks.toLocaleString() + ' · Mines opened: ' + S.mines + ' · Deepest ever: ' + S.allMax + 'm<br>Next block: ' + fmt(hp(S.d)) + ' HP · worth $' + fmt(val(S.d) * mulVal()) + '</div></div><div></div></div>'; }
+  else if (tab === 'm') { h += '<div class="item no" style="cursor:default"><div class="ic">🏛️</div><div><b>Museum · ' + artCount() + '/' + ARTS.length + '</b><div class="d">Rare finds while digging (and in boss chests). Each is +3% to everything, and finding both in a layer completes the set for another +10%. You keep them forever, even after a new mine.</div></div><div></div></div>';
+    for (let li = 0; li < ARTS.length / 2; li++) { const a = ARTS[li * 2], b = ARTS[li * 2 + 1], seen = S.allMax >= (LAYERS[li] || {}).m, done = S.arts[a.id] && S.arts[b.id];
+      h += '<div class="item no" style="cursor:default;opacity:1;' + (done ? 'border-color:#c88aff' : '') + '"><div class="ic" style="font-size:20px">' + (S.arts[a.id] ? a.ic : '❔') + (S.arts[b.id] ? b.ic : '❔') + '</div><div><b>' + (seen ? LAYERS[li].n : '??? (' + LAYERS[li].m + 'm)') + '</b><div class="d">' + (S.arts[a.id] ? a.n : '???') + ' · ' + (S.arts[b.id] ? b.n : '???') + (done ? ' · ✅ set +10%' : '') + '</div></div><div></div></div>'; } }
+  else if (tab === 't') { h += '<div class="item no" style="cursor:default"><div class="ic">🏆</div><div><b>Trophies · ' + trophyN() + '/' + TROPHIES.length + '</b><div class="d">Each trophy is +2% to everything, forever (now +' + trophyN() * 2 + '%).</div></div><div></div></div>';
+    TROPHIES.forEach(([id, ic, n]) => { const got = S.troph[id]; h += '<div class="item no" style="cursor:default;opacity:' + (got ? 1 : .45) + '"><div class="ic">' + (got ? ic : '🔒') + '</div><div><b>' + n + '</b><div class="d">' + (got ? '✅ +2%' : 'not yet') + '</div></div><div></div></div>'; }); }
   else { h += '<div class="item no" style="cursor:default"><div class="ic">🏺</div><div><b>' + S.relics + ' relics</b><div class="d">Each relic gives +5% to everything, and you can spend them here (spending doesn\'t remove the +5%). Earn more by opening a New Mine.</div></div><div></div></div>';
     const spent = Object.keys(S.rl).reduce((s, k) => { let t = 0; for (let i = 0; i < S.rl[k]; i++) t += RELICS.find(r => r.id === k).c(i); return s + t; }, 0), free = S.relics - spent;
     RELICS.forEach(r => { const l = rl(r.id), max = r.max && l >= r.max, c = r.c(l), ok = !max && free >= c; h += '<div class="item' + (ok ? '' : ' no') + '" data-r="' + r.id + '"><div class="ic">' + r.ic + '</div><div><b>' + r.n + ' (lvl ' + l + ')</b><div class="d">' + r.d(l + (max ? 0 : 1)) + '</div><div class="c">' + (max ? 'MAXED' : '🏺 ' + c) + '</div></div><div class="own">' + l + '</div></div>'; });
@@ -179,7 +250,7 @@ function render(force) {
 }
 $('presBtn').onclick = () => { const n = relicsFor(); if (n < 1) return; $('presT').innerHTML = 'You\'ll start over at the surface with $0 and no workers, but earn <b>🏺 ' + n + ' relics</b>. Relics give +5% to everything forever and buy permanent upgrades.<br><br>Your pickaxe level is kept.'; $('pres').classList.add('on'); };
 $('presNo').onclick = () => $('pres').classList.remove('on');
-$('presYes').onclick = () => { const n = relicsFor(); if (n < 1) return; S.relics += n; S.cash = 0; S.d = 0; S.dmg = 0; S.own = {}; S.maxD = 0; S.mines++; curLayer = 0; save(); $('pres').classList.remove('on'); SFX.layer(); txts.push({ x: W / 2, y: 200, t: '🏔️ MINE #' + S.mines + '  · +' + n + ' 🏺', c: '#ffc23a', l: 2.5, big: 1 }); render(true); };
+$('presYes').onclick = () => { const n = relicsFor(); if (n < 1) return; S.relics += n; S.cash = seedCash(rl('seed')); S.d = 0; S.dmg = 0; S.own = {}; S.maxD = 0; S.mines++; curLayer = 0; save(); $('pres').classList.remove('on'); SFX.layer(); txts.push({ x: W / 2, y: 200, t: '🏔️ MINE #' + S.mines + '  · +' + n + ' 🏺', c: '#ffc23a', l: 2.5, big: 1 }); render(true); };
 // ---------- offline earnings ----------
 function away(since) { const gone = (Date.now() - (since || S.t || Date.now())) / 1000; if (gone < 60 || baseDps() <= 0) return; const cap = (8 + rl('away') * 4) * 3600, eff = .5 + rl('away') * .1, secs = Math.min(gone, cap);
   const before = S.cash, d0 = S.d; dig(baseDps() * (1 + rl('strong') * .25) * (1 + S.relics * .05) * secs * eff); txts = []; parts = []; curLayer = layerAt(S.d);
@@ -216,13 +287,13 @@ function draw() {
   for (let k = -4; k <= 6; k++) { const m = d + k, y = 420 + k * 40; if (m < 0) continue; cx.fillStyle = m === d ? '#ffc23a' : 'rgba(255,255,255,.5)'; cx.fillRect(W - 60, y, m % 5 === 0 ? 16 : 8, 2); if (m % 5 === 0 || m === d) cx.fillText(m + 'm', W - 6, y + 4); }
   // the block being dug
   const bx = 180, by = 400, bw = 280, bh = 110, prog = Math.min(1, S.dmg / hp(d));
-  rockTex(bx, by, bw, bh, L, d * 13 + 7); rockTex(bx, by + bh, bw, H - by - bh, layerAt(d + 3), d * 7 + 99);
-  cx.strokeStyle = 'rgba(0,0,0,.6)'; cx.lineWidth = 3; cx.strokeRect(bx, by, bw, bh);
+  rockTex(bx, by, bw, bh, L, d * 13 + 7); if (isBoss(d)) { cx.fillStyle = 'rgba(255,210,58,' + (.18 + Math.sin(T * 4) * .08) + ')'; cx.fillRect(bx, by, bw, bh); cx.font = '42px system-ui'; cx.textAlign = 'center'; cx.fillText('🎁', bx + bw / 2, by + bh / 2 + 15); } rockTex(bx, by + bh, bw, H - by - bh, layerAt(d + 3), d * 7 + 99);
+  cx.strokeStyle = isBoss(d) ? '#ffd23a' : 'rgba(0,0,0,.6)'; cx.lineWidth = isBoss(d) ? 6 : 3; cx.strokeRect(bx, by, bw, bh);
   // cracks grow with damage
   if (prog > .05) { cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.lineWidth = 2.5; let s = d * 77 + 1; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280; const n = Math.ceil(prog * 7); for (let i = 0; i < n; i++) { let x = bx + 40 + rnd() * (bw - 80), y = by + 20 + rnd() * (bh - 40); cx.beginPath(); cx.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (rnd() - .5) * 50; y += (rnd() - .5) * 30; cx.lineTo(x, y); } cx.stroke(); } }
   // hp bar
   cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(bx, by - 18, bw, 10); cx.fillStyle = '#ff7a3a'; cx.fillRect(bx, by - 18, bw * (1 - prog), 10);
-  cx.font = '800 12px system-ui'; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.fillText(LAYERS[L].n + ' · ' + d + 'm · $' + fmt(val(d) * mulVal()), W / 2 - 30, by - 24);
+  cx.font = '800 12px system-ui'; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.fillText((isBoss(d) ? '💀 BOSS BLOCK · ' : layerName(d) + ' · ') + d + 'm · $' + fmt(val(d) * mulVal() * (isBoss(d) ? 40 * (1 + rl('boss') * .5) : 1)), W / 2 - 30, by - 24);
   // workers standing on the block
   let slot = 0; const kinds = TIERS.map(t => t.id); for (let ki = 0; ki < kinds.length; ki++) { const n = Math.min(S.own[kinds[ki]] || 0, ki === 0 ? 6 : 3); for (let i = 0; i < n; i++) { const x = 200 + (slot * 37) % 240, y = by - 2 - Math.floor(slot / 7) * 0; worker(x, y, kinds[ki], slot * 1.7); slot++; if (slot >= 14) break; } if (slot >= 14) break; }
   // big pickaxe on click
@@ -232,15 +303,16 @@ function draw() {
   for (const q of parts) { cx.globalAlpha = Math.max(0, q.l / q.L); cx.fillStyle = q.c; cx.fillRect(q.x - q.w / 2, q.y - q.w / 2, q.w, q.w); } cx.globalAlpha = 1;
   for (const t of txts) { cx.globalAlpha = Math.min(1, t.l * 2); cx.textAlign = 'center'; cx.font = '900 ' + (t.big ? 26 : t.small ? 14 : 18) + 'px system-ui'; cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillText(t.t, t.x + 2, t.y + 2); cx.fillStyle = t.c; cx.fillText(t.t, t.x, t.y); } cx.globalAlpha = 1;
   cx.restore();
+  if (fever > 0 || over > 0) { cx.strokeStyle = fever > 0 ? 'rgba(255,210,58,.6)' : 'rgba(122,216,255,.6)'; cx.lineWidth = 6; cx.strokeRect(10, 10, W - 20, H - 20); }
   if (frenzy > 0) { cx.strokeStyle = 'rgba(255,210,58,' + (.5 + Math.sin(T * 10) * .3) + ')'; cx.lineWidth = 8; cx.strokeRect(4, 4, W - 8, H - 8); }
   // top HUD
   cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(0, 0, W - 60, 40); cx.textAlign = 'left'; cx.font = '900 20px system-ui'; cx.fillStyle = '#7aff9a'; cx.fillText('$' + fmt(S.cash), 12, 27); cx.textAlign = 'center'; cx.fillStyle = '#ffc23a'; cx.fillText('⛏️ ' + d + 'm', (W - 60) / 2 + 40, 27); cx.textAlign = 'right'; cx.font = '700 13px system-ui'; cx.fillStyle = '#d8c8b0'; cx.fillText(fmt(dps()) + '/s', W - 72, 26);
 }
 // ---------- loop ----------
-let last = performance.now(), saveT = 0, uiT = 0;
+let last = performance.now(), saveT = 0, uiT = 0, trT = 2;
 function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; T += dt;
   if (!$('away').classList.contains('on')) dig(dps() * dt, false);
-  frenzy = Math.max(0, frenzy - dt); tntCd = Math.max(0, tntCd - dt); swing = Math.max(0, swing - dt * 5); shake = Math.max(0, shake - dt * 30);
+  frenzy = Math.max(0, frenzy - dt); tntCd = Math.max(0, tntCd - dt); fever = Math.max(0, fever - dt); over = Math.max(0, over - dt); cdF = Math.max(0, cdF - dt); cdO = Math.max(0, cdO - dt); cdQ = Math.max(0, cdQ - dt); trT -= dt; if (trT <= 0) { trT = 1.5; checkTrophies(); } swing = Math.max(0, swing - dt * 5); shake = Math.max(0, shake - dt * 30);
   nugT -= dt; if (!nug && nugT <= 0) { nug = { x: 200 + R() * 240, y: 120 + R() * 200, l: 10 }; } if (nug) { nug.l -= dt; if (nug.l <= 0) { nug = null; nugT = 60 + R() * 80; } }
   for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i]; q.l -= dt; if (q.l <= 0) { parts.splice(i, 1); continue; } q.vy += 900 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
   for (let i = txts.length - 1; i >= 0; i--) { const t = txts[i]; t.l -= dt; t.y -= 40 * dt; if (t.l <= 0) txts.splice(i, 1); } if (parts.length > 300) parts.splice(0, parts.length - 300);
