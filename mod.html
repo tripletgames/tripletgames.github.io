@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Moderator · Triple T Games</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg: #0d0f14; --card: #161922; --line: #2a2f3d; --m: #9aa3b8; --acc: #5ad0ff; }
+  body { background: var(--bg); color: #e8ecf4; font: 15px system-ui, 'Segoe UI', sans-serif; min-height: 100vh; }
+  header { position: sticky; top: 0; z-index: 5; background: #0b0d12; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 10px 18px; }
+  header b { font-size: 17px; } header .who { color: var(--m); font-size: 13px; } header .sp { flex: 1; } header a, header button { color: #e8ecf4; background: #1a1d26; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; text-decoration: none; font: 600 13px system-ui; cursor: pointer; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  h2 { font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .muted { color: var(--m); font-size: 13px; }
+  .u { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; cursor: pointer; }
+  .u:hover { background: #1d2130; } .u.sel { background: #3a3210; outline: 2px solid #ffcc33; }
+  .u .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; flex: none; }
+  .u .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .u .pg { color: var(--m); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+  .target { display: flex; align-items: center; gap: 8px; background: #1d2130; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+  .target b { flex: 1; }
+  .btn { background: #ffcc33; color: #1a1300; border: 0; border-radius: 9px; padding: 8px 14px; font: 700 14px system-ui; cursor: pointer; }
+  .btn.sec { background: #262b38; color: #e8ecf4; border: 1px solid var(--line); } .btn.red { background: #e5484d; color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #1d2130; color: #dfe4f0; border: 1px solid var(--line); border-radius: 999px; padding: 6px 11px; font: 600 13px system-ui; cursor: pointer; }
+  .chip.sent { background: #2fbf71; color: #032; }
+  input, select, textarea { background: #0b0d12; color: #e8ecf4; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font: 14px system-ui; }
+  input[type=text] { width: 100%; }
+  .rowf { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .m { display: flex; gap: 8px; align-items: flex-start; padding: 7px 4px; border-top: 1px solid var(--line); }
+  .m > div { flex: 1; min-width: 0; word-wrap: break-word; }
+  .gbtn { background: #262b38; color: #dfe4f0; border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; font: 600 12px system-ui; cursor: pointer; }
+  .hidden { display: none !important; }
+  #lock { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg); z-index: 50; }
+  #lock .bx { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 26px; width: min(380px, 92vw); text-align: center; }
+  #lock h1 { font-size: 22px; margin-bottom: 6px; } #lock input { width: 100%; margin: 14px 0 10px; text-align: center; font-size: 18px; letter-spacing: 1px; }
+  #flash { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #2fbf71; color: #032; padding: 9px 16px; border-radius: 10px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; }
+  #flash.on { opacity: 1; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="lock"><div class="bx"><h1>🛡️ Moderator</h1><div class="muted">Enter the moderator code the owner gave you.</div><input id="code" type="password" autocomplete="off" placeholder="mod code"><button class="btn" id="go" style="width:100%">Enter</button><div id="err" style="color:#ff8a8a;font-size:13px;margin-top:10px;min-height:16px"></div></div></div>
+<header><b>🛡️ Moderator</b><span class="who" id="who"></span><span class="sp"></span><span class="muted" id="exp"></span><a href="index.html">← Site</a><button id="out">Log out</button></header>
+<div class="wrap">
+  <aside>
+    <div class="target"><span>🎯</span><b id="tgt">Pick a player</b><button class="gbtn" id="clr">clear</button></div>
+    <div class="card"><h2>🟢 Online now <span class="muted" id="cnt"></span></h2><div id="online"><div class="muted">Loading…</div></div></div>
+  </aside>
+  <main>
+    <div class="card hidden" data-perm="msg"><h2>📣 Send a message</h2><div class="rowf"><input type="text" id="msg" maxlength="200" placeholder="Message to the selected player" style="flex:1"><select id="msgStyle"><option value="toast">Pop-up</option><option value="big">Full screen</option></select><button class="btn" id="msgGo">Send</button></div><div class="muted" style="margin-top:6px">Shows as a message from a moderator. Needs a player selected.</div></div>
+    <div class="card hidden" data-perm="kick"><h2>🔄 Kick</h2><button class="btn sec" id="kickGo">Refresh their page</button> <span class="muted">Needs a player selected.</span></div>
+    <div class="card hidden" data-perm="troll"><h2>🤡 Trolls <span class="muted">one click · 15s · selected player</span></h2><div class="chips" id="trolls"></div></div>
+    <div class="card hidden" data-perm="scare"><h2>👻 Jumpscares <span class="muted">one click · selected player</span></h2><div class="chips" id="scares"></div></div>
+    <div class="card hidden" data-perm="chat"><h2>💬 Chat moderation <span class="muted" id="chN"></span></h2><div id="chat" style="max-height:55vh;overflow:auto"><div class="muted">Loading…</div></div></div>
+    <div class="card hidden" data-perm="sug"><h2>💡 Suggestions</h2><div id="sug" style="max-height:50vh;overflow:auto"><div class="muted">Loading…</div></div></div>
+    <div class="card hidden" id="none"><div class="muted">You don't have any moderator powers turned on. Ask the owner.</div></div>
+  </main>
+</div>
+<div id="flash"></div>
+<script>
+'use strict';
+const FB = 'https://game-site-2a81e-default-rtdb.firebaseio.com', $ = id => document.getElementById(id), SV = { '.sv': 'timestamp' };
+const fb = (p, m, b) => fetch(FB + '/' + p + '.json', { method: m || 'GET', body: b === undefined ? undefined : JSON.stringify(b) }).then(r => r.ok ? r.json() : null).catch(() => null);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
+function flash(t) { const f = $('flash'); f.textContent = t; f.classList.add('on'); clearTimeout(flash.t); flash.t = setTimeout(() => f.classList.remove('on'), 1800); }
+const TROLLS = [['flip', '🙃 Flip'], ['spin', '🌀 Spin'], ['shake', '🫨 Shake'], ['rainbow', '🌈 Rainbow'], ['blur', '🥴 Blur'], ['comic', '🤡 Comic Sans'], ['reverse', '🔄 Reverse keys'], ['slowmo', '🐌 Slow-mo'], ['snow', '❄️ Snowstorm'], ['dvd', '📀 Bouncing logo'], ['fly', '🪰 Buzzing fly'], ['bananify', '🍌 Bananify'], ['helper', '🍌 Annoying helper'], ['fart', '💨 Fart'], ['party', '🎉 Party']];
+const SCARES = [['face', '😱 Instant'], ['calm', '🧘 Relax video'], ['call', '📞 Incoming call'], ['countdown', '⏳ Countdown'], ['tvoff', '📺 TV off'], ['search', '🔦 Flashlight']];
+let H = null, HK = '', target = null, users = {};
+async function enter(code, quiet) {
+  code = String(code || '').trim(); if (!code) return false;
+  const k = await sha('mod:' + code), h = await fb('mods/' + k);
+  if (!h || !h.exp || h.exp < Date.now() || h.off) { if (!quiet) $('err').textContent = h && h.exp < Date.now() ? 'That code has expired' : 'Wrong or revoked code'; try { localStorage.removeItem('mod_code'); } catch (e) {} return false; }
+  H = h; HK = k; try { localStorage.setItem('mod_code', code); } catch (e) {}
+  $('lock').classList.add('hidden'); $('who').textContent = 'as ' + h.label;
+  const perms = h.perms || {}; let any = false; document.querySelectorAll('[data-perm]').forEach(c => { const on = !!perms[c.dataset.perm]; c.classList.toggle('hidden', !on); any = any || on; }); $('none').classList.toggle('hidden', any);
+  log('logged in'); start(); return true;
+}
+function log(what, who) { fb('modlog', 'POST', { t: SV, m: H.label, k: HK.slice(0, 8), a: what, who: who || null }); }
+$('go').onclick = () => enter($('code').value); $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+$('out').onclick = () => { try { localStorage.removeItem('mod_code'); } catch (e) {} location.reload(); };
+// ---------- players ----------
+const isOn = u => u && u.online && typeof u.last === 'number' && Date.now() - u.last < 90000;
+async function loadUsers() {
+  const u = await fb('u') || {}; users = u; const ids = Object.keys(u).filter(id => isOn(u[id])).sort((a, b) => String(u[a].name).localeCompare(String(u[b].name)));
+  $('cnt').textContent = ids.length; if (target && !ids.includes(target)) { target = null; showT(); }
+  $('online').innerHTML = ids.length ? ids.map(id => '<div class="u' + (id === target ? ' sel' : '') + '" data-id="' + id + '"><span class="dot"></span><span class="nm">' + (u[id].acct ? '👤' : '') + esc(u[id].name || 'Guest') + '</span><span class="pg">' + esc(u[id].page || '') + '</span></div>').join('') : '<div class="muted">Nobody online</div>';
+  $('online').querySelectorAll('.u').forEach(el => el.onclick = () => { target = target === el.dataset.id ? null : el.dataset.id; showT(); loadUsers(); });
+}
+function showT() { $('tgt').textContent = target ? (users[target] || {}).name || 'player' : 'Pick a player'; }
+$('clr').onclick = () => { target = null; showT(); loadUsers(); };
+function send(cmd, label, btn) {
+  if (!target) { flash('Pick a player first'); return; }
+  if (!(H.perms || {})[cmd._p]) return; delete cmd._p;
+  fb('cmd/' + target, 'POST', Object.assign({ t: SV, by: 'mod' }, cmd)); log(label, (users[target] || {}).name);
+  if (btn) { btn.classList.add('sent'); setTimeout(() => btn.classList.remove('sent'), 700); } flash(label + ' → ' + ((users[target] || {}).name || 'player'));
+}
+$('msgGo').onclick = () => { const t = $('msg').value.trim(); if (!t) return; send({ _p: 'msg', k: 'msg', text: '🛡️ Moderator: ' + t, style: $('msgStyle').value }, 'message: ' + t.slice(0, 60)); $('msg').value = ''; };
+$('kickGo').onclick = () => send({ _p: 'kick', k: 'reload' }, 'kick (refresh)');
+$('trolls').innerHTML = TROLLS.map(([k, l]) => '<button class="chip" data-k="' + k + '">' + l + '</button>').join('');
+$('trolls').querySelectorAll('.chip').forEach(b => b.onclick = () => send({ _p: 'troll', k: 'troll', kind: b.dataset.k, dur: 15 }, 'troll: ' + b.textContent, b));
+$('scares').innerHTML = SCARES.map(([k, l]) => '<button class="chip" data-k="' + k + '">' + l + '</button>').join('');
+$('scares').querySelectorAll('.chip').forEach(b => b.onclick = () => send({ _p: 'scare', k: 'scare', kind: b.dataset.k, face: 'any', delay: 0 }, 'jumpscare: ' + b.textContent, b));
+// ---------- chat ----------
+async function loadChat() {
+  if (!(H.perms || {}).chat) return; const [m, mu] = await Promise.all([fb('chat/msgs'), fb('chat/mute')]); const M = m || {}, MU = mu || {}, ks = Object.keys(M).sort().reverse();
+  $('chN').textContent = ks.length + ' messages';
+  $('chat').innerHTML = ks.length ? ks.map(k => { const x = M[k] || {}, muted = MU[x.u] && MU[x.u] > Date.now(); return '<div class="m"><div><b>' + esc(x.n) + '</b>' + (muted ? ' <span style="color:#ff8a8a">🔇</span>' : '') + ' <span class="muted" style="font-size:11px">' + (x.t ? new Date(x.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '') + '</span><div>' + esc(x.m) + '</div></div>' + (x.u === 'admin' ? '' : '<button class="gbtn" data-d="' + k + '" data-n="' + esc(x.n) + '">Delete</button><select class="gbtn" data-mu="' + esc(x.u || '') + '" data-n="' + esc(x.n) + '"><option value="">🔇 Mute…</option><option value="5">5 min</option><option value="60">1 hour</option></select>') + '</div>'; }).join('') : '<div class="muted">No messages.</div>';
+  $('chat').querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { await fb('chat/msgs/' + b.dataset.d, 'DELETE'); log('deleted chat message', b.dataset.n); flash('Deleted'); loadChat(); });
+  $('chat').querySelectorAll('[data-mu]').forEach(s => s.onchange = async () => { const v = +s.value; if (!v || !s.dataset.mu) return; await fb('chat/mute/' + s.dataset.mu, 'PUT', Date.now() + v * 60000); log('muted for ' + v + ' min', s.dataset.n); flash('Muted'); loadChat(); });
+}
+// ---------- suggestions ----------
+async function loadSug() {
+  if (!(H.perms || {}).sug) return; const d = await fb('sug') || {}, rows = Object.values(d).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 60);
+  $('sug').innerHTML = rows.length ? rows.map(v => '<div class="m"><div><b>' + esc(v.n || v.name || '?') + '</b> <span class="muted" style="font-size:11px">' + (v.t ? new Date(v.t).toLocaleDateString() : '') + '</span><div>' + esc(v.x || v.text || v.s || '') + '</div></div></div>').join('') : '<div class="muted">No suggestions.</div>';
+}
+// ---------- loop: also re-checks the pass so a revoke kicks them out ----------
+async function tick() {
+  const h = await fb('mods/' + HK); if (!h || h.off || !h.exp || h.exp < Date.now()) { try { localStorage.removeItem('mod_code'); } catch (e) {} alert('Your moderator access ended.'); location.reload(); return; }
+  H = h; const left = h.exp - Date.now(); $('exp').textContent = '⏱ ' + (left > 86400000 ? Math.round(left / 86400000) + 'd' : left > 3600000 ? Math.round(left / 3600000) + 'h' : Math.max(1, Math.round(left / 60000)) + 'm') + ' left';
+  const perms = h.perms || {}; document.querySelectorAll('[data-perm]').forEach(c => c.classList.toggle('hidden', !perms[c.dataset.perm]));
+  loadUsers(); loadChat();
+}
+function start() { tick(); loadSug(); setInterval(tick, 6000); setInterval(loadSug, 60000); }
+const saved = (() => { try { return localStorage.getItem('mod_code'); } catch (e) { return null; } })();
+if (saved) enter(saved, true).then(ok => { if (!ok) $('code').focus(); }); else $('code').focus();
+</script>
+</body>
+</html>
