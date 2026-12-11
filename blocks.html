@@ -7,15 +7,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0f1020; color: #f2f3ff; font-family: 'Rubik', system-ui, sans-serif; min-height: 100vh; padding: 12px; }
+  body { background: radial-gradient(90% 60% at 50% 0%, #0e3a6a 0%, rgba(14,58,106,0) 60%), radial-gradient(60% 50% at 100% 100%, #3a0e5a 0%, rgba(58,14,90,0) 60%), #070a1a; color: #f2f3ff; font-family: 'Rubik', system-ui, sans-serif; min-height: 100vh; padding: 12px; }
   .wrap { max-width: 480px; margin: 0 auto; text-align: center; }
   .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  a.back { color: #f2f3ff; background: #24274a; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 800; font-size: 14px; }
-  h1 { font-weight: 900; font-size: 18px; letter-spacing: 2px; color: #38bdf8; }
-  canvas { width: 100%; max-width: min(480px, calc((100vh - 210px) * 0.727)); aspect-ratio: 480 / 660; display: block; margin: 0 auto; border-radius: 14px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  a.back { color: #f2f3ff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); padding: 8px 14px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+  a.back:hover { background: rgba(255,255,255,.15); }
+  h1 { font-weight: 900; font-size: 22px; letter-spacing: 2px; background: linear-gradient(90deg, #22d3ee, #a855f7, #f43f5e, #facc15); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); }
+  canvas { width: 100%; max-width: min(480px, calc((100vh - 210px) * 0.727)); aspect-ratio: 480 / 660; display: block; margin: 0 auto; border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.6), 0 0 0 2px rgba(56,189,248,.18); touch-action: none; user-select: none; -webkit-user-select: none; }
   .pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
-  .pad button { background: #24274a; color: #fff; border: none; border-radius: 12px; padding: 14px 0; font: 800 20px Rubik, sans-serif; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-  .pad button:active { background: #38bdf8; color: #000; }
+  .pad button { background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); color: #fff; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 4px 0 rgba(0,0,0,.35); border-radius: 12px; padding: 14px 0; font: 800 20px Rubik, sans-serif; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .pad button:active { background: #38bdf8; color: #001a2a; transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
   .help { color: #9aa0c7; font-size: 13px; margin-top: 8px; }
 </style>
 </head>
@@ -29,6 +30,8 @@
 <script>
 (() => {
   const cv = document.getElementById('c'), g = cv.getContext('2d'), COLS = 10, ROWS = 20, S = 30, OX = 20, OY = 30;
+  function fit() { const d = Math.min(2.5, (window.devicePixelRatio || 1) * Math.max(1, cv.clientWidth / 480)); cv.width = 480 * d | 0; cv.height = 660 * d | 0; g.setTransform(d, 0, 0, d, 0, 0); } fit(); addEventListener('resize', fit);
+  let shake = 0, beams = [];
   function ld(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function sv(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   const SH = {
@@ -59,7 +62,7 @@
     tone(160, 0.08, 0.08, 'triangle');
     const full = []; for (let y = 0; y < ROWS; y++) if (grid[y].every(v => v)) full.push(y);
     if (full.length) {
-      flash = full; flashT = 0.22; state = 'clear';
+      flash = full; flashT = 0.22; state = 'clear'; shake = 3 + full.length * 2.5; beams = full.map(y => ({ y, l: 1 }));
       const pts = [0, 100, 300, 500, 800][full.length] * level; score += pts; lines += full.length;
       const nl = Math.floor(lines / 10) + 1; if (nl > level) { level = nl; msg = { s: 'LEVEL ' + level, t: 1.2 }; tone(880, 0.3, 0.1, 'triangle'); }
       else if (full.length === 4) msg = { s: 'QUAD! +' + pts, t: 1 };
@@ -89,6 +92,7 @@
   });
   cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'over' || state === 'menu') reset(); else if (state === 'pause') state = 'play'; else act('rot'); });
   function update(dt) {
+    for (const q of beams) q.l -= dt * 2.5; beams = beams.filter(q => q.l > 0); shake = shake > .3 ? shake * Math.pow(.02, dt) : 0;
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 900 * dt; p.life -= dt; } parts = parts.filter(p => p.life > 0);
     if (msg) { msg.t -= dt; if (msg.t <= 0) msg = null; }
     if (state === 'clear') { flashT -= dt; if (flashT <= 0) finishClear(); return; }
@@ -98,37 +102,61 @@
     if (fits(cur.t, cur.rot, cur.x, cur.y + 1)) { if (dropT >= speed()) { cur.y++; dropT = 0; } lockT = 0; }
     else { lockT += dt; if (lockT > 0.45) lock(); }
   }
-  function cell(px, py, c, s, a) { s = s || S; g.globalAlpha = a == null ? 1 : a; g.fillStyle = c; g.fillRect(px + 1, py + 1, s - 2, s - 2); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(px + 1, py + 1, s - 2, 4); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(px + 1, py + s - 5, s - 2, 4); g.globalAlpha = 1; }
+  function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = n >> 8 & 255, bb = n & 255; if (f > 0) { r += (255 - r) * f; gg += (255 - gg) * f; bb += (255 - bb) * f; } else { r *= 1 + f; gg *= 1 + f; bb *= 1 + f; } return 'rgb(' + (r | 0) + ',' + (gg | 0) + ',' + (bb | 0) + ')'; }
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function cell(px, py, c, s, a) {
+    s = s || S; g.globalAlpha = a == null ? 1 : a; const x = px + 1, y = py + 1, w = s - 2;
+    if (c === '#fff') { g.fillStyle = '#fff'; rr(x, y, w, w, 4); g.fill(); g.globalAlpha = 1; return; }
+    const gr = g.createLinearGradient(x, y, x + w, y + w); gr.addColorStop(0, shade(c, .35)); gr.addColorStop(.5, c); gr.addColorStop(1, shade(c, -.35));
+    g.fillStyle = shade(c, -.5); rr(x, y, w, w, 5); g.fill();
+    g.fillStyle = gr; rr(x + 2, y + 2, w - 4, w - 4, 4); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.45)'; rr(x + 4, y + 3, w - 8, w * .28, 3); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(x + 4, y + 4, 3, 3);
+    g.globalAlpha = 1;
+  }
   function mini(t, x, y, s) { if (!t) return; const cs = cells(t, 0), minx = Math.min(...cs.map(c => c[0])), maxx = Math.max(...cs.map(c => c[0])), miny = Math.min(...cs.map(c => c[1])), maxy = Math.max(...cs.map(c => c[1])); const w = (maxx - minx + 1) * s, h = (maxy - miny + 1) * s; for (const [cx, cy] of cs) cell(x + (88 - w) / 2 + (cx - minx) * s, y + (50 - h) / 2 + (cy - miny) * s, CL[t], s); }
+  function panel(x, y, w, h) { const pg = g.createLinearGradient(0, y, 0, y + h); pg.addColorStop(0, 'rgba(40,50,110,.75)'); pg.addColorStop(1, 'rgba(16,18,46,.85)'); g.fillStyle = pg; rr(x, y, w, h, 12); g.fill(); g.strokeStyle = 'rgba(120,180,255,.22)'; g.lineWidth = 1.5; g.stroke(); }
   function draw() {
-    g.fillStyle = '#0f1020'; g.fillRect(0, 0, 480, 660);
-    g.fillStyle = '#080914'; g.fillRect(OX, OY, COLS * S, ROWS * S);
-    g.strokeStyle = 'rgba(255,255,255,.04)'; g.lineWidth = 1;
+    const now = Date.now() / 1000;
+    g.save(); g.clearRect(0, 0, 480, 660);
+    const bg = g.createLinearGradient(0, 0, 0, 660); bg.addColorStop(0, '#0c1230'); bg.addColorStop(1, '#070818'); g.fillStyle = bg; g.fillRect(0, 0, 480, 660);
+    if (shake) g.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+    // well
+    const hue = (200 + ((level || 1) - 1) * 37) % 360;
+    const wg = g.createLinearGradient(0, OY, 0, OY + ROWS * S); wg.addColorStop(0, 'hsla(' + hue + ',60%,14%,1)'); wg.addColorStop(1, 'hsla(' + (hue + 40) + ',60%,7%,1)');
+    g.fillStyle = wg; g.fillRect(OX, OY, COLS * S, ROWS * S);
+    for (let i = 0; i < 3; i++) { const ax = OX + 150 + Math.sin(now * .4 + i * 2) * 110, ay = OY + 300 + Math.cos(now * .3 + i * 1.7) * 220, ag = g.createRadialGradient(ax, ay, 0, ax, ay, 140); ag.addColorStop(0, 'hsla(' + (hue + i * 50) + ',90%,60%,.12)'); ag.addColorStop(1, 'hsla(' + (hue + i * 50) + ',90%,60%,0)'); g.fillStyle = ag; g.fillRect(OX, OY, COLS * S, ROWS * S); }
+    g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 1;
     for (let x = 1; x < COLS; x++) { g.beginPath(); g.moveTo(OX + x * S, OY); g.lineTo(OX + x * S, OY + ROWS * S); g.stroke(); }
     for (let y = 1; y < ROWS; y++) { g.beginPath(); g.moveTo(OX, OY + y * S); g.lineTo(OX + COLS * S, OY + y * S); g.stroke(); }
     if (grid) for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (grid[y][x]) { if (flash.indexOf(y) >= 0) cell(OX + x * S, OY + y * S, '#fff', S, flashT / 0.22); else cell(OX + x * S, OY + y * S, CL[grid[y][x]]); }
+    for (const q of beams) { const bgr = g.createLinearGradient(0, OY + q.y * S - 20, 0, OY + q.y * S + S + 20); bgr.addColorStop(0, 'rgba(255,255,255,0)'); bgr.addColorStop(.5, 'rgba(255,255,255,' + q.l * .8 + ')'); bgr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = bgr; g.fillRect(OX - 20 * (1 - q.l), OY + q.y * S - 20, COLS * S + 40 * (1 - q.l), S + 40); }
     if (cur && (state === 'play' || state === 'pause')) {
       const gy = ghostY();
-      for (const [cx, cy] of cells(cur.t, cur.rot)) { if (gy + cy >= 0) { g.strokeStyle = CL[cur.t]; g.globalAlpha = 0.45; g.lineWidth = 2; g.strokeRect(OX + (cur.x + cx) * S + 2, OY + (gy + cy) * S + 2, S - 4, S - 4); g.globalAlpha = 1; } }
+      g.save(); g.shadowColor = CL[cur.t]; g.shadowBlur = 10;
+      for (const [cx, cy] of cells(cur.t, cur.rot)) { if (gy + cy >= 0) { g.strokeStyle = CL[cur.t]; g.globalAlpha = 0.55; g.lineWidth = 2; rr(OX + (cur.x + cx) * S + 3, OY + (gy + cy) * S + 3, S - 6, S - 6, 4); g.stroke(); g.globalAlpha = .1; g.fillStyle = CL[cur.t]; g.fill(); g.globalAlpha = 1; } }
+      g.restore();
       for (const [cx, cy] of cells(cur.t, cur.rot)) if (cur.y + cy >= 0) cell(OX + (cur.x + cx) * S, OY + (cur.y + cy) * S, CL[cur.t]);
     }
-    g.strokeStyle = '#2c3060'; g.lineWidth = 3; g.strokeRect(OX - 1.5, OY - 1.5, COLS * S + 3, ROWS * S + 3);
-    parts.forEach(p => { g.globalAlpha = Math.min(1, p.life * 2); g.fillStyle = p.c; g.fillRect(p.x, p.y, 6, 6); }); g.globalAlpha = 1;
+    g.save(); g.shadowColor = 'hsl(' + hue + ',90%,60%)'; g.shadowBlur = 16; g.strokeStyle = 'hsla(' + hue + ',90%,70%,.7)'; g.lineWidth = 3; rr(OX - 2, OY - 2, COLS * S + 4, ROWS * S + 4, 6); g.stroke(); g.restore();
+    parts.forEach(p => { g.globalAlpha = Math.min(1, p.life * 2); g.fillStyle = p.c; g.save(); g.translate(p.x, p.y); g.rotate(p.life * 8); g.fillRect(-3, -3, 7, 7); g.restore(); }); g.globalAlpha = 1;
     // side panel
-    const px = 345; g.textAlign = 'left'; g.fillStyle = '#9aa0c7'; g.font = '800 13px Rubik, sans-serif';
-    g.fillText('NEXT', px, 46); g.fillStyle = '#17192f'; g.fillRect(px, 54, 110, 190);
-    if (next) next.forEach((t, i) => mini(t, px + 11, 62 + i * 60, 20));
-    g.fillStyle = '#9aa0c7'; g.fillText('HOLD', px, 272); g.fillStyle = '#17192f'; g.fillRect(px, 280, 110, 70); g.globalAlpha = canHold ? 1 : 0.35; mini(hold, px + 11, 290, 20); g.globalAlpha = 1;
+    const px = 340; g.textAlign = 'left'; g.font = '800 12px Rubik, sans-serif';
+    panel(px, 30, 120, 220); g.fillStyle = '#9fc4ff'; g.fillText('NEXT', px + 12, 50);
+    if (next) next.forEach((t, i) => mini(t, px + 16, 58 + i * 60, i ? 18 : 22));
+    panel(px, 262, 120, 92); g.fillStyle = '#9fc4ff'; g.fillText('HOLD', px + 12, 282); g.globalAlpha = canHold ? 1 : 0.35; mini(hold, px + 16, 292, 20); g.globalAlpha = 1;
+    panel(px, 366, 120, 264);
     const rows = [['SCORE', score], ['LINES', lines], ['LEVEL', level], ['BEST', Math.max(best, score || 0)]];
-    rows.forEach((r, i) => { g.fillStyle = '#9aa0c7'; g.font = '800 13px Rubik, sans-serif'; g.fillText(r[0], px, 386 + i * 58); g.fillStyle = '#fff'; g.font = '900 24px Rubik, sans-serif'; g.fillText(r[1] == null ? 0 : r[1], px, 412 + i * 58); });
+    rows.forEach((r, i) => { g.fillStyle = '#9fc4ff'; g.font = '800 12px Rubik, sans-serif'; g.fillText(r[0], px + 12, 390 + i * 62); g.fillStyle = i === 2 ? 'hsl(' + hue + ',90%,72%)' : '#fff'; g.font = '900 24px Rubik, sans-serif'; g.fillText(r[1] == null ? 0 : r[1], px + 12, 418 + i * 62); });
     g.textAlign = 'center';
-    if (msg) { g.font = '900 34px Rubik, sans-serif'; g.lineWidth = 6; g.strokeStyle = '#000'; g.strokeText(msg.s, OX + 150, 300); g.fillStyle = '#facc15'; g.fillText(msg.s, OX + 150, 300); }
+    if (msg) { const k = Math.min(1, msg.t * 3), sc = 1 + (1 - Math.min(1, (1.2 - msg.t) * 6)) * .5; g.save(); g.globalAlpha = k; g.translate(OX + 150, 300); g.scale(sc, sc); g.font = '900 34px Rubik, sans-serif'; g.lineWidth = 7; g.strokeStyle = '#1a0a30'; g.strokeText(msg.s, 0, 0); const mg = g.createLinearGradient(0, -26, 0, 6); mg.addColorStop(0, '#fff6a0'); mg.addColorStop(1, '#ff9a1a'); g.fillStyle = mg; g.fillText(msg.s, 0, 0); g.restore(); }
     if (state === 'menu' || state === 'over' || state === 'pause') {
-      g.fillStyle = 'rgba(8,9,20,.8)'; g.fillRect(OX, OY + 200, COLS * S, 200);
-      g.fillStyle = '#38bdf8'; g.font = '900 34px Rubik, sans-serif'; g.fillText(state === 'menu' ? 'BLOCK DROP' : state === 'pause' ? 'PAUSED' : 'GAME OVER', OX + 150, OY + 270);
+      g.fillStyle = 'rgba(6,8,24,.82)'; rr(OX + 10, OY + 200, COLS * S - 20, 200, 16); g.fill();
+      g.save(); g.shadowColor = '#38bdf8'; g.shadowBlur = 18; g.fillStyle = '#7ad8ff'; g.font = '900 34px Rubik, sans-serif'; g.fillText(state === 'menu' ? 'BLOCK DROP' : state === 'pause' ? 'PAUSED' : 'GAME OVER', OX + 150, OY + 270); g.restore();
       g.fillStyle = '#fff'; g.font = '800 18px Rubik, sans-serif'; if (state === 'over') g.fillText('Score ' + score + ' · Best ' + best, OX + 150, OY + 310);
-      g.fillStyle = '#c3c7ee'; g.fillText(state === 'pause' ? 'Tap or press P' : 'Tap or press any key', OX + 150, OY + 350);
+      g.fillStyle = 'rgba(200,215,255,' + (0.6 + 0.4 * Math.sin(now * 4)) + ')'; g.fillText(state === 'pause' ? 'Tap or press P' : 'Tap or press any key', OX + 150, OY + 350);
     }
+    g.restore();
   }
   let last = 0;
   function frame(t) { const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t; update(dt); draw(); requestAnimationFrame(frame); }
