@@ -32,6 +32,14 @@
 
   // ---- scenes ----
   var S = {
+    hoopstars: function () { var g = grad('#2a1640', '#0a0618', true), o = R(0, 0, 320, 200, g.url);
+      for (var r = 0; r < 4; r++) for (var i = 0; i < 22; i++) o += C(8 + i * 15 + (r % 2) * 7, 20 + r * 16, 5, ['#e83a3a', '#3a7ae8', '#ffd23a', '#3ad86a', '#ff8a1a', '#fff'][(i * 7 + r * 3) % 6], { opacity: .8 - r * .1 });
+      o += P('M0 200 L40 110 L280 110 L320 200Z', '#d89a5a') + P('M60 200 L88 130 L232 130 L260 200', 'none', { stroke: '#fff', 'stroke-width': 3, opacity: .8 }) + EL(160, 160, 40, 14, 'none', { stroke: '#fff', 'stroke-width': 3, opacity: .8 });
+      o += R(262, 26, 6, 90, '#5a5a6a') + R(232, 22, 40, 34, '#dff', { opacity: .5, stroke: '#fff', 'stroke-width': 3 }) + EL(236, 60, 16, 5, 'none', { stroke: '#ff5a1a', 'stroke-width': 4 }) + P('M222 62 L228 84 L244 84 L250 62', 'none', { stroke: '#fff', 'stroke-width': 1.5 });
+      o += '<g transform="translate(190 98) rotate(-12)">' + R(-10, -30, 22, 34, '#ff8a1a', { rx: 4 }) + C(2, -44, 15, '#c88a5a') + P('M-12 -52 L-8 -66 L-2 -56 L4 -68 L8 -56 L14 -62 L12 -50Z', '#ff3a1a') + C(7, -46, 2.5, '#fff') + P('M4 -30 L26 -64', 'none', { stroke: '#c88a5a', 'stroke-width': 7, 'stroke-linecap': 'round' }) + P('M-6 4 L-14 30 M6 4 L16 26', 'none', { stroke: '#c88a5a', 'stroke-width': 7, 'stroke-linecap': 'round' }) + '</g>';
+      o += C(226, 30, 11, '#f06a10') + P('M215 30 H237 M226 19 V41', 'none', { stroke: '#3a1400', 'stroke-width': 1.5 });
+      o += C(70, 130, 30, '#ffd23a', { opacity: .15 }) + T(84, 92, 26, '#ffb81a', 'SLAM!', { 'font-style': 'italic', stroke: '#7a2400', 'stroke-width': 5, 'paint-order': 'stroke' });
+      return [g.def, o]; },
     deepblue: function () { var g = grad('#4fd6ee', '#061536', true), o = R(0, 0, 320, 200, g.url);
       o += P('M0 0 L40 0 L120 200 L70 200Z', '#ffffff', { opacity: .12 }) + P('M150 0 L190 0 L280 200 L220 200Z', '#ffffff', { opacity: .1 });
       o += P('M0 200 L0 150 Q30 130 50 160 Q80 120 110 170 L120 200Z', '#1a2440') + P('M320 200 L320 140 Q290 120 270 160 Q240 140 220 200Z', '#1a2440');
