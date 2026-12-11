@@ -32,6 +32,11 @@
 
   // ---- scenes ----
   var S = {
+    tinytycoon: function () { var g = grad('#7ac8ff', '#d8f0ff', true), bx = function (x, y, w, h, c) { var hh = w / 2; return P('M' + (x - w) + ' ' + y + ' L' + x + ' ' + (y + hh) + ' L' + x + ' ' + (y + hh - h) + ' L' + (x - w) + ' ' + (y - h) + 'Z', c, { opacity: .85 }) + P('M' + x + ' ' + (y + hh) + ' L' + (x + w) + ' ' + y + ' L' + (x + w) + ' ' + (y - h) + ' L' + x + ' ' + (y + hh - h) + 'Z', c, { opacity: .65 }) + P('M' + (x - w) + ' ' + (y - h) + ' L' + x + ' ' + (y - hh - h) + ' L' + (x + w) + ' ' + (y - h) + ' L' + x + ' ' + (y + hh - h) + 'Z', c); };
+      var o = R(0, 0, 320, 200, g.url) + P('M160 40 L330 125 L160 210 L-10 125Z', '#6cc04a') + P('M60 125 L160 75 L260 125 L160 175Z', 'none', { stroke: '#5a5e6a', 'stroke-width': 12 });
+      o += bx(110, 120, 18, 60, '#5ab0e8') + bx(150, 104, 16, 88, '#4a8ac8') + bx(196, 118, 18, 46, '#e8c8a8') + bx(236, 128, 14, 22, '#f4e4c8') + P('M222 106 L236 94 L250 106 L236 113Z', '#d84a3a') + bx(76, 138, 12, 16, '#f4e4c8') + P('M64 122 L76 112 L88 122 L76 128Z', '#3a6ad8');
+      o += R(146, 2, 2, 14, '#888') + C(147, 2, 2.5, '#ff3a3a') + C(266, 150, 9, '#3a9a3a') + C(56, 106, 8, '#4aa83a') + C(270, 56, 14, '#fff', { opacity: .8 }) + C(286, 52, 10, '#fff', { opacity: .8 });
+      o += '<g transform="translate(40 40)">' + EL(0, 8, 8, 3, '#d8b080') + C(0, -2, 9, '#6a3a1a') + C(0, 0, 5, '#d8a070') + C(-3, -4, 1.4, '#000') + C(3, -4, 1.4, '#000') + '</g>'; return [g.def, o]; },
     arenalegends: function () { var g = grad('#3a1a5a', '#ff8a4a', true), fig = function (x, s, f, top, bot, skin, hair, pose) { var o = '<g transform="translate(' + x + ' 132) scale(' + (f * s) + ' ' + s + ')">' + EL(0, 2, 24, 5, 'rgba(0,0,0,.3)');
         o += P('M-4 -44 L-18 -22 L-16 0 M4 -44 L16 -22 L24 0', 'none', { stroke: '#120a18', 'stroke-width': 13, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) + P('M-4 -44 L-18 -22 L-16 0 M4 -44 L16 -22 L24 0', 'none', { stroke: bot, 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
         o += R(-14, -84, 28, 44, top, { rx: 8, stroke: '#120a18', 'stroke-width': 3 }) + P(pose, 'none', { stroke: '#120a18', 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) + P(pose, 'none', { stroke: top, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
