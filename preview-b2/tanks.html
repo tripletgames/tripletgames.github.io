@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tank Duel · Triple T Games</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg: #11141a; --panel: #1b1f27; --line: #2a303b; --ink: #f1f3f7; --mut: #8e96a6; --gold: #ffd23a; }
+  body { background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; padding: 12px 16px 20px; }
+  .wrap { max-width: 1060px; margin: 0 auto; }
+  .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar a, .bar button { color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font: 700 14px system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+  .bar h1 { flex: 1; font-size: 19px; font-weight: 900; } .bar h1 span { color: var(--gold); }
+  .stage { position: relative; }
+  canvas { width: 100%; aspect-ratio: 1000 / 600; display: block; border-radius: 14px; box-shadow: 0 16px 44px rgba(0,0,0,.45); }
+  .ctrl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .wp { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .wp button { background: var(--panel); border: 2px solid var(--line); color: var(--ink); border-radius: 10px; padding: 6px 10px; font: 700 13px system-ui, sans-serif; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+  .wp button.on { border-color: var(--gold); background: #2a2614; } .wp button:disabled { opacity: .35; cursor: default; }
+  .wp button i { font-style: normal; color: var(--mut); font-size: 12px; }
+  .fire { background: #e8414f; color: #fff; border: 0; border-radius: 12px; padding: 10px 24px; font: 900 17px system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 0 #9a1f2a; } .fire:disabled { opacity: .4; cursor: default; }
+  .help { color: var(--mut); font-size: 13px; margin-top: 8px; text-align: center; } .help b { color: var(--ink); background: var(--panel); border-radius: 5px; padding: 1px 6px; }
+  .ov { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,10,16,.62); border-radius: 14px; backdrop-filter: blur(3px); }
+  .ov.on { display: flex; }
+  .card { background: #161a22; border: 1px solid var(--line); border-radius: 18px; padding: 22px 26px; text-align: center; width: min(560px, 94%); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .card h2 { font-size: 34px; font-weight: 900; margin-bottom: 4px; } .card h2 span { color: var(--gold); } .card p { color: var(--mut); margin-bottom: 14px; }
+  .slots { display: grid; gap: 8px; margin: 10px 0 16px; }
+  .slot { display: flex; align-items: center; gap: 10px; background: #1d222c; border-radius: 12px; padding: 8px 12px; }
+  .slot .sw { width: 22px; height: 22px; border-radius: 6px; flex: none; }
+  .slot input { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--ink); font: 700 15px system-ui, sans-serif; }
+  .slot select { background: #262c38; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: 600 14px system-ui, sans-serif; }
+  .btn { background: var(--gold); color: #2a1c00; border: 0; border-radius: 12px; padding: 12px 26px; font: 900 17px system-ui, sans-serif; cursor: pointer; } .btn.sec { background: #262c38; color: var(--ink); }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><a href="index.html">← Games</a><h1>Tank <span>Duel</span></h1><button id="snd">🔊</button><button id="menuBtn">Menu</button></div>
+  <div class="stage">
+    <canvas id="c" width="1000" height="600"></canvas>
+    <div class="ov on" id="setup"><div class="card">
+      <h2>Tank <span>Duel</span></h2>
+      <p>Take turns firing over the hills. Mind the wind. Last tank standing wins.</p>
+      <div class="slots" id="slots"></div>
+      <div class="row"><button class="btn sec" id="addBtn">+ Add tank</button><button class="btn" id="goBtn">START</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn sec" id="onlineBtn" style="width:100%">🌐 Play online with friends</button></div>
+    </div></div>
+    <div class="ov" id="win"><div class="card" id="winCard"></div></div>
+    <div class="ov" id="netOv"><div class="card">
+      <div id="netChoose">
+        <h2>🌐 <span>Online</span></h2><p>Play friends on different computers. One person creates a room and shares the code.</p>
+        <div class="row" style="margin-bottom:14px"><button class="btn" id="createBtn">Create a room</button></div>
+        <div class="row"><input id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" style="width:140px;text-align:center;font:900 22px system-ui;letter-spacing:.2em;text-transform:uppercase;background:#1d222c;border:2px solid #2a303b;border-radius:12px;color:#f1f3f7;padding:8px"><button class="btn sec" id="joinBtn">Join</button></div>
+        <p id="netMsg" style="margin:14px 0 0;min-height:20px;color:#ffb4a8"></p>
+        <div class="row" style="margin-top:6px"><button class="btn sec" id="netBack">Back</button></div>
+      </div>
+      <div id="netLobby" style="display:none">
+        <p style="margin-bottom:4px">Room code</p><div id="lobCode" style="font:900 52px system-ui;letter-spacing:.18em;color:#ffd23a;margin-bottom:6px">----</div>
+        <div class="slots" id="lobList"></div><p id="lobMsg"></p>
+        <div class="row"><button class="btn" id="lobStart">START</button><button class="btn sec" id="lobLeave">Leave</button></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="ctrl"><div class="wp" id="wp"></div><button class="fire" id="fireBtn">FIRE</button></div>
+  <div class="help"><b>←</b><b>→</b> aim (hold Shift for fine) · <b>↑</b><b>↓</b> power · <b>A</b><b>D</b> drive · <b>Q</b><b>E</b> or <b>1</b>–<b>8</b> weapon · <b>Space</b> fire · or click the sky to aim</div>
+</div>
+<script>
+const cv = document.getElementById('c'), cx = cv.getContext('2d'), W = 1000, H = 600, $ = id => document.getElementById(id);
+const DPR = Math.min(2, devicePixelRatio || 1); cv.width = W * DPR; cv.height = H * DPR;
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const GRAV = 300, MAXP = 720, COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#f59e0b'], WIND_K = 9;
+const WEAPONS = [
+  { k: 'shell', n: 'Shell', ammo: Infinity, r: 32, dmg: 34 },
+  { k: 'big', n: 'Big Shot', ammo: 3, r: 58, dmg: 48 },
+  { k: 'triple', n: 'Triple', ammo: 2, r: 28, dmg: 26 },
+  { k: 'bounce', n: 'Bouncer', ammo: 2, r: 36, dmg: 36 },
+  { k: 'cluster', n: 'Cluster', ammo: 2, r: 24, dmg: 20 },
+  { k: 'digger', n: 'Digger', ammo: 2, r: 46, dmg: 40 },
+  { k: 'dirt', n: 'Dirt Ball', ammo: 2, r: 60, dmg: 0 },
+  { k: 'nuke', n: 'Nuke', ammo: 1, r: 115, dmg: 72 },
+];
+let ground = new Float32Array(W + 1), tanks = [], cur = 0, wind = 0, shots = [], booms = [], parts = [], state = 'setup', shake = 0, T = 0, flash = 0, turnMsg = 0, cpuPlan = null, settleT = 0, hills = [];
+let shellAcc = 0, slowmo = 0;
+let setupSlots = ls.get('tank_slots', [{ n: 'You', t: 'human' }, { n: 'CPU', t: 'medium' }]);
+
+// ---------- sound ----------
+let AC = null, muted = ls.get('tank_mute', false);
+function au() { if (muted) return null; if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } if (AC.state === 'suspended') AC.resume(); return AC; }
+function noise(d, v, fq, type) { const a = au(); if (!a) return; const b = a.createBuffer(1, a.sampleRate * d, a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = type || 'lowpass'; f.frequency.value = fq; g.gain.value = v; s.buffer = b; s.connect(f).connect(g).connect(a.destination); s.start(); }
+function tone(f, d, type, v, f2) { const a = au(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, a.currentTime); if (f2) o.frequency.exponentialRampToValueAtTime(f2, a.currentTime + d); g.gain.setValueAtTime(v, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + d); }
+const SFX = { fire: () => { noise(.35, .5, 600); tone(120, .25, 'sine', .3, 50); }, boom: r => { noise(.5 + r / 120, .35 + r / 200, 180 + r * 4); tone(80, .5, 'sine', .4, 30); }, bounce: () => tone(300, .08, 'square', .06, 180), dirt: () => noise(.4, .3, 400), drive: () => noise(.05, .05, 300) };
+$('snd').textContent = muted ? '🔇' : '🔊'; $('snd').onclick = () => { muted = !muted; ls.set('tank_mute', muted); $('snd').textContent = muted ? '🔇' : '🔊'; };
+
+// ---------- terrain ----------
+let RND = Math.random;
+function genTerrain() {
+  const base = H * (0.52 + RND() * 0.12), waves = []; for (let i = 0; i < 5; i++) waves.push([RND() * 6.28, (1 + i * 1.7 + RND()) * Math.PI * 2 / W, (110 / (1 + i * 1.3)) * (0.5 + RND())]);
+  for (let x = 0; x <= W; x++) { let y = base; for (const [ph, f, a] of waves) y -= Math.sin(x * f + ph) * a; ground[x] = Math.max(H * 0.25, Math.min(H - 40, y)); }
+  hills = []; for (let L = 0; L < 2; L++) { const pts = [], b = H * (0.38 + L * 0.1), ph = RND() * 6, ph2 = RND() * 6; for (let x = 0; x <= W; x += 20) pts.push([x, b - Math.sin(x * .006 + ph) * 50 - Math.sin(x * .017 + ph2) * 20]); hills.push(pts); }
+  if (typeof prepTheme === 'function' && cx) prepTheme();
+}
+const gAt = x => ground[Math.max(0, Math.min(W, Math.round(x)))];
+function crater(cxp, cyp, r) { for (let x = Math.max(0, Math.floor(cxp - r)); x <= Math.min(W, Math.ceil(cxp + r)); x++) { const dx = x - cxp, dy = Math.sqrt(Math.max(0, r * r - dx * dx)), y1 = cyp - dy, y2 = cyp + dy, g = ground[x]; if (g < y2) { const removed = y2 - Math.max(g, y1); if (removed > 0) ground[x] = Math.min(H + 20, g + removed); } } }
+function mound(cxp, cyp, r) { for (let x = Math.max(0, Math.floor(cxp - r)); x <= Math.min(W, Math.ceil(cxp + r)); x++) { const dx = x - cxp, dy = Math.sqrt(Math.max(0, r * r - dx * dx)); ground[x] = Math.max(30, Math.min(ground[x], ground[x] - dy * 1.6)); } }
+
+// ---------- setup screen ----------
+function renderSlots() {
+  const box = $('slots'); box.innerHTML = '';
+  setupSlots.forEach((s, i) => { const d = document.createElement('div'); d.className = 'slot';
+    d.innerHTML = '<div class="sw" style="background:' + COLORS[i] + '"></div><input maxlength="12" value="' + s.n.replace(/"/g, '') + '"><select><option value="human">Player</option><option value="easy">CPU Easy</option><option value="medium">CPU Medium</option><option value="hard">CPU Hard</option></select>' + (setupSlots.length > 2 ? '<button class="btn sec" style="padding:6px 10px;font-size:14px">✕</button>' : '');
+    const inp = d.querySelector('input'), sel = d.querySelector('select'); sel.value = s.t; inp.oninput = () => s.n = inp.value || 'Tank ' + (i + 1); sel.onchange = () => { s.t = sel.value; if (s.t !== 'human' && /^(You|Player \d)$/.test(s.n)) { s.n = 'CPU ' + (i + 1); inp.value = s.n; } if (s.t === 'human' && /^CPU/.test(s.n)) { s.n = 'Player ' + (i + 1); inp.value = s.n; } };
+    const x = d.querySelector('button'); if (x) x.onclick = () => { setupSlots.splice(i, 1); renderSlots(); };
+    box.appendChild(d); });
+  $('addBtn').style.display = setupSlots.length >= 4 ? 'none' : '';
+}
+$('addBtn').onclick = () => { if (setupSlots.length < 4) { setupSlots.push({ n: 'CPU ' + (setupSlots.length + 1), t: 'medium' }); renderSlots(); } };
+$('goBtn').onclick = () => { ls.set('tank_slots', setupSlots); newMatch(); };
+$('menuBtn').onclick = async () => { if (NET.on) await leaveRoom(); $('netOv').classList.remove('on'); state = 'setup'; $('win').classList.remove('on'); $('setup').classList.add('on'); renderSlots(); };
+function newMatch() {
+  au(); genTerrain(); shots = []; booms = []; parts = []; slowmo = 0;
+  const n = setupSlots.length, order = setupSlots.map((s, i) => i).sort(() => Math.random() - .5);
+  tanks = setupSlots.map((s, i) => { const x = Math.round(W * (0.1 + 0.8 * order.indexOf(i) / (n - 1))); return { i, n: s.n, t: s.t, c: COLORS[i], x, y: gAt(x), vy: 0, ang: x < W / 2 ? -50 : -130, pow: 0.6, hp: 100, alive: true, fuel: 100, ammo: WEAPONS.map(w => w.ammo), w: 0, fall: 0, hit: 0 }; });
+  for (const t of tanks) { for (let x = t.x - 22; x <= t.x + 22; x++) if (x >= 0 && x <= W) ground[x] = ground[t.x]; t.y = gAt(t.x); }
+  cur = Math.floor(Math.random() * n); $('setup').classList.remove('on'); $('win').classList.remove('on'); startTurn();
+}
+function startTurn(w) { wind = w != null ? w : Math.round((Math.random() * 2 - 1) * 10); const t = tanks[cur]; t.fuel = 100; t.tgt = null; state = 'aim'; turnMsg = 1.6; NET.clock = 0; cpuPlan = t.t === 'human' || t.t === 'remote' ? null : planCPU(t); renderWeapons(); }
+function nextTurn() { const alive = tanks.filter(t => t.alive); if (alive.length <= 1) return endMatch(alive[0]); do { cur = (cur + 1) % tanks.length; } while (!tanks[cur].alive); startTurn(); }
+function endMatch(w) { state = 'over'; const wins = ls.get('tank_wins', {}); if (w) { wins[w.n] = (wins[w.n] || 0) + 1; ls.set('tank_wins', wins); }
+  $('winCard').innerHTML = '<h2>' + (w ? '<span style="color:' + w.c + '">' + esc(w.n) + '</span> wins!' : 'Everyone blew up!') + '</h2><p>' + (w ? 'Last tank standing with ' + Math.max(0, Math.round(w.hp)) + ' HP left.' : 'Nobody survived. A draw!') + '</p><div class="row"><button class="btn" id="againBtn">Play again</button><button class="btn sec" id="setBtn">Change players</button></div>';
+  setTimeout(() => $('win').classList.add('on'), 900); $('againBtn').onclick = newMatch; $('setBtn').onclick = () => $('menuBtn').click();
+  if (NET.on) { const a = $('againBtn'), b = $('setBtn'); b.textContent = 'Leave room'; b.onclick = async () => { await leaveRoom(); $('win').classList.remove('on'); state = 'setup'; $('setup').classList.add('on'); renderSlots(); }; if (NET.host) { a.textContent = 'Play again'; a.onclick = hostStart; } else { a.textContent = 'Waiting for host…'; a.disabled = true; a.style.opacity = .6; } } }
+const esc = s => String(s).replace(/[<>&"]/g, '');
+
+// ---------- weapons UI ----------
+function renderWeapons() { const t = tanks[cur], box = $('wp'); box.innerHTML = ''; if (!t) return;
+  WEAPONS.forEach((w, i) => { const b = document.createElement('button'), a = t.ammo[i]; b.className = t.w === i ? 'on' : ''; b.innerHTML = (i + 1) + ' ' + w.n + ' <i>' + (a === Infinity ? '∞' : a) + '</i>'; b.disabled = !a || t.t !== 'human' || state !== 'aim'; b.onclick = () => { t.w = i; renderWeapons(); }; box.appendChild(b); });
+  $('fireBtn').disabled = t.t !== 'human' || state !== 'aim'; }
+$('fireBtn').onclick = () => fire();
+
+// ---------- input ----------
+const keys = {};
+addEventListener('keydown', e => { keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); const t = tanks[cur];
+  if (state !== 'aim' || !t || t.t !== 'human') { if (e.code === 'Enter' && $('win').classList.contains('on') && !NET.on) newMatch(); return; }
+  if (e.code === 'Space') fire();
+  if (e.code === 'KeyQ' || e.code === 'KeyE') { let i = t.w; do { i = (i + (e.code === 'KeyE' ? 1 : WEAPONS.length - 1)) % WEAPONS.length; } while (!t.ammo[i]); t.w = i; renderWeapons(); }
+  const n = +e.key; if (n >= 1 && n <= WEAPONS.length && t.ammo[n - 1]) { t.w = n - 1; renderWeapons(); } });
+addEventListener('keyup', e => { keys[e.code] = false; });
+cv.addEventListener('click', e => { const t = tanks[cur]; if (state !== 'aim' || !t || t.t !== 'human') return; const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width * W, my = (e.clientY - r.top) / r.height * H; const a = Math.atan2(my - (t.y - 14), mx - t.x) * 180 / Math.PI; if (a < 0 && a > -180) t.ang = a; });
+
+// ---------- firing ----------
+function muzzle(t) { const a = t.ang * Math.PI / 180; return [t.x + Math.cos(a) * 26, t.y - 14 + Math.sin(a) * 26]; }
+function fire() { const t = tanks[cur]; if (state !== 'aim' || !t || !t.alive || !t.ammo[t.w] || t.t === 'remote') return; if (NET.on) { api('shot', 'PUT', { n: NET.turn, slot: t.slot, ang: Math.round(t.ang * 1000) / 1000, pow: Math.round(t.pow * 10000) / 10000, w: t.w, x: Math.round(t.x * 100) / 100 }).catch(() => {}); t.ang = Math.round(t.ang * 1000) / 1000; t.pow = Math.round(t.pow * 10000) / 10000; t.x = Math.round(t.x * 100) / 100; } fireLocal(); }
+function fireLocal() { const t = tanks[cur]; if (state !== 'aim' || !t.alive || !t.ammo[t.w]) return;
+  const W0 = WEAPONS[t.w], a = t.ang * Math.PI / 180, sp = 60 + t.pow * (MAXP - 60), [mx, my] = muzzle(t); if (t.ammo[t.w] !== Infinity) t.ammo[t.w]--;
+  const mk = da => ({ x: mx, y: my, vx: Math.cos(a + da) * sp, vy: Math.sin(a + da) * sp, w: W0, owner: t, trail: [], b: 0, dig: 0, t: 0 });
+  if (W0.k === 'triple') shots.push(mk(-0.07), mk(0), mk(0.07)); else shots.push(mk(0));
+  state = 'fly'; SFX.fire(); shake = 5; t.recoil = 1; for (let i = 0; i < 10; i++) parts.push({ x: mx, y: my, vx: Math.cos(a) * 120 + (Math.random() - .5) * 80, vy: Math.sin(a) * 120 + (Math.random() - .5) * 80, g: -20, l: .6, L: .6, c: 'rgba(220,220,220,.7)', s: 4 + Math.random() * 6, smoke: true });
+  if (t.w > 0 && !t.ammo[t.w]) t.w = 0; renderWeapons(); }
+function explode(x, y, w, owner) {
+  if (owner && w.k !== 'die') owner.last = [Math.max(6, Math.min(W - 6, x)), y];
+  if (w.k === 'dirt') { mound(x, y, w.r); SFX.dirt(); for (let i = 0; i < 30; i++) parts.push({ x: x + (Math.random() - .5) * w.r, y: y - Math.random() * w.r * .6, vx: (Math.random() - .5) * 160, vy: -Math.random() * 200, g: 600, l: .9, L: .9, c: ['#8a5a32', '#6b4423', '#a8703c'][i % 3], s: 3 + Math.random() * 4 }); }
+  else { crater(x, y, w.r); SFX.boom(w.r); shake = Math.min(26, 6 + w.r / 5); if (w.k === 'nuke') flash = 1;
+    booms.push({ x, y, r: w.r, t: 0 });
+    for (let i = 0; i < 18 + w.r / 2; i++) { const a = Math.random() * 6.28, s = Math.random() * w.r * 5; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, g: 520, l: .7 + Math.random() * .6, L: 1.3, c: ['#ffd23a', '#ff8a2a', '#ff4a2a', '#fff3b0'][i % 4], s: 2 + Math.random() * 3 }); }
+    for (let i = 0; i < 14 + w.r / 4; i++) { const a = -Math.random() * Math.PI, s = Math.random() * w.r * 3.5; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 700, l: 1.2, L: 1.2, c: ['#6b4423', '#8a5a32', '#4f8a3a'][i % 3], s: 3 + Math.random() * 4 }); }
+    for (let i = 0; i < 8 + w.r / 8; i++) parts.push({ x: x + (Math.random() - .5) * w.r * .6, y: y + (Math.random() - .5) * w.r * .4, vx: (Math.random() - .5) * 40 + wind * 3, vy: -20 - Math.random() * 40, g: -10, l: 1.6 + Math.random(), L: 2.4, c: 'rgba(90,90,95,.5)', s: w.r * (.25 + Math.random() * .2), smoke: true });
+    for (const t of tanks) { if (!t.alive) continue; const d = Math.hypot(t.x - x, t.y - 10 - y); if (d < w.r + 14) { const dmg = Math.round(w.dmg * Math.max(0.25, 1 - d / (w.r + 14))); t.hp -= dmg; t.hit = 1; pop(t.x, t.y - 46, '-' + dmg, '#ff6a6a'); } } }
+}
+const pops = []; function pop(x, y, txt, c) { pops.push({ x, y, txt, c, l: 1.4 }); }
+
+// ---------- CPU ----------
+function simShot(t, ang, pow) { const a = ang * Math.PI / 180, sp = 60 + pow * (MAXP - 60); let [x, y] = muzzle({ x: t.x, y: t.y, ang }), vx = Math.cos(a) * sp, vy = Math.sin(a) * sp; const dt = 1 / 60;
+  for (let i = 0; i < 600; i++) { vx += wind * WIND_K * dt; vy += GRAV * dt; x += vx * dt; y += vy * dt; if (x < -50 || x > W + 50) return null; if (x >= 0 && x <= W && y >= ground[Math.round(x)]) return [x, y]; for (const o of tanks) if (o !== t && o.alive && Math.hypot(o.x - x, o.y - 10 - y) < 16) return [x, y]; } return null; }
+function planCPU(t) {
+  const foes = tanks.filter(o => o.alive && o !== t), target = foes.reduce((a, b) => (b.hp < a.hp - 25 || (Math.abs(b.x - t.x) < Math.abs(a.x - t.x) && b.hp <= a.hp + 25)) ? b : a);
+  const dir = target.x > t.x ? 1 : -1; let best = null;
+  for (let ang = 10; ang <= 80; ang += 2.5) for (let pow = .25; pow <= 1; pow += .02) { const A = dir > 0 ? -ang : -180 + ang, hit = simShot(t, A, pow); if (!hit) continue; const d = Math.hypot(hit[0] - target.x, hit[1] - target.y); if (!best || d < best.d) best = { ang: A, pow, d }; }
+  if (!best) best = { ang: dir > 0 ? -45 : -135, pow: .7, d: 999 };
+  const err = { easy: [14, .14], medium: [5, .055], hard: [1.2, .015] }[t.t] || [5, .05];
+  let w = 0; const has = k => t.ammo[WEAPONS.findIndex(x => x.k === k)] > 0, idx = k => WEAPONS.findIndex(x => x.k === k);
+  if (t.t !== 'easy') { if (target.hp <= 35 && best.d < 40) w = 0; else if (has('nuke') && Math.random() < .35) w = idx('nuke'); else if (has('big') && Math.random() < .5) w = idx('big'); else if (has('triple') && Math.random() < .4) w = idx('triple'); else if (has('cluster') && Math.random() < .3) w = idx('cluster'); }
+  else if (Math.random() < .3) { const opts = WEAPONS.map((x, i) => i).filter(i => t.ammo[i] && WEAPONS[i].k !== 'dirt'); w = opts[Math.floor(Math.random() * opts.length)]; }
+  return { ang: best.ang + (Math.random() * 2 - 1) * err[0], pow: Math.max(.15, Math.min(1, best.pow + (Math.random() * 2 - 1) * err[1])), w, think: .6 + Math.random() * .5 };
+}
+
+// ---------- update ----------
+function update(dt) {
+  T += dt; const t = tanks[cur];
+  if (state === 'aim' && t) {
+    if (t.t === 'human') { const fine = keys.ShiftLeft || keys.ShiftRight ? .25 : 1;
+      if (keys.ArrowLeft) t.ang = Math.max(-180, t.ang - 55 * dt * fine); if (keys.ArrowRight) t.ang = Math.min(0, t.ang + 55 * dt * fine);
+      if (keys.ArrowUp) t.pow = Math.min(1, t.pow + .35 * dt * fine); if (keys.ArrowDown) t.pow = Math.max(0.05, t.pow - .35 * dt * fine);
+      const mv = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); if (mv && t.fuel > 0) drive(t, mv, dt); }
+    else if (cpuPlan) { cpuPlan.think -= dt; if (cpuPlan.think < 0) { t.w = cpuPlan.w; const da = cpuPlan.ang - t.ang, dp = cpuPlan.pow - t.pow; t.ang += Math.sign(da) * Math.min(Math.abs(da), 90 * dt); t.pow += Math.sign(dp) * Math.min(Math.abs(dp), .6 * dt); if (Math.abs(da) < .1 && Math.abs(dp) < .005) { cpuPlan = null; setTimeout(() => { if (state === 'aim' && tanks[cur] === t) fire(); }, 300); } } }
+  }
+  // shells (fixed 1/240 s steps)
+  shellAcc = Math.min(.1, shellAcc + dt); const steps = Math.floor(shellAcc * 240); shellAcc -= steps / 240; const h = 1 / 240;
+  for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i]; s.t += steps * h; let done = false;
+    for (let k = 0; k < steps && !done; k++) {
+      if (s.dig > 0) { s.x += s.vx * h * .15; s.y += 140 * h; s.dig -= h; if (s.dig <= 0) { explode(s.x, s.y, s.w, s.owner); done = true; } continue; }
+      const pvy = s.vy; s.vx += wind * WIND_K * h; s.vy += GRAV * h; s.x += s.vx * h; s.y += s.vy * h;
+      if (s.w.k === 'cluster' && pvy < 0 && s.vy >= 0 && !s.split) { s.split = true; for (let j = -2; j <= 2; j++) shots.push({ x: s.x, y: s.y, vx: s.vx + j * 55, vy: -30 + Math.abs(j) * 15, w: s.w, owner: s.owner, trail: [], b: 0, dig: 0, t: 0, split: true }); done = true; break; }
+      if (s.x < -60 || s.x > W + 60 || s.y > H + 60) { done = true; break; }
+      let hitTank = false; for (const o of tanks) if (o.alive && (o !== s.owner || s.t > .25) && Math.hypot(o.x - s.x, o.y - 10 - s.y) < 15) hitTank = true;
+      if (hitTank || (s.x >= 0 && s.x <= W && s.y >= ground[Math.round(s.x)])) {
+        if (s.w.k === 'bounce' && s.b < 3 && !hitTank) { const xi = Math.round(s.x), nx = -(gAt(xi + 3) - gAt(xi - 3)) / 6, L = Math.hypot(nx, 1), n = [nx / L, -1 / L], vn = s.vx * n[0] + s.vy * n[1]; s.vx = (s.vx - 2 * vn * n[0]) * .7; s.vy = (s.vy - 2 * vn * n[1]) * .7; s.y = gAt(xi) - 2; s.b++; SFX.bounce(); continue; }
+        if (s.w.k === 'digger' && !hitTank && !s.dug) { s.dug = true; s.dig = .45; crater(s.x, s.y, 12); continue; }
+        explode(s.x, s.y, s.w, s.owner); done = true; } }
+    if (done) { shots.splice(i, 1); continue; }
+    s.trail.push([s.x, s.y]); if (s.trail.length > 26) s.trail.shift(); }
+  if (state === 'fly' && !shots.length) { state = 'settle'; settleT = 0; }
+  // tanks: settle onto the ground, falling damage, death
+  let busy = false;
+  for (const o of tanks) { if (!o.alive) continue; const g = gAt(o.x);
+    if (o.y < g - .5) { o.vy += 600 * dt; o.y += o.vy * dt; o.fall += o.vy * dt; if (o.y >= g) { o.y = g; if (o.fall > 30) { const d = Math.round((o.fall - 30) * .35); o.hp -= d; pop(o.x, o.y - 46, '-' + d, '#ff9a6a'); } o.vy = 0; o.fall = 0; } else busy = true; }
+    else { o.y = g; o.vy = 0; o.fall = 0; }
+    if (o.y > H + 10) o.hp = 0;
+    if (o.hp <= 0 && o.alive) { o.alive = false; o.wreck = 1; if (tanks.filter(q => q.alive).length <= 1) slowmo = 1.4; explode(o.x, o.y - 6, { k: 'die', r: 40, dmg: 20 }, null); pop(o.x, o.y - 60, esc(o.n) + ' destroyed!', '#fff'); busy = true; }
+    o.hit = Math.max(0, o.hit - dt * 3); o.recoil = Math.max(0, (o.recoil || 0) - dt * 4); }
+  if (state === 'settle') { settleT += dt; if (!busy && settleT > 1.1 && !booms.length) { if (!NET.on) nextTurn(); else if (tanks[cur].t === 'human') writeSync(); else { state = 'wait'; NET.waitT = 0; applySync(); } } }
+  netTick(dt);
+  for (let i = booms.length - 1; i >= 0; i--) { booms[i].t += dt; if (booms[i].t > .6) booms.splice(i, 1); }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.l -= dt; if (p.l <= 0) { parts.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.smoke) { p.s += dt * 10; p.vx *= 1 - dt; } else if (p.x > 0 && p.x < W && p.y > gAt(p.x) && p.g > 0) { p.y = gAt(p.x); p.vx *= .5; p.vy *= -.3; } }
+  for (let i = pops.length - 1; i >= 0; i--) { pops[i].l -= dt; pops[i].y -= 30 * dt; if (pops[i].l <= 0) pops.splice(i, 1); }
+  shake = Math.max(0, shake - dt * 40); flash = Math.max(0, flash - dt * 1.5); turnMsg = Math.max(0, turnMsg - dt);
+}
+function drive(t, dir, dt) { const nx = t.x + dir * 40 * dt; if (nx < 14 || nx > W - 14) return; const climb = gAt(nx) - gAt(t.x); if (climb < -2.2) return; t.x = nx; t.trk = (t.trk || 0) + dir * 40 * dt * .5; t.fuel = Math.max(0, t.fuel - 40 * dt); if (Math.random() < .3) SFX.drive(); if (Math.random() < .4) parts.push({ x: t.x - dir * 14, y: t.y - 2, vx: -dir * 20, vy: -20, g: 0, l: .5, L: .5, c: 'rgba(160,130,90,.5)', s: 3, smoke: true }); }
+
+// ---------- drawing ----------
+const THEMES = [
+  { sky: ['#2a62c4', '#8fc4ef', '#f6d9a8'], sun: '#fff4c8', far: '#9fb8d6', mid: ['#7c97b8', '#5f7d9c'], soil: ['#9a6a3c', '#6b4423', '#3a2412'], grass: ['#4fae46', '#8ae06e'], night: false, haze: 'rgba(255,240,210,.18)' },
+  { sky: ['#3a1d5c', '#d4577a', '#ffb067'], sun: '#ffd08a', far: '#b06a8a', mid: ['#7a4a78', '#55355e'], soil: ['#8a4e3a', '#5e3326', '#2e1712'], grass: ['#6a9a3a', '#b8d86a'], night: false, haze: 'rgba(255,170,120,.22)' },
+  { sky: ['#060a1e', '#1a2650', '#3a3f7a'], sun: '#e8eeff', far: '#2a3566', mid: ['#1f284e', '#161d3a'], soil: ['#4d3b4a', '#33263a', '#1a1222'], grass: ['#3a8a6a', '#7ad8b0'], night: true, haze: 'rgba(140,170,255,.12)' },
+];
+let theme = THEMES[0], soilPat = null, stars = [], ambient = [];
+function prepTheme() {
+  theme = THEMES[Math.abs(Math.floor((hills[0] ? hills[0][7][1] : 0) * 7)) % THEMES.length];
+  const c = document.createElement('canvas'); c.width = 160; c.height = 160; const g = c.getContext('2d');
+  g.fillStyle = theme.soil[1]; g.fillRect(0, 0, 160, 160);
+  for (let i = 0; i < 130; i++) { const x = Math.random() * 160, y = Math.random() * 160, r = 1 + Math.random() * 3.5; g.fillStyle = i % 3 ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.08)'; g.beginPath(); g.ellipse(x, y, r * 1.4, r, Math.random() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 14; i++) { const x = Math.random() * 160, y = Math.random() * 160, r = 3 + Math.random() * 5; g.fillStyle = 'rgba(190,175,160,.22)'; g.beginPath(); g.ellipse(x, y, r * 1.3, r, Math.random() * 3, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(x - r * .3, y - r * .3, r * .5, r * .3, 0, 0, 7); g.fill(); }
+  soilPat = cx.createPattern(c, 'repeat');
+  stars = []; for (let i = 0; i < 90; i++) stars.push([Math.random() * W, Math.random() * H * .55, Math.random() * 1.6 + .4, Math.random() * 6]);
+  ambient = []; for (let i = 0; i < 26; i++) ambient.push({ x: Math.random() * W, y: Math.random() * H * .8, s: Math.random() * 2 + 1, p: Math.random() * 6 });
+}
+const tuft = x => { const h = Math.sin(x * 12.9898) * 43758.5453; return h - Math.floor(h); };
+function drawSky() {
+  const sky = cx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, theme.sky[0]); sky.addColorStop(.62, theme.sky[1]); sky.addColorStop(1, theme.sky[2]); cx.fillStyle = sky; cx.fillRect(-30, -30, W + 60, H + 60);
+  if (theme.night) for (const s of stars) { cx.globalAlpha = .45 + Math.sin(T * 2 + s[3]) * .35; cx.fillStyle = '#fff'; cx.fillRect(s[0], s[1], s[2], s[2]); } cx.globalAlpha = 1;
+  const sx = 820, sy = theme.night ? 96 : 110; const gl = cx.createRadialGradient(sx, sy, 10, sx, sy, 170); gl.addColorStop(0, theme.haze.replace(/[\d.]+\)$/, '.55)')); gl.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gl; cx.fillRect(sx - 170, sy - 170, 340, 340);
+  cx.fillStyle = theme.sun; cx.beginPath(); cx.arc(sx, sy, theme.night ? 30 : 40, 0, 7); cx.fill();
+  if (theme.night) { cx.fillStyle = 'rgba(40,50,90,.25)'; [[-9, -6, 7], [8, 9, 5], [10, -11, 4]].forEach(([dx, dy, r]) => { cx.beginPath(); cx.arc(sx + dx, sy + dy, r, 0, 7); cx.fill(); }); }
+  for (let i = 0; i < 5; i++) { const x = ((i * 233 + T * (12 + wind * 4)) % (W + 300) + W + 300) % (W + 300) - 150, y = 60 + (i * 47) % 140;
+    cx.fillStyle = theme.night ? 'rgba(120,130,190,.22)' : 'rgba(255,255,255,.8)'; cx.beginPath(); cx.ellipse(x, y, 62, 15, 0, 0, 7); cx.ellipse(x + 30, y - 10, 36, 19, 0, 0, 7); cx.ellipse(x - 32, y - 5, 28, 13, 0, 0, 7); cx.fill();
+    cx.fillStyle = theme.night ? 'rgba(0,0,30,.12)' : 'rgba(150,170,200,.25)'; cx.beginPath(); cx.ellipse(x, y + 6, 58, 7, 0, 0, 7); cx.fill(); }
+  // far range: sharp peaks
+  cx.fillStyle = theme.far; cx.beginPath(); cx.moveTo(0, H); for (let x = 0; x <= W; x += 25) { const y = H * .42 - Math.abs(Math.sin(x * .011 + 1.3)) * 70 - Math.sin(x * .031) * 18; cx.lineTo(x, y); } cx.lineTo(W, H); cx.fill();
+  hills.forEach((pts, L) => { cx.fillStyle = theme.mid[L]; cx.beginPath(); cx.moveTo(0, H); pts.forEach(p => cx.lineTo(p[0], p[1] + L * 18)); cx.lineTo(W, H); cx.fill();
+    if (!L) { cx.fillStyle = theme.night ? 'rgba(10,15,40,.5)' : 'rgba(40,60,50,.35)'; for (let i = 0; i < pts.length; i += 2) { const [x, y] = pts[i]; if (tuft(x) < .5) continue; cx.beginPath(); cx.moveTo(x - 5, y + 6); cx.lineTo(x, y - 12 - tuft(x + 1) * 8); cx.lineTo(x + 5, y + 6); cx.fill(); } } });
+  const hz = cx.createLinearGradient(0, H * .35, 0, H * .75); hz.addColorStop(0, 'rgba(255,255,255,0)'); hz.addColorStop(1, theme.haze); cx.fillStyle = hz; cx.fillRect(0, H * .35, W, H * .4);
+}
+function drawGround() {
+  cx.beginPath(); cx.moveTo(0, H + 30); for (let x = 0; x <= W; x += 2) cx.lineTo(x, ground[x]); cx.lineTo(W, H + 30); cx.closePath();
+  cx.save(); cx.clip(); cx.fillStyle = soilPat || theme.soil[1]; cx.fillRect(0, 0, W, H + 30);
+  const sh = cx.createLinearGradient(0, H * .3, 0, H); sh.addColorStop(0, 'rgba(255,220,170,.10)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); cx.fillStyle = sh; cx.fillRect(0, 0, W, H + 30);
+  // strata bands that follow the surface
+  for (const [off, a] of [[26, .12], [70, .1], [130, .1]]) { cx.beginPath(); for (let x = 0; x <= W; x += 4) cx.lineTo(x, ground[x] + off + Math.sin(x * .02 + off) * 5); cx.strokeStyle = 'rgba(0,0,0,' + a + ')'; cx.lineWidth = 6; cx.stroke(); }
+  cx.restore();
+  cx.beginPath(); for (let x = 0; x <= W; x += 2) cx.lineTo(x, ground[x] + 5); cx.strokeStyle = 'rgba(0,0,0,.25)'; cx.lineWidth = 6; cx.stroke();
+  cx.beginPath(); for (let x = 0; x <= W; x += 2) cx.lineTo(x, ground[x] + 2); cx.strokeStyle = theme.grass[0]; cx.lineWidth = 7; cx.stroke();
+  cx.beginPath(); for (let x = 0; x <= W; x += 2) cx.lineTo(x, ground[x] - 1); cx.strokeStyle = theme.grass[1]; cx.lineWidth = 2.5; cx.stroke();
+  cx.strokeStyle = theme.grass[0]; cx.lineWidth = 1.6; cx.lineCap = 'round'; cx.beginPath();
+  for (let x = 3; x < W; x += 7) { const r = tuft(x); if (r < .35) continue; const g = ground[x], sway = Math.sin(T * 2 + x * .05) * 1.5 + wind * .25, h = 3 + r * 6; cx.moveTo(x, g); cx.lineTo(x - 2 + sway, g - h); cx.moveTo(x, g); cx.lineTo(x + 2 + sway, g - h * .8); }
+  cx.stroke(); cx.lineCap = 'butt';
+}
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')'; }
+function drawTank(o, active) {
+  const col = o.hit ? '#ffffff' : o.c, sl = Math.max(-.45, Math.min(.45, Math.atan2(gAt(o.x + 10) - gAt(o.x - 10), 20)));
+  cx.fillStyle = 'rgba(0,0,0,.28)'; cx.beginPath(); cx.ellipse(o.x, o.y + 1, 24, 4.5, sl, 0, 7); cx.fill();
+  cx.save(); cx.translate(o.x, o.y); cx.rotate(sl);
+  // tracks
+  cx.fillStyle = '#23262c'; cx.beginPath(); cx.roundRect(-21, -10, 42, 10, 5); cx.fill();
+  cx.strokeStyle = '#3a3f48'; cx.lineWidth = 1.5; const tr = (o.trk || 0) % 5; for (let k = -19 + tr; k < 20; k += 5) { cx.beginPath(); cx.moveTo(k, -10); cx.lineTo(k, -8); cx.moveTo(k, -2); cx.lineTo(k, 0); cx.stroke(); }
+  for (let k = -14; k <= 14; k += 7) { cx.fillStyle = '#6b717c'; cx.beginPath(); cx.arc(k, -5, 3.3, 0, 7); cx.fill(); cx.fillStyle = '#2d3138'; cx.beginPath(); cx.arc(k, -5, 1.3, 0, 7); cx.fill(); }
+  // hull
+  const hg = cx.createLinearGradient(0, -20, 0, -9); hg.addColorStop(0, shade(o.c, .35)); hg.addColorStop(1, shade(o.c, -.35)); cx.fillStyle = o.hit ? '#fff' : hg;
+  cx.beginPath(); cx.moveTo(-19, -9); cx.lineTo(-15, -18); cx.lineTo(15, -18); cx.lineTo(20, -9); cx.closePath(); cx.fill();
+  cx.strokeStyle = 'rgba(0,0,0,.35)'; cx.lineWidth = 1; cx.stroke(); cx.fillStyle = 'rgba(255,255,255,.3)'; cx.fillRect(-14, -18, 28, 2);
+  cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(-10, -14, 1.5, 4); cx.fillRect(8.5, -14, 1.5, 4);
+  cx.restore();
+  // barrel
+  cx.save(); cx.translate(o.x, o.y - 17); cx.rotate(o.ang * Math.PI / 180); const rc = -(o.recoil || 0) * 5;
+  cx.fillStyle = '#2b2f36'; cx.fillRect(rc + 4, -2.6, 22, 5.2); cx.fillStyle = '#4a505a'; cx.fillRect(rc + 4, -2.6, 22, 1.6); cx.fillStyle = '#1d2026'; cx.fillRect(rc + 23, -3.6, 5, 7.2); cx.restore();
+  // turret dome + hatch
+  const tg = cx.createRadialGradient(o.x - 3, o.y - 22, 1, o.x, o.y - 17, 10); tg.addColorStop(0, shade(o.c, .5)); tg.addColorStop(1, shade(o.c, -.3)); cx.fillStyle = o.hit ? '#fff' : tg;
+  cx.beginPath(); cx.arc(o.x, o.y - 17, 9, Math.PI, 0); cx.closePath(); cx.fill(); cx.fillStyle = shade(o.c, -.45); cx.beginPath(); cx.ellipse(o.x - 1, o.y - 25, 4, 1.6, 0, 0, 7); cx.fill();
+  // little flag on an antenna
+  const fx = o.x - 6, fy = o.y - 24; cx.strokeStyle = '#1d2026'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(fx, fy); cx.lineTo(fx, fy - 16); cx.stroke();
+  const fw = Math.sin(T * 6 + o.x) * 1.5, wd = -Math.sign(wind || 1) * Math.min(1, .4 + Math.abs(wind) / 10); cx.fillStyle = col; cx.beginPath(); cx.moveTo(fx, fy - 16); cx.quadraticCurveTo(fx + wd * 6, fy - 17 + fw, fx + wd * 11, fy - 14 + fw); cx.lineTo(fx, fy - 11); cx.fill();
+  if (active) { const rg = .5 + Math.sin(T * 5) * .5; cx.strokeStyle = 'rgba(255,255,255,' + (.25 + rg * .35) + ')'; cx.lineWidth = 2; cx.beginPath(); cx.ellipse(o.x, o.y + 1, 28 + rg * 3, 6 + rg, sl, 0, 7); cx.stroke(); }
+}
+function draw() {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); if (!soilPat) prepTheme(); if (shake) cx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  drawSky(); drawGround();
+  // drifting leaves / dust show the wind
+  for (const a of ambient) { a.x += (wind * 9 + 6 * Math.sign(wind || 1)) * (1 / 60) * a.s * .6; a.y += Math.sin(T * 2 + a.p) * .3; if (a.x > W + 10) a.x = -10; if (a.x < -10) a.x = W + 10;
+    cx.fillStyle = theme.night ? 'rgba(180,220,255,.35)' : 'rgba(255,255,255,.45)'; cx.save(); cx.translate(a.x, a.y); cx.rotate(T * a.s + a.p); cx.fillRect(-a.s * 1.4, -a.s * .5, a.s * 2.8, a.s); cx.restore(); }
+  const t = tanks[cur];
+  // last-shot marker for the player whose turn it is
+  if (state === 'aim' && t && t.last) { const [lx, ly] = t.last, gy = gAt(lx); cx.strokeStyle = 'rgba(255,255,255,.7)'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(lx, gy); cx.lineTo(lx, gy - 22); cx.stroke(); cx.fillStyle = t.c; cx.beginPath(); cx.moveTo(lx, gy - 22); cx.lineTo(lx + 12, gy - 18); cx.lineTo(lx, gy - 14); cx.fill();
+    cx.font = '700 10px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(255,255,255,.85)'; cx.fillText('last shot', lx, gy - 26); }
+  if (state === 'aim' && t && t.t === 'human') { const a = t.ang * Math.PI / 180, sp = 60 + t.pow * (MAXP - 60); let [x, y] = muzzle(t), vx = Math.cos(a) * sp, vy = Math.sin(a) * sp; for (let i = 0; i < 22; i++) { for (let k = 0; k < 4; k++) { vy += GRAV / 240; x += vx / 240; y += vy / 240; } cx.globalAlpha = 1 - i / 22; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, 2.8 - i * .06, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
+  for (const o of tanks) { if (!o.alive) continue; drawTank(o, o === t && state === 'aim');
+    cx.font = '800 12px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillText(o.n, o.x + 1, o.y - 47); cx.fillStyle = '#fff'; cx.fillText(o.n, o.x, o.y - 48);
+    cx.fillStyle = 'rgba(0,0,0,.5)'; cx.beginPath(); cx.roundRect(o.x - 22, o.y - 43, 44, 7, 3.5); cx.fill(); const hp = Math.max(0, o.hp) / 100; cx.fillStyle = o.hp > 50 ? '#4ade80' : o.hp > 25 ? '#facc15' : '#ef4444'; if (hp > 0) { cx.beginPath(); cx.roundRect(o.x - 21, o.y - 42, 42 * hp, 5, 2.5); cx.fill(); }
+    if (o === t && state === 'aim') { cx.fillStyle = '#fff'; const b = Math.sin(T * 6) * 3; cx.beginPath(); cx.moveTo(o.x - 7, o.y - 68 + b); cx.lineTo(o.x + 7, o.y - 68 + b); cx.lineTo(o.x, o.y - 59 + b); cx.fill(); } }
+  // wrecks
+  for (const o of tanks) if (!o.alive && o.wreck != null) { cx.fillStyle = 'rgba(30,30,34,.85)'; cx.beginPath(); cx.roundRect(o.x - 18, gAt(o.x) - 9, 36, 9, 4); cx.fill(); cx.fillStyle = 'rgba(60,60,66,.9)'; cx.beginPath(); cx.arc(o.x + 2, gAt(o.x) - 9, 7, Math.PI, 0); cx.fill();
+    if (Math.random() < .25) parts.push({ x: o.x + (Math.random() - .5) * 10, y: gAt(o.x) - 14, vx: wind * 3, vy: -25, g: -8, l: 1.4, L: 1.4, c: 'rgba(60,60,66,.45)', s: 5, smoke: true }); }
+  // shells
+  for (const s of shots) { const glowC = s.w.k === 'nuke' ? '180,255,60' : s.w.k === 'dirt' ? '200,150,90' : s.w.k === 'bounce' ? '120,200,255' : s.w.k === 'cluster' ? '255,140,220' : '255,210,120';
+    for (let i = 1; i < s.trail.length; i++) { cx.strokeStyle = 'rgba(' + glowC + ',' + (i / s.trail.length * .7) + ')'; cx.lineWidth = 4 * i / s.trail.length; cx.beginPath(); cx.moveTo(s.trail[i - 1][0], s.trail[i - 1][1]); cx.lineTo(s.trail[i][0], s.trail[i][1]); cx.stroke(); }
+    const r = s.w.k === 'nuke' ? 7 : 4.5, g = cx.createRadialGradient(s.x, s.y, 0, s.x, s.y, r * 3); g.addColorStop(0, 'rgba(' + glowC + ',.7)'); g.addColorStop(1, 'rgba(' + glowC + ',0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(s.x, s.y, r * 3, 0, 7); cx.fill();
+    cx.fillStyle = s.w.k === 'nuke' ? '#d8ff6a' : s.w.k === 'dirt' ? '#8a5a32' : '#2a2d33'; cx.beginPath(); cx.arc(s.x, s.y, r, 0, 7); cx.fill(); cx.fillStyle = 'rgba(255,255,255,.6)'; cx.beginPath(); cx.arc(s.x - r * .35, s.y - r * .35, r * .35, 0, 7); cx.fill();
+    if (s.y < 0) { cx.fillStyle = '#fff'; cx.beginPath(); cx.moveTo(s.x, 6); cx.lineTo(s.x - 7, 18); cx.lineTo(s.x + 7, 18); cx.fill(); cx.font = '700 11px system-ui'; cx.textAlign = 'center'; cx.fillText(Math.round(-s.y) + '', s.x, 32); } }
+  for (const b of booms) { const u = b.t / .6, r = b.r * (.4 + u * .9); cx.globalAlpha = 1 - u; const g = cx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r); g.addColorStop(0, '#fffbe0'); g.addColorStop(.3, '#ffd23a'); g.addColorStop(.65, '#ff6a2a'); g.addColorStop(1, 'rgba(255,60,20,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(b.x, b.y, r, 0, 7); cx.fill();
+    cx.strokeStyle = 'rgba(255,255,255,.7)'; cx.lineWidth = 4 * (1 - u); cx.beginPath(); cx.arc(b.x, b.y, b.r * (.6 + u * 1.5), 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+  for (const p of parts) { cx.globalAlpha = Math.min(1, p.l / p.L * 1.6); cx.fillStyle = p.c; if (p.smoke) { cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 7); cx.fill(); } else { cx.beginPath(); cx.arc(p.x, p.y, p.s * .6, 0, 7); cx.fill(); } } cx.globalAlpha = 1;
+  for (const p of pops) { cx.globalAlpha = Math.min(1, p.l); cx.font = '900 20px system-ui'; cx.textAlign = 'center'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(0,0,0,.55)'; cx.strokeText(p.txt, p.x, p.y); cx.fillStyle = p.c; cx.fillText(p.txt, p.x, p.y); } cx.globalAlpha = 1;
+  if (t && state !== 'setup') {
+    const panel = (x, y, w, h) => { cx.fillStyle = 'rgba(10,14,24,.6)'; cx.beginPath(); cx.roundRect(x, y, w, h, 12); cx.fill(); cx.strokeStyle = 'rgba(255,255,255,.12)'; cx.lineWidth = 1; cx.stroke(); };
+    panel(12, 12, 330, 56); cx.fillStyle = t.c; cx.beginPath(); cx.arc(34, 40, 10, 0, 7); cx.fill(); cx.strokeStyle = 'rgba(255,255,255,.6)'; cx.lineWidth = 2; cx.stroke();
+    cx.font = '800 16px system-ui'; cx.textAlign = 'left'; cx.fillStyle = '#fff'; cx.fillText(t.n + (t.t === 'human' || t.t === 'remote' ? '' : ' (CPU)') + (NET.on && t.t === 'human' ? ' (you)' : ''), 52, 34);
+    cx.font = '600 13px system-ui'; cx.fillStyle = '#cfd6e2'; const ang = Math.round(t.ang < -90 ? 180 + t.ang : -t.ang); cx.fillText('Angle ' + ang + '°   Power ' + Math.round(t.pow * 100) + '   ' + WEAPONS[t.w].n, 52, 54);
+    panel(W - 192, 12, 180, 56); cx.fillStyle = '#cfd6e2'; cx.font = '700 13px system-ui'; cx.textAlign = 'center'; cx.fillText(wind === 0 ? 'No wind' : 'Wind ' + Math.abs(wind), W - 102, 32);
+    const wl = Math.abs(wind) * 6; cx.strokeStyle = '#fff'; cx.lineWidth = 4; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(W - 102 - Math.sign(wind) * wl / 2, 50); cx.lineTo(W - 102 + Math.sign(wind) * wl / 2, 50); cx.stroke(); cx.lineCap = 'butt'; if (wind) { cx.fillStyle = '#fff'; cx.beginPath(); const tip = W - 102 + Math.sign(wind) * (wl / 2 + 8); cx.moveTo(tip, 50); cx.lineTo(tip - Math.sign(wind) * 9, 44); cx.lineTo(tip - Math.sign(wind) * 9, 56); cx.fill(); }
+    if (t.t === 'human' && state === 'aim') { panel(354, 12, 110, 26); cx.fillStyle = 'rgba(255,255,255,.12)'; cx.fillRect(362, 24, 94, 6); cx.fillStyle = '#8af'; cx.fillRect(362, 24, 94 * t.fuel / 100, 6); cx.font = '700 10px system-ui'; cx.fillStyle = '#cfd6e2'; cx.textAlign = 'left'; cx.fillText('FUEL', 362, 21); }
+    if (NET.on) { panel(W / 2 - 80, H - 40, 160, 28); cx.fillStyle = '#7affb0'; cx.font = '700 12px system-ui'; cx.textAlign = 'center'; cx.fillText('● ONLINE · ROOM ' + NET.code, W / 2, H - 21);
+      if (t.t === 'remote' && (state === 'aim' || state === 'wait')) { cx.font = '800 16px system-ui'; cx.fillStyle = '#fff'; cx.fillText(state === 'wait' ? 'Waiting for ' + t.n + '…' : t.n + ' is aiming…', W / 2, 90); } }
+    if (turnMsg > 0 && state === 'aim') { cx.globalAlpha = Math.min(1, turnMsg * 2); cx.font = '900 38px system-ui'; cx.textAlign = 'center'; const tm = /^you$/i.test(t.n) ? 'Your turn' : t.n + "'s turn"; cx.lineWidth = 6; cx.strokeStyle = 'rgba(0,0,0,.45)'; cx.strokeText(tm, W / 2, 130); cx.fillStyle = t.c; cx.fillText(tm, W / 2, 130); cx.globalAlpha = 1; }
+  }
+  if (slowmo > 0) { const v = cx.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .7); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,' + Math.min(.45, slowmo * .4) + ')'); cx.fillStyle = v; cx.fillRect(-30, -30, W + 60, H + 60); }
+  if (flash) { cx.fillStyle = 'rgba(255,255,240,' + flash + ')'; cx.fillRect(-30, -30, W + 60, H + 60); }
+}
+// ================= online play (rooms in the site's online database) =================
+const NET = { on: false, code: '', me: (window.GR && GR.id) || ('g' + Math.random().toString(36).slice(2, 9)), host: false, room: {}, es: null, startN: 0, turn: 0, pending: null, liveT: 0, lastLive: '', clock: 0, waitT: 0 };
+const FBU = () => (window.GR && GR.FB) || '';
+const myName = () => (window.GR && GR.name && GR.name()) || 'Player';
+function api(path, method, body) { return fetch(FBU() + '/rooms/tank/' + NET.code + (path ? '/' + path : '') + '.json', { method: method || 'GET', body: body === undefined ? undefined : JSON.stringify(body), keepalive: method === 'DELETE' }).then(r => r.ok ? r.json() : null); }
+function mirrorApply(path, data, patch) { const ks = path.split('/').filter(Boolean); if (!ks.length) { if (patch) Object.assign(NET.room, data || {}); else NET.room = data || {}; return; } let o = NET.room; for (let i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== 'object' || !o[ks[i]]) o[ks[i]] = {}; o = o[ks[i]]; } const k = ks[ks.length - 1]; if (patch) { o[k] = Object.assign(o[k] && typeof o[k] === 'object' ? o[k] : {}, data); } else if (data === null) delete o[k]; else o[k] = data; }
+function listen() { if (NET.es) NET.es.close(); NET.es = new EventSource(FBU() + '/rooms/tank/' + NET.code + '.json');
+  const on = patch => e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (!m) return; if (patch) for (const k in m.data) mirrorApply(m.path.replace(/\/$/, '') + '/' + k, m.data[k], false); else mirrorApply(m.path, m.data, false); onRoom(); };
+  NET.es.addEventListener('put', on(false)); NET.es.addEventListener('patch', on(true)); NET.es.onerror = () => { $('lobMsg') && ($('lobMsg').textContent = 'Reconnecting…'); }; }
+const players = () => Object.entries(NET.room.players || {}).map(([uid, p]) => Object.assign({ uid }, p)).filter(p => p && p.slot != null).sort((a, b) => a.slot - b.slot);
+function code4() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+async function createRoom() { if (!FBU()) return netMsg('Online play needs the site’s online database, which isn’t reachable right now.'); netMsg('Creating room…');
+  for (let k = 0; k < 5; k++) { NET.code = code4(); const ex = await api('meta').catch(() => null); if (!ex) break; }
+  NET.host = true; await api('', 'PUT', { meta: { host: NET.me, state: 'lobby', t: { '.sv': 'timestamp' } }, players: { [NET.me]: { n: myName().slice(0, 12), slot: 0 } } }).catch(() => null); enterLobby(); }
+async function joinRoom(code) { code = String(code || '').toUpperCase().replace(/[^A-Z]/g, ''); if (code.length !== 4) return netMsg('Room codes are 4 letters.'); if (!FBU()) return netMsg('Online play needs the online database.'); netMsg('Joining…'); NET.code = code;
+  const room = await api('').catch(() => null); if (!room || !room.meta) return netMsg('No room called ' + code + '.'); if (room.meta.state !== 'lobby' && !(room.players || {})[NET.me]) return netMsg('That game already started. Ask for a new room.');
+  const ps = Object.entries(room.players || {}); const mine = (room.players || {})[NET.me]; if (!mine && ps.length >= 4) return netMsg('That room is full (4 players).');
+  const used = ps.map(([, p]) => p.slot); let slot = mine ? mine.slot : [0, 1, 2, 3].find(s => !used.includes(s)); await api('players/' + NET.me, 'PUT', { n: myName().slice(0, 12), slot }); NET.host = room.meta.host === NET.me; enterLobby(); }
+function enterLobby() { NET.on = true; NET.startN = 0; listen(); showNet('lobby'); history.replaceState(null, '', '#room=' + NET.code); }
+async function leaveRoom() { if (!NET.on) return; const others = players().filter(p => p.uid !== NET.me); NET.on = false; if (NET.es) NET.es.close();
+  try { if (!others.length) await api('', 'DELETE'); else { if (NET.host) await api('meta/host', 'PUT', others[0].uid); await api('players/' + NET.me, 'DELETE'); } } catch (e) {}
+  NET.code = ''; NET.room = {}; history.replaceState(null, '', location.pathname); }
+addEventListener('pagehide', () => { if (NET.on) { const others = players().filter(p => p.uid !== NET.me); if (NET.host && others.length) api('meta/host', 'PUT', others[0].uid); api(others.length ? 'players/' + NET.me : '', 'DELETE'); } });
+function hostStart() { const ps = players(); if (ps.length < 2) return; const st = { n: ((NET.room.start && NET.room.start.n) || 0) + 1, seed: Math.floor(Math.random() * 2e9), cur: Math.floor(Math.random() * ps.length), wind: Math.round((Math.random() * 2 - 1) * 10), players: ps.map(p => ({ uid: p.uid, n: p.n, slot: p.slot })) };
+  api('', 'PATCH', { start: st, shot: null, sync: null, live: null, 'meta/state': 'play' }); }
+function onRoom() {
+  if (!NET.on) return; const R = NET.room;
+  if (!R.meta) { NET.on = false; if (NET.es) NET.es.close(); showNet('choose'); netMsg('The room was closed.'); return; }
+  NET.host = R.meta.host === NET.me;
+  if ($('netLobby') && $('netLobby').style.display !== 'none') renderLobby();
+  if (R.start && R.start.n > NET.startN) { NET.startN = R.start.n; startOnline(R.start); return; }
+  if (state === 'setup' || state === 'over') return;
+  const t = tanks[cur];
+  if (R.live && R.live.n === NET.turn && t && t.t === 'remote' && R.live.slot === t.slot && state === 'aim') { t.tgt = R.live; t.w = R.live.w; }
+  if (R.shot && R.shot.n === NET.turn && t && t.t === 'remote' && state === 'aim') { const s = R.shot; t.ang = s.ang; t.pow = s.pow; t.w = s.w; t.x = s.x; t.tgt = null; fireLocal(); }
+  if (R.sync && R.sync.n === NET.turn && R.sync.by !== NET.me) { NET.pending = R.sync; if (state === 'wait' || state === 'aim') applySync(); }
+  for (const tk of tanks) if (tk.alive && tk.uid && !(R.players || {})[tk.uid] && !tk.gone) { tk.gone = true; pop(tk.x, tk.y - 60, esc(tk.n) + ' left', '#fff'); }
+}
+const arr = v => Array.isArray(v) ? v : Object.keys(v || {}).sort((a, b) => a - b).map(k => v[k]);
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function startOnline(st) {
+  au(); RND = rng(st.seed); genTerrain(); shots = []; booms = []; parts = [];
+  const ps = arr(st.players), n = ps.length, order = ps.map((p, i) => i).sort((a, b) => RND() - .5); RND = Math.random;
+  tanks = ps.map((p, i) => { const x = Math.round(W * (0.1 + 0.8 * order.indexOf(i) / (n - 1))); return { i: p.slot, slot: p.slot, uid: p.uid, n: p.n, t: p.uid === NET.me ? 'human' : 'remote', c: COLORS[p.slot], x, y: gAt(x), vy: 0, ang: x < W / 2 ? -50 : -130, pow: 0.6, hp: 100, alive: true, fuel: 100, ammo: WEAPONS.map(w => w.ammo), w: 0, fall: 0, hit: 0 }; });
+  for (const t of tanks) { for (let x = t.x - 22; x <= t.x + 22; x++) if (x >= 0 && x <= W) ground[x] = ground[t.x]; t.y = gAt(t.x); }
+  cur = st.cur; NET.turn = 1; NET.pending = null; NET.beat = 0; $('setup').classList.remove('on'); $('win').classList.remove('on'); $('netOv').classList.remove('on'); startTurn(st.wind);
+}
+function sendLive(dt) { const t = tanks[cur]; if (!NET.on || !t || t.t !== 'human' || state !== 'aim') return; NET.liveT -= dt; if (NET.liveT > 0) return; NET.liveT = .15;
+  const L = { n: NET.turn, slot: t.slot, ang: Math.round(t.ang * 10) / 10, pow: Math.round(t.pow * 1000) / 1000, w: t.w, x: Math.round(t.x * 10) / 10 }, k = JSON.stringify(L); if (k !== NET.lastLive) { NET.lastLive = k; api('live', 'PUT', L).catch(() => {}); } }
+const packAmmo = a => a.map(v => v === Infinity ? -1 : v), unpackAmmo = a => arr(a).map(v => v === -1 ? Infinity : v);
+function writeSync(skip) { // the shooter (or the host, for a skipped turn) tells everyone exactly how the turn ended
+  for (const tk of tanks) if (tk.gone && tk.alive) { tk.alive = false; tk.hp = 0; }
+  const alive = tanks.filter(t => t.alive); let next = cur; if (alive.length > 1) { do { next = (next + 1) % tanks.length; } while (!tanks[next].alive); }
+  const s = { n: NET.turn, by: NET.me, ground: Array.from(ground, v => Math.round(v * 10) / 10), tanks: tanks.map(t => ({ x: Math.round(t.x * 10) / 10, y: Math.round(t.y * 10) / 10, hp: Math.round(t.hp), alive: t.alive, ammo: packAmmo(t.ammo) })), cur: next, wind: Math.round((Math.random() * 2 - 1) * 10), over: alive.length <= 1 ? (alive[0] ? alive[0].slot : -1) : null, skip: !!skip };
+  api('sync', 'PUT', s).catch(() => {}); NET.pending = s; applySync(); }
+function applySync() { const s = NET.pending; if (!s || s.n !== NET.turn) return; NET.pending = null;
+  const sg = arr(s.ground); if (sg.length) for (let x = 0; x <= W; x++) ground[x] = sg[x];
+  arr(s.tanks).forEach((v, i) => { const t = tanks[i]; if (!t) return; t.x = v.x; t.y = v.y; t.vy = 0; t.fall = 0; t.hp = v.hp; if (t.alive && !v.alive) { t.alive = false; } t.alive = v.alive; t.ammo = unpackAmmo(v.ammo); if (t.w && !t.ammo[t.w]) t.w = 0; });
+  shots = []; NET.turn = s.n + 1; NET.clock = 0; NET.waitT = 0;
+  if (s.skip) pop(W / 2, 160, 'Turn skipped', '#fff');
+  if (s.over != null) return endMatch(s.over >= 0 ? tanks.find(t => t.slot === s.over) : null);
+  cur = s.cur; startTurn(s.wind); }
+function stale(uid) { const P = NET.room.players || {}, me = P[NET.me], th = P[uid]; return !th || !!(me && me.seen && th.seen && me.seen - th.seen > 15000); }
+function netTick(dt) { if (!NET.on) return; NET.beat = (NET.beat || 0) - dt; if (NET.beat <= 0) { NET.beat = 5; api('players/' + NET.me + '/seen', 'PUT', { '.sv': 'timestamp' }).catch(() => {}); }
+  if (state === 'setup' || state === 'over') return; sendLive(dt); NET.clock += dt; const t = tanks[cur];
+  if (t && t.t === 'remote' && t.tgt && state === 'aim') { const g = t.tgt; t.ang += (g.ang - t.ang) * Math.min(1, dt * 10); t.pow += (g.pow - t.pow) * Math.min(1, dt * 10); t.x += (g.x - t.x) * Math.min(1, dt * 8); }
+  if (state === 'wait') { NET.waitT += dt; if (NET.pending) applySync(); }
+  if (NET.host && t && t.t === 'remote') { const left = stale(t.uid); if (left && !t.gone) { t.gone = true; pop(t.x, t.y - 60, esc(t.n) + ' left', '#fff'); } if ((state === 'aim' && (NET.clock > 60 || left)) || (state === 'wait' && NET.waitT > 8)) { NET.clock = 0; NET.waitT = 0; shots = []; writeSync(state === 'aim'); } } }
+// ---------- online screens ----------
+function netMsg(t) { const m = $('netMsg'); if (m) m.textContent = t || ''; }
+function showNet(view) { $('setup').classList.remove('on'); $('netOv').classList.add('on'); $('netChoose').style.display = view === 'choose' ? '' : 'none'; $('netLobby').style.display = view === 'lobby' ? '' : 'none'; if (view === 'lobby') renderLobby(); }
+function renderLobby() { const ps = players(); $('lobCode').textContent = NET.code;
+  $('lobList').innerHTML = [0, 1, 2, 3].map(s => { const p = ps.find(q => q.slot === s); return '<div class="slot"><div class="sw" style="background:' + COLORS[s] + (p ? '' : ';opacity:.25') + '"></div><b style="flex:1;text-align:left">' + (p ? esc(p.n) + (p.uid === NET.me ? ' (you)' : '') + (NET.room.meta && NET.room.meta.host === p.uid ? ' 👑' : '') : '<span style="color:#8e96a6;font-weight:500">Waiting for a player…</span>') + '</b></div>'; }).join('');
+  $('lobStart').style.display = NET.host ? '' : 'none'; $('lobStart').disabled = ps.length < 2; $('lobMsg').textContent = NET.host ? (ps.length < 2 ? 'Send the code to your friends. You need at least 2 players.' : ps.length + ' players ready. Start when everyone is in!') : 'Waiting for the host to start…'; }
+
+$('onlineBtn').onclick = () => { netMsg(''); showNet('choose'); setTimeout(() => $('codeIn').focus(), 50); };
+$('createBtn').onclick = createRoom; $('joinBtn').onclick = () => joinRoom($('codeIn').value); $('codeIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') joinRoom($('codeIn').value); });
+$('netBack').onclick = () => { $('netOv').classList.remove('on'); $('setup').classList.add('on'); };
+$('lobStart').onclick = hostStart; $('lobLeave').onclick = async () => { await leaveRoom(); showNet('choose'); };
+if (/#room=([A-Z]{4})/.test(location.hash)) setTimeout(() => { showNet('choose'); joinRoom(location.hash.match(/#room=([A-Z]{4})/)[1]); }, 500);
+// ---------- loop ----------
+genTerrain(); renderSlots(); let last = performance.now();
+function frame(now) { const dt = Math.min(.033, (now - last) / 1000); last = now; if (state !== 'setup') { update(slowmo > 0 ? dt * .35 : dt); slowmo = Math.max(0, slowmo - dt); } else T += dt; draw(); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
