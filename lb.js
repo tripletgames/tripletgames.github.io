@@ -32,6 +32,11 @@
     nova: { key: 'novaBest', t: 'Nova Strike', u: 'pts' },
     kart: { key: 'kartWins', t: 'Kart Clash 3D', u: 'wins' },
     castle: { key: 'castleStars', t: 'Castle Clash', u: 'stars' },
+    getaway: { key: 'gwEarned', t: 'Getaway 3D', u: '$ earned' },
+    madlab: { key: 'mlStars', t: 'Mad Lab', u: 'stars' },
+    monstertamer: { key: 'mtDex', t: 'Monster Tamer', u: 'monsters caught' },
+    arenalegends: { key: 'alWins', t: 'Arena Legends', u: 'wins' },
+    tinytycoon: { key: 'tycPop', t: 'Tiny Tycoon', u: 'people' },
     survivors: { t: 'Survivors', u: 's', fmt: function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } }
   };
   var C = CFG[page]; if (!C) return;
