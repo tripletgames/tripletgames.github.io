@@ -21,19 +21,23 @@
   #rci div { width: 11px; position: relative; height: 26px; } #rci i { position: absolute; left: 0; right: 0; bottom: 13px; border-radius: 2px; } #rci b { position: absolute; bottom: -2px; left: 0; right: 0; font-size: 8px; text-align: center; }
   #goal { position: fixed; left: 8px; top: 56px; z-index: 19; background: rgba(255,255,255,.92); border-radius: 12px; padding: 7px 11px; font-size: 13px; font-weight: 700; max-width: 300px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
   #goal .pb { height: 7px; background: #e0e8f0; border-radius: 4px; margin-top: 4px; overflow: hidden; } #goal .pb i { display: block; height: 100%; background: linear-gradient(90deg, #3ad86a, #ffd23a); }
-  #bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 5px; padding: 6px; overflow-x: auto; background: linear-gradient(#f4f8ffee, #fff); box-shadow: 0 -2px 10px rgba(0,0,0,.2); scrollbar-width: thin; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; flex-direction: column; gap: 5px; padding: 5px 6px 6px; background: linear-gradient(#f4f8ffee, #fff); box-shadow: 0 -2px 10px rgba(0,0,0,.2); scrollbar-width: thin; }
   .tb { flex: 0 0 auto; width: 74px; border: 2px solid #d0dcea; background: #fff; border-radius: 12px; padding: 4px 2px; text-align: center; cursor: pointer; font-family: inherit; position: relative; }
   .tb .ic { font-size: 26px; line-height: 1.1; display: block; } .tb .nm { font-size: 11px; font-weight: 800; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tb .pr { font-size: 10px; font-weight: 700; color: #1a8a3a; display: block; }
   .tb.on { background: #fff3c0; border-color: #ffb81a; box-shadow: 0 0 0 2px #ffb81a; }
   .tb.lock { opacity: .5; } .tb.lock .pr { color: #888; }
   .tb .new { position: absolute; top: -4px; right: -4px; background: #ff3a5a; color: #fff; font-size: 9px; font-weight: 900; border-radius: 6px; padding: 1px 4px; }
   .sep { flex: 0 0 2px; background: #d8e4f0; margin: 4px 2px; }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; } .tools { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: thin; padding-top: 3px; }
+  .tab { flex: 0 0 auto; border: 2px solid #d0dcea; background: #eef4fa; border-radius: 10px; padding: 3px 10px; font-weight: 900; font-size: 13px; cursor: pointer; font-family: inherit; position: relative; color: #3a4a5a; }
+  .tab.on { background: #3a8aff; border-color: #1a5ac8; color: #fff; } .tab .new { position: absolute; top: -5px; right: -5px; background: #ff3a5a; color: #fff; font-size: 8px; border-radius: 6px; padding: 1px 4px; }
+  .tro { display: flex; gap: 10px; align-items: center; text-align: left; padding: 7px 4px; border-bottom: 1px solid #eef2f6; } .tro .ti { font-size: 30px; width: 40px; text-align: center; } .tro.lock .ti { filter: grayscale(1); opacity: .35; } .tro b { display: block; } .tro small { color: #5a6a7a; font-weight: 600; }
   #info { position: fixed; right: 8px; top: 56px; z-index: 19; width: 250px; background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.25); font-size: 13px; line-height: 1.5; }
   #info h3 { font-size: 17px; margin-bottom: 3px; } #info .x { position: absolute; right: 8px; top: 6px; cursor: pointer; font-weight: 900; font-size: 18px; color: #888; }
   #toast { position: fixed; left: 50%; top: 92px; transform: translateX(-50%); z-index: 30; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
   #toast div { background: rgba(20,30,50,.92); color: #fff; padding: 8px 16px; border-radius: 12px; font-weight: 800; font-size: 15px; text-align: center; animation: tin .3s; max-width: 90vw; }
   @keyframes tin { from { transform: translateY(-10px); opacity: 0; } }
-  #hint { position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%); z-index: 19; background: rgba(20,30,50,.85); color: #fff; padding: 6px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; pointer-events: none; white-space: nowrap; max-width: 96vw; overflow: hidden; text-overflow: ellipsis; }
+  #hint { position: fixed; left: 50%; bottom: 136px; transform: translateX(-50%); z-index: 19; background: rgba(20,30,50,.85); color: #fff; padding: 6px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; pointer-events: none; white-space: nowrap; max-width: 96vw; overflow: hidden; text-overflow: ellipsis; }
   .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(10,30,60,.55); padding: 14px; }
   .card { background: #fff; border-radius: 22px; padding: 22px 24px; max-width: 520px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); max-height: 94vh; overflow: auto; }
   .card h1 { font-size: 46px; font-weight: 900; color: #ff8a1a; text-shadow: 0 3px 0 #a84a00; letter-spacing: -1px; line-height: 1; }
@@ -47,7 +51,7 @@
   input.nm { font-size: 18px; padding: 8px 12px; border-radius: 10px; border: 2px solid #c8d8e8; width: 100%; font-weight: 800; text-align: center; font-family: inherit; }
   .row { display: flex; gap: 8px; } .row .btn { flex: 1; }
   .tg { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e8eef4; font-weight: 700; }
-  @media (max-width: 700px) { .stat { font-size: 13px; padding: 2px 7px; } .stat small { display: none; } #rci { display: none; } #goal { top: auto; bottom: 96px; left: 6px; font-size: 11px; max-width: 200px; } #info { top: auto; bottom: 96px; width: 220px; } .tb { width: 64px; } .tb .ic { font-size: 22px; } #hint { bottom: 172px; } #toast { top: 104px; } }
+  @media (max-width: 700px) { .stat { font-size: 13px; padding: 2px 7px; } .stat small { display: none; } #rci { display: none; } #goal { top: auto; bottom: 128px; left: 6px; font-size: 11px; max-width: 200px; } #info { top: auto; bottom: 128px; width: 220px; } .tb { width: 64px; } .tb .ic { font-size: 22px; } #hint { bottom: 172px; } #toast { top: 104px; } }
 </style>
 </head>
 <body>
@@ -57,7 +61,8 @@
   <div class="stat" id="sMoney" title="Money">💰 <span id="vMoney">$0</span> <small id="vInc"></small></div>
   <div class="stat" title="Population">👥 <span id="vPop">0</span></div>
   <div class="stat" title="Happiness">😊 <span id="vHap">50%</span></div>
-  <div class="stat" title="Day">📅 <span id="vDay">1</span></div>
+  <div class="stat" title="Day and season">📅 <span id="vDay">1</span> <small id="vSeason"></small></div>
+  <button class="ib" id="taxB" title="Taxes: low taxes make people happy, high taxes make more money">💸 9%</button>
   <div id="rci" title="Demand: R = homes, C = shops, I = factories"><div><i id="dR" style="background:#3ac85a"></i><b>R</b></div><div><i id="dC" style="background:#3a8aff"></i><b>C</b></div><div><i id="dI" style="background:#ffb81a"></i><b>I</b></div></div>
   <button class="ib" id="spd0" title="Pause">⏸</button><button class="ib on" id="spd1" title="Normal speed">▶</button><button class="ib" id="spd2" title="Fast">⏩</button>
   <button class="ib" id="ovB" title="Show power & happiness map">🗺️</button>
@@ -74,7 +79,7 @@
     <p>Build roads, homes, shops and factories. Keep your people happy, grow skyscrapers, and turn a tiny town into a <b>MEGA CITY!</b></p>
     <div id="tCont"></div>
     <button class="btn" id="bNew">🏗️ Start a new city</button>
-    <div class="steps"><b>How to play</b><br>1️⃣ Build a <b>road</b> 🛣️ (drag to draw)<br>2️⃣ Zone <b>homes</b> 🏠 next to the road<br>3️⃣ Build a <b>power plant</b> ⚡ nearby<br>4️⃣ Add <b>shops</b> 🏪 and <b>factories</b> 🏭 so people get jobs<br>5️⃣ Parks 🌳 and services make people happy, so buildings grow taller!</div>
+    <div class="steps"><b>How to play</b><br>1️⃣ Draw a <b>road</b> 🛣️ from the highway (drag)<br>2️⃣ Zone <b>homes</b> 🏠 next to the road<br>3️⃣ Build a <b>power plant</b> ⚡ nearby<br>4️⃣ Add <b>shops</b> 🏪 and <b>factories</b> 🏭 so people have jobs<br>5️⃣ Unlock 40 buildings, beat traffic, collect 🏆 trophies<br>🏙️ Build the <b>Tycoon Tower</b> to WIN!</div>
   </div>
 </div>
 <div class="modal hidden" id="mNew"><div class="card"><h2>🏙️ Name your city</h2><input class="nm" id="cityName" maxlength="22"><button class="btn o" id="bRandName" style="margin-top:8px">🎲 Random name</button><button class="btn" id="bGoNew">Build it! ▶</button><button class="btn g" id="bNewBack">Back</button></div></div>
@@ -82,7 +87,9 @@
   <div class="tg"><span>☄️ Disasters (meteors, UFOs, monkey…)</span><button class="ib" id="tDis">ON</button></div>
   <div class="tg"><span>🔊 Sound</span><button class="ib" id="tSnd">ON</button></div>
   <div class="tg"><span>📊 City stats</span><span id="mStats" style="font-weight:600;font-size:13px;text-align:right"></span></div>
-  <button class="btn b" id="bSave">💾 Save now</button><button class="btn o" id="bTitle">🏠 Title screen</button><button class="btn" id="bClose">▶ Keep building</button></div></div>
+  <div class="tg"><span>💸 Taxes</span><span id="mTax" style="font-weight:600;font-size:13px"></span></div>
+  <button class="btn o" id="bTroph">🏆 Trophies</button><button class="btn b" id="bSave">💾 Save now</button><button class="btn o" id="bTitle">🏠 Title screen</button><button class="btn" id="bClose">▶ Keep building</button></div></div>
+<div class="modal hidden" id="mTroph"><div class="card"><h2>🏆 Trophies</h2><p id="trophN"></p><div id="trophL"></div><button class="btn" id="bTrophX">Back</button></div></div>
 <div class="modal hidden" id="mMsg"><div class="card"><h2 id="msgT"></h2><p id="msgD"></p><button class="btn" id="msgB">OK!</button></div></div>
 <script>
 (function () {
@@ -120,46 +127,87 @@ const SFX = {
 // ---------------- building data ----------------
 // zones grow by themselves. levels: pop / jobs per level
 const ZONE = {
-  R: { n: 'Homes', lv: [0, 6, 24, 80], col: '#3ac85a' },
-  C: { n: 'Shops', lv: [0, 4, 14, 45], col: '#3a8aff' },
+  R: { n: 'Homes', lv: [0, 6, 24, 80, 200], col: '#3ac85a' },
+  C: { n: 'Shops', lv: [0, 4, 14, 45, 110], col: '#3a8aff' },
   I: { n: 'Factories', lv: [0, 7, 20, 50], col: '#ffb81a' },
 };
-// tools: c cost, up upkeep/day, r radius, hap happiness bonus, s size, inc income/day
+// tools: c cost, up upkeep/day (negative = earns), r radius, hap happiness bonus, s size, u people needed to unlock,
+// pw gives power, cat toolbar tab, sand must sit on the beach
+const TABS = [['build', '🏗️', 'Build'], ['power', '⚡', 'Utilities'], ['service', '🚓', 'Services'], ['fun', '🎡', 'Fun'], ['wow', '🏆', 'Landmarks']];
 const TOOLS = [
-  { id: 'look', n: 'Look', ic: '🔍', c: 0, d: 'Tap a building to see info. Drag to move around.' },
-  { id: 'road', n: 'Road', ic: '🛣️', c: 10, d: 'Drag to build roads. Buildings need a road next to them. Bridges cost more.' },
-  { id: 'R', n: 'Homes', ic: '🏠', c: 15, zone: 1, d: 'Zone land for homes. People move in and build houses next to roads with power.' },
-  { id: 'C', n: 'Shops', ic: '🏪', c: 20, zone: 1, d: 'Zone land for shops and offices. They give people jobs.' },
-  { id: 'I', n: 'Factories', ic: '🏭', c: 20, zone: 1, d: 'Zone land for factories. Lots of jobs, but smoke makes neighbours unhappy!' },
-  { id: 'power', n: 'Power Plant', ic: '⚡', c: 300, up: 6, r: 9, d: 'Gives power to everything nearby. Buildings without power will not grow!' },
-  { id: 'park', n: 'Park', ic: '🌳', c: 60, up: .5, r: 3, hap: 12, d: 'Makes nearby people happier.' },
-  { id: 'tree', n: 'Tree', ic: '🌲', c: 5, d: 'Plant a tree. Trees near homes add a tiny bit of happiness.' },
-  { id: 'police', n: 'Police', ic: '🚓', c: 450, up: 6, r: 8, hap: 8, u: 60, d: 'Keeps the city safe. Big cities without police get unhappy.' },
-  { id: 'school', n: 'School', ic: '🏫', c: 550, up: 7, r: 8, hap: 8, u: 60, d: 'Kids learn here! Needed for offices and tall buildings to grow.' },
-  { id: 'fire', n: 'Fire Station', ic: '🚒', c: 450, up: 6, r: 9, hap: 4, u: 150, d: 'Puts out fires fast before they spread!' },
-  { id: 'plaza', n: 'Fountain', ic: '⛲', c: 300, up: 1, r: 4, hap: 16, u: 150, d: 'A beautiful fountain square. Very happy neighbours!' },
-  { id: 'hospital', n: 'Hospital', ic: '🏥', c: 900, up: 10, r: 9, hap: 10, u: 300, d: 'Keeps people healthy. Big cities need one!' },
-  { id: 'ferris', n: 'Ferris Wheel', ic: '🎡', c: 2500, up: -40, r: 7, hap: 14, u: 300, d: 'A fun fair ride! Tourists pay to ride it.' },
-  { id: 'stadium', n: 'Stadium', ic: '🏟️', c: 9000, up: -220, r: 11, hap: 12, s: 2, u: 600, d: 'Game day! Fans from everywhere bring money.' },
-  { id: 'airport', n: 'Airport', ic: '✈️', c: 22000, up: -600, r: 0, s: 3, u: 1000, d: 'Planes bring tourists and business. Lots of money every day!' },
-  { id: 'space', n: 'Space Center', ic: '🚀', c: 60000, up: -900, r: 12, hap: 15, s: 2, u: 2000, d: 'The ultimate building. Launch a rocket into space!' },
-  { id: 'bull', n: 'Bulldoze', ic: '🚜', c: 5, d: 'Remove anything. Drag to clear an area.' },
+  { id: 'look', cat: 'build', n: 'Look', ic: '🔍', c: 0, d: 'Tap a building to see info. Drag to move around.' },
+  { id: 'road', cat: 'build', n: 'Road', ic: '🛣️', c: 10, d: 'Drag to build roads. Buildings need a road next to them. Bridges cost more.' },
+  { id: 'R', cat: 'build', n: 'Homes', ic: '🏠', c: 15, zone: 1, d: 'Zone land for homes. People move in and build houses next to roads with power.' },
+  { id: 'C', cat: 'build', n: 'Shops', ic: '🏪', c: 20, zone: 1, d: 'Zone land for shops and offices. They give people jobs.' },
+  { id: 'I', cat: 'build', n: 'Factories', ic: '🏭', c: 20, zone: 1, d: 'Zone land for factories. Lots of jobs, but smoke makes neighbours unhappy!' },
+  { id: 'bull', cat: 'build', n: 'Bulldoze', ic: '🚜', c: 5, d: 'Remove anything. Drag to clear an area.' },
+  { id: 'power', cat: 'power', n: 'Power Plant', ic: '⚡', c: 300, up: 6, r: 9, pw: 1, d: 'Gives power to everything nearby, but it is smoky. Buildings without power will not grow!' },
+  { id: 'wind', cat: 'power', n: 'Wind Farm', ic: '💨', c: 700, up: 4, r: 6, pw: 1, u: 25, d: 'Clean power from the wind. No smoke, but it covers a smaller area.' },
+  { id: 'bus', cat: 'power', n: 'Bus Depot', ic: '🚌', c: 800, up: 6, u: 150, d: 'Buses carry lots of people, so there are fewer cars and less traffic.' },
+  { id: 'recycle', cat: 'power', n: 'Recycling', ic: '♻️', c: 1100, up: 7, r: 7, u: 300, d: 'Cleans up factory and power plant smoke nearby.' },
+  { id: 'solar', cat: 'power', n: 'Solar Farm', ic: '🔆', c: 1800, up: 3, r: 10, pw: 1, s: 2, u: 600, d: 'Big clean power from the sun. No smoke at all!' },
+  { id: 'train', cat: 'power', n: 'Train Station', ic: '🚆', c: 7000, up: -150, s: 2, u: 1500, d: 'Trains bring visitors and take cars off the road. Earns money every day.' },
+  { id: 'police', cat: 'service', n: 'Police', ic: '🚓', c: 450, up: 6, r: 8, hap: 8, u: 60, d: 'Keeps the city safe. Big cities without police get unhappy.' },
+  { id: 'school', cat: 'service', n: 'School', ic: '🏫', c: 550, up: 7, r: 8, hap: 8, u: 60, d: 'Kids learn here! Needed for offices and tall buildings to grow.' },
+  { id: 'library', cat: 'service', n: 'Library', ic: '📚', c: 650, up: 4, r: 7, hap: 6, u: 60, d: 'Books for everyone! Counts as a school for nearby buildings.' },
+  { id: 'fire', cat: 'service', n: 'Fire Station', ic: '🚒', c: 450, up: 6, r: 9, hap: 4, u: 150, d: 'Puts out fires fast before they spread! Fire trucks drive to the fire.' },
+  { id: 'hospital', cat: 'service', n: 'Hospital', ic: '🏥', c: 900, up: 10, r: 9, hap: 10, u: 300, d: 'Keeps people healthy. Big cities need one!' },
+  { id: 'uni', cat: 'service', n: 'University', ic: '🎓', c: 9000, up: 30, r: 12, hap: 6, s: 2, u: 1500, d: 'Smart city! Homes and offices nearby can grow into giant level 4 towers.' },
+  { id: 'park', cat: 'fun', n: 'Park', ic: '🌳', c: 60, up: .5, r: 3, hap: 12, noCar: 1, d: 'Makes nearby people happier.' },
+  { id: 'tree', cat: 'fun', n: 'Tree', ic: '🌲', c: 5, d: 'Plant a tree. Trees near homes add a tiny bit of happiness.' },
+  { id: 'play', cat: 'fun', n: 'Playground', ic: '🛝', c: 150, up: 1, r: 3, hap: 10, u: 25, noCar: 1, d: 'Slides and swings! Families nearby love it.' },
+  { id: 'plaza', cat: 'fun', n: 'Fountain', ic: '⛲', c: 300, up: 1, r: 4, hap: 16, u: 150, noCar: 1, d: 'A beautiful fountain square. Very happy neighbours!' },
+  { id: 'rink', cat: 'fun', n: 'Ice Rink', ic: '⛸️', c: 1800, up: -30, r: 6, hap: 10, u: 300, d: 'Skating fun! Twice as popular in winter.' },
+  { id: 'lighthouse', cat: 'fun', n: 'Lighthouse', ic: '🗼', c: 1500, up: -40, r: 5, hap: 8, u: 300, sand: 1, d: 'Must go on the beach. Tourists love it, and it shines at night.' },
+  { id: 'ferris', cat: 'fun', n: 'Ferris Wheel', ic: '🎡', c: 2500, up: -40, r: 7, hap: 14, u: 300, d: 'A fun fair ride! Tourists pay to ride it.' },
+  { id: 'mall', cat: 'fun', n: 'Mall', ic: '🛍️', c: 4000, up: -120, r: 8, hap: 6, s: 2, u: 600, d: 'A giant mall. Shops everywhere want to open more.' },
+  { id: 'museum', cat: 'fun', n: 'Museum', ic: '🏛️', c: 4500, up: -90, r: 8, hap: 10, u: 1000, d: 'Dinosaurs and art! Visitors bring money.' },
+  { id: 'zoo', cat: 'fun', n: 'Zoo', ic: '🦒', c: 6000, up: -200, r: 9, hap: 14, s: 2, u: 1000, d: 'Giraffes, elephants and penguins! A top tourist spot.' },
+  { id: 'stadium', cat: 'wow', n: 'Stadium', ic: '🏟️', c: 9000, up: -220, r: 11, hap: 12, s: 2, u: 600, d: 'Game day! Fans from everywhere bring money.' },
+  { id: 'airport', cat: 'wow', n: 'Airport', ic: '✈️', c: 22000, up: -600, r: 0, s: 3, u: 1000, d: 'Planes bring tourists and business. Lots of money every day!' },
+  { id: 'space', cat: 'wow', n: 'Space Center', ic: '🚀', c: 60000, up: -900, r: 12, hap: 15, s: 2, u: 2000, d: 'Launch a rocket into space!' },
+  { id: 'statue', cat: 'wow', n: 'Golden Statue', ic: '🗽', c: 25000, up: -300, r: 12, hap: 18, u: 3500, d: 'A giant golden statue of YOU, the tycoon. Everyone nearby is proud.' },
+  { id: 'tower', cat: 'wow', n: 'Tycoon Tower', ic: '🏙️', c: 150000, up: -2500, r: 14, hap: 20, s: 2, u: 5000, d: 'The tallest tower in the world. Build it to WIN the game!' },
 ];
 const TM = {}; for (const t of TOOLS) TM[t.id] = t;
 const MILES = [
   { p: 25, r: 300, msg: 'Your town has 25 people! Keep going!' },
-  { p: 60, r: 600, msg: 'Unlocked 🚓 Police and 🏫 School! Bigger houses can now grow.' },
-  { p: 150, r: 1200, msg: 'Unlocked 🚒 Fire Station and ⛲ Fountain!' },
-  { p: 300, r: 2500, msg: 'Unlocked 🏥 Hospital and 🎡 Ferris Wheel! SKYSCRAPERS can now grow!' },
-  { p: 600, r: 5000, msg: 'Unlocked 🏟️ Stadium!' },
-  { p: 1000, r: 10000, msg: 'Unlocked ✈️ Airport! You are a real city now!' },
-  { p: 2000, r: 20000, msg: 'Unlocked 🚀 Space Center! Build it to launch a rocket!' },
-  { p: 3500, r: 50000, msg: '🏆 MEGA CITY! 3,500 people! You are a TYCOON LEGEND!' },
-  { p: 6000, r: 100000, msg: '🌍 GIGA CITY! 6,000 people! Incredible!' },
+  { p: 60, r: 600, msg: 'Bigger houses can now grow.' },
+  { p: 150, r: 1200, msg: 'Your town is getting busy!' },
+  { p: 300, r: 2500, msg: 'SKYSCRAPERS can now grow!' },
+  { p: 600, r: 5000, msg: 'You are a real city now!' },
+  { p: 1000, r: 10000, msg: 'One thousand people!' },
+  { p: 1500, r: 15000, msg: 'Build a 🎓 University so towers can grow even taller!' },
+  { p: 2000, r: 20000, msg: 'Build the Space Center to launch a rocket!' },
+  { p: 3500, r: 50000, msg: '🏆 MEGA CITY! You are a TYCOON LEGEND!' },
+  { p: 5000, r: 75000, msg: 'Build the 🏙️ Tycoon Tower to win the game!' },
+  { p: 6000, r: 100000, msg: '🌍 GIGA CITY! Incredible!' },
 ];
-const NAMES1 = ['Banana', 'Sunny', 'Maple', 'Pickle', 'Rocket', 'Taco', 'Bubble', 'Crystal', 'Thunder', 'Pancake', 'Dino', 'Marshmallow', 'Lucky', 'Pizza', 'Silver', 'Noodle', 'Cosmic', 'Turtle'];
+for (const m of MILES) { const un = TOOLS.filter(t => t.u === m.p); if (un.length) m.msg = 'Unlocked ' + un.map(t => t.ic + ' ' + t.n).join(', ') + '! ' + m.msg; }
+const NAMES1 = ['Banana', 'Sunny', 'Maple', 'Pickle', 'Rocket', 'Taco', 'Bubble', 'Crystal', 'Thunder', 'Pancake', 'Dino', 'Marshmallow', 'Lucky', 'Pizza', 'Silver', 'Noodle', 'Cosmic', 'Turtle', 'Snowy', 'Waffle', 'Mango', 'Pixel'];
 const NAMES2 = ['Falls', 'Ville', 'Town', 'City', 'Springs', 'Bay', 'Heights', 'Harbor', 'Valley', 'Park', 'Island', 'Beach', 'Hills', 'Port'];
 const randName = () => pick(NAMES1) + ' ' + pick(NAMES2);
+const TAX = [{ n: 'Low', p: 5, inc: .7, hap: 6, d: .12 }, { n: 'Normal', p: 9, inc: 1, hap: 0, d: 0 }, { n: 'High', p: 13, inc: 1.3, hap: -10, d: -.15 }];
+
+// trophies: little goals with a cash reward
+const TROPHIES = [
+  { id: 'hundred', ic: '👥', n: 'Hundred Club', d: 'Reach 100 people', r: 500, ok: () => S.pop >= 100 },
+  { id: 'bridge', ic: '🌉', n: 'Bridge Builder', d: 'Build 8 bridge tiles', r: 800, ok: () => S.t.filter(q => q.k === 'road' && q.g === 1).length >= 8 },
+  { id: 'happy', ic: '😄', n: 'Happy Place', d: '80% happy with 300+ people', r: 2000, ok: () => S.hap >= 80 && S.pop >= 300 },
+  { id: 'green', ic: '🌱', n: 'Green City', d: '500 people, no smoky power plants', r: 3000, ok: () => S.pop >= 500 && !S.t.some(q => q.k === 'b' && q.b === 'power') },
+  { id: 'funtown', ic: '🎢', n: 'Fun Town', d: 'Build 5 different fun places', r: 3000, ok: () => TOOLS.filter(t => t.cat === 'fun' && t.id !== 'tree' && S.has && S.has[t.id]).length >= 5 },
+  { id: 'traffic', ic: '🚦', n: 'Traffic Tamer', d: '1,000 people and smooth traffic', r: 5000, ok: () => S.pop >= 1000 && (S.jam || 0) < .15 && CARS.length > 30 },
+  { id: 'firefighter', ic: '🚒', n: 'Firefighter', d: 'Put out 3 fires', r: 1500, ok: () => (S.stats.fires || 0) >= 3 },
+  { id: 'survivor', ic: '🛡️', n: 'Survivor', d: 'Live through 5 disasters', r: 2500, ok: () => (S.stats.dis || 0) >= 5 },
+  { id: 'skyline', ic: '🌆', n: 'Skyline', d: 'Grow 15 skyscrapers', r: 6000, ok: () => S.t.filter(q => q.k === 'zone' && q.lv >= 3).length >= 15 },
+  { id: 'giant', ic: '🗼', n: 'Sky High', d: 'Grow a giant level 4 tower', r: 10000, ok: () => S.t.some(q => q.k === 'zone' && q.lv === 4 && !q.bt) },
+  { id: 'zookeeper', ic: '🦒', n: 'Zookeeper', d: 'Open a zoo', r: 4000, ok: () => !!(S.has && S.has.zoo) },
+  { id: 'rocket', ic: '🚀', n: 'To the Stars', d: 'Launch a rocket', r: 20000, ok: () => (S.stats.launch || 0) >= 1 },
+  { id: 'rich', ic: '💎', n: 'Money Bags', d: 'Have $250,000 in the bank', r: 25000, ok: () => S.money >= 250000 },
+  { id: 'tycoon', ic: '🏆', n: 'TYCOON', d: 'Build the Tycoon Tower', r: 50000, ok: () => !!S.won },
+];
+function checkTrophies() { for (const t of TROPHIES) if (!S.troph[t.id] && t.ok()) { S.troph[t.id] = S.day; S.money += t.r; SFX.cash(); toast(`${t.ic} Trophy: <b>${t.n}</b>! +${fmt(t.r)}`); } }
+function winGame() { if (S.won) return; S.won = S.day; confetti(); SFX.cash(); showMsg('🏆 YOU WIN!', `The Tycoon Tower is finished and <b>${S.name}</b> is famous all over the world!<br><br>👥 ${S.pop.toLocaleString()} people · 📅 Day ${S.day}<br>🏆 ${Object.keys(S.troph).length + 1}/${TROPHIES.length} trophies<br><br>Keep building as long as you like!`); }
 
 // ---------------- city state ----------------
 const N = 44;
@@ -194,7 +242,7 @@ function genMap(seed) {
   return t;
 }
 function newCity(name) {
-  S = { v: 1, name, money: 1000, day: 1, t: genMap(), ms: 0, best: 0, dis: true, pop: 0, hap: 50, inc: 0, jobs: 0, workers: 0, D: { R: .5, C: 0, I: 0 }, nextDis: 140, stats: { built: 0 }, saved: Date.now(), tut: 0 };
+  S = { v: 2, name, money: 1000, day: 1, t: genMap(), ms: 0, best: 0, dis: true, pop: 0, hap: 50, inc: 0, jobs: 0, workers: 0, D: { R: .5, C: 0, I: 0 }, nextDis: 140, stats: { built: 0 }, saved: Date.now(), tut: 0, tax: 1, troph: {}, jam: 0 };
   cityChanged();
 }
 
@@ -204,7 +252,7 @@ function special(q) { return q.k === 'b' ? TM[q.b] : null; }
 function anchorOf(i, j) { const q = T(i, j); if (!q || q.k !== 'b') return null; return [q.ax, q.ay]; }
 function forFoot(i, j, s, fn) { for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) fn(i + x, j + y); }
 function unlocked(tool) { return !tool.u || S.best >= tool.u; }
-function zoneMax() { return S.best >= 300 ? 3 : S.best >= 50 ? 2 : 1; }
+function zoneMax() { return S.best >= 1500 ? 4 : S.best >= 300 ? 3 : S.best >= 50 ? 2 : 1; }
 
 // ---------------- placing ----------------
 function costAt(tool, i, j) {
@@ -217,14 +265,14 @@ function costAt(tool, i, j) {
 }
 function canSpecial(tool, i, j) {
   const s = tool.s || 1; let ok = true;
-  forFoot(i, j, s, (x, y) => { const q = T(x, y); if (!q || q.g === 1 || !(q.k === '' || q.k === 'tree' || (q.k === 'zone' && q.lv === 0 && !q.bt))) ok = false; });
+  forFoot(i, j, s, (x, y) => { const q = T(x, y); if (!q || q.g === 1 || (tool.sand && q.g !== 2) || !(q.k === '' || q.k === 'tree' || (q.k === 'zone' && q.lv === 0 && !q.bt))) ok = false; });
   return ok;
 }
 function placeSpecial(tool, i, j) {
-  if (!canSpecial(tool, i, j)) { SFX.no(); return false; }
+  if (!canSpecial(tool, i, j)) { SFX.no(); if (tool.sand) toast('🏖️ The lighthouse has to go on the beach (sand).'); return false; }
   if (S.money < tool.c) { toast('💸 Not enough money! Need ' + fmt(tool.c)); SFX.no(); return false; }
   S.money -= tool.c; const s = tool.s || 1;
-  forFoot(i, j, s, (x, y) => { const q = T(x, y); Object.assign(q, { k: 'b', b: tool.id, ax: i, ay: j, z: '', lv: 0, bt: 0, fire: 0 }); if (q.g === 2) q.g = 0; });
+  forFoot(i, j, s, (x, y) => { const q = T(x, y); Object.assign(q, { k: 'b', b: tool.id, ax: i, ay: j, z: '', lv: 0, bt: 0, fire: 0 }); if (q.g === 2 && !tool.sand) q.g = 0; });
   T(i, j).bt = 4; T(i, j).born = S.day;
   S.stats.built++; SFX.place(); puff(i + s / 2 - .5, j + s / 2 - .5, 14); cityChanged(); floatTxt(i, j, '-' + fmt(tool.c), '#d82a2a');
   return true;
@@ -251,19 +299,25 @@ function removeAt(i, j) {
 let cov = null;
 function computeMaps() {
   const n = N * N;
-  cov = { pw: new Uint8Array(n), hap: new Float32Array(n), poll: new Float32Array(n), police: new Uint8Array(n), school: new Uint8Array(n), fire: new Uint8Array(n), hospital: new Uint8Array(n) };
+  cov = { pw: new Uint8Array(n), hap: new Float32Array(n), poll: new Float32Array(n), police: new Uint8Array(n), school: new Uint8Array(n), fire: new Uint8Array(n), hospital: new Uint8Array(n), uni: new Uint8Array(n) };
+  const clean = [];
   const mark = (ci, cj, r, fn) => { for (let y = Math.max(0, cj - r); y <= Math.min(N - 1, cj + r); y++) for (let x = Math.max(0, ci - r); x <= Math.min(N - 1, ci + r); x++) fn(y * N + x, Math.max(Math.abs(x - ci), Math.abs(y - cj))); };
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const q = S.t[j * N + i];
     if (q.k === 'b' && q.ax === i && q.ay === j) {
       const tool = TM[q.b], s = tool.s || 1, ci = i + (s - 1) / 2 | 0, cj = j + (s - 1) / 2 | 0, r = tool.r + (s > 1 ? 1 : 0);
-      if (q.b === 'power') { mark(ci, cj, r, k => cov.pw[k] = 1); mark(ci, cj, 3, (k, d) => cov.poll[k] += 14 - d * 3); }
-      if (tool.hap) mark(ci, cj, r, k => cov.hap[k] += tool.hap);
+      if (q.bt > 0) continue; // still being built
+      if (tool.pw) mark(ci, cj, r, k => cov.pw[k] = 1);
+      if (q.b === 'power') mark(ci, cj, 3, (k, d) => cov.poll[k] += 14 - d * 3);
+      if (q.b === 'recycle') clean.push([ci, cj, r]);
+      if (tool.hap) { const hp = tool.hap * (q.b === 'rink' && WINTER() ? 2 : 1); mark(ci, cj, r, k => cov.hap[k] += hp); }
       if (cov[q.b]) mark(ci, cj, r, k => cov[q.b][k] = 1);
+      if (q.b === 'library') mark(ci, cj, r, k => cov.school[k] = 1);
     } else if (q.k === 'zone' && q.z === 'I' && q.lv) mark(i, j, 3, (k, d) => cov.poll[k] += q.lv * (7 - d * 1.5));
     else if (q.k === 'tree') mark(i, j, 1, k => cov.hap[k] += 1.5);
     else if (q.g === 1) mark(i, j, 1, k => cov.hap[k] += 1.2);
   }
+  for (const [ci, cj, r] of clean) mark(ci, cj, r, k => cov.poll[k] *= .3);
   // power flows through touching buildings (like power lines)
   const qu = []; for (let k = 0; k < n; k++) if (cov.pw[k]) qu.push(k);
   const cond = q => q.k === 'b' || (q.k === 'zone' && (q.lv > 0 || q.bt > 0));
@@ -280,7 +334,7 @@ function simDay() {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const k = j * N + i, q = S.t[k];
     if (q.k === 'road') { roads++; if (q.g === 1) bridges++; continue; }
-    if (q.k === 'b') { q.pw = cov.pw[k]; if (q.ax === i && q.ay === j) { const tool = TM[q.b]; q.ra = roadNear(i, j, tool.s || 1); up += tool.up && (tool.up > 0 || q.ra) ? tool.up : 0; if (q.bt > 0 && --q.bt === 0) { puff(i + ((tool.s || 1) - 1) / 2, j + ((tool.s || 1) - 1) / 2, 12); if (q.b === 'space') launchRocket(i, j); } } continue; }
+    if (q.k === 'b') { q.pw = cov.pw[k]; if (q.ax === i && q.ay === j) { const tool = TM[q.b]; q.ra = roadNear(i, j, tool.s || 1); up += tool.up && (tool.up > 0 || q.ra) ? tool.up : 0; if (q.bt > 0 && --q.bt === 0) { puff(i + ((tool.s || 1) - 1) / 2, j + ((tool.s || 1) - 1) / 2, 12); if (q.b === 'space') launchRocket(i, j); if (q.b === 'tower') winGame(); } } continue; }
     if (q.k !== 'zone') continue;
     q.pw = cov.pw[k]; q.ra = roadNear(i, j);
     let h = 58 + Math.min(42, cov.hap[k]) - cov.poll[k] * (q.z === 'I' ? .2 : 1);
@@ -288,6 +342,7 @@ function simDay() {
     if (S.pop > 100 && !cov.police[k]) h -= 8;
     if (S.pop > 60 && !cov.school[k]) h -= 5;
     if (S.pop > 250 && !cov.hospital[k]) h -= 6;
+    h += TAX[S.tax].hap; if (S.jam > .3 && S.pop > 150) h -= Math.min(10, (S.jam - .3) * 30);
     if (q.z === 'R') h -= unemp * 40;
     q.hap = clamp(h, 0, 100);
     const ok = q.pw && q.ra, f = ok ? 1 : .3, amt = ZONE[q.z].lv[q.lv] * f;
@@ -297,9 +352,9 @@ function simDay() {
     if (q.fire) continue;
     const d = S.D[q.z];
     if (ok) {
-      const mx = q.z === 'I' ? Math.min(3, zoneMax()) : zoneMax() >= 3 && !cov.school[k] ? 2 : zoneMax();
+      let mx = q.z === 'I' ? Math.min(3, zoneMax()) : zoneMax() >= 3 && !cov.school[k] ? 2 : zoneMax(); if (mx >= 4 && !cov.uni[k]) mx = 3;
       if (q.lv === 0) { if (d > 0 && R() < .1 + d * .35) { q.bt = 2; q.nl = 1; } }
-      else if (q.lv < mx && d > -.1 && (q.z === 'I' || q.hap >= (q.lv === 1 ? 52 : 64)) && R() < .03 + Math.max(0, d) * .07) { q.bt = 3; q.nl = q.lv + 1; }
+      else if (q.lv < mx && d > -.1 && (q.z === 'I' || q.hap >= (q.lv === 1 ? 52 : q.lv === 2 ? 64 : 72)) && R() < (q.lv === 3 ? .015 : .03) + Math.max(0, d) * .07) { q.bt = q.lv === 3 ? 5 : 3; q.nl = q.lv + 1; }
       else if ((q.hap < 20 || d < -.5) && R() < .05) { q.lv = Math.max(q.z === 'R' && q.hap < 20 ? 0 : 1, q.lv - 1); }
     }
   }
@@ -307,26 +362,33 @@ function simDay() {
   S.hap = pop > 0 ? Math.round(hsum / pop) : 50;
   // demand
   const D = S.D;
-  D.R = clamp((S.jobs - S.workers + 26 + (S.hap - 50) * .3) / (24 + pop * .1), -1, 1);
-  D.C = clamp((pop * .26 - cj + 4) / (10 + pop * .05), -1, 1);
-  D.I = clamp((pop * .32 - ij + 9) / (10 + pop * .05), -1, 1);
+  const has = S.has || {}, tx = TAX[S.tax].d, tour = (has.airport ? 40 : 0) + (has.train ? 30 : 0) + (has.mall || 0) * 25;
+  D.R = clamp((S.jobs - S.workers + 26 + (S.hap - 50) * .3) / (24 + pop * .1) + tx, -1, 1);
+  D.C = clamp((pop * .26 + tour - cj + 4) / (10 + pop * .05) + tx, -1, 1);
+  D.I = clamp((pop * .32 - ij + 9) / (10 + pop * .05) + tx, -1, 1);
   // money
   const hf = .6 + S.hap / 100 * .6;
-  const income = pop * .9 * hf + cj * 1.1 + ij * .9;
+  const income = (pop * .9 * hf + cj * 1.1 + ij * .9) * TAX[S.tax].inc;
   const upkeep = roads * .1 + bridges * .4 + up;
-  S.inc = income - upkeep; S.money += S.inc;
+  S.inc = income - upkeep; S.money += S.inc; S.earned = (S.earned || 0) + Math.max(0, S.inc);
   if (S.pop > S.best) S.best = S.pop;
   // fires
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = S.t[j * N + i]; if (!q.fire) continue;
     q.fire++;
-    if (cov.fire[j * N + i] && R() < .45) { q.fire = 0; floatTxt(i, j, '🚒 Fire out!', '#fff'); continue; }
+    if (cov.fire[j * N + i] && q.fire === 2) sendFireTruck(i, j);
+    if (cov.fire[j * N + i] && q.fire > 2 && R() < .5) { q.fire = 0; S.stats.fires = (S.stats.fires || 0) + 1; floatTxt(i, j, '🚒 Fire out!', '#fff'); continue; }
     if (q.fire > 7) { burnDown(i, j); continue; }
     if (R() < .14) { const [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); const o = T(i + dx, j + dy); if (o && !o.fire && (o.k === 'zone' && o.lv || o.k === 'b' || o.k === 'tree')) o.fire = 1; }
   }
+  if (S.day % 3 === 0 || !S.ends) tripEnds();
+  if (S.day > 1 && (S.day - 1) % 30 === 0) { const [nm, ic] = SEASONS[season()]; toast(`${ic} <b>${nm}</b> is here!` + (season() === 3 ? ' Ice rinks ⛸️ are extra fun now.' : '')); }
+  if (S.day % 2 === 0) checkTrophies();
   milestones();
   if (S.dis && !S.demo && S.best >= 80 && --S.nextDis <= 0) { S.nextDis = rnd(110, 200) | 0; disaster(); }
   if (S.money < 0 && S.day % 10 === 0 && !S.demo) toast('⚠️ You are in debt! Build fewer things or grow your city to earn more.');
 }
+function roadBeside(i, j, s) { s = s || 1; for (let y = -1; y <= s; y++) for (let x = -1; x <= s; x++) { if ((x === -1 || x === s) === (y === -1 || y === s)) continue; if (isRoad(i + x, j + y)) return [i + x, j + y]; } return null; }
+function sendFireTruck(i, j) { const to = roadBeside(i, j, 1); if (!to) return; let best = null, bd = 1e9; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const q = S.t[y * N + x]; if (q.k === 'b' && q.b === 'fire' && q.ax === x && q.ay === y && !q.bt) { const d = Math.abs(x - i) + Math.abs(y - j); if (d < bd) { bd = d; best = [x, y]; } } } if (!best) return; const from = roadBeside(best[0], best[1], 1); if (from) spawnCar('fire', from, to); }
 function burnDown(i, j) { const q = T(i, j); if (q.k === 'b') { const a = [q.ax, q.ay]; removeAt(i, j); const t = TM[q.b]; forFoot(a[0], a[1], (TM[q.b] || {}).s || 1, (x, y) => { T(x, y).k = 'rub'; }); } else { q.k = 'rub'; q.z = ''; q.lv = 0; } q.fire = 0; puff(i, j, 8, '#555'); cityChanged(); }
 function milestones() {
   if (S.demo) return;
@@ -358,7 +420,7 @@ function onScreen(i, j) { const [x, y] = toScr(isoX(i, j), isoY(i, j)); return x
 function centerOn(i, j) { cam.x = isoX(i, j); cam.y = isoY(i, j); }
 
 // ---------------- effects ----------------
-let FX = [], CARS = [], LIGHTS = [], DIS = null, SHAKE = 0, ROCKET = null, PLANES = [];
+let FX = [], CARS = [], LIGHTS = [], GLOW = [], DIS = null, SHAKE = 0, ROCKET = null, PLANES = [];
 function puff(i, j, n, col) { const x = isoX(i, j), y = isoY(i, j); for (let k = 0; k < n; k++) FX.push({ t: 'puff', x: x + rnd(-20, 20), y: y + rnd(-10, 6), vx: rnd(-.4, .4), vy: rnd(-.8, -.2), r: rnd(5, 11), life: rnd(30, 60), max: 60, col: col || '#f4efe4' }); }
 function floatTxt(i, j, s, col) { FX.push({ t: 'txt', x: isoX(i, j), y: isoY(i, j) - 30, vx: 0, vy: -.5, life: 70, max: 70, s, col }); }
 function confetti() { for (let k = 0; k < 80; k++) FX.push({ t: 'conf', sx: rnd(0, SW), sy: rnd(-200, -10), vx: rnd(-1, 1), vy: rnd(2, 5), life: 200, max: 200, col: pick(['#ff3a5a', '#ffd23a', '#3ad86a', '#3a9aff', '#c84aff']), r: rnd(0, 6) }); }
@@ -366,9 +428,14 @@ function smoke(x, y, col) { FX.push({ t: 'smoke', x, y, vx: rnd(.1, .4), vy: rnd
 
 // ---------------- drawing helpers ----------------
 let NIGHT = 0;
+const SEASONS = [['Spring', '🌸'], ['Summer', '☀️'], ['Fall', '🍂'], ['Winter', '❄️']];
+const GRASS = [['#6cc04a', '#68ba46'], ['#78c444', '#72be40'], ['#a8b44a', '#a0ac46'], ['#eef3f7', '#e4ebf0']];
+const LEAF = [['#4aa83a', '#5ab848', '#3a9a3a', '#6ac04a'], ['#3a9a32', '#4aa83a', '#2f8a30', '#5ab83f'], ['#e8a03a', '#d8702a', '#c8a83a', '#e8803a'], ['#6a9a6a', '#7aa87a', '#5a8a5a', '#8ab08a']];
+const season = () => S ? ((S.day - 1) / 30 | 0) % 4 : 0, WINTER = () => season() === 3;
 function poly(pts, fill, stroke) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (let k = 2; k < pts.length; k += 2) g.lineTo(pts[k], pts[k + 1]); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); } }
 function dia(cx, cy, hw, hh, fill, stroke) { poly([cx, cy - hh, cx + hw, cy, cx, cy + hh, cx - hw, cy], fill, stroke); }
-function shade(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = n >> 8 & 255, b = n & 255; if (k < 0) { r *= 1 + k; gg *= 1 + k; b *= 1 + k; } else { r += (255 - r) * k; gg += (255 - gg) * k; b += (255 - b) * k; } return `rgb(${r | 0},${gg | 0},${b | 0})`; }
+// shade accepts #rrggbb or rgb()
+function shade(hex, k) { let r, gg, b; if (hex[0] === '#') { const n = parseInt(hex.slice(1, 7), 16); r = n >> 16; gg = n >> 8 & 255; b = n & 255; } else { [r, gg, b] = hex.match(/\d+/g).map(Number); } if (k < 0) { r *= 1 + k; gg *= 1 + k; b *= 1 + k; } else { r += (255 - r) * k; gg += (255 - gg) * k; b += (255 - b) * k; } return `rgb(${r | 0},${gg | 0},${b | 0})`; }
 // iso box: (cx,cy) ground centre, hw half width, h height, col base colour
 function box(cx, cy, hw, h, col, top) { const hh = hw / 2;
   poly([cx - hw, cy, cx, cy + hh, cx, cy + hh - h, cx - hw, cy - h], shade(col, -.12));
@@ -392,44 +459,73 @@ function gable(cx, cy, hw, h, rh, col) { const hh = hw / 2; // ridge along j axi
 function tree(cx, cy, s, v, pine) {
   g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(cx + 3, cy + 2, 9 * s, 4.5 * s, 0, 0, 6.283); g.fill();
   g.fillStyle = '#7a4a2a'; g.fillRect(cx - 1.5 * s, cy - 10 * s, 3 * s, 10 * s);
-  if (pine) { for (let k = 0; k < 3; k++) poly([cx - (10 - k * 2.5) * s, cy - (6 + k * 7) * s, cx + (10 - k * 2.5) * s, cy - (6 + k * 7) * s, cx, cy - (18 + k * 7) * s], k % 2 ? '#2a7a3a' : '#2f8a42'); return; }
-  const c1 = ['#4aa83a', '#5ab848', '#3a9a3a', '#6ac04a'][v % 4];
+  const se = season(), snow = se === 3;
+  if (pine) { for (let k = 0; k < 3; k++) { poly([cx - (10 - k * 2.5) * s, cy - (6 + k * 7) * s, cx + (10 - k * 2.5) * s, cy - (6 + k * 7) * s, cx, cy - (18 + k * 7) * s], k % 2 ? '#2a7a3a' : '#2f8a42'); if (snow) poly([cx - (5 - k * 1.2) * s, cy - (12 + k * 7) * s, cx + (5 - k * 1.2) * s, cy - (12 + k * 7) * s, cx, cy - (18 + k * 7) * s], '#f4f8fb'); } return; }
+  const c1 = LEAF[se][v % 4];
   g.fillStyle = shade(c1, -.2); g.beginPath(); g.arc(cx + 2 * s, cy - 14 * s, 8 * s, 0, 6.283); g.fill();
   g.fillStyle = c1; g.beginPath(); g.arc(cx - 1 * s, cy - 16 * s, 8 * s, 0, 6.283); g.fill();
   g.fillStyle = shade(c1, .25); g.beginPath(); g.arc(cx - 3 * s, cy - 19 * s, 3.5 * s, 0, 6.283); g.fill();
+  if (snow) { g.fillStyle = '#f6f9fc'; g.beginPath(); g.ellipse(cx - 1 * s, cy - 21 * s, 7 * s, 3.5 * s, 0, 0, 6.283); g.fill(); }
 }
 
 // ---------------- ground ----------------
 function nb(i, j, k) { const q = T(i, j); return q && q.k === k; }
 function drawGround(i, j, q, cx, cy, t) {
   if (q.g === 1) {
-    dia(cx, cy, HW + .7, HH + .4, '#3a9ae8');
+    dia(cx, cy, HW + .7, HH + .4, WINTER() ? '#7ab8e6' : '#3a9ae8');
     const w = Math.sin(t * 2 + i * .7 + j * .5); g.strokeStyle = 'rgba(255,255,255,' + (.18 + w * .12) + ')'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 10 + w * 3, cy - 2); g.lineTo(cx + 2 + w * 3, cy - 2); g.stroke();
     for (const [dx, dy, a, b] of [[0, -1, [cx - HW, cy], [cx, cy - HH]], [1, 0, [cx, cy - HH], [cx + HW, cy]], [0, 1, [cx + HW, cy], [cx, cy + HH]], [-1, 0, [cx, cy + HH], [cx - HW, cy]]]) { const o = T(i + dx, j + dy); if (o && o.g !== 1) { g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }
   } else if (q.g === 2) dia(cx, cy, HW + .7, HH + .4, (i + j) % 2 ? '#f0dc9a' : '#ead594');
-  else dia(cx, cy, HW + .7, HH + .4, (i + j) % 2 ? '#6cc04a' : '#68ba46');
-  if (q.k === 'road') {
-    if (q.g === 1) { g.fillStyle = '#8a8070'; g.fillRect(cx - 3, cy, 6, 14); }
-    dia(cx, cy, HW, HH, q.g === 1 ? '#9a8a7a' : '#c8c8c0'); dia(cx, cy, HW * .86, HH * .86, '#5a5e6a');
-    const conn = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => { const o = T(i + dx, j + dy); return o && o.k === 'road' || (!o && q.hw); });
-    const ends = [[cx - HW / 2, cy - HH / 2], [cx + HW / 2, cy - HH / 2], [cx + HW / 2, cy + HH / 2], [cx - HW / 2, cy + HH / 2]];
-    // fill gaps toward connected neighbours
-    g.strokeStyle = '#5a5e6a'; g.lineWidth = 15; g.lineCap = 'butt';
-    conn.forEach((c, k) => { if (c) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(ends[k][0] * 1.0 + (ends[k][0] - cx) * .1, ends[k][1] + (ends[k][1] - cy) * .1); g.stroke(); } });
-    const nc = conn.filter(Boolean).length;
-    g.strokeStyle = nc > 2 ? 'rgba(255,255,255,.7)' : '#ffd23a'; g.lineWidth = 1.5; g.setLineDash([4, 4]);
-    conn.forEach((c, k) => { if (c) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(ends[k][0], ends[k][1]); g.stroke(); } });
-    g.setLineDash([]);
-    if (q.g === 1) { g.strokeStyle = '#d8d0c0'; g.lineWidth = 1.5; const horiz = conn[1] || conn[3]; if (horiz) { g.beginPath(); g.moveTo(cx - HW / 2, cy - HH / 2 - 3); g.lineTo(cx + HW / 2, cy + HH / 2 - 3); g.stroke(); } else { g.beginPath(); g.moveTo(cx + HW / 2, cy - HH / 2 - 3); g.lineTo(cx - HW / 2, cy + HH / 2 - 3); g.stroke(); } }
-  } else if (q.k === 'zone') {
+  else { const gc = GRASS[season()]; dia(cx, cy, HW + .7, HH + .4, (i + j) % 2 ? gc[0] : gc[1]); }
+  if (q.k === 'road') drawRoad(i, j, q, cx, cy, t);
+  else if (q.k === 'zone') {
     if (q.lv === 0 && !q.bt) { dia(cx, cy, HW * .82, HH * .82, ZONE[q.z].col + '40'); g.setLineDash([3, 3]); dia(cx, cy, HW * .82, HH * .82, null, ZONE[q.z].col); g.setLineDash([]); }
     else if (q.bt) dia(cx, cy, HW * .9, HH * .9, '#b08a5a');
-    else dia(cx, cy, HW * .92, HH * .92, q.z === 'I' ? '#a8a49a' : q.z === 'C' ? '#c8c8c0' : '#7ad05a');
+    else { dia(cx, cy, HW * .92, HH * .92, q.z === 'I' ? '#a8a49a' : q.z === 'C' ? '#c8c8c0' : WINTER() ? '#e8eef2' : '#7ad05a'); const k = frontDir(i, j); if (k >= 0) { const [dx, dy] = DIRS[k], w = q.z === 'I' ? .16 : .07, col = q.z === 'I' ? '#8a8680' : '#dcd4c2'; if (dx) tpoly(cx, cy, [[0, -w], [dx * .5, -w], [dx * .5, w], [0, w]], col); else tpoly(cx, cy, [[-w, 0], [w, 0], [w, dy * .5], [-w, dy * .5]], col); } }
   } else if (q.k === 'rub') { dia(cx, cy, HW * .9, HH * .9, '#8a7a6a'); for (let k = 0; k < 5; k++) { g.fillStyle = k % 2 ? '#6a5a4a' : '#9a9088'; g.fillRect(cx - 14 + ((k * 37 + i * 11) % 26), cy - 5 + ((k * 23 + j * 7) % 10), 5, 3); } }
-  else if (q.k === 'b') { const b = q.b; dia(cx, cy, HW, HH, b === 'park' || b === 'ferris' ? '#5ab83a' : b === 'airport' ? '#9aa0a0' : b === 'stadium' ? '#b8b8b0' : '#c0bcb0'); }
+  else if (q.k === 'b') { const b = q.b; if (b === 'lighthouse') return; dia(cx, cy, HW, HH, GROUNDB[b] ? (WINTER() && GROUNDB[b] === '#5ab83a' ? '#e4ecf0' : GROUNDB[b]) : '#c0bcb0'); }
+}
+
+
+// ---------------- roads ----------------
+// Tile-local coordinates: u runs along +i (down-right on screen), v along +j (down-left).
+// Neighbour order: (0,-1) up-right, (1,0) down-right, (0,1) down-left, (-1,0) up-left.
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const tu = (cx, u, v) => cx + (u - v) * HW, tv = (cy, u, v) => cy + (u + v) * HH;
+function tpoly(cx, cy, uv, fill, stroke) { const p = []; for (const [u, v] of uv) p.push(tu(cx, u, v), tv(cy, u, v)); poly(p, fill, stroke); }
+function tline(cx, cy, u0, v0, u1, v1) { g.beginPath(); g.moveTo(tu(cx, u0, v0), tv(cy, u0, v0)); g.lineTo(tu(cx, u1, v1), tv(cy, u1, v1)); g.stroke(); }
+function roadConn(i, j) { const q = T(i, j); return DIRS.map(([dx, dy]) => { const o = T(i + dx, j + dy); return o ? o.k === 'road' : !!(q && q.hw); }); }
+function roadShape(cx, cy, c, w, fill) { // centre square plus an arm toward every connected neighbour
+  tpoly(cx, cy, [[-w, -w], [w, -w], [w, w], [-w, w]], fill);
+  c.forEach((on, k) => { if (!on) return; const [dx, dy] = DIRS[k], e = .52;
+    if (dx) tpoly(cx, cy, [[0, -w], [dx * e, -w], [dx * e, w], [0, w]], fill); else tpoly(cx, cy, [[-w, 0], [w, 0], [w, dy * e], [-w, dy * e]], fill); });
+}
+function drawRoad(i, j, q, cx, cy, t) {
+  const c = roadConn(i, j), n = c.filter(Boolean).length, br = q.g === 1, hw = !!q.hw, w = hw ? .38 : .32;
+  if (br) { g.fillStyle = '#6a6458'; g.fillRect(cx - 3, cy + 2, 6, 14); roadShape(cx, cy, c, w + .07, '#c8bca4'); }
+  else roadShape(cx, cy, c, w + .12, WINTER() ? '#e8ecf0' : '#d4d2ca');
+  roadShape(cx, cy, c, w, br ? '#6a6a72' : '#55596a');
+  const straight = n === 2 && ((c[0] && c[2]) || (c[1] && c[3]));
+  g.lineCap = 'butt';
+  if (n >= 3) { // intersection: zebra crossings on each arm, lines start after them
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    c.forEach((on, k) => { if (!on) return; const [dx, dy] = DIRS[k], a = w + .02, b = w + .11;
+      for (let s = 0; s < 4; s++) { const p0 = -w + .06 + s * (2 * w - .08) / 4, p1 = p0 + (2 * w - .08) / 8;
+        if (dx) tpoly(cx, cy, [[dx * a, p0], [dx * b, p0], [dx * b, p1], [dx * a, p1]], 'rgba(255,255,255,.85)'); else tpoly(cx, cy, [[p0, dy * a], [p1, dy * a], [p1, dy * b], [p0, dy * b]], 'rgba(255,255,255,.85)'); } });
+  }
+  g.strokeStyle = hw ? 'rgba(255,255,255,.85)' : '#ffd23a'; g.lineWidth = 1.6; g.setLineDash(hw ? [6, 5] : [5, 4]);
+  c.forEach((on, k) => { if (!on) return; const [dx, dy] = DIRS[k], s0 = n >= 3 ? w + .14 : 0; tline(cx, cy, dx * s0, dy * s0, dx * .5, dy * .5); });
+  g.setLineDash([]);
+  if (hw) { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; c.forEach((on, k) => { if (!on) return; const [dx, dy] = DIRS[k]; for (const sd of [-1, 1]) { const o = sd * (w - .05); if (dx) tline(cx, cy, 0, o, dx * .5, o); else tline(cx, cy, o, 0, o, dy * .5); } }); }
+  if (br) { g.strokeStyle = '#efe6d2'; g.lineWidth = 2; const e = w + .06; // railings: outer rails close the corners, inner rails stop where a side road joins
+    c.forEach((on, k) => { if (!on) return; const [dx, dy] = DIRS[k]; for (const sd of [-1, 1]) { const side = dx ? c[sd < 0 ? 0 : 2] : c[sd < 0 ? 3 : 1], st = side ? e : -e; if (dx) tline(cx, cy, dx * st, sd * e, dx * .5, sd * e); else tline(cx, cy, sd * e, dy * st, sd * e, dy * .5); } }); }
+  if (n === 1 && !br) { const k = c.indexOf(true), [dx, dy] = DIRS[k]; g.fillStyle = '#55596a'; g.beginPath(); g.ellipse(cx - (dx - dy) * 3, cy - (dx + dy) * 1.5, HW * w * 1.15, HH * w * 1.15, 0, 0, 6.283); g.fill(); }
 }
 
 // ---------------- buildings ----------------
+// which side a building faces: the road in front (prefer the two sides the camera can see)
+function frontDir(i, j) { for (const k of [1, 2, 0, 3]) { const [dx, dy] = DIRS[k]; if (isRoad(i + dx, j + dy)) return k; } return -1; }
+const GROUNDB = { park: '#5ab83a', ferris: '#5ab83a', play: '#5ab83a', zoo: '#7ac04a', uni: '#5ab83a', wind: '#5ab83a', statue: '#5ab83a', airport: '#9aa0a0', stadium: '#b8b8b0', solar: '#a8b880', train: '#b8b0a0', mall: '#8a8a92', tower: '#b8bcc4' };
 const WALLR = ['#f4e4c8', '#e8d4f0', '#cfe8f8', '#f8d8c8'], ROOFR = ['#d84a3a', '#3a6ad8', '#8a5a3a', '#2a9a5a'];
 function drawZone(q, i, j, cx, cy, t) {
   const v = q.v, seed = i * 31 + j * 17;
@@ -441,18 +537,20 @@ function drawZone(q, i, j, cx, cy, t) {
   if (q.lv === 0) return;
   if (q.z === 'R') {
     const wall = WALLR[v], roof = ROOFR[(v + seed) % 4];
-    if (q.lv === 1) { box(cx, cy + 2, 16, 13, wall); windows(cx, cy + 2, 16, 13, 1, 2, '#6ab0e8', seed); poly(faceR(cx, cy + 2, 16, 13, .4, .6, 0, .6), '#7a4a2a'); (v % 2 ? pyramid : gable)(cx, cy + 2, 17, 13, 12, roof); tree(cx - 20, cy + 6, .6, v); }
+    const fd = frontDir(i, j), fl = fd === 2 || fd === 3;
+    if (q.lv === 1) { box(cx, cy + 2, 16, 13, wall); windows(cx, cy + 2, 16, 13, 1, 2, '#6ab0e8', seed); poly((fl ? faceL : faceR)(cx, cy + 2, 16, 13, .4, .6, 0, .6), '#7a4a2a'); (v % 2 ? pyramid : gable)(cx, cy + 2, 17, 13, 12, roof); if (WINTER()) dia(cx, cy + 2 - 13 - (v % 2 ? 6 : 8), 9, 4.5, 'rgba(255,255,255,.85)'); tree(fl ? cx + 20 : cx - 20, cy + 6, .6, v); }
     else if (q.lv === 2) { box(cx - 4, cy, 22, 26, wall); windows(cx - 4, cy, 22, 26, 2, 3, '#6ab0e8', seed); gable(cx - 4, cy, 23, 26, 14, roof); box(cx + 18, cy + 4, 9, 9, shade(wall, -.1)); }
-    else { const h = 62 + v * 12; box(cx, cy, 26, h, v % 2 ? '#e8c8a8' : '#d8dce8'); windows(cx, cy, 26, h, Math.round(h / 12), 4, '#5a9ad8', seed); dia(cx, cy - h, 20, 10, '#5ab848'); box(cx + 6, cy - h, 5, 8, '#8a6a4a'); }
+    else if (q.lv === 3) { const h = 62 + v * 12; box(cx, cy, 26, h, v % 2 ? '#e8c8a8' : '#d8dce8'); windows(cx, cy, 26, h, Math.round(h / 12), 4, '#5a9ad8', seed); dia(cx, cy - h, 20, 10, WINTER() ? '#eef3f7' : '#5ab848'); box(cx + 6, cy - h, 5, 8, '#8a6a4a'); }
+    else { const h = 128 + v * 14, c = ['#f0e0c8', '#e0e4f0', '#f4d8d0', '#d8ecdc'][v]; box(cx, cy, 27, h * .55, shade(c, -.05)); windows(cx, cy, 27, h * .55, Math.round(h * .55 / 11), 4, '#5a9ad8', seed); box(cx, cy - h * .55, 22, h * .45, c); windows(cx, cy - h * .55, 22, h * .45, Math.round(h * .45 / 11), 3, '#6aaae8', seed + 3); dia(cx, cy - h, 17, 8.5, '#5ac8f0'); dia(cx, cy - h, 12, 6, '#8ae0ff'); box(cx - 8, cy - h, 3, 10, '#ffd23a'); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(cx - 8, cy - h - 12, 4, 0, 6.283); g.fill(); }
   } else if (q.z === 'C') {
     if (q.lv === 1) { const c = ['#ff8a5a', '#5ac8ff', '#ffd25a', '#c88aff'][v]; box(cx, cy, 22, 15, '#f0ece4'); windows(cx, cy, 22, 15, 1, 2, '#8ad0ff', seed, .1, .6);
       for (let k = 0; k < 4; k++) poly(faceR(cx, cy, 22, 15, k * .25, k * .25 + .25, .62, .82), k % 2 ? '#fff' : c); for (let k = 0; k < 4; k++) poly(faceL(cx, cy, 22, 15, k * .25, k * .25 + .25, .62, .82), k % 2 ? '#fff' : c);
       box(cx, cy - 15, 6, 6, c); }
     else if (q.lv === 2) { const c = ['#3a8aff', '#ff5a7a', '#3ac87a', '#ffb81a'][v]; box(cx, cy, 25, 34, '#e8e8f0'); for (let r = 0; r < 3; r++) { poly(faceL(cx, cy, 25, 34, .05, .95, .1 + r * .28, .3 + r * .28), '#7ac0f0'); poly(faceR(cx, cy, 25, 34, .05, .95, .1 + r * .28, .3 + r * .28), '#5aa0d8'); if (NIGHT > .3) { LIGHTS.push(faceL(cx, cy, 25, 34, .05, .95, .1 + r * .28, .3 + r * .28)); } }
-      poly(faceR(cx, cy, 25, 34, .2, .8, .88, 1.08), c); }
-    else { const h = 96 + v * 18, c = ['#5ab0e8', '#6ad0c8', '#8a9ad8', '#4a8ac8'][v]; box(cx, cy, 24, h, c, shade(c, .3));
+      poly((frontDir(i, j) >= 2 ? faceL : faceR)(cx, cy, 25, 34, .2, .8, .88, 1.08), c); }
+    else { const L4 = q.lv === 4, h = (L4 ? 170 : 96) + v * (L4 ? 22 : 18), c = L4 ? ['#3a8ad8', '#3ab8b0', '#6a6ad8', '#2a6aa8'][v] : ['#5ab0e8', '#6ad0c8', '#8a9ad8', '#4a8ac8'][v]; box(cx, cy, L4 ? 26 : 24, h, c, shade(c, .3)); if (L4) { box(cx, cy - h, 16, 22, shade(c, .15)); g.fillStyle = '#ccc'; g.fillRect(cx - 1, cy - h - 62, 2, 42); g.fillStyle = (t * 2 | 0) % 2 ? '#ff3a3a' : '#5a1a1a'; g.fillRect(cx - 2, cy - h - 64, 4, 4); }
       for (let r = 0; r < h / 9; r++) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; const a = faceL(cx, cy, 24, h, 0, 1, r * 9 / h, r * 9 / h), b = faceR(cx, cy, 24, h, 0, 1, r * 9 / h, r * 9 / h); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(a[2], a[3]); g.lineTo(b[2], b[3]); g.stroke(); if (NIGHT > .3 && (r + seed) % 3) { LIGHTS.push(faceL(cx, cy, 24, h, .1, .9, r * 9 / h + .01, r * 9 / h + 5 / h)); if ((r + seed) % 2) LIGHTS.push(faceR(cx, cy, 24, h, .1, .9, r * 9 / h + .01, r * 9 / h + 5 / h)); } }
-      if (v % 2) { box(cx, cy - h, 14, 14, shade(c, .1)); g.fillStyle = '#888'; g.fillRect(cx - 1, cy - h - 36, 2, 22); g.fillStyle = (t * 2 | 0) % 2 ? '#ff3a3a' : '#5a1a1a'; g.fillRect(cx - 2, cy - h - 38, 4, 4); } else { dia(cx, cy - h, 12, 6, '#888'); } }
+      if (q.lv === 4) {} else if (v % 2) { box(cx, cy - h, 14, 14, shade(c, .1)); g.fillStyle = '#888'; g.fillRect(cx - 1, cy - h - 36, 2, 22); g.fillStyle = (t * 2 | 0) % 2 ? '#ff3a3a' : '#5a1a1a'; g.fillRect(cx - 2, cy - h - 38, 4, 4); } else { dia(cx, cy - h, 12, 6, '#888'); } }
   } else {
     if (q.lv === 1) { box(cx, cy, 23, 13, '#c87a5a'); for (let k = 0; k < 3; k++) { const a = faceR(cx, cy - 13, 23, 0, k / 3, k / 3 + 1 / 3, 0, 0); poly([a[0], a[1] - 0, a[2], a[3], a[2], a[3] - 9], '#8a8a9a'); } poly(faceL(cx, cy, 23, 13, .3, .7, 0, .7), '#5a5a6a'); }
     else if (q.lv === 2) { box(cx - 4, cy + 2, 24, 22, '#b8b0a0'); windows(cx - 4, cy + 2, 24, 22, 1, 3, '#6a8ab0', seed, .5, .85); box(cx + 14, cy - 6, 4, 48, '#a85a4a'); g.fillStyle = '#fff'; g.fillRect(cx + 11, cy - 46, 6, 3); if (R() < .25) smoke(cx + 15, cy - 56); }
@@ -493,10 +591,54 @@ function drawSpecial(q, i, j, t) {
       const tx = isoX(q.ax + 1, q.ay + 2), ty = isoY(q.ax + 1, q.ay + 2); box(tx, ty, 36, 18, '#e8ecf0'); for (let k = 0; k < 2; k++) poly((k ? faceR : faceL)(tx, ty, 36, 18, .05, .95, .3, .8), '#5ab0e8'); dia(tx, ty - 18, 30, 15, '#d8dce0');
       const ox = isoX(q.ax + 2, q.ay + 1), oy = isoY(q.ax + 2, q.ay + 1); box(ox, oy, 5, 44, '#d8d8d0'); box(ox, oy - 44, 10, 8, '#5ab0e8'); g.fillStyle = (t * 2 | 0) % 2 ? '#ff3a3a' : '#fff'; g.fillRect(ox - 1.5, oy - 58, 3, 3);
       const px = isoX(q.ax, q.ay + 1.2), py = isoY(q.ax, q.ay + 1.2); plane(px, py, 0, 1); break; }
+    case 'wind': for (const [ox, oy, ph] of [[-12, 4, 0], [12, -4, 1.3]]) { const x = cx + ox, y = cy + oy; g.fillStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.ellipse(x + 3, y + 1, 6, 3, 0, 0, 6.283); g.fill(); g.fillStyle = '#f4f6f8'; g.beginPath(); g.moveTo(x - 2.5, y); g.lineTo(x + 2.5, y); g.lineTo(x + 1, y - 54); g.lineTo(x - 1, y - 54); g.fill();
+        g.strokeStyle = '#fff'; g.lineWidth = 3; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { const a = t * 2.5 + ph + k * 2.094; g.beginPath(); g.moveTo(x, y - 54); g.lineTo(x + Math.cos(a) * 20, y - 54 + Math.sin(a) * 20); g.stroke(); } g.lineCap = 'butt'; g.fillStyle = '#c8ccd0'; g.beginPath(); g.arc(x, y - 54, 3, 0, 6.283); g.fill(); } break;
+    case 'solar': { const lift = (u, v, up) => [isoX(q.ax + .5 + u, q.ay + .5 + v), isoY(q.ax + .5 + u, q.ay + .5 + v) - up];
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const u = -.62 + a * .62, v = -.62 + b * .62, p = [lift(u - .26, v - .2, 9), lift(u + .26, v - .2, 9), lift(u + .26, v + .2, 3), lift(u - .26, v + .2, 3)];
+        g.fillStyle = '#6a6a72'; g.fillRect(p[2][0] - 1, p[2][1], 2, 4); poly([].concat(...p), '#2a4a9a'); g.strokeStyle = 'rgba(140,190,255,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo((p[0][0] + p[3][0]) / 2, (p[0][1] + p[3][1]) / 2); g.lineTo((p[1][0] + p[2][0]) / 2, (p[1][1] + p[2][1]) / 2); g.stroke(); if (!((a + b + (t | 0)) % 4)) poly([p[0][0] + 4, p[0][1] + 2, p[0][0] + 10, p[0][1] + 5, p[0][0] + 8, p[0][1] + 6], 'rgba(255,255,255,.6)'); } break; }
+    case 'recycle': box(cx - 4, cy + 2, 21, 18, '#3aa85a', '#6ad08a'); windows(cx - 4, cy + 2, 21, 18, 1, 2, '#bff0cf', seed, .55, .85); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(cx + 7, cy - 6, 5, .3, 5.6); g.stroke(); poly([cx + 12, cy - 9, cx + 14, cy - 3, cx + 9, cy - 4], '#fff');
+      box(cx + 16, cy + 6, 4, 7, '#3a6ad8'); box(cx + 22, cy + 3, 4, 7, '#ffd23a'); box(cx + 10, cy + 9, 4, 7, '#3ac85a'); break;
+    case 'bus': box(cx - 6, cy + 2, 22, 20, '#ece4cc', '#d8d0b8'); for (let k = 0; k < 2; k++) poly(faceR(cx - 6, cy + 2, 22, 20, .08 + k * .46, .46 + k * .46, 0, .72), '#4a4e5a'); poly(faceL(cx - 6, cy + 2, 22, 20, 0, 1, .78, .95), '#ffc81a');
+      { const bu = q.ax + .62, bv = q.ay + .78; prism(orderCW(foot(bu, bv, 0, -1, .27, .085)), 1, 11, '#ffc81a'); prism(orderCW(foot(bu, bv, 0, -1, .25, .087, -.2)), 6, 9, '#9ad4ff'); } break;
+    case 'train': { const U = (u, v) => isoX(q.ax + .5 + u, q.ay + .5 + v), V = (u, v) => isoY(q.ax + .5 + u, q.ay + .5 + v);
+      tpoly(cx, cy, [[-1, .38], [1, .38], [1, .74], [-1, .74]], '#8a7a6a'); g.strokeStyle = '#6a5040'; g.lineWidth = 2; for (let k = 0; k < 9; k++) tline(cx, cy, -.95 + k * .24, .42, -.95 + k * .24, .7); g.strokeStyle = '#c8ccd4'; g.lineWidth = 1.5; tline(cx, cy, -1, .48, 1, .48); tline(cx, cy, -1, .64, 1, .64);
+      tpoly(cx, cy, [[-1, .05], [1, .05], [1, .34], [-1, .34]], '#d8d0c0');
+      box(U(-.3, -.45), V(-.3, -.45), 26, 22, '#c8604a'); windows(U(-.3, -.45), V(-.3, -.45), 26, 22, 1, 4, '#ffe8b0', seed, .25, .7); gable(U(-.3, -.45), V(-.3, -.45), 27, 22, 10, '#6a2a22'); g.fillStyle = '#fff'; g.beginPath(); g.arc(U(-.3, -.45) + 10, V(-.3, -.45) - 14, 4, 0, 6.283); g.fill();
+      const tk = ((t / 22) % 1), x0 = tk < .25 ? lerp(-4, 0, tk * 4) : tk < .7 ? 0 : lerp(0, 4, (tk - .7) / .3);
+      if (Math.abs(x0) < 3.5) for (let k = 0; k < 3; k++) { const pu = q.ax + .5 + x0 - .62 + k * .62; if (pu < q.ax - .5 || pu > q.ax + 1.5) continue; prism(orderCW(foot(pu, q.ay + 1.06, 1, 0, .29, .1)), 1, 13, k ? '#f4f4f8' : '#e83a2a'); prism(orderCW(foot(pu, q.ay + 1.06, 1, 0, .27, .102)), 6, 10, '#5ab0e8'); } break; }
+    case 'library': box(cx, cy, 24, 22, '#e8dcc8', '#d8ccb8'); for (let k = 0; k < 4; k++) { poly(faceR(cx, cy, 24, 22, .08 + k * .24, .16 + k * .24, 0, .82), '#fffaf0'); poly(faceL(cx, cy, 24, 22, .08 + k * .24, .16 + k * .24, 0, .82), '#f4ecdc'); } windows(cx, cy, 24, 22, 1, 4, '#7a9ac8', seed, .25, .7); pyramid(cx, cy, 25, 22, 10, '#a83a2a');
+      poly(faceL(cx, cy, 24, 22, .35, .65, .86, 1.0), '#3a6ad8'); break;
+    case 'uni': { const U = (u, v) => isoX(q.ax + .5 + u, q.ay + .5 + v), V = (u, v) => isoY(q.ax + .5 + u, q.ay + .5 + v);
+      tpoly(cx, cy, [[-.15, -.95], [.15, -.95], [.15, .95], [-.15, .95]], '#e8dcc0'); tree(U(.6, .6), V(.6, .6), .8, 1); tree(U(-.7, .65), V(-.7, .65), .7, 2);
+      const hx = U(-.2, -.35), hy = V(-.2, -.35); box(hx, hy, 34, 30, '#d8c8a8', '#c8b898'); windows(hx, hy, 34, 30, 2, 5, '#6a8ab8', seed); g.fillStyle = '#4a7ab8'; g.beginPath(); g.arc(hx, hy - 30, 13, Math.PI, 0); g.fill(); g.fillStyle = '#ffd23a'; g.fillRect(hx - 1, hy - 50, 2, 8);
+      const tx = U(.55, -.55), ty = V(.55, -.55); box(tx, ty, 8, 62, '#c8b898'); pyramid(tx, ty, 9, 62, 16, '#4a7ab8'); g.fillStyle = '#fff'; g.beginPath(); g.arc(tx + 4, ty - 50, 3.5, 0, 6.283); g.fill(); break; }
+    case 'play': dia(cx + 8, cy + 3, 14, 7, WINTER() ? '#f4f8fb' : '#ead594'); g.strokeStyle = '#e83a3a'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 14, cy + 2); g.lineTo(cx - 14, cy - 18); g.lineTo(cx + 2, cy + 6); g.stroke(); g.strokeStyle = '#ffd23a'; g.lineWidth = 1.5; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(cx - 17, cy - 2 - k * 5); g.lineTo(cx - 11, cy - 2 - k * 5); g.stroke(); }
+      g.strokeStyle = '#3a6ad8'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + 2, cy - 2); g.lineTo(cx + 8, cy - 24); g.lineTo(cx + 22, cy - 18); g.lineTo(cx + 18, cy + 2); g.stroke(); for (const [sx, ph] of [[cx + 11, 0], [cx + 17, 1.5]]) { const sw = Math.sin(t * 3 + ph) * 4; g.strokeStyle = '#888'; g.lineWidth = 1; g.beginPath(); g.moveTo(sx, cy - 21); g.lineTo(sx + sw, cy - 8); g.stroke(); g.fillStyle = '#ff5a8a'; g.fillRect(sx + sw - 2, cy - 8, 4, 2); } break;
+    case 'rink': dia(cx, cy + 1, HW * .9, HH * .9, '#2a5ab8'); dia(cx, cy - 3, HW * .9, HH * .9, '#3a7ae8'); dia(cx, cy - 3, HW * .8, HH * .8, '#e8f6ff'); dia(cx, cy - 3, HW * .62, HH * .62, null, '#ff5a7a'); g.strokeStyle = '#ff5a7a'; g.beginPath(); g.moveTo(cx - 12, cy - 9); g.lineTo(cx + 12, cy + 3); g.stroke(); for (let k = 0; k < 5; k++) { const a = t * (.6 + k * .07) + k * 1.3, x = cx + Math.cos(a) * 16, y = cy + Math.sin(a) * 7; g.fillStyle = ['#ff3a5a', '#3a6aff', '#ffd23a', '#3ac85a', '#c84aff'][k]; g.fillRect(x - 2, y - 9, 4, 7); g.fillStyle = '#f0c8a0'; g.beginPath(); g.arc(x, y - 11, 2.2, 0, 6.283); g.fill(); }
+      box(cx - 20, cy - 4, 7, 11, '#a86a3a'); gable(cx - 20, cy - 4, 8, 11, 6, '#f4f8fb'); g.fillStyle = '#ff3a5a'; g.fillRect(cx + 18, cy - 26, 1.5, 22); poly([cx + 19.5, cy - 26, cx + 28, cy - 23, cx + 19.5, cy - 20], '#ff3a5a'); break;
+    case 'lighthouse': { box(cx, cy + 3, 12, 8, '#c8c0b0'); for (let k = 0; k < 6; k++) box(cx, cy - 5 - k * 10, 7.5 - k * .5, 10, k % 2 ? '#e83a3a' : '#fafafa'); const ty = cy - 65; box(cx, ty, 5, 9, '#fff3b0'); pyramid(cx, ty, 6, 9, 7, '#2a2a32');
+      if (NIGHT > .2) { const a = t * 1.2, d = Math.cos(a); GLOW.push([cx, ty - 5, cx + d * 140, ty - 5 + Math.sin(a) * 34 - 14, cx + d * 140, ty - 5 + Math.sin(a) * 34 + 14]); LIGHTS.push([cx - 4, ty - 9, cx + 4, ty - 9, cx + 4, ty - 1, cx - 4, ty - 1]); } break; }
+    case 'mall': { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1; for (let k = 0; k < 6; k++) tline(cx, cy, -.9 + k * .3, .45, -.9 + k * .3, .9); const bx = isoX(q.ax + .35, q.ay + .1), by = isoY(q.ax + .35, q.ay + .1);
+      box(bx, by, 40, 24, '#f4eee4', '#e4ded4'); poly(faceR(bx, by, 40, 24, .05, .95, .05, .6), '#7ac0f0'); poly(faceL(bx, by, 40, 24, .05, .95, .05, .6), '#6ab0e0'); for (let k = 0; k < 6; k++) poly(faceR(bx, by, 40, 24, k / 6, k / 6 + 1 / 12, .66, .86), ['#ff5a9a', '#ffd23a', '#3ac8ff'][k % 3]); box(bx, by - 24, 12, 10, '#ff5a9a'); for (let k = 0; k < 3; k++) { const pu = q.ax + .1 + k * .35; prism(orderCW(foot(pu, q.ay + 1.25, 0, 1, .15, .075)), 1, 5.5, CARC[(k * 3 + seed) % CARC.length]); } break; }
+    case 'museum': box(cx, cy, 26, 20, '#f2eee4', '#e8e2d4'); for (let k = 0; k < 5; k++) { poly(faceR(cx, cy, 26, 20, .06 + k * .19, .13 + k * .19, 0, .85), '#fff'); poly(faceL(cx, cy, 26, 20, .06 + k * .19, .13 + k * .19, 0, .85), '#f8f4ea'); }
+      pyramid(cx, cy, 27, 20, 12, '#d8d0c0'); poly(faceR(cx, cy, 26, 20, .4, .6, .1, .6), '#c83a3a'); g.fillStyle = 'rgba(140,210,255,.85)'; poly([cx + 20, cy + 6, cx + 28, cy + 10, cx + 22, cy - 4], 'rgba(140,210,255,.85)'); break;
+    case 'zoo': { const U = (u, v) => isoX(q.ax + .5 + u, q.ay + .5 + v), V = (u, v) => isoY(q.ax + .5 + u, q.ay + .5 + v);
+      g.strokeStyle = '#8a5a2a'; g.lineWidth = 1.5; tpoly(cx, cy, [[-.92, -.92], [.92, -.92], [.92, .92], [-.92, .92]], null, '#8a5a2a'); g.fillStyle = '#5ab0e8'; g.beginPath(); g.ellipse(U(-.45, .4), V(-.45, .4), 20, 9, 0, 0, 6.283); g.fill();
+      for (let k = 0; k < 3; k++) { const px = U(-.6, .35) + k * 8 + Math.sin(t * 2 + k) * 2, py = V(-.6, .35) + 2; g.fillStyle = '#222'; g.beginPath(); g.ellipse(px, py - 4, 2.5, 4, 0, 0, 6.283); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(px + .6, py - 3.5, 1.4, 2.8, 0, 0, 6.283); g.fill(); }
+      tree(U(.7, .65), V(.7, .65), .9, 1); tree(U(-.75, -.7), V(-.75, -.7), .9, 3);
+      { const ex = U(.45, -.35), ey = V(.45, -.35); g.fillStyle = '#8a8e98'; g.beginPath(); g.ellipse(ex, ey - 9, 13, 9, 0, 0, 6.283); g.fill(); g.fillRect(ex - 10, ey - 4, 4, 6); g.fillRect(ex + 5, ey - 4, 4, 6); g.beginPath(); g.ellipse(ex + 13, ey - 12, 6, 6, 0, 0, 6.283); g.fill(); g.fillRect(ex + 16, ey - 10, 3, 10 + Math.sin(t * 2) * 2); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + 15, ey - 14, 1.2, 0, 6.283); g.fill(); }
+      { const gx = U(.2, .35), gy = V(.2, .35), nod = Math.sin(t * 1.5) * 2; g.fillStyle = '#e8b84a'; g.fillRect(gx - 7, gy - 10, 2, 10); g.fillRect(gx + 5, gy - 10, 2, 10); g.beginPath(); g.ellipse(gx, gy - 13, 9, 5, 0, 0, 6.283); g.fill(); g.save(); g.translate(gx + 6, gy - 15); g.rotate(-.35); g.fillRect(-2, -26, 4, 26); g.restore(); g.beginPath(); g.ellipse(gx + 15 + nod * .3, gy - 40 + nod, 5, 3, 0, 0, 6.283); g.fill(); g.fillStyle = '#a8701a'; for (const [ax2, ay2] of [[-3, -14], [2, -12], [5, -15]]) g.fillRect(gx + ax2, gy + ay2, 2, 2); }
+      box(U(-.1, -.85), V(-.1, -.85), 8, 16, '#3a9a3a'); break; }
+    case 'statue': dia(cx, cy, HW * .8, HH * .8, '#e8e0d0'); box(cx, cy, 12, 16, '#a8a098'); { const gold = '#ffcc3a'; g.fillStyle = gold; g.beginPath(); g.moveTo(cx - 7, cy - 16); g.lineTo(cx + 7, cy - 16); g.lineTo(cx + 4, cy - 44); g.lineTo(cx - 4, cy - 44); g.fill(); g.fillStyle = '#e8b01a'; g.fillRect(cx, cy - 44, 4, 28); g.fillStyle = gold; g.beginPath(); g.arc(cx, cy - 50, 5.5, 0, 6.283); g.fill();
+      g.strokeStyle = gold; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + 3, cy - 40); g.lineTo(cx + 11, cy - 58); g.stroke(); g.fillStyle = '#ff8a1a'; g.beginPath(); g.moveTo(cx + 8, cy - 60); g.quadraticCurveTo(cx + 11, cy - 72 - Math.sin(t * 9) * 2, cx + 14, cy - 60); g.fill(); g.fillStyle = '#e8b01a'; g.beginPath(); g.moveTo(cx - 6, cy - 54); g.lineTo(cx - 3, cy - 60); g.lineTo(cx, cy - 55); g.lineTo(cx + 3, cy - 60); g.lineTo(cx + 6, cy - 54); g.fill();
+      if (((t * 1.5) | 0) % 3 === 0) { g.fillStyle = '#fff'; const sx = cx - 6 + ((t * 40) % 12), sy = cy - 30 - ((t * 25) % 20); g.fillRect(sx - 3, sy, 6, 1); g.fillRect(sx, sy - 3, 1, 6); } } break;
+    case 'tower': { const tiers = [[40, 80, '#2a4a7a'], [32, 70, '#3a5a8a'], [24, 60, '#4a6a9a'], [16, 44, '#5a7aaa']]; let y = cy + 6;
+      for (const [hw, h, col] of tiers) { box(cx, y, hw, h, col, shade(col, .25)); windows(cx, y, hw, h, Math.round(h / 10), Math.max(2, hw / 8 | 0), '#8ad0ff', seed + hw); dia(cx, y - h, hw, hw / 2, '#ffd23a'); dia(cx, y - h, hw - 3, hw / 2 - 1.5, shade(col, .3)); y -= h; }
+      g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(cx - 5, y); g.lineTo(cx + 5, y); g.lineTo(cx, y - 60); g.fill(); g.fillStyle = (t * 2 | 0) % 2 ? '#ff3a3a' : '#7a1a1a'; g.beginPath(); g.arc(cx, y - 62, 3.5, 0, 6.283); g.fill(); g.font = '900 13px system-ui'; g.textAlign = 'center'; g.fillStyle = '#ffd23a'; g.fillText('TT', cx + 20, cy - 52); if (NIGHT > .3) GLOW.push([cx - 3, y - 60, cx - 60, y - 400, cx + 60, y - 400]); break; }
     case 'space': { const pcx = cx, pcy = cy; dia(pcx, pcy, 52, 26, '#a8a8a0'); dia(pcx, pcy, 30, 15, '#777'); box(pcx + 22, pcy - 2, 6, 92, '#c83a2a'); for (let k = 0; k < 9; k++) { g.strokeStyle = '#8a1a0a'; g.lineWidth = 1; g.beginPath(); g.moveTo(pcx + 16, pcy - k * 10); g.lineTo(pcx + 28, pcy - k * 10 - 10); g.stroke(); }
       if (!ROCKET || ROCKET.i !== q.ax || ROCKET.j !== q.ay) rocket(pcx, pcy - 4, t); box(pcx - 34, pcy + 8, 12, 14, '#e8e8e0'); break; }
   }
-  if (!A.pw && q.b !== 'park' && q.b !== 'power' && q.b !== 'plaza' && (t * 2 | 0) % 2) icon(cx, cy - 46, '⚡');
+  if (!A.pw && !tool.pw && !tool.noCar && q.b !== 'statue' && (t * 2 | 0) % 2) icon(cx, cy - 46, '⚡');
 }
 function rocket(x, y, t, fl) {
   g.fillStyle = '#f4f4f8'; g.fillRect(x - 7, y - 80, 14, 70); g.fillStyle = '#e83a2a'; g.beginPath(); g.moveTo(x - 7, y - 80); g.lineTo(x, y - 98); g.lineTo(x + 7, y - 80); g.fill();
@@ -507,33 +649,112 @@ function rocket(x, y, t, fl) {
 function plane(x, y, alt, s) { g.save(); g.translate(x, y - alt); g.scale(s, s); g.fillStyle = 'rgba(0,0,0,.2)'; if (alt) { g.beginPath(); g.ellipse(0, alt, 14, 4, 0, 0, 6.283); g.fill(); } g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0, 0, 16, 4, .46, 0, 6.283); g.fill(); g.fillStyle = '#d8dce8'; g.beginPath(); g.moveTo(-4, -2); g.lineTo(-12, 8); g.lineTo(2, 1); g.fill(); g.beginPath(); g.moveTo(2, -1); g.lineTo(10, -8); g.lineTo(5, 2); g.fill(); g.fillStyle = '#3a6ad8'; g.beginPath(); g.moveTo(-13, -6); g.lineTo(-12, -14); g.lineTo(-8, -4); g.fill(); g.restore(); }
 
 // ---------------- cars ----------------
-const CARC = ['#ff3a3a', '#3a6aff', '#ffd23a', '#ffffff', '#3ac85a', '#ff8a1a', '#2a2a32', '#c84aff'];
-function roadNbs(i, j) { const r = []; for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const o = T(i + dx, j + dy); if (o && o.k === 'road') r.push([i + dx, j + dy]); } return r; }
+// Cars drive real trips on the road network (home -> work, shops, the highway) on the
+// right-hand lane, turn smoothly at corners and queue behind the car in front.
+const CARC = ['#ff3a3a', '#3a6aff', '#ffd23a', '#ffffff', '#3ac85a', '#ff8a1a', '#2a2a32', '#c84aff', '#7ad0ff'];
+const isRoad = (i, j) => { const q = T(i, j); return !!q && q.k === 'road'; };
+function roadNbs(i, j) { const r = []; for (const [dx, dy] of DIRS) if (isRoad(i + dx, j + dy)) r.push([i + dx, j + dy]); return r; }
+function bfsPath(a, b) { // shortest road path from tile a to tile b
+  if (!isRoad(a[0], a[1]) || !isRoad(b[0], b[1])) return null;
+  const st = a[1] * N + a[0], go = b[1] * N + b[0]; if (st === go) return null;
+  const prev = new Int32Array(N * N).fill(-1); prev[st] = st; const qu = [st]; let h = 0;
+  while (h < qu.length) { const k = qu[h++]; if (k === go) break; const i = k % N, j = k / N | 0;
+    for (const [dx, dy] of DIRS) { const x = i + dx, y = j + dy; if (!inb(x, y)) continue; const kk = y * N + x; if (prev[kk] >= 0 || S.t[kk].k !== 'road') continue; prev[kk] = k; qu.push(kk); } }
+  if (prev[go] < 0) return null;
+  const p = []; for (let c = go; c !== st; c = prev[c]) p.push([c % N, c / N | 0]); p.push(a); return p.reverse();
+}
+function wanderPath(a, len) { const p = [a]; let pr = null; for (let k = 0; k < len; k++) { const [i, j] = p[p.length - 1]; let nb = roadNbs(i, j).filter(([x, y]) => !pr || x !== pr[0] || y !== pr[1]); if (!nb.length) break; pr = [i, j]; p.push(pick(nb)); } return p.length > 1 ? p : null; }
+function tripEnds() { // road tiles next to homes / jobs, rebuilt with the road list
+  const home = [], job = [], fun = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = S.t[j * N + i]; if (q.k !== 'road') continue;
+    for (const [dx, dy] of DIRS) { const o = T(i + dx, j + dy); if (!o) continue;
+      if (o.k === 'zone' && o.lv) (o.z === 'R' ? home : job).push([i, j]); else if (o.k === 'b' && !TM[o.b].noCar) fun.push([i, j]); } }
+  S.ends = { home, job, fun };
+}
+function hwEnd() { if (!S.hwj && S.hwj !== 0) S.hwj = N / 2 | 0; return isRoad(0, S.hwj) ? [0, S.hwj] : null; }
+function spawnCar(kind, from, to) {
+  let p = from && to ? bfsPath(from, to) : null;
+  if (!p && from) p = wanderPath(from, 10 + (R() * 10 | 0));
+  if (!p) return null;
+  const he = hwEnd();
+  if (he && p[0][0] === he[0] && p[0][1] === he[1]) p.unshift([-1, he[1]]);
+  const L = p[p.length - 1]; if (he && L[0] === he[0] && L[1] === he[1]) p.push([-1, he[1]]);
+  const c = { p, k: 0, u: R() * .3, sp: kind === 'bus' ? .9 : kind === 'truck' ? .85 : kind === 'fire' || kind === 'police' ? 1.6 : rnd(1, 1.35), v: 0, kind, col: kind === 'car' ? pick(CARC) : '', life: 1 };
+  CARS.push(c); return c;
+}
+function carTarget() {
+  const E = S.ends || { home: [], job: [], fun: [] }, he = hwEnd(), r = R();
+  const busy = S.hasBus ? .35 : .1, any = a => a.length ? pick(a) : null;
+  let kind = R() < busy ? 'bus' : 'car';
+  if (E.job.length && S.ij > 4 && R() < .12) { kind = 'truck'; return [kind, any(E.job), R() < .5 && he ? he : any(E.job)]; }
+  if (S.hasPolice && R() < .04) return ['police', any(E.home) || any(E.job), any(E.job) || any(E.home)];
+  if (r < .22 && he) return [kind, he, any(E.home) || any(E.job) || any(E.fun)];
+  if (r < .34 && he) return [kind, any(E.home) || any(E.job), he];
+  if (r < .75) return [kind, any(E.home), any(E.job) || any(E.fun)];
+  return [kind, any(E.job) || any(E.home), any(E.home) || any(E.fun)];
+}
+function carWant() { const roads = (S.roadList || []).length; return Math.round(Math.min(150, roads * .7, 3 + S.pop / 8 + S.jobs / 18) * (S.hasBus ? .7 : 1) * (S.hasTrain ? .8 : 1)); }
+// geometry of a car inside its current tile: quadratic curve between edge midpoints on the right lane
+const LANE = .15;
+function carGeo(c) {
+  const p = c.p, a = p[c.k], prv = p[c.k - 1] || null, nx = p[c.k + 1] || null;
+  const din = prv ? [a[0] - prv[0], a[1] - prv[1]] : nx ? [nx[0] - a[0], nx[1] - a[1]] : [1, 0];
+  const dout = nx ? [nx[0] - a[0], nx[1] - a[1]] : din;
+  const rin = [-din[1] * LANE, din[0] * LANE], rout = [-dout[1] * LANE, dout[0] * LANE];
+  const m0 = [a[0] - din[0] * .5 + rin[0], a[1] - din[1] * .5 + rin[1]], m2 = [a[0] + dout[0] * .5 + rout[0], a[1] + dout[1] * .5 + rout[1]];
+  const m1 = din[0] === -dout[0] && din[1] === -dout[1] ? [a[0] + din[0] * .15, a[1] + din[1] * .15] : [a[0] + rin[0] + rout[0] + (din[0] === dout[0] && din[1] === dout[1] ? 0 : 0), a[1] + rin[1] + rout[1]];
+  const u = c.u, iu = 1 - u;
+  const pu = iu * iu * m0[0] + 2 * iu * u * m1[0] + u * u * m2[0], pv = iu * iu * m0[1] + 2 * iu * u * m1[1] + u * u * m2[1];
+  let hu = 2 * iu * (m1[0] - m0[0]) + 2 * u * (m2[0] - m1[0]), hv = 2 * iu * (m1[1] - m0[1]) + 2 * u * (m2[1] - m1[1]); const L = Math.hypot(hu, hv) || 1;
+  return { pu, pv, hu: hu / L, hv: hv / L, din, dout };
+}
 function updCars(dt) {
   if (!S) return;
-  const roads = S.roadList || []; const want = Math.min(110, Math.round(Math.min(roads.length * .5, 3 + S.pop / 10 + S.jobs / 20)));
-  if (CARS.length < want && roads.length && R() < .3) { const [i, j] = pick(roads); const nbs = roadNbs(i, j); if (nbs.length) { const [ni, nj] = pick(nbs); CARS.push({ i, j, ni, nj, pi: i, pj: j, t: R(), sp: rnd(.6, 1.1), col: pick(CARC), bus: R() < .08 }); } }
-  if (CARS.length > want + 5) CARS.shift();
+  const want = carWant();
+  if (CARS.length < want && (S.roadList || []).length > 1 && R() < .5) { const [kind, a, b] = carTarget(); if (a && !CARS.some(c => c.k < 2 && c.u < .5 && c.p[0][0] === (a[0] === 0 && a[1] === S.hwj ? -1 : a[0]) && c.p[0][1] === a[1])) spawnCar(kind, a, b); }
+  if (CARS.length > want + 8) CARS.shift();
+  // who is where, for queueing
+  const occ = new Map(); for (const c of CARS) { const a = c.p[c.k], key = a[0] + ',' + a[1]; (occ.get(key) || occ.set(key, []).get(key)).push(c); c.geo = carGeo(c); }
   for (const c of CARS) {
-    c.t += dt * c.sp * 1.4;
-    if (c.t >= 1) { c.t -= 1; c.pi = c.i; c.pj = c.j; c.i = c.ni; c.j = c.nj;
-      const q = T(c.i, c.j); if (!q || q.k !== 'road') { c.dead = 1; continue; }
-      let nbs = roadNbs(c.i, c.j).filter(([x, y]) => x !== c.pi || y !== c.pj); if (!nbs.length) nbs = [[c.pi, c.pj]];
-      const [ni, nj] = pick(nbs); c.ni = ni; c.nj = nj; }
-    const q2 = T(c.ni, c.nj); if (!q2 || q2.k !== 'road') { c.ni = c.i; c.nj = c.j; c.i = c.pi; c.j = c.pj; c.t = 0; const q3 = T(c.i, c.j); if (!q3 || q3.k !== 'road') c.dead = 1; }
+    const a = c.p[c.k], nx = c.p[c.k + 1], G = c.geo; let block = 9;
+    for (const o of occ.get(a[0] + ',' + a[1]) || []) if (o !== c && o.geo.din[0] === G.din[0] && o.geo.din[1] === G.din[1] && o.u > c.u) block = Math.min(block, o.u - c.u);
+    if (nx) for (const o of occ.get(nx[0] + ',' + nx[1]) || []) if (o !== c && o.geo.din[0] === G.dout[0] && o.geo.din[1] === G.dout[1]) block = Math.min(block, 1 - c.u + o.u);
+    const target = block < .3 ? 0 : block < .55 ? c.sp * .4 : c.sp * (c.k === 0 || !nx ? .7 : 1);
+    c.v += (target - c.v) * Math.min(1, dt * 6);
+    c.u += dt * c.v;
+    while (c.u >= 1) { c.u -= 1; c.k++;
+      if (c.k >= c.p.length) { c.dead = 1; break; }
+      const t2 = c.p[c.k]; if (t2[0] >= 0 && !isRoad(t2[0], t2[1])) { c.dead = 1; break; } }
+    if (c.k === c.p.length - 1 && c.u > .45) c.dead = 1; // arrived
+    c.wait = block < .3 ? (c.wait || 0) + dt : 0; if (c.wait > 12) c.dead = 1; // hopelessly stuck
   }
   CARS = CARS.filter(c => !c.dead);
+  if (CARS.length) { const slow = CARS.filter(c => c.v < c.sp * .35).length / CARS.length; S.jam = (S.jam || 0) + (slow - (S.jam || 0)) * Math.min(1, dt * .2); }
+  if (playing && S.jam > .45 && CARS.length > 25 && tt - (S.jamTip || -999) > 240) { S.jamTip = tt; toast('🚦 Traffic jam! More roads, a 🚌 Bus Depot or a 🚆 Train Station will help.'); }
 }
+function carPos(c) { const G = c.geo || carGeo(c); return [G.pu, G.pv]; }
+// iso prism from a 4-corner footprint in tile space; z in screen pixels
+function prism(pts, z0, z1, col) {
+  const sc = pts.map(([u, v]) => [isoX(u, v), isoY(u, v)]);
+  for (let k = 0; k < 4; k++) { const a = pts[k], b = pts[(k + 1) % 4], nu = b[1] - a[1], nv = -(b[0] - a[0]); // outward normal (clockwise in screen)
+    if (nu + nv <= 0) continue; const A = sc[k], B = sc[(k + 1) % 4];
+    poly([A[0], A[1] - z0, B[0], B[1] - z0, B[0], B[1] - z1, A[0], A[1] - z1], shade(col, nu > nv ? -.32 : -.14)); }
+  poly([].concat(...sc.map(([x, y]) => [x, y - z1])), shade(col, .12));
+}
+function foot(pu, pv, hu, hv, a, b, back) { const su = -hv, sv = hu, f = a, r = back == null ? -a : back; return [[pu + hu * f + su * b, pv + hv * f + sv * b], [pu + hu * f - su * b, pv + hv * f - sv * b], [pu + hu * r - su * b, pv + hv * r - sv * b], [pu + hu * r + su * b, pv + hv * r + sv * b]]; }
+function orderCW(pts) { // make the footprint clockwise on screen so face normals point outward
+  const sc = pts.map(([u, v]) => [isoX(u, v), isoY(u, v)]); let ar = 0; for (let k = 0; k < 4; k++) { const a = sc[k], b = sc[(k + 1) % 4]; ar += a[0] * b[1] - b[0] * a[1]; } return ar < 0 ? pts.slice().reverse() : pts; }
 function drawCar(c) {
-  const di = c.ni - c.i, dj = c.nj - c.j, fi = c.i + di * c.t, fj = c.j + dj * c.t;
-  const x = isoX(fi, fj) + (-dj) * 6 * .5 + di * 0, y = isoY(fi, fj) + (di) * 3 * .5;
-  // lane offset: perpendicular to direction in iso space
-  const ox = (dj - di * 0) * 0, sx = (di - dj) * HW, sy = (di + dj) * HH, L = Math.hypot(sx, sy) || 1, px = -sy / L * 5, py = sx / L * 5;
-  const X = x + px, Y = y + py + 2, ang = Math.atan2(sy, sx);
-  g.save(); g.translate(X, Y); g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(1, 2, 7, 3.5, 0, 0, 6.283); g.fill();
-  const len = c.bus ? 11 : 7; g.rotate(ang); g.scale(1, .55); g.fillStyle = shade(c.bus ? '#ffd23a' : c.col, -.25); g.fillRect(-len, -4, len * 2, 8); g.restore();
-  g.save(); g.translate(X, Y - 4); g.rotate(ang); g.scale(1, .55); g.fillStyle = c.bus ? '#ffd23a' : c.col; g.fillRect(-len, -4, len * 2, 8); g.fillStyle = 'rgba(150,210,255,.9)'; g.fillRect(-len * .2, -3.5, len * .7, 7); g.restore();
-  if (NIGHT > .4) LIGHTS.push([X + Math.cos(ang) * 8 - 1.5, Y - 2 + Math.sin(ang) * 4, X + Math.cos(ang) * 8 + 1.5, Y - 2 + Math.sin(ang) * 4, X + Math.cos(ang) * 8 + 1.5, Y + 1 + Math.sin(ang) * 4, X + Math.cos(ang) * 8 - 1.5, Y + 1 + Math.sin(ang) * 4]);
+  const G = c.geo || carGeo(c), { pu, pv, hu, hv } = G, K = c.kind;
+  const len = K === 'bus' ? .27 : K === 'truck' ? .23 : K === 'fire' ? .25 : .15, wid = K === 'bus' || K === 'truck' || K === 'fire' ? .085 : .075;
+  const col = K === 'bus' ? '#ffc81a' : K === 'fire' ? '#e8321e' : K === 'police' ? '#f4f6fa' : K === 'truck' ? '#e8ecf0' : c.col;
+  const X = isoX(pu, pv), Y = isoY(pu, pv);
+  g.fillStyle = 'rgba(0,0,0,.22)'; poly([].concat(...orderCW(foot(pu, pv, hu, hv, len + .02, wid + .02)).map(([u, v]) => [isoX(u, v) + 1, isoY(u, v) + 1])), 'rgba(0,0,0,.22)');
+  if (K === 'truck') { prism(orderCW(foot(pu, pv, hu, hv, len, wid, len * .25)), 1, 8, '#ff8a1a'); prism(orderCW(foot(pu, pv, hu, hv, len * .15, wid, -len)), 1, 13, col); }
+  else if (K === 'bus' || K === 'fire') { prism(orderCW(foot(pu, pv, hu, hv, len, wid)), 1, 11, col); const w2 = foot(pu, pv, hu, hv, len * .92, wid * 1.01, -len * .8); prism(orderCW(w2), 6, 9, K === 'fire' ? '#ffd8c8' : '#9ad4ff'); if (K === 'fire') { g.fillStyle = (tt * 6 | 0) % 2 ? '#3a6aff' : '#ff3a3a'; g.fillRect(X - 2, Y - 14, 4, 3); } }
+  else { prism(orderCW(foot(pu, pv, hu, hv, len, wid)), 1, 5.5, col); prism(orderCW(foot(pu, pv, hu, hv, len * .45, wid * .85, -len * .55)), 5.5, 9.5, K === 'police' ? '#1a3ab8' : '#9ad4ff');
+    if (K === 'police') { g.fillStyle = (tt * 6 | 0) % 2 ? '#3a6aff' : '#ff3a3a'; g.fillRect(X - 2, Y - 12, 4, 2.5); } }
+  if (NIGHT > .4) { const fx = pu + hu * (len + .01), fv = pv + hv * (len + .01); for (const sd of [-1, 1]) { const x = isoX(fx - hv * wid * .6 * sd, fv + hu * wid * .6 * sd), y = isoY(fx - hv * wid * .6 * sd, fv + hu * wid * .6 * sd) - 3; LIGHTS.push([x - 1.5, y - 1.5, x + 1.5, y - 1.5, x + 1.5, y + 1.5, x - 1.5, y + 1.5]); } }
 }
 
 // ---------------- disasters ----------------
@@ -542,7 +763,7 @@ function disaster(force) {
   if (DIS) return;
   const kind = force || pick(['meteor', 'ufo', 'monkey', 'fire', 'fire', 'ufo']);
   const B = builtTiles(true); if (!B.length) return;
-  const [i, j] = pick(B);
+  const [i, j] = pick(B); S.stats.dis = (S.stats.dis || 0) + 1;
   if (kind === 'fire') { T(i, j).fire = 1; toast('🔥 A fire started! Fire stations 🚒 put fires out fast.'); SFX.siren(); return; }
   if (kind === 'meteor') { DIS = { k: 'meteor', i, j, t: 0 }; toast('☄️ METEOR INCOMING!'); SFX.siren(); }
   if (kind === 'ufo') { DIS = { k: 'ufo', i, j, t: 0 }; toast('👽 A UFO is coming! TAP IT to scare it away!'); SFX.ufo(); }
@@ -612,7 +833,7 @@ function drawDis(t) {
     g.restore(); if (!D.happy) tapHint(x, y - 140 * s, t); }
 }
 function tapHint(x, y, t) { g.save(); g.translate(x, y + Math.sin(t * 6) * 4); g.fillStyle = '#fff'; g.strokeStyle = '#d82a2a'; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(-24, -12, 48, 20, 8) : g.rect(-24, -12, 48, 20); g.fill(); g.stroke(); g.fillStyle = '#d82a2a'; g.font = '900 12px system-ui'; g.textAlign = 'center'; g.fillText('TAP!', 0, 3); g.restore(); }
-function launchRocket(i, j) { ROCKET = { i, j, t: 0 }; SFX.launch(); flyTo(i + .5, j + .5); toast('🚀 3… 2… 1… LIFTOFF!'); }
+function launchRocket(i, j) { S.stats.launch = (S.stats.launch || 0) + 1; ROCKET = { i, j, t: 0 }; SFX.launch(); flyTo(i + .5, j + .5); toast('🚀 3… 2… 1… LIFTOFF!'); }
 function drawRocket(t, dt) {
   if (!ROCKET) return; ROCKET.t += dt; const k = ROCKET.t, x = isoX(ROCKET.i + .5, ROCKET.j + .5), y = isoY(ROCKET.i + .5, ROCKET.j + .5) - 4 - Math.max(0, k - 1) ** 2 * 60;
   if (k > .5) { SHAKE = Math.max(SHAKE, k < 3 ? 5 : 0); for (let n = 0; n < 3; n++) FX.push({ t: 'puff', x: x + rnd(-10, 10), y: y + rnd(0, 20), vx: rnd(-1.5, 1.5), vy: rnd(0, 1), r: rnd(8, 16), life: 80, max: 80, col: '#eee' }); }
@@ -627,7 +848,7 @@ function render(t, dt) {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   const bg = g.createLinearGradient(0, 0, 0, SH); bg.addColorStop(0, '#2a7ad0'); bg.addColorStop(1, '#1a5aa8'); g.fillStyle = bg; g.fillRect(0, 0, SW, SH);
   if (!S) return;
-  LIGHTS = [];
+  LIGHTS = []; GLOW = [];
   const z = cam.z, shx = SHAKE ? rnd(-SHAKE, SHAKE) : 0, shy = SHAKE ? rnd(-SHAKE, SHAKE) : 0;
   g.setTransform(DPR * z, 0, 0, DPR * z, DPR * (SW / 2 - cam.x * z + shx), DPR * (SH / 2 - cam.y * z + shy));
   // visible bounds in world coords
@@ -640,7 +861,7 @@ function render(t, dt) {
   // preview
   drawPreview(t);
   // objects in depth order
-  const buckets = {}; for (const c of CARS) { const d = Math.round(c.i + (c.ni - c.i) * c.t + c.j + (c.nj - c.j) * c.t); (buckets[d] = buckets[d] || []).push(c); }
+  const buckets = {}; for (const c of CARS) { const [pu, pv] = carPos(c), d = clamp(Math.round(pu + pv), 0, 2 * N - 2); (buckets[d] = buckets[d] || []).push(c); }
   for (let d = 0; d <= 2 * N - 2; d++) {
     for (let i = Math.max(0, d - N + 1); i <= Math.min(N - 1, d); i++) { const j = d - i; if (!vis(i, j)) continue; const q = S.t[j * N + i], cx = isoX(i, j), cy = isoY(i, j);
       if (q.k === 'tree') tree(cx, cy, 1, q.v, (i * 7 + j) % 3 === 0);
@@ -664,10 +885,11 @@ function render(t, dt) {
   if (NIGHT > .02) {
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = `rgba(12,18,60,${NIGHT * .55})`; g.fillRect(0, 0, SW, SH);
     g.setTransform(DPR * z, 0, 0, DPR * z, DPR * (SW / 2 - cam.x * z + shx), DPR * (SH / 2 - cam.y * z + shy));
-    g.globalAlpha = Math.min(1, NIGHT * 1.4); for (const p of LIGHTS) poly(p, '#ffe8a0'); g.globalAlpha = 1;
+    g.globalAlpha = Math.min(1, NIGHT * 1.4); for (const p of LIGHTS) poly(p, '#ffe8a0'); g.globalAlpha = Math.min(.35, NIGHT * .5); for (const p of GLOW) poly(p, '#fff6c0'); g.globalAlpha = 1;
   }
   // screen space confetti
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (WINTER()) { g.fillStyle = 'rgba(255,255,255,.85)'; for (let k = 0; k < 90; k++) { const sx = ((k * 137.5 + Math.sin(t * .7 + k) * 30 + t * 12) % (SW + 40) + SW + 40) % (SW + 40) - 20, sy = (k * 91.3 + t * (28 + k % 5 * 6)) % (SH + 20) - 10; g.beginPath(); g.arc(sx, sy, 1.2 + k % 3 * .6, 0, 6.283); g.fill(); } }
   for (const f of FX) if (f.t === 'conf') { g.fillStyle = f.col; g.save(); g.translate(f.sx, f.sy); g.rotate(f.r += .1); g.fillRect(-4, -2, 8, 4); g.restore(); }
 }
 function updFX(dt) {
@@ -705,7 +927,7 @@ function applyDrag() {
   if (n) { cityChanged(); (tool.id === 'road' ? SFX.road : tool.id === 'bull' ? SFX.bull : SFX.zone)(); const [i, j] = tiles[tiles.length - 1]; if (spent >= 1) floatTxt(i, j, '-' + fmt(spent), '#ffb0b0'); refreshRoads(); }
   if (broke) { toast('💸 Not enough money!'); SFX.no(); }
 }
-function refreshRoads() { const r = []; let air = null; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = S.t[j * N + i]; if (q.k === 'road') r.push([i, j]); if (q.k === 'b' && q.b === 'airport' && q.ax === i && q.ay === j && !q.bt) air = [i, j]; } S.roadList = r; S.hasAirport = air; }
+function refreshRoads() { const r = []; let air = null; const has = {}; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = S.t[j * N + i]; if (q.k === 'road') r.push([i, j]); if (q.k === 'b' && q.ax === i && q.ay === j && !q.bt) { has[q.b] = (has[q.b] || 0) + 1; if (q.b === 'airport') air = [i, j]; } } S.roadList = r; S.hasAirport = air; S.has = has; S.hasBus = !!has.bus; S.hasTrain = !!has.train; S.hasPolice = !!has.police; tripEnds(); }
 
 // ---------------- input ----------------
 const PTR = new Map(); let pinch = null;
@@ -740,7 +962,7 @@ cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', e
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); if (!playing) return; const z0 = cam.z, z1 = clamp(z0 * (e.deltaY < 0 ? 1.12 : 1 / 1.12), .35, 2.5); const wx = (e.clientX - SW / 2) / z0 + cam.x, wy = (e.clientY - SH / 2) / z0 + cam.y; cam.z = z1; cam.x = wx - (e.clientX - SW / 2) / z1; cam.y = wy - (e.clientY - SH / 2) / z1; }, { passive: false });
 const KEYS = {};
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; KEYS[e.code] = 1; if (!playing) return; if (e.code === 'Escape') { selTool('look'); $('info').classList.add('hidden'); } if (e.code === 'Equal' || e.code === 'NumpadAdd') cam.z = clamp(cam.z * 1.15, .35, 2.5); if (e.code === 'Minus' || e.code === 'NumpadSubtract') cam.z = clamp(cam.z / 1.15, .35, 2.5); if (e.code === 'Space') { e.preventDefault(); setSpeed(speed ? 0 : 1); } const n = parseInt(e.key); if (n >= 1 && n <= 9) { const t = TOOLS[n - 1]; if (t && unlocked(t)) selTool(t.id); } });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; KEYS[e.code] = 1; if (!playing) return; if (e.code === 'Escape') { selTool('look'); $('info').classList.add('hidden'); } if (e.code === 'Equal' || e.code === 'NumpadAdd') cam.z = clamp(cam.z * 1.15, .35, 2.5); if (e.code === 'Minus' || e.code === 'NumpadSubtract') cam.z = clamp(cam.z / 1.15, .35, 2.5); if (e.code === 'Space') { e.preventDefault(); setSpeed(speed ? 0 : 1); } if (e.code === 'Tab') { e.preventDefault(); TAB = TABS[(TABS.findIndex(x => x[0] === TAB) + (e.shiftKey ? TABS.length - 1 : 1)) % TABS.length][0]; buildBar(); } const n = parseInt(e.key); if (n >= 1 && n <= 9) { const t = TOOLS.filter(x => x.cat === TAB)[n - 1]; if (t && unlocked(t)) selTool(t.id); } });
 addEventListener('keyup', e => { KEYS[e.code] = 0; });
 
 // ---------------- UI ----------------
@@ -749,20 +971,25 @@ let msgQ = [];
 function showMsg(t, d) { msgQ.push([t, d]); if (msgQ.length === 1) nextMsg(); }
 function nextMsg() { if (!msgQ.length) { $('mMsg').classList.add('hidden'); return; } const [t, d] = msgQ[0]; $('msgT').innerHTML = t; $('msgD').innerHTML = d; $('mMsg').classList.remove('hidden'); }
 $('msgB').onclick = () => { SFX.click(); msgQ.shift(); nextMsg(); };
+let TAB = 'build';
+function newIn(t) { return unlocked(t) && t.u && S.seen && !S.seen[t.id]; }
 function buildBar() {
-  const bar = $('bar'); const sl = bar.scrollLeft; bar.innerHTML = '';
-  TOOLS.forEach((t, k) => {
-    if (k === 1 || k === 5 || k === 8 || k === TOOLS.length - 1) { const s = document.createElement('div'); s.className = 'sep'; bar.appendChild(s); }
+  const bar = $('bar'), old = bar.querySelector('.tools'), sl = old ? old.scrollLeft : 0; bar.innerHTML = '';
+  const tabs = document.createElement('div'); tabs.className = 'tabs'; bar.appendChild(tabs);
+  for (const [id, ic, nm] of TABS) { const b = document.createElement('button'); b.className = 'tab' + (TAB === id ? ' on' : ''); b.innerHTML = ic + ' ' + nm + (TOOLS.some(t => t.cat === id && newIn(t)) ? '<span class="new">NEW</span>' : ''); b.onclick = () => { SFX.click(); TAB = id; buildBar(); }; tabs.appendChild(b); }
+  const row = document.createElement('div'); row.className = 'tools'; bar.appendChild(row);
+  TOOLS.filter(t => t.cat === TAB).forEach((t, k) => {
     const b = document.createElement('button'); const un = unlocked(t); b.className = 'tb' + (tool === t ? ' on' : '') + (un ? '' : ' lock');
-    b.innerHTML = `<span class="ic">${un ? t.ic : '🔒'}</span><span class="nm">${t.n}</span><span class="pr">${un ? (t.c ? fmt(t.c) + (t.zone || t.id === 'road' ? '/tile' : '') : '') : '👥 ' + t.u}</span>`;
-    if (un && t.u && S.seen && !S.seen[t.id]) b.innerHTML += '<span class="new">NEW</span>';
+    b.title = (k < 9 ? '[' + (k + 1) + '] ' : '') + t.n + ' — ' + t.d;
+    b.innerHTML = `<span class="ic">${un ? t.ic : '🔒'}</span><span class="nm">${t.n}</span><span class="pr">${un ? (t.c ? fmt(t.c) + (t.zone || t.id === 'road' ? '/tile' : '') : '') : '👥 ' + t.u.toLocaleString()}</span>`;
+    if (newIn(t)) b.innerHTML += '<span class="new">NEW</span>';
     b.onclick = () => { SFX.click(); if (!un) { toast(`🔒 ${t.n} unlocks at ${t.u.toLocaleString()} people`); return; } selTool(t.id); };
-    bar.appendChild(b);
+    row.appendChild(b);
   });
-  bar.scrollLeft = sl;
+  row.scrollLeft = sl;
 }
-function selTool(id) { tool = TM[id]; if (S) { S.seen = S.seen || {}; S.seen[id] = 1; } buildBar(); const h = $('hint'); h.textContent = tool.ic + ' ' + tool.n + (tool.c ? ' (' + fmt(tool.c) + ')' : '') + ' — ' + tool.d + (TOUCH && tool.id !== 'look' ? ' Use 🔍 Look to move the map.' : ''); h.classList.remove('hidden'); clearTimeout(selTool.tm); selTool.tm = setTimeout(() => h.classList.add('hidden'), 5000); if (id !== 'look') $('info').classList.add('hidden'); }
-const LVN = { R: ['Empty lot', 'Small house', 'Family house', 'Apartment tower'], C: ['Empty lot', 'Corner shop', 'Department store', 'Office skyscraper'], I: ['Empty lot', 'Workshop', 'Factory', 'Mega factory'] };
+function selTool(id) { tool = TM[id]; if (tool.cat && tool.id !== 'look') TAB = tool.cat; if (S) { S.seen = S.seen || {}; S.seen[id] = 1; } buildBar(); const h = $('hint'); h.textContent = tool.ic + ' ' + tool.n + (tool.c ? ' (' + fmt(tool.c) + ')' : '') + ' — ' + tool.d + (TOUCH && tool.id !== 'look' ? ' Use 🔍 Look to move the map.' : ''); h.classList.remove('hidden'); clearTimeout(selTool.tm); selTool.tm = setTimeout(() => h.classList.add('hidden'), 5000); if (id !== 'look') $('info').classList.add('hidden'); }
+const LVN = { R: ['Empty lot', 'Small house', 'Family house', 'Apartment tower', 'Luxury sky tower'], C: ['Empty lot', 'Corner shop', 'Department store', 'Office skyscraper', 'Glass megatower'], I: ['Empty lot', 'Workshop', 'Factory', 'Mega factory'] };
 function face(h) { return h >= 70 ? '😄' : h >= 50 ? '🙂' : h >= 35 ? '😐' : '😟'; }
 function inspect(tl) {
   const [i, j] = tl, q = T(i, j), el = $('info'); if (!q) { el.classList.add('hidden'); return; }
@@ -775,10 +1002,11 @@ function inspect(tl) {
     if (!q.ra) tips.push('Needs a road next to it!'); if (!q.pw) tips.push('Needs power! Build a ⚡ power plant nearby.');
     if (q.ra && q.pw) { const d = S.D[q.z]; if (d <= 0) tips.push(q.z === 'R' ? 'Not enough jobs. Build shops 🏪 and factories 🏭!' : 'Not enough people. Build more homes 🏠!'); if (q.lv && q.lv < 3) { if (q.z !== 'I' && q.hap < (q.lv === 1 ? 52 : 64)) tips.push('Wants to be happier to grow: add parks 🌳 and services.'); if (q.lv === 1 && S.best < 50) tips.push('Bigger buildings come at 50 people.'); if (q.lv === 2 && S.best < 300) tips.push('Skyscrapers come at 300 people.'); else if (q.lv === 2 && q.z !== 'I' && cov && !cov.school[j * N + i]) tips.push('Needs a 🏫 school nearby to grow taller.'); } }
     if (cov && cov.poll[j * N + i] > 10 && q.z !== 'I') tips.push('Factory smoke nearby makes people sad.');
-    if (q.lv === 3) tips.push('Maximum size! 🎉');
+    if (q.lv === 3 && q.z !== 'I' && q.ra && q.pw) { if (S.best < 1500) tips.push('Giant level 4 towers come at 1,500 people.'); else if (cov && !cov.uni[j * N + i]) tips.push('Build a 🎓 University nearby to grow a giant tower.'); else if (q.hap < 72) tips.push('Wants to be very happy (72%) to grow into a giant tower.'); }
+    if (q.lv === (q.z === 'I' ? 3 : 4)) tips.push('Maximum size! 🎉');
     h += tips.map(s => '💡 ' + s).join('<br>');
   } else if (q.k === 'b') { const t = TM[q.b], A = T(q.ax, q.ay); h = `<h3>${t.ic} ${t.n}${A.bt ? ' 🏗️' : ''}</h3>${t.d}<br>` + (t.up ? (t.up > 0 ? `Upkeep: <b style="color:#c82a2a">${fmt(t.up)}/day</b>` : `Earns: <b style="color:#1a8a3a">${fmt(-t.up)}/day</b>`) + '<br>' : '') + `⚡ Power ${yes(A.pw)} &nbsp; 🛣️ Road ${yes(A.ra)}`; }
-  else if (q.k === 'road') h = q.hw ? '<h3>🛣️ Highway</h3>The road to the mainland. New people and cars arrive here!' : `<h3>🛣️ ${q.g === 1 ? 'Bridge' : 'Road'}</h3>Cars drive here. Buildings need a road next to them.`;
+  else if (q.k === 'road') { const n = CARS.filter(c => { const a = c.p[c.k]; return a[0] === i && a[1] === j; }).length, jam = Math.round((S.jam || 0) * 100); h = (q.hw ? '<h3>🛣️ Highway</h3>The road to the mainland. New people and cars arrive here!' : `<h3>🛣️ ${q.g === 1 ? 'Bridge' : 'Road'}</h3>Cars drive here. Buildings need a road next to them.`) + `<br>🚗 Cars here now: <b>${n}</b><br>🚦 City traffic: <b>${jam < 15 ? 'smooth 😎' : jam < 35 ? 'busy 🙂' : 'jammed 😤'}</b>` + (jam >= 35 ? '<br>💡 Add more roads, a 🚌 Bus Depot or a 🚆 Train Station.' : ''); }
   else if (q.k === 'tree') h = '<h3>🌳 Tree</h3>Trees make nearby homes a little happier.';
   else if (q.k === 'rub') h = '<h3>🧱 Rubble</h3>Use 🚜 Bulldoze to clear it.';
   else if (q.g === 1) h = '<h3>🌊 Water</h3>Draw a road across to build a bridge ($50/tile).';
@@ -789,10 +1017,11 @@ function inspect(tl) {
 let speed = 1; const SPD = [0, 2.2, .7];
 function setSpeed(s) { speed = s; for (let k = 0; k < 3; k++) $('spd' + k).classList.toggle('on', k === s); }
 for (let k = 0; k < 3; k++) $('spd' + k).onclick = () => { SFX.click(); setSpeed(k); };
+$('taxB').onclick = () => { if (!S) return; SFX.click(); S.tax = (S.tax + 1) % 3; const x = TAX[S.tax]; toast(`💸 Taxes: <b>${x.n} ${x.p}%</b> · ` + (S.tax === 0 ? 'people are happier, but you earn less' : S.tax === 2 ? 'more money, but people are grumpy' : 'a fair balance')); updTop(); };
 $('ovB').onclick = () => { OVER = !OVER; $('ovB').classList.toggle('on', OVER); SFX.click(); if (OVER) toast('🗺️ Map view: green = happy, red = unhappy, dark = no power'); };
 function updTop() {
   $('vMoney').textContent = fmt(S.money); $('sMoney').classList.toggle('neg', S.money < 0); $('vInc').textContent = (S.inc >= 0 ? '+' : '') + fmtK(S.inc) + '/day';
-  $('vPop').textContent = S.pop.toLocaleString(); $('vHap').textContent = face(S.hap) + ' ' + S.hap + '%'; $('vDay').textContent = S.day;
+  $('vPop').textContent = S.pop.toLocaleString(); $('vHap').textContent = face(S.hap) + ' ' + S.hap + '%'; $('vDay').textContent = S.day; $('vSeason').textContent = SEASONS[season()][1]; $('taxB').textContent = '💸 ' + TAX[S.tax].p + '%';
   for (const z of ['R', 'C', 'I']) { const d = S.D[z], el = $('d' + z); el.style.height = Math.abs(d) * 13 + 'px'; el.style.bottom = d >= 0 ? '13px' : (13 - Math.abs(d) * 13) + 'px'; el.style.opacity = d >= 0 ? 1 : .45; }
   // goals
   const cnt = { road: 0, R: 0, C: 0, I: 0, power: 0 }; if (S.tut < 5) for (const q of S.t) { if (q.k === 'road' && !q.hw) cnt.road++; else if (q.k === 'zone') cnt[q.z]++; else if (q.k === 'b' && q.b === 'power') cnt.power++; }
@@ -801,7 +1030,7 @@ function updTop() {
   let gh;
   if (S.tut < TUT.length) gh = `<b>Step ${S.tut + 1}/5:</b> ${TUT[S.tut][0]}`;
   else if (S.ms < MILES.length) { const m = MILES[S.ms], prev = S.ms ? MILES[S.ms - 1].p : 0; gh = `🎯 Reach <b>${m.p.toLocaleString()}</b> people → <b style="color:#1a8a3a">+${fmt(m.r)}</b><div class="pb"><i style="width:${clamp((S.pop - prev) / (m.p - prev), 0, 1) * 100}%"></i></div>`; }
-  else gh = `🏆 <b>${S.name}</b> is a legend! Best: ${S.best.toLocaleString()} people`;
+  else gh = S.won ? `🏆 <b>${S.name}</b> won! Best: ${S.best.toLocaleString()} people` : `🏙️ Build the <b>Tycoon Tower</b> to win! Best: ${S.best.toLocaleString()} people`;
   $('goal').innerHTML = `<b>🏙️ ${S.name}</b><br>` + gh;
 }
 
@@ -810,13 +1039,13 @@ const KC = ['', 'road', 'tree', 'zone', 'b', 'rub'];
 function save() {
   if (!S || !playing) return; S.saved = Date.now();
   const tiles = S.t.map(q => [q.g, KC.indexOf(q.k), q.z, q.lv, q.b, q.ax, q.ay, q.v, q.hw ? 1 : 0, q.bt, q.nl]);
-  const o = Object.assign({}, S, { t: tiles }); delete o.roadList; delete o.hasAirport; delete o.dirty;
+  const o = Object.assign({}, S, { t: tiles }); delete o.roadList; delete o.hasAirport; delete o.dirty; delete o.ends; delete o.jamTip;
   ls.set('tyc_save', o); ls.set('tycPop', S.best);
 }
 function load() {
   const o = ls.get('tyc_save', null); if (!o || !o.t || o.t.length !== N * N) return false;
   o.t = o.t.map(a => { const q = mkTile(a[0]); q.k = KC[a[1]] || ''; q.z = a[2]; q.lv = a[3]; q.b = a[4]; q.ax = a[5]; q.ay = a[6]; q.v = a[7]; q.hw = a[8]; q.bt = a[9] || 0; q.nl = a[10] || 0; return q; });
-  S = o; S.D = S.D || { R: .5, C: 0, I: 0 }; refreshRoads(); computeMaps(); return true;
+  S = o; S.D = S.D || { R: .5, C: 0, I: 0 }; if (S.tax == null) S.tax = 1; S.troph = S.troph || {}; S.jam = S.jam || 0; S.stats = Object.assign({ built: 0 }, S.stats); delete S.jamTip; refreshRoads(); computeMaps(); return true;
 }
 addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 addEventListener('pagehide', save);
@@ -841,12 +1070,14 @@ $('bNew').onclick = () => { SFX.click(); $('mTitle').classList.add('hidden'); $(
 $('bRandName').onclick = () => { SFX.click(); $('cityName').value = randName(); };
 $('bNewBack').onclick = () => { $('mNew').classList.add('hidden'); titleScreen(); };
 $('bGoNew').onclick = () => { const has = ls.get('tyc_save', null); if (has && !confirm('Start a new city? Your old city “' + has.name + '” will be replaced.')) return; SFX.unlock(); newCity(($('cityName').value || randName()).slice(0, 22)); startPlaying(); save(); };
-$('menuB').onclick = () => { SFX.click(); $('tDis').textContent = S.dis ? 'ON' : 'OFF'; $('tSnd').textContent = SOUND ? 'ON' : 'OFF'; $('mStats').innerHTML = `👥 ${S.pop.toLocaleString()} (best ${S.best.toLocaleString()})<br>💼 ${S.jobs.toLocaleString()} jobs · 🏗️ ${S.stats.built} built`; $('mMenu').classList.remove('hidden'); };
+$('menuB').onclick = () => { SFX.click(); $('tDis').textContent = S.dis ? 'ON' : 'OFF'; $('tSnd').textContent = SOUND ? 'ON' : 'OFF'; $('mStats').innerHTML = `👥 ${S.pop.toLocaleString()} (best ${S.best.toLocaleString()})<br>💼 ${S.jobs.toLocaleString()} jobs · 🏗️ ${S.stats.built} built<br>🏆 ${Object.keys(S.troph).length}/${TROPHIES.length} trophies · 🚗 ${CARS.length} cars`; $('mTax').textContent = TAX[S.tax].n + ' ' + TAX[S.tax].p + '% (tap 💸 to change)'; $('mMenu').classList.remove('hidden'); };
 $('tDis').onclick = () => { S.dis = !S.dis; $('tDis').textContent = S.dis ? 'ON' : 'OFF'; };
 $('tSnd').onclick = () => { SOUND = !SOUND; ls.set('tyc_snd', SOUND); $('tSnd').textContent = SOUND ? 'ON' : 'OFF'; };
 $('bSave').onclick = () => { save(); toast('💾 Saved!'); SFX.cash(); };
 $('bTitle').onclick = () => { $('mMenu').classList.add('hidden'); titleScreen(); };
 $('bClose').onclick = () => { $('mMenu').classList.add('hidden'); };
+$('bTroph').onclick = () => { SFX.click(); $('trophN').textContent = `${Object.keys(S.troph).length} of ${TROPHIES.length} won`; $('trophL').innerHTML = TROPHIES.map(t => `<div class="tro${S.troph[t.id] ? '' : ' lock'}"><span class="ti">${t.ic}</span><span><b>${t.n}</b><small>${t.d} · +${fmt(t.r)}</small></span></div>`).join(''); $('mMenu').classList.add('hidden'); $('mTroph').classList.remove('hidden'); };
+$('bTrophX').onclick = () => { $('mTroph').classList.add('hidden'); $('mMenu').classList.remove('hidden'); };
 
 // ---------------- main loop ----------------
 let last = performance.now(), dayAcc = 0, topAcc = 0, tt = 0;
