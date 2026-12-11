@@ -134,7 +134,7 @@ if (window.ARC) ARC.init('invaders', { title: 'Ships', pay: s => Math.ceil(s / 1
     if (shake > 0.3) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= 0.88; } else shake = 0;
     const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a0624'); bg.addColorStop(1, '#120818'); ctx.fillStyle = bg; ctx.fillRect(-20, -20, W + 40, H + 40);
     ctx.drawImage(neb, 0, nebY - H);
-    ctx.fillStyle = 'rgba(255,220,120,.12)'; ctx.beginPath(); ctx.arc(W * .82, H * .2, 46, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,220,120,.25)'; ctx.beginPath(); ctx.arc(W * .82, H * .2, 30, 0, 7); ctx.fill();
+    { const px = W * .13, py = H * .6, pr = 24; ctx.save(); ctx.globalAlpha = .55; const pg = ctx.createRadialGradient(px - 8, py - 9, 2, px, py, pr); pg.addColorStop(0, '#ffcf8a'); pg.addColorStop(.6, '#c0603e'); pg.addColorStop(1, '#3a1430'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, pr, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,210,160,.7)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, py, pr * 1.75, pr * .42, -.35, 0, 7); ctx.stroke(); ctx.restore(); }
     stars.forEach(s => { ctx.fillStyle = s.h ? 'hsla(' + s.h + ',90%,80%,' + (0.4 + s.s / 4) + ')' : 'rgba(255,255,255,' + (0.3 + s.s / 4) + ')'; ctx.fillRect(s.x, s.y, s.s, s.s * (1 + s.s * .8)); });
     aliens.forEach(drawAlien);
     shots.forEach(s => banana(s.x, s.y));
