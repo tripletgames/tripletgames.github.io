@@ -37,6 +37,7 @@
     monstertamer: { key: 'mtDex', t: 'Monster Tamer', u: 'monsters caught' },
     arenalegends: { key: 'alWins', t: 'Arena Legends', u: 'wins' },
     tinytycoon: { key: 'tycPop', t: 'Tiny Tycoon', u: 'people' },
+    deepblue: { key: 'deepBlueBest', t: 'Deep Blue', u: 'm deep' },
     survivors: { t: 'Survivors', u: 's', fmt: function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } }
   };
   var C = CFG[page]; if (!C) return;
