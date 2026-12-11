@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minesweeper · Triple T Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: radial-gradient(90% 60% at 50% -10%, #1e5a5a 0%, rgba(30,90,90,0) 60%), radial-gradient(80% 60% at 50% 110%, #3a1a4a 0%, rgba(58,26,74,0) 60%), #0a1218; color: #eaf6f4; font-family: 'Rubik', system-ui, sans-serif; min-height: 100vh; padding: 16px 12px 32px; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(2px 2px at 12% 20%, rgba(120,255,220,.6), transparent), radial-gradient(1.5px 1.5px at 80% 30%, rgba(255,180,255,.5), transparent), radial-gradient(2px 2px at 30% 80%, rgba(120,220,255,.5), transparent), radial-gradient(1.5px 1.5px at 70% 85%, rgba(120,255,220,.5), transparent), radial-gradient(1.5px 1.5px at 50% 50%, rgba(255,255,255,.4), transparent); animation: twinkle 4s ease-in-out infinite alternate; }
+  @keyframes twinkle { to { opacity: .4; } }
+  .wrap { max-width: 640px; margin: 0 auto; text-align: center; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  a.back, button { color: #eaf6f4; background: rgba(255,255,255,.07); border: 1px solid rgba(160,255,230,.18); padding: 8px 14px; border-radius: 12px; text-decoration: none; font: 700 14px Rubik, sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.3); transition: transform .12s, background .12s; }
+  a.back:hover, button:hover { background: rgba(160,255,230,.14); }
+  a.back:active, button:active { transform: scale(.96); }
+  button.on { border-color: #5effd0; color: #5effd0; box-shadow: 0 0 14px rgba(94,255,208,.35); }
+  h1 { font-family: 'Press Start 2P', monospace; font-size: 16px; background: linear-gradient(180deg, #b6fff0, #3ad6b0); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0a4a3a) drop-shadow(0 0 10px rgba(60,230,190,.5)); }
+  .row { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .hud { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); border: 1px solid rgba(160,255,230,.15); border-radius: 14px; padding: 8px 16px; margin-bottom: 12px; font-weight: 800; font-size: 18px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  .hud .n { font-family: 'Press Start 2P', monospace; font-size: 14px; color: #ff6a8a; background: rgba(0,0,0,.4); border-radius: 8px; padding: 6px 8px; margin-left: 4px; text-shadow: 0 0 8px rgba(255,80,120,.7); }
+  #face { font-size: 26px; background: radial-gradient(circle at 40% 35%, #fff6a0, #ffc23a 60%, #d88a10); border: 3px solid #5a3a00; width: 46px; height: 46px; border-radius: 50%; padding: 0; line-height: 40px; box-shadow: 0 4px 0 #5a3a00, 0 6px 14px rgba(0,0,0,.4); }
+  #board { display: grid; gap: 3px; background: linear-gradient(160deg, #13262c, #0c161c); padding: 10px; border-radius: 16px; user-select: none; touch-action: manipulation; margin: 0 auto; width: fit-content; max-width: 100%; border: 1px solid rgba(160,255,230,.15); box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 30px rgba(60,230,190,.08); }
+  #board.shake { animation: shake .45s; }
+  @keyframes shake { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -2px); } }
+  .c { position: relative; width: var(--s); height: var(--s); border-radius: 6px; background: linear-gradient(160deg, #5ad8c0, #2a9a8a); box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,60,50,.45), 0 2px 3px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: calc(var(--s) * .58); cursor: pointer; transition: transform .08s, filter .1s; }
+  .c:nth-child(2n) { background: linear-gradient(160deg, #52cdb6, #279083); }
+  .c:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  .c:active { transform: scale(.92); }
+  .c.open { background: #0e1c22; box-shadow: inset 0 2px 5px rgba(0,0,0,.6); cursor: default; animation: dig .25s ease-out backwards; transform: none; filter: none; text-shadow: 0 0 8px currentColor; }
+  @keyframes dig { from { transform: scale(.6); background: #8affe6; } }
+  .c.boom { background: radial-gradient(circle, #ffec6a, #ff3a3a 55%, #7a0a1a); animation: boom .4s; }
+  @keyframes boom { 0% { transform: scale(1.6); } }
+  .c .fl, .c .mn, .c .x { pointer-events: none; }
+  .fl { position: relative; width: 56%; height: 62%; animation: plant .2s ease-out; }
+  .fl::before { content: ''; position: absolute; left: 20%; top: 0; width: 9%; height: 100%; background: #f2f3ff; border-radius: 2px; }
+  .fl::after { content: ''; position: absolute; left: 29%; top: 4%; width: 64%; height: 46%; background: linear-gradient(135deg, #ff5a7a, #d81a4a); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  @keyframes plant { from { transform: translateY(-40%) scale(1.4); opacity: 0; } }
+  .mn { width: 78%; height: 78%; border-radius: 50%; position: relative; background: conic-gradient(#0a0a14 0 5%, transparent 5% 20%, #0a0a14 20% 30%, transparent 30% 45%, #0a0a14 45% 55%, transparent 55% 70%, #0a0a14 70% 80%, transparent 80% 95%, #0a0a14 95%); animation: plant .25s ease-out backwards; }
+  .mn::after { content: ''; position: absolute; inset: 18%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #9a9ab8, #1a1a2a 60%); box-shadow: 0 0 10px rgba(255,60,90,.7); }
+  .x { color: #ff5a7a; font-size: calc(var(--s) * .6); }
+  .help { color: #8fb8b0; font-size: 14px; margin-top: 14px; }
+  #toast { min-height: 26px; margin-top: 10px; font-weight: 900; font-size: 20px; color: #5effd0; text-shadow: 0 0 12px rgba(94,255,208,.6); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><a class="back" href="index.html">← Back</a><h1>MINESWEEPER</h1><button id="flagBtn">🚩 Flag: OFF</button></div>
+  <div class="row"><button data-l="easy" class="on">Easy</button><button data-l="medium">Medium</button><button data-l="hard">Hard</button></div>
+  <div class="hud"><span>💣<span class="n" id="left">0</span></span><button id="face">🙂</button><span>⏱<span class="n" id="time">0</span></span></div>
+  <div id="board"></div>
+  <div id="toast"></div>
+  <p class="help">Click to reveal. Right-click (or turn on Flag mode on phones) to flag a mine. Numbers show how many mines touch that square.</p>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  const LV = { easy: [9, 9, 10], medium: [14, 14, 32], hard: [16, 20, 60] };
+  const NUMC = ['', '#60a5fa', '#4ade80', '#ff5a5a', '#a78bfa', '#ff9a3c', '#22d3ee', '#f2f3ff', '#9aa0c7'];
+  let lvl = 'easy', R, C, M, cells, first, over, flags, opened, t0, timer, flagMode = false;
+  let ac = null;
+  function snd(f, d, type, vol) { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
+  function start() {
+    [R, C, M] = LV[lvl]; first = true; over = false; flags = 0; opened = 0; clearInterval(timer); $('time').textContent = 0; $('face').textContent = '🙂'; $('toast').textContent = '';
+    cells = []; const b = $('board'); b.innerHTML = '';
+    const size = Math.min(36, Math.floor((Math.min(innerWidth, 640) - 50) / C) - 3);
+    b.style.gridTemplateColumns = 'repeat(' + C + ', var(--s))'; b.style.setProperty('--s', size + 'px');
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      const el = document.createElement('div'); el.className = 'c'; b.appendChild(el);
+      const cell = { r, c, el, mine: false, n: 0, open: false, flag: false }; cells.push(cell);
+      el.addEventListener('click', () => (flagMode ? flag(cell) : reveal(cell)));
+      el.addEventListener('contextmenu', e => { e.preventDefault(); flag(cell); });
+    }
+    $('left').textContent = M;
+  }
+  const at = (r, c) => (r >= 0 && c >= 0 && r < R && c < C) ? cells[r * C + c] : null;
+  const around = cell => { const o = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) { const n = at(cell.r + dr, cell.c + dc); if (n) o.push(n); } return o; };
+  function plant(safe) {
+    const banned = new Set([safe, ...around(safe)]); let placed = 0;
+    while (placed < M) { const c = cells[Math.floor(Math.random() * cells.length)]; if (!c.mine && !banned.has(c)) { c.mine = true; placed++; } }
+    cells.forEach(c => { c.n = around(c).filter(x => x.mine).length; });
+    t0 = Date.now(); timer = setInterval(() => { $('time').textContent = Math.floor((Date.now() - t0) / 1000); }, 250);
+  }
+  function reveal(cell) {
+    if (over || cell.open || cell.flag) return;
+    if (first) { plant(cell); first = false; }
+    if (cell.mine) { lose(cell); return; }
+    const stack = [cell]; let count = 0;
+    while (stack.length) {
+      const c = stack.pop(); if (c.open || c.flag) continue;
+      c.open = true; opened++; count++; c.el.style.animationDelay = Math.min(400, (Math.abs(c.r - cell.r) + Math.abs(c.c - cell.c)) * 22) + 'ms'; c.el.classList.add('open');
+      if (c.n) { c.el.textContent = c.n; c.el.style.color = NUMC[c.n]; } else around(c).forEach(n => { if (!n.open) stack.push(n); });
+    }
+    snd(count > 1 ? 520 : 420, 0.05);
+    if (opened === R * C - M) win();
+  }
+  function flag(cell) { if (over || cell.open) return; cell.flag = !cell.flag; flags += cell.flag ? 1 : -1; cell.el.innerHTML = cell.flag ? '<span class="fl"></span>' : ''; $('left').textContent = M - flags; snd(300, 0.04); }
+  function lose(cell) {
+    over = true; clearInterval(timer); $('face').textContent = '😵'; snd(120, 0.5, 'sawtooth', 0.12);
+    cell.el.classList.add('open', 'boom'); cell.el.innerHTML = '<span class="mn"></span>'; $('board').classList.add('shake'); setTimeout(() => $('board').classList.remove('shake'), 500);
+    cells.forEach(c => { if (c === cell) return; const d = (Math.abs(c.r - cell.r) + Math.abs(c.c - cell.c)) * 30; if (c.mine && !c.flag) { c.el.style.animationDelay = d + 'ms'; c.el.classList.add('open'); c.el.innerHTML = '<span class="mn" style="animation-delay:' + d + 'ms"></span>'; } else if (c.flag && !c.mine) c.el.innerHTML = '<span class="x">✕</span>'; });
+    $('toast').style.color = '#ff6a8a'; $('toast').textContent = 'Boom! Tap 🙂 to try again';
+  }
+  function win() {
+    over = true; clearInterval(timer); $('face').textContent = '😎';
+    const t = Math.floor((Date.now() - t0) / 1000), k = 'mineBest_' + lvl, best = parseInt(load(k) || '0', 10);
+    if (!best || t < best) save(k, t);
+    cells.forEach(c => { if (c.mine) c.el.innerHTML = '<span class="fl"></span>'; });
+    $('toast').style.color = ''; $('toast').textContent = 'Cleared in ' + t + 's' + (!best || t < best ? ' · New best!' : '');
+    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => snd(f, 0.2, 'triangle', 0.08), i * 120));
+    setTimeout(() => { $('face').title = 'Best ' + Math.min(t, best || t) + 's'; }, 10);
+  }
+  document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lvl = b.dataset.l; document.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); start(); });
+  $('face').onclick = start;
+  $('flagBtn').onclick = () => { flagMode = !flagMode; $('flagBtn').textContent = '🚩 Flag: ' + (flagMode ? 'ON' : 'OFF'); $('flagBtn').classList.toggle('on', flagMode); };
+  start();
+})();
+</script>
+</body>
+</html>

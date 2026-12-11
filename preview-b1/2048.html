@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2048 · Triple T Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: radial-gradient(120% 90% at 20% 0%, #3a1d6e 0%, rgba(58,29,110,0) 55%), radial-gradient(100% 80% at 100% 100%, #0e4a6e 0%, rgba(14,74,110,0) 55%), #0c0b1f; color: #f2f3ff; font-family: 'Rubik', system-ui, sans-serif; min-height: 100vh; padding: 16px 12px 32px; overflow-x: hidden; }
+  body::before, body::after { content: ''; position: fixed; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(70px); opacity: .35; z-index: -1; animation: drift 18s ease-in-out infinite alternate; }
+  body::before { background: #ff5fa8; top: -16vmax; left: -12vmax; }
+  body::after { background: #3ad6ff; bottom: -18vmax; right: -14vmax; animation-delay: -9s; }
+  @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
+  .wrap { max-width: 460px; margin: 0 auto; text-align: center; position: relative; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  a.back, button { color: #f2f3ff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); padding: 8px 14px; border-radius: 12px; text-decoration: none; font: 700 15px Rubik, sans-serif; cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgba(0,0,0,.25); transition: transform .12s, background .12s; }
+  a.back:hover, button:hover { background: rgba(255,255,255,.16); transform: translateY(-1px); }
+  a.back:active, button:active { transform: translateY(1px) scale(.97); }
+  h1 { font-family: 'Press Start 2P', monospace; font-size: 24px; background: linear-gradient(180deg, #fff6b0, #ffb830 55%, #ff6a3d); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #7a2a10) drop-shadow(0 0 14px rgba(255,170,60,.45)); }
+  .scores { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; }
+  .box { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 6px 18px 7px; min-width: 110px; box-shadow: 0 6px 18px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.18); }
+  .box small { display: block; color: #b9b5e8; font-size: 11px; font-weight: 800; letter-spacing: 2px; }
+  .box b { font-size: 24px; font-weight: 800; }
+  .box b.bump { animation: sbump .3s; }
+  @keyframes sbump { 40% { transform: scale(1.25); color: #ffd84a; } }
+  .plus { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); font-weight: 800; color: #ffd84a; pointer-events: none; animation: rise .8s ease-out forwards; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  @keyframes rise { to { transform: translate(-50%, -34px); opacity: 0; } }
+  #board { position: relative; width: 100%; aspect-ratio: 1; background: linear-gradient(160deg, rgba(40,36,90,.9), rgba(20,18,50,.95)); border-radius: 20px; padding: 2.5%; touch-action: none; user-select: none; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.08), inset 0 0 40px rgba(120,90,255,.15); }
+  .cell { position: absolute; width: 21.25%; height: 21.25%; border-radius: 14px; background: rgba(10,8,30,.55); box-shadow: inset 0 3px 8px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.05); }
+  .tile { position: absolute; width: 21.25%; height: 21.25%; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 800; transition: left .1s, top .1s; text-shadow: 0 2px 0 rgba(0,0,0,.22); overflow: hidden; }
+  .tile::before { content: ''; position: absolute; left: 6%; right: 6%; top: 5%; height: 38%; border-radius: 10px 10px 40% 40%; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,0)); pointer-events: none; }
+  .tile.new { animation: pop .2s ease-out; }
+  .tile.merged { animation: bump .22s ease-out; z-index: 2; }
+  .tile.big::after { content: ''; position: absolute; inset: -40%; background: conic-gradient(from 0deg, transparent 0 70%, rgba(255,255,255,.35) 80%, transparent 90%); animation: spin 3s linear infinite; pointer-events: none; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  @keyframes pop { from { transform: scale(0) rotate(-8deg); } 70% { transform: scale(1.08); } to { transform: scale(1); } }
+  @keyframes bump { 45% { transform: scale(1.18); } }
+  .spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; z-index: 3; animation: spark .55s ease-out forwards; }
+  @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+  .over { position: absolute; inset: 0; background: rgba(12,10,32,.8); backdrop-filter: blur(4px); border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-size: 28px; font-weight: 800; z-index: 5; animation: fade .3s; }
+  .over button { font-size: 18px; padding: 10px 22px; background: linear-gradient(180deg, #ffd84a, #ff9a2a); color: #3a1a00; border: 0; }
+  @keyframes fade { from { opacity: 0; } }
+  .help { color: #a9a6d6; font-size: 14px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><a class="back" href="index.html">← Back</a><h1>2048</h1><button id="new">New</button></div>
+  <div class="scores"><div class="box"><small>SCORE</small><b id="score">0</b></div><div class="box"><small>BEST</small><b id="best">0</b></div></div>
+  <div id="board"></div>
+  <p class="help">Arrows / WASD or swipe. Merge matching tiles to reach 2048!</p>
+</div>
+<script>
+(() => {
+  const board = document.getElementById('board');
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  save('gr_plays_2048', String(parseInt(load('gr_plays_2048') || '0', 10) + 1));
+  const COLORS = { 2: ['#fff3e0', '#ffe0b8', '#5a3a1a'], 4: ['#ffe7b0', '#ffc970', '#5a3a1a'], 8: ['#ffb36b', '#ff8a3a', '#fff'], 16: ['#ff8f5a', '#f2603a', '#fff'], 32: ['#ff6e7a', '#e83a5a', '#fff'], 64: ['#ff4f9a', '#c8207a', '#fff'], 128: ['#c77dff', '#8a3ae0', '#fff'], 256: ['#8f7dff', '#5a3ad8', '#fff'], 512: ['#5ab4ff', '#2a6ae0', '#fff'], 1024: ['#3ae0c8', '#12a08a', '#fff'], 2048: ['#ffe14a', '#ff9a00', '#fff'] };
+  let grid, score, best = parseInt(load('best2048') || '0', 10), won = false, tiles = [], idc = 0;
+  document.getElementById('best').textContent = best;
+  const pos = i => (2.5 + i * 23.75) + '%';
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const d = document.createElement('div'); d.className = 'cell'; d.style.left = pos(c); d.style.top = pos(r); board.appendChild(d); }
+  let layer = document.createElement('div'); board.appendChild(layer);
+  function addRandom() {
+    const empty = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!grid[r][c]) empty.push([r, c]);
+    if (!empty.length) return; const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+    grid[r][c] = { v: Math.random() < 0.9 ? 2 : 4, id: ++idc, isNew: true };
+  }
+  function sparks(c, r, col) {
+    for (let i = 0; i < 10; i++) {
+      const sp = document.createElement('div'), a = Math.random() * 6.283, d = 30 + Math.random() * 40;
+      sp.className = 'spark'; sp.style.background = col; sp.style.boxShadow = '0 0 8px ' + col;
+      sp.style.left = 'calc(' + pos(c) + ' + 10.6%)'; sp.style.top = 'calc(' + pos(r) + ' + 10.6%)';
+      sp.style.setProperty('--dx', Math.cos(a) * d + 'px'); sp.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      layer.appendChild(sp); setTimeout(() => sp.remove(), 600);
+    }
+  }
+  let shownScore = 0;
+  function render() {
+    layer.querySelectorAll('.tile').forEach(e => e.remove());
+    const size = board.clientWidth * 0.2125;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const t = grid[r][c]; if (!t) continue;
+      const d = document.createElement('div'); d.className = 'tile' + (t.isNew ? ' new' : '') + (t.merged ? ' merged' : '') + (t.v >= 512 ? ' big' : '');
+      const col = COLORS[t.v] || ['#4a2a8a', '#1a0a4a', '#fff'];
+      d.style.background = 'linear-gradient(160deg, ' + col[0] + ', ' + col[1] + ')'; d.style.color = col[2]; d.style.left = pos(c); d.style.top = pos(r);
+      d.style.fontSize = (size * (t.v >= 1024 ? 0.3 : t.v >= 128 ? 0.36 : 0.44)) + 'px';
+      d.style.boxShadow = '0 6px 0 ' + col[1] + 'aa, 0 10px 18px rgba(0,0,0,.35)' + (t.v >= 128 ? ', 0 0 ' + Math.min(34, t.v / 32 + 8) + 'px ' + col[0] : '');
+      d.textContent = t.v; layer.appendChild(d);
+      if (t.merged) sparks(c, r, col[0]);
+      t.isNew = false; t.merged = false;
+    }
+    const sb = document.getElementById('score');
+    if (score > shownScore) { const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + (score - shownScore); sb.parentNode.appendChild(p); setTimeout(() => p.remove(), 800); sb.classList.remove('bump'); void sb.offsetWidth; sb.classList.add('bump'); }
+    shownScore = score; sb.textContent = score;
+    if (score > best) { best = score; save('best2048', best); document.getElementById('best').textContent = best; }
+  }
+  function slide(row) {
+    const arr = row.filter(Boolean); const out = []; let gained = 0;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i + 1] && arr[i].v === arr[i + 1].v) { const v = arr[i].v * 2; out.push({ v, id: ++idc, merged: true }); gained += v; if (v === 2048 && !won) { won = true; setTimeout(() => overlay('You made 2048! 🎉', true), 250); } i++; }
+      else out.push(arr[i]);
+    }
+    while (out.length < 4) out.push(null);
+    return [out, gained];
+  }
+  function move(dir) {
+    if (board.querySelector('.over')) return;
+    let moved = false;
+    for (let i = 0; i < 4; i++) {
+      let line = [];
+      for (let j = 0; j < 4; j++) { const [r, c] = dir === 'left' ? [i, j] : dir === 'right' ? [i, 3 - j] : dir === 'up' ? [j, i] : [3 - j, i]; line.push(grid[r][c]); }
+      const [res, g] = slide(line); score += g;
+      for (let j = 0; j < 4; j++) { const [r, c] = dir === 'left' ? [i, j] : dir === 'right' ? [i, 3 - j] : dir === 'up' ? [j, i] : [3 - j, i]; if ((grid[r][c] && grid[r][c].id) !== (res[j] && res[j].id)) moved = true; grid[r][c] = res[j]; }
+    }
+    if (moved) { addRandom(); render(); if (!canMove()) setTimeout(() => overlay('No more moves!', false), 250); }
+  }
+  function canMove() {
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const t = grid[r][c]; if (!t) return true; if (c < 3 && grid[r][c + 1] && grid[r][c + 1].v === t.v) return true; if (r < 3 && grid[r + 1][c] && grid[r + 1][c].v === t.v) return true; }
+    return false;
+  }
+  function overlay(msg, keep) {
+    const o = document.createElement('div'); o.className = 'over';
+    o.innerHTML = '<div>' + msg + '</div><div style="font-size:18px">Score ' + score + '</div>';
+    const b = document.createElement('button'); b.textContent = keep ? 'Keep going' : 'Try again';
+    b.onclick = () => { o.remove(); if (!keep) start(); };
+    o.appendChild(b); board.appendChild(o);
+  }
+  function start() { grid = [[null, null, null, null], [null, null, null, null], [null, null, null, null], [null, null, null, null]]; score = 0; shownScore = 0; won = false; board.querySelectorAll('.over').forEach(o => o.remove()); addRandom(); addRandom(); render(); }
+  document.addEventListener('keydown', e => {
+    const d = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down' }[e.key.toLowerCase()];
+    if (d) { e.preventDefault(); move(d); }
+  });
+  let sx, sy;
+  board.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  board.addEventListener('pointerup', e => { const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return; move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); });
+  document.getElementById('new').onclick = start;
+  window.addEventListener('resize', render);
+  start();
+})();
+</script>
+</body>
+</html>

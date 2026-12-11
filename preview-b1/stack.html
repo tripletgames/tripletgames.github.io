@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Stack Tower · Triple T Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: radial-gradient(90% 60% at 50% 0%, #3a2a7a 0%, rgba(58,42,122,0) 60%), #0b0a1c; color: #fff; font-family: 'Rubik', system-ui, sans-serif; min-height: 100vh; padding: 12px; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  a.back { color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); padding: 8px 14px; border-radius: 12px; text-decoration: none; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  a.back:hover { background: rgba(255,255,255,.15); }
+  h1 { font-weight: 900; font-size: 22px; letter-spacing: 2px; background: linear-gradient(180deg, #fff6b0, #ffb830); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #7a3a10); }
+  canvas { width: 100%; aspect-ratio: 5 / 8; display: block; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.6), 0 0 0 2px rgba(255,255,255,.1); touch-action: none; cursor: pointer; }
+  p { color: #8f95c2; font-size: 14px; text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><a class="back" href="index.html">← Back</a><h1>STACK TOWER</h1><span style="width:60px"></span></div>
+  <canvas id="c" width="500" height="800"></canvas>
+  <p>Tap, click or press Space to drop the block. Line it up perfectly for a bonus!</p>
+</div>
+<script src="arcade.js?v=1"></script>
+<script>
+if (window.ARC) ARC.init('stack', { title: 'Block Colors', pay: s => Math.ceil(s * 1.5), items: [
+  { id: 'rainbow', n: 'Rainbow Fade', c: 0, sw: ['#ff6b6b', '#ffd23a', '#4ade80', '#5ac8ff'] },
+  { id: 'ocean', n: 'Ocean', c: 60, sw: ['#5ac8ff', '#1e46b4'] },
+  { id: 'fire', n: 'Fire', c: 120, sw: ['#ffd23a', '#ff3a1a'] },
+  { id: 'pastel', n: 'Pastel', c: 200, sw: ['#ffd1e8', '#d1f0ff', '#e8ffd1'] },
+  { id: 'candy', n: 'Candy Stripe', c: 300, sw: ['#ff5aa8', '#fff', '#ff5aa8'], d: 'Pink and white' },
+  { id: 'mono', n: 'Marble', c: 450, sw: ['#f4f4f4', '#555'], d: 'Black and white' },
+  { id: 'neon', n: 'Neon', c: 700, sw: ['#ff2ad0', '#2affea'] },
+  { id: 'gold', n: 'Gold Bars', c: 1200, sw: ['#fff2a8', '#c89a00'] }] });
+(() => {
+  const cv = document.getElementById('c'), g = cv.getContext('2d'), W = 500, H = 800, BH = 34, DX = 16, DY = 12;
+  function fit() { const d = Math.min(2.5, (window.devicePixelRatio || 1) * Math.max(1, cv.clientWidth / W)); cv.width = W * d | 0; cv.height = H * d | 0; g.setTransform(d, 0, 0, d, 0, 0); } fit(); addEventListener('resize', fit);
+  const STARS = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * 3000, r: Math.random() * 1.6 + .4, p: Math.random() * 6 }));
+  const CLOUDS = Array.from({ length: 9 }, (_, i) => ({ x: Math.random() * W, y: 200 + i * 260 + Math.random() * 120, s: .6 + Math.random() * .7 }));
+  let pops = [];
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  let best = +(function () { try { return localStorage.getItem('stackBest') || 0; } catch (e) { return 0; } })();
+  let stack, cur, cam, state, score, combo, falls, parts, hue0, flash;
+  let ac = null;
+  function tone(f, d, vol, type) { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain(); o.type = type || 'triangle'; o.frequency.value = f; gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
+  const col = i => { const k = window.ARC && ARC.item() ? ARC.item().id : 'rainbow';
+    if (k === 'ocean') return 'hsl(' + (190 + Math.sin(i * .4) * 30) + ',75%,' + (45 + Math.sin(i * .7) * 12) + '%)';
+    if (k === 'fire') return 'hsl(' + (25 + Math.sin(i * .5) * 25) + ',95%,55%)';
+    if (k === 'pastel') return 'hsl(' + ((hue0 + i * 23) % 360) + ',80%,82%)';
+    if (k === 'candy') return i % 2 ? '#fff4fa' : '#ff5aa8';
+    if (k === 'mono') return 'hsl(0,0%,' + (i % 2 ? 88 : 30 + (i * 7) % 30) + '%)';
+    if (k === 'neon') return i % 2 ? '#ff2ad0' : '#2affea';
+    if (k === 'gold') return 'hsl(46,' + (85 + (i % 3) * 5) + '%,' + (50 + (i % 4) * 6) + '%)';
+    return 'hsl(' + ((hue0 + i * 9) % 360) + ',75%,58%)'; };
+  function reset() {
+    hue0 = Math.random() * 360; pops = []; stack = [{ x: 125, w: 250 }]; cam = 0; score = 0; combo = 0; falls = []; parts = []; flash = 0;
+    spawn(); state = 'ready';
+  }
+  function spawn() {
+    const top = stack[stack.length - 1], fromLeft = stack.length % 2 === 0;
+    cur = { x: fromLeft ? -top.w * 0.4 : W - top.w * 0.6, w: top.w, dir: fromLeft ? 1 : -1, sp: Math.min(10, 4.2 + stack.length * 0.13) };
+  }
+  function drop() {
+    if (state === 'ready') { state = 'play'; return; }
+    if (state === 'over') { reset(); state = 'play'; return; }
+    const top = stack[stack.length - 1], i = stack.length;
+    const l = Math.max(cur.x, top.x), r = Math.min(cur.x + cur.w, top.x + top.w), w = r - l;
+    if (w <= 0) { falls.push({ x: cur.x, w: cur.w, y: i, vy: 0, i: i }); over(); return; }
+    if (Math.abs(cur.x - top.x) < 6) {
+      combo++; stack.push({ x: top.x, w: top.w }); flash = 1;
+      if (combo >= 3) { const grow = Math.min(20, W * 0.8 - top.w); stack[stack.length - 1].w += grow; stack[stack.length - 1].x -= grow / 2; }
+      tone(520 + combo * 60, 0.25, 0.12); score += 1; pops.push({ y: i, life: 1, t: combo >= 2 ? 'PERFECT x' + combo : 'PERFECT!' });
+      for (let k = 0; k < 14; k++) parts.push({ x: top.x + Math.random() * top.w, y: i, vx: (Math.random() - 0.5) * 4, vy: -Math.random() * 3, life: 1 });
+    } else {
+      combo = 0; stack.push({ x: l, w: w });
+      const cutX = cur.x < top.x ? cur.x : r, cutW = cur.w - w;
+      falls.push({ x: cutX, w: cutW, y: i, vy: 0, i: i });
+      tone(300 + Math.min(stack.length, 40) * 8, 0.12, 0.1, 'square');
+    }
+    score++; spawn();
+  }
+  function over() { state = 'over'; if (score > best) { best = score; save('stackBest', best); } if (window.ARC) ARC.reward(score); tone(160, 0.5, 0.15, 'sawtooth'); }
+  function update(dt) {
+    const k = dt * 60;
+    if (state === 'play') { cur.x += cur.dir * cur.sp * k; if (cur.x + cur.w > W + 40 && cur.dir > 0) cur.dir = -1; if (cur.x < -40 && cur.dir < 0) cur.dir = 1; }
+    const target = Math.max(0, stack.length - 12) * BH; cam += (target - cam) * Math.min(1, dt * 4);
+    for (const f of falls) { f.vy += 0.6 * k; f.y -= f.vy * k / BH; }
+    falls = falls.filter(f => f.y > -40);
+    for (const p of parts) { p.x += p.vx * k; p.y -= p.vy * k / BH; p.vy -= 0.2 * k; p.life -= dt * 1.5; }
+    for (const q of pops) q.life -= dt * 1.2; pops = pops.filter(q => q.life > 0);
+    parts = parts.filter(p => p.life > 0); flash = Math.max(0, flash - dt * 3);
+  }
+  const Y = i => H - 120 - i * BH + cam;
+  function block(x, i, w, c) {
+    const y = Y(i);
+    g.fillStyle = c; g.fillRect(x, y, w, BH);
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + DX, y - DY); g.lineTo(x + w + DX, y - DY); g.lineTo(x + w, y); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.32)'; g.fill();
+    g.fillStyle = c; g.beginPath(); g.moveTo(x + w, y); g.lineTo(x + w + DX, y - DY); g.lineTo(x + w + DX, y + BH - DY); g.lineTo(x + w, y + BH); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.32)'; g.fill();
+    const sh = g.createLinearGradient(0, y, 0, y + BH); sh.addColorStop(0, 'rgba(255,255,255,.18)'); sh.addColorStop(.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.22)'); g.fillStyle = sh; g.fillRect(x, y, w, BH);
+    g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, BH - 1);
+  }
+  function sky() {
+    const h = Math.min(1, stack.length / 60);
+    const top = 'hsl(' + (230 + h * 30) + ',' + (60 - h * 20) + '%,' + (46 - h * 40) + '%)', mid = 'hsl(' + (20 + h * 230) + ',' + (80 - h * 40) + '%,' + (62 - h * 50) + '%)';
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, top); bg.addColorStop(.75, mid); bg.addColorStop(1, 'hsl(' + (30 + h * 220) + ',70%,' + (70 - h * 55) + '%)');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    if (h > .2) { for (const s of STARS) { const y = (s.y + cam * .3) % 3000 - 100; if (y < -10 || y > H) continue; g.globalAlpha = Math.min(1, (h - .2) * 2) * (.5 + .5 * Math.sin(Date.now() / 600 + s.p)); g.fillStyle = '#fff'; g.beginPath(); g.arc(s.x, y, s.r, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    g.fillStyle = 'rgba(255,240,200,' + (0.9 - h) + ')'; g.beginPath(); g.arc(380, 260 + cam * .15 + h * 300, 46, 0, 7); g.fill();
+    for (const c of CLOUDS) { const y = c.y - 1400 + cam * .55; if (y < -80 || y > H + 80) continue; g.globalAlpha = .55 * (1 - h * .7); g.fillStyle = '#fff'; const x = (c.x + Date.now() / 60 * c.s) % (W + 200) - 100;
+      g.beginPath(); g.ellipse(x, y, 60 * c.s, 18 * c.s, 0, 0, 7); g.ellipse(x - 30 * c.s, y + 6, 36 * c.s, 14 * c.s, 0, 0, 7); g.ellipse(x + 24 * c.s, y - 10 * c.s, 34 * c.s, 18 * c.s, 0, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    // ground / city base
+    const gy = Y(0) + BH;
+    if (gy < H + 40) { g.fillStyle = 'rgba(20,10,40,.55)'; for (let i = 0; i < 12; i++) { const bw = 30 + (i * 37) % 40, bh = 40 + (i * 53) % 90; g.fillRect(i * 44 - 10, gy - bh + 30, bw, bh); }
+      const gr = g.createLinearGradient(0, gy, 0, gy + 140); gr.addColorStop(0, '#2a1a4a'); gr.addColorStop(1, '#0a0618'); g.fillStyle = gr; g.fillRect(0, gy, W, H); }
+  }
+  function draw() {
+    sky();
+    // tower shadow
+    stack.forEach((b, i) => block(b.x, i, b.w, col(i)));
+    if (state !== 'over') { g.save(); g.shadowColor = 'rgba(255,255,255,.5)'; g.shadowBlur = 16; block(cur.x, stack.length, cur.w, col(stack.length)); g.restore(); }
+    falls.forEach(f => block(f.x, f.y, f.w, col(f.i)));
+    if (flash > 0) { const t = stack[stack.length - 1]; g.strokeStyle = 'rgba(255,255,255,' + flash + ')'; g.lineWidth = 4; g.shadowColor = '#fff'; g.shadowBlur = 20; g.strokeRect(t.x - 10 * (1 - flash), Y(stack.length - 1) - 10 * (1 - flash), t.w + 20 * (1 - flash), BH + 20 * (1 - flash)); g.shadowBlur = 0; }
+    parts.forEach(p => { g.globalAlpha = p.life; g.fillStyle = '#fff6c0'; g.beginPath(); g.arc(p.x, Y(p.y), 3, 0, 7); g.fill(); }); g.globalAlpha = 1;
+    g.textAlign = 'center';
+    for (const q of pops) { g.globalAlpha = Math.min(1, q.life * 2); g.font = '900 26px Rubik, sans-serif'; g.fillStyle = '#ffe14a'; g.strokeStyle = 'rgba(80,30,0,.8)'; g.lineWidth = 5; const y = Y(q.y) - 30 - (1 - q.life) * 50; g.strokeText(q.t, W / 2, y); g.fillText(q.t, W / 2, y); } g.globalAlpha = 1;
+    g.font = '900 78px Rubik, sans-serif'; g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(score, W / 2, 112); g.fillStyle = '#fff'; g.fillText(score, W / 2, 112);
+    if (state !== 'play') {
+      const pg = g.createLinearGradient(0, H / 2 - 100, 0, H / 2 + 100); pg.addColorStop(0, 'rgba(10,6,30,0)'); pg.addColorStop(.2, 'rgba(10,6,30,.7)'); pg.addColorStop(.8, 'rgba(10,6,30,.7)'); pg.addColorStop(1, 'rgba(10,6,30,0)');
+      g.fillStyle = pg; g.fillRect(0, H / 2 - 100, W, 200); g.fillStyle = '#fff'; g.font = '900 44px Rubik, sans-serif';
+      g.save(); g.shadowColor = '#ffb830'; g.shadowBlur = 18; g.fillText(state === 'over' ? 'GAME OVER' : 'STACK TOWER', W / 2, H / 2 - 20); g.restore();
+      g.font = '700 22px Rubik, sans-serif'; g.fillStyle = '#ffd84a'; g.fillText(state === 'over' ? 'Score ' + score + '  ·  Best ' + best : 'Best ' + best, W / 2, H / 2 + 20);
+      g.fillStyle = 'rgba(255,255,255,' + (0.6 + 0.4 * Math.sin(Date.now() / 250)) + ')'; g.fillText('Tap to ' + (state === 'over' ? 'play again' : 'start'), W / 2, H / 2 + 60);
+    }
+  }
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); drop(); });
+  document.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) drop(); } });
+  reset();
+  let last = 0;
+  function frame(t) { const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t; update(dt); draw(); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
