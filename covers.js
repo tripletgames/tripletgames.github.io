@@ -32,6 +32,14 @@
 
   // ---- scenes ----
   var S = {
+    rocketball: function () { var g = grad('#0a1030', '#3a2a6a', true), o = R(0, 0, 320, 200, g.url);
+      o += P('M0 200 L60 110 L260 110 L320 200Z', '#2f9a3e') + P('M0 200 L60 110 L160 110 L160 200Z', '#3aa8ff', { opacity: .12 }) + P('M160 200 L160 110 L260 110 L320 200Z', '#ff8a1a', { opacity: .12 });
+      o += P('M160 110 V200', 'none', { stroke: '#fff', 'stroke-width': 2, opacity: .7 }) + EL(160, 150, 40, 12, 'none', { stroke: '#fff', 'stroke-width': 2, opacity: .7 });
+      o += P('M60 110 L60 20 M260 110 L260 20 M60 20 H260', 'none', { stroke: '#ff8a1a', 'stroke-width': 2, opacity: .7 }) + R(214, 84, 40, 26, 'none', { stroke: '#ff8a1a', 'stroke-width': 3 });
+      o += C(200, 66, 26, '#eef2fa', { stroke: '#9aa4c0', 'stroke-width': 2 }) + P('M180 60 l8 -8 l12 0 l6 10 l-6 10 l-12 0Z', '#2a3050', { opacity: .7 }) + R(174, 64, 52, 4, '#3a9aff', { opacity: .8 });
+      o += '<g transform="translate(110 132) rotate(-14)">' + P('M-42 18 L-46 -10 L-20 -14 L-6 -30 L22 -30 L36 -12 L50 -8 L50 14 Z', '#2a8aff', { stroke: '#0a2a6a', 'stroke-width': 2 }) + P('M-4 -27 L18 -27 L28 -12 L-14 -12Z', '#10182a') + C(-28, 18, 9, '#1a1a20') + C(32, 18, 9, '#1a1a20') + C(-28, 18, 4, '#d8dce8') + C(32, 18, 4, '#d8dce8') + P('M-46 -2 L-90 -10 L-86 4 L-90 16 L-46 8Z', '#ffa020', { opacity: .9 }) + P('M-46 0 L-72 -2 L-46 6Z', '#fff0a0') + '</g>';
+      for (var i = 0; i < 10; i++) o += C(146 + i * 5, 70 + Math.sin(i) * 6, 2.5 - i * .2, '#fff', { opacity: .6 - i * .05 });
+      return [g.def, o]; },
     hoopstars: function () { var g = grad('#2a1640', '#0a0618', true), o = R(0, 0, 320, 200, g.url);
       for (var r = 0; r < 4; r++) for (var i = 0; i < 22; i++) o += C(8 + i * 15 + (r % 2) * 7, 20 + r * 16, 5, ['#e83a3a', '#3a7ae8', '#ffd23a', '#3ad86a', '#ff8a1a', '#fff'][(i * 7 + r * 3) % 6], { opacity: .8 - r * .1 });
       o += P('M0 200 L40 110 L280 110 L320 200Z', '#d89a5a') + P('M60 200 L88 130 L232 130 L260 200', 'none', { stroke: '#fff', 'stroke-width': 3, opacity: .8 }) + EL(160, 160, 40, 14, 'none', { stroke: '#fff', 'stroke-width': 3, opacity: .8 });
