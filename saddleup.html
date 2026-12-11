@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Saddle Up · Triple T Games</title>
+<meta name="claude:search" content="A top-down horse show jumping game in a fenced sand arena. Steer your horse, change speed between walk, trot, canter and gallop, and time each jump over rails, oxers, walls and water across 10 courses, then buy new horses in the stable. Equestrian riding game with clear rounds, faults and stars.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1b2a17; color: #fff; font-family: system-ui, 'Segoe UI', sans-serif; min-height: 100vh; padding: 12px 10px 24px; user-select: none; -webkit-user-select: none; }
+  body.playing #ttlbB { display: none !important; }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  a.back { color: #fff; background: #34502a; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 700; }
+  h1 { font-size: 20px; font-weight: 900; color: #ffd86a; letter-spacing: .5px; }
+  .tb { background: #34502a; color: #fff; border: 0; border-radius: 10px; padding: 8px 12px; font-size: 16px; cursor: pointer; }
+  .stage { position: relative; }
+  canvas#c { width: 100%; aspect-ratio: 1000 / 640; border-radius: 14px; border: 3px solid #34502a; display: block; touch-action: none; background: #c9a46a; }
+  .ov { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(16, 26, 12, .82); border-radius: 14px; gap: 10px; padding: 18px; overflow: auto; }
+  .ov.on { display: flex; }
+  .ov h2 { font-size: clamp(30px, 6vw, 56px); font-weight: 900; color: #ffd86a; text-shadow: 0 4px 0 #7a5208; line-height: 1; }
+  .ov p { color: #e4eed8; font-size: 15px; max-width: 560px; }
+  .btn { background: #ffd86a; color: #3a2400; border: 0; border-radius: 12px; padding: 12px 30px; font-size: 20px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #a07a10; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #a07a10; }
+  .btn2 { background: #34502a; color: #fff; border: 0; border-radius: 12px; padding: 10px 18px; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .coins { font-weight: 900; color: #ffd86a; font-size: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; max-width: 640px; }
+  .lv { background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.12); border-radius: 12px; padding: 8px 4px; color: #fff; cursor: pointer; font-weight: 800; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .lv b { font-size: 22px; color: #ffd86a; }
+  .lv.lock { opacity: .4; cursor: default; }
+  .lv .st { font-size: 13px; letter-spacing: 1px; }
+  .horses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 680px; }
+  .hs { background: rgba(255,255,255,.07); border: 2px solid transparent; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; }
+  .hs.eq { border-color: #ffd86a; }
+  .hs canvas { width: 96px; height: 64px; }
+  .hs button { border: 0; border-radius: 8px; padding: 5px 12px; font-weight: 800; cursor: pointer; background: #ffd86a; color: #3a2400; }
+  .hs button:disabled { background: #555; color: #aaa; cursor: default; }
+  .stat { display: flex; align-items: center; gap: 4px; width: 100%; font-size: 11px; color: #cfe0c0; }
+  .stat i { flex: 1; height: 6px; background: rgba(255,255,255,.15); border-radius: 3px; overflow: hidden; }
+  .stat i u { display: block; height: 100%; background: #7ad85a; }
+  .big { font-size: 46px; font-weight: 900; line-height: 1; }
+  .rib { font-size: 54px; line-height: 1; }
+  .help { color: #a8c098; font-size: 13px; margin-top: 8px; text-align: center; }
+  .tc { position: absolute; bottom: 10px; display: none; gap: 10px; align-items: flex-end; pointer-events: none; }
+  .tc.on { display: flex; }
+  .tc button { pointer-events: auto; width: 62px; height: 62px; border-radius: 50%; border: 3px solid rgba(255,255,255,.55); background: rgba(20, 30, 14, .38); color: #fff; font-size: 24px; font-weight: 900; touch-action: none; }
+  .tc button.down { background: rgba(255, 216, 106, .55); }
+  #tcL { left: 10px; } #tcR { right: 10px; }
+  #tcR .col { display: flex; flex-direction: column; gap: 8px; }
+  #tcR .col button { width: 46px; height: 46px; font-size: 18px; }
+  #bJump { width: 84px !important; height: 84px !important; font-size: 16px !important; background: rgba(255, 216, 106, .35) !important; }
+  @media (max-width: 600px) { .grid { grid-template-columns: repeat(5, 1fr); } .horses { grid-template-columns: repeat(2, 1fr); } .tc button { width: 52px; height: 52px; } #bJump { width: 70px !important; height: 70px !important; } #tcR .col button { width: 40px; height: 40px; } .ov p { font-size: 13px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><a class="back" href="index.html">← Games</a><h1>🐴 SADDLE UP</h1><div class="row" style="gap:6px"><button class="tb" id="pauseB" title="Pause">⏸</button><button class="tb" id="snd">🔊</button></div></div>
+  <div class="stage">
+    <canvas id="c" width="1000" height="640"></canvas>
+    <div class="tc" id="tcL"><button id="bL">◀</button><button id="bR">▶</button></div>
+    <div class="tc" id="tcR"><div class="col"><button id="bUp">▲</button><button id="bDn">▼</button></div><button id="bJump">JUMP</button></div>
+    <div class="ov on" id="menu">
+      <h2>Saddle Up</h2>
+      <p>Ride your horse around the show ring and clear every jump in number order, then gallop through the finish flags. Knock a rail or stop at a jump and you get 4 faults.</p>
+      <button class="btn" id="playB">RIDE!</button>
+      <div class="row"><button class="btn2" id="stableB">🐎 Stable</button></div>
+      <div class="coins" id="mCoins"></div>
+      <p class="help" id="ctrlHelp">←/→ steer · ↑/↓ change speed · Space jump · P pause</p>
+    </div>
+    <div class="ov" id="levels">
+      <h2 style="font-size:34px">Pick a course</h2>
+      <div class="grid" id="lvGrid"></div>
+      <div class="coins" id="lvInfo"></div>
+      <button class="btn2" id="lvBack">← Back</button>
+    </div>
+    <div class="ov" id="stable">
+      <h2 style="font-size:34px">Stable</h2>
+      <div class="coins" id="sCoins"></div>
+      <div class="horses" id="hGrid"></div>
+      <button class="btn2" id="sBack">← Back</button>
+    </div>
+    <div class="ov" id="result">
+      <div class="rib" id="rRib">🎀</div>
+      <h2 id="rT">Clear round!</h2>
+      <div class="big" id="rTime">0.00s</div>
+      <p id="rInfo"></p>
+      <div class="coins" id="rStars"></div>
+      <div class="coins" id="rCoins"></div>
+      <div class="row"><button class="btn" id="rNext">NEXT ▶</button><button class="btn2" id="rAgain">↻ Again</button><button class="btn2" id="rMenu">Courses</button></div>
+    </div>
+    <div class="ov" id="paused">
+      <h2>Paused</h2>
+      <div class="row"><button class="btn" id="resB">RESUME</button><button class="btn2" id="quitB">Quit course</button></div>
+    </div>
+  </div>
+  <p class="help">Tip: a yellow strip shows up in front of the next jump. Press jump while your horse is on it for a clean jump. Big oxers and water need a gallop.</p>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('c'); let ctx = cv.getContext('2d');
+const W = 1000, H = 640, AX0 = 36, AY0 = 36, AX1 = 964, AY1 = 604;
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+// ---------- save ----------
+let coins = ls.get('su_coins', 0);
+let owned = ls.get('su_owned', ['pip']);
+let horseId = ls.get('su_horse', 'pip');
+let stars = ls.get('su_stars', {});   // course index -> best stars
+let bests = ls.get('su_best', {});    // course index -> best time (clear rounds only)
+function totalStars() { let s = 0; for (const k in stars) s += stars[k]; return s; }
+function save() { ls.set('su_coins', coins); ls.set('su_owned', owned); ls.set('su_horse', horseId); ls.set('su_stars', stars); ls.set('su_best', bests); ls.set('saddleStars', totalStars()); }
+
+// ---------- horses ----------
+const HORSES = [
+  { id: 'pip', n: 'Pip', d: 'Cheeky pony', spd: .15, jmp: .35, turn: 1, cost: 0, coat: '#8a5a2b', mane: '#2a1a10', leg: '#3a2414', mark: null },
+  { id: 'clover', n: 'Clover', d: 'Chestnut mare', spd: .4, jmp: .45, turn: .8, cost: 150, coat: '#b4642a', mane: '#7a3a14', leg: '#8a4a20', mark: 'star' },
+  { id: 'pepper', n: 'Pepper', d: 'Dapple grey', spd: .55, jmp: .55, turn: .7, cost: 350, coat: '#a8aab0', mane: '#55575e', leg: '#6a6c72', mark: 'dapple' },
+  { id: 'duchess', n: 'Duchess', d: 'Golden palomino', spd: .55, jmp: .8, turn: .7, cost: 600, coat: '#e0b860', mane: '#fff4d8', leg: '#c89a40', mark: 'blaze' },
+  { id: 'comet', n: 'Comet', d: 'Black racer', spd: .9, jmp: .65, turn: .55, cost: 900, coat: '#1e1c22', mane: '#0a0a0c', leg: '#e8e8e8', mark: 'blaze' },
+  { id: 'aurora', n: 'Aurora', d: 'Champion grey', spd: 1, jmp: 1, turn: .85, cost: 1600, coat: '#f2f0ea', mane: '#d8d4cc', leg: '#cfcac0', mark: null },
+];
+const horseById = id => HORSES.find(h => h.id === id) || HORSES[0];
+
+// ---------- courses ----------
+// fence: [x, y, travel angle deg, type, label?]  types: v vertical, o oxer, w water, x wall
+const COURSES = [
+  { n: 'Warm Up', s: [110, 560, -90], f: [[330, 130, 0, 'v'], [670, 130, 0, 'v'], [860, 380, 90, 'v']], g: [480, 500, 180] },
+  { n: 'Round the Ring', s: [110, 560, -90], f: [[340, 130, 0, 'v'], [680, 130, 0, 'v'], [860, 340, 90, 'v'], [620, 520, 180, 'v']], g: [300, 520, 180] },
+  { n: 'First Oxer', s: [110, 560, -90], f: [[340, 130, 0, 'v'], [640, 130, 0, 'o'], [860, 360, 90, 'v'], [520, 340, 180, 'v']], g: [140, 330, 180] },
+  { n: 'Figure Eight', s: [110, 560, -90], f: [[340, 140, 0, 'v'], [540, 320, 45, 'v'], [780, 510, 0, 'o'], [860, 220, -90, 'v'], [430, 470, 180, 'x']], g: [170, 300, -90] },
+  { n: 'Splash!', s: [110, 560, -90], f: [[340, 130, 0, 'v'], [640, 130, 0, 'w'], [860, 380, 90, 'v'], [560, 510, 180, 'o'], [330, 330, -90, 'v']], g: [500, 300, 0] },
+  { n: 'Double Trouble', s: [110, 560, -90], f: [[340, 130, 0, 'v'], [600, 130, 0, 'v', '2a'], [700, 130, 0, 'v', '2b'], [860, 380, 90, 'o'], [600, 510, 180, 'x'], [320, 350, -90, 'v']], g: [500, 300, 0] },
+  { n: 'Brick Lane', s: [110, 560, -90], f: [[340, 130, 0, 'x'], [600, 300, 45, 'v'], [840, 500, 0, 'v'], [860, 200, -90, 'o'], [560, 130, 180, 'x'], [300, 380, 90, 'w']], g: [560, 500, 0] },
+  { n: 'Twisty', s: [110, 560, -90], f: [[340, 140, 0, 'v'], [570, 140, 0, 'o'], [790, 140, 0, 'v'], [860, 380, 90, 'x'], [620, 520, 180, 'v'], [340, 520, 180, 'o']], g: [150, 300, -90] },
+  { n: 'Speed Derby', s: [110, 560, -90], f: [[340, 130, 0, 'v'], [580, 130, 0, 'v', '2a'], [680, 130, 0, 'v', '2b'], [860, 330, 90, 'w'], [640, 510, 180, 'o'], [380, 510, 180, 'x'], [500, 320, 0, 'o']], g: [800, 250, 0] },
+  { n: 'Grand Prix', s: [110, 560, -90], f: [[340, 130, 0, 'o'], [590, 130, 0, 'v', '2a'], [690, 130, 0, 'v', '2b'], [860, 360, 90, 'w'], [600, 510, 180, 'x'], [330, 330, -90, 'o'], [560, 300, 45, 'v'], [720, 460, 45, 'v']], g: [300, 560, 180] },
+];
+const FT = {
+  v: { len: 74, air: .56, minG: 2, win: 1, rails: 1, name: 'vertical' },
+  o: { len: 80, air: .66, minG: 3, win: .8, rails: 2, name: 'oxer' },
+  w: { len: 86, air: .72, minG: 4, win: .85, rails: 0, name: 'water' },
+  x: { len: 76, air: .6, minG: 3, win: .9, rails: 0, name: 'wall' },
+};
+function buildCourse(i) {
+  const C = COURSES[i]; let num = 0;
+  const fences = C.f.map((f, k) => {
+    const th = f[2] * Math.PI / 180, t = FT[f[3]];
+    let label = f[4] || null;
+    if (!label || /a$/.test(label)) num++;
+    if (!label) label = String(num);
+    else if (/b$/.test(label)) label = num + 'b'; else if (/a$/.test(label)) label = num + 'a';
+    return { x: f[0], y: f[1], th, nx: Math.cos(th), ny: Math.sin(th), ux: -Math.sin(th), uy: Math.cos(th), type: f[3], t, len: t.len, label, done: false, down: false, prevN: null, idx: k, wob: 0 };
+  });
+  const g = C.g, gth = g[2] * Math.PI / 180;
+  const gate = { x: g[0], y: g[1], th: gth, nx: Math.cos(gth), ny: Math.sin(gth), ux: -Math.sin(gth), uy: Math.cos(gth), len: 110, prevN: null };
+  // time allowed from route length
+  let px = C.s[0], py = C.s[1], dist = 0;
+  for (const f of fences) { dist += Math.hypot(f.x - px, f.y - py); px = f.x; py = f.y; }
+  dist += Math.hypot(gate.x - px, gate.y - py);
+  const allowed = Math.ceil(dist / 175 + fences.length * 1.2 + 4);
+  return { fences, gate, allowed, name: C.n };
+}
+
+// ---------- audio ----------
+let AC = null, muted = ls.get('su_muted', false);
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, d, type = 'square', v = .12, slide = 0, delay = 0) {
+  if (muted) return; const a = ac(); if (!a) return;
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02);
+}
+function noise(d, v = .2, hp = 800, delay = 0) {
+  if (muted) return; const a = ac(); if (!a) return;
+  const t = a.currentTime + delay, n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0);
+  for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = a.createBufferSource(); s.buffer = b; const f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp;
+  const g = a.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  s.connect(f); f.connect(g); g.connect(a.destination); s.start(t);
+}
+const sfx = {
+  hoof() { tone(rnd(170, 210), .05, 'triangle', .08); noise(.03, .05, 2000); },
+  jump() { noise(.25, .08, 400); tone(300, .2, 'sine', .05, 200); },
+  land() { tone(110, .12, 'triangle', .14); noise(.08, .12, 300); },
+  clunk() { tone(160, .18, 'square', .1, -80); tone(120, .25, 'triangle', .1, -50, .08); },
+  splash() { noise(.45, .2, 900); },
+  ding() { tone(880, .12, 'sine', .1); tone(1320, .2, 'sine', .08, 0, .08); },
+  neigh() { tone(700, .35, 'sawtooth', .05, -350); tone(900, .2, 'sawtooth', .04, -300, .3); },
+  bump() { tone(90, .15, 'square', .1); },
+  beep(h) { tone(h ? 880 : 520, .15, 'square', .08); },
+  cheer() { for (let i = 0; i < 6; i++) noise(.4, .05, 1500, i * .12); tone(660, .15, 'square', .06, 0, .1); tone(880, .3, 'square', .06, 0, .25); },
+  coin() { tone(988, .08, 'square', .06); tone(1318, .15, 'square', .06, 0, .07); },
+};
+
+// ---------- sand texture ----------
+const sand = document.createElement('canvas'); sand.width = W; sand.height = H;
+(function () {
+  const g = sand.getContext('2d');
+  g.fillStyle = '#2d5a24'; g.fillRect(0, 0, W, H);
+  // grass outside
+  for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < .5 ? '#2a5420' : '#356a2a'; g.fillRect(Math.random() * W, Math.random() * H, 3, 2); }
+  g.fillStyle = '#d2ad72'; g.fillRect(AX0, AY0, AX1 - AX0, AY1 - AY0);
+  for (let i = 0; i < 5000; i++) { const s = Math.random(); g.fillStyle = s < .4 ? 'rgba(160,120,70,.35)' : s < .8 ? 'rgba(240,210,160,.35)' : 'rgba(120,90,50,.3)'; g.fillRect(AX0 + Math.random() * (AX1 - AX0), AY0 + Math.random() * (AY1 - AY0), 2, 2); }
+  g.strokeStyle = 'rgba(150,110,60,.18)'; g.lineWidth = 2;
+  for (let y = AY0 + 12; y < AY1; y += 16) { g.beginPath(); g.moveTo(AX0, y); for (let x = AX0; x <= AX1; x += 40) g.lineTo(x, y + Math.sin(x * .02 + y) * 2); g.stroke(); }
+  // flower boxes on grass corners
+  const fl = (x, y) => { g.fillStyle = '#5a3a1e'; g.fillRect(x - 12, y - 5, 24, 10); for (let i = 0; i < 5; i++) { g.fillStyle = ['#ff5a8a', '#ffd23a', '#ffffff', '#ff8a3a', '#c86aff'][i]; g.beginPath(); g.arc(x - 9 + i * 4.5, y - 5, 3, 0, TAU); g.fill(); } };
+  fl(18, 18); fl(W - 18, 18); fl(18, H - 18); fl(W - 18, H - 18);
+})();
+
+// ---------- state ----------
+let state = 'menu', course = 0, C = null, horse = null, keys = {}, tStart = 0, runTime = 0, countdown = 0;
+let faults = 0, refusals = 0, nextIdx = 0, parts = [], msgs = [], shake = 0, hoofT = 0, finished = false;
+let input = { steer: 0, jump: false };
+
+function newHorse(sx, sy, sa) {
+  const h = horseById(horseId);
+  return { x: sx, y: sy, a: sa * Math.PI / 180, v: 0, gait: 0, air: 0, airT: 0, airDur: .6, jumpFor: null, stride: 0, stats: h, stop: 0, lean: 0, tail: 0 };
+}
+const GAIT_NAMES = ['Halt', 'Walk', 'Trot', 'Canter', 'Gallop'];
+function gaitSpeed(g, h) { return [0, 55, 110, 175, 240][g] * (.86 + .28 * h.stats.spd); }
+
+function startCourse(i) {
+  course = i; C = buildCourse(i); const s = COURSES[i].s;
+  horse = newHorse(s[0], s[1], s[2]);
+  faults = 0; refusals = 0; nextIdx = 0; parts = []; msgs = []; runTime = 0; finished = false;
+  countdown = 3.2; state = 'count'; lastBeep = 4;
+  hideAll(); document.body.classList.add('playing'); showTouch(true);
+  ac();
+}
+let lastBeep = 4;
+
+function msg(t, col = '#fff', life = 1.6) { msgs.push({ t, col, life, max: life }); if (msgs.length > 3) msgs.shift(); }
+function burst(x, y, col, n = 12, sp = 120) { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), s = rnd(sp * .3, sp); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(.4, .9), col, r: rnd(2, 4) }); } }
+
+// ---------- controls ----------
+const KEYMAP = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'n', s: 'n', S: 'n', ' ': 'j', Spacebar: 'j' };
+document.addEventListener('keydown', e => {
+  const k = KEYMAP[e.key];
+  if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && (state === 'ride' || state === 'count')) { pause(); return; }
+  if (!k) return;
+  e.preventDefault();
+  if (keys[k]) return; keys[k] = true;
+  if (state !== 'ride') return;
+  if (k === 'u') changeGait(1); if (k === 'n') changeGait(-1); if (k === 'j') tryJump();
+});
+document.addEventListener('keyup', e => { const k = KEYMAP[e.key]; if (k) keys[k] = false; });
+window.addEventListener('blur', () => { keys = {}; touch.l = touch.r = false; if (state === 'ride') pause(); });
+const touch = { l: false, r: false };
+function holdBtn(id, on, off) {
+  const b = $(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); try { b.setPointerCapture(e.pointerId); } catch (x) {} on(); });
+  const up = e => { b.classList.remove('down'); off && off(); };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+}
+holdBtn('bL', () => touch.l = true, () => touch.l = false);
+holdBtn('bR', () => touch.r = true, () => touch.r = false);
+holdBtn('bUp', () => state === 'ride' && changeGait(1));
+holdBtn('bDn', () => state === 'ride' && changeGait(-1));
+holdBtn('bJump', () => state === 'ride' && tryJump());
+let touchMode = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+window.addEventListener('touchstart', () => { if (!touchMode) { touchMode = true; showTouch(state === 'ride' || state === 'count'); $('ctrlHelp').textContent = '◀ ▶ steer · ▲ ▼ speed · JUMP to jump'; } }, { passive: true });
+function showTouch(on) { $('tcL').classList.toggle('on', on && touchMode); $('tcR').classList.toggle('on', on && touchMode); }
+if (touchMode) $('ctrlHelp').textContent = '◀ ▶ steer · ▲ ▼ speed · JUMP to jump' + (innerHeight > innerWidth ? ' · Turn your phone sideways for a bigger ring' : '');
+
+function changeGait(d) {
+  if (!horse || horse.stop > 0) return;
+  const g = clamp(horse.gait + d, 0, 4);
+  if (g !== horse.gait) { horse.gait = g; tone(d > 0 ? 500 + g * 80 : 400 - g * 40, .06, 'triangle', .06); if (g === 4) sfx.neigh(); }
+}
+function nextFence() { return C && C.fences[nextIdx]; }
+function local(o, x, y) { const dx = x - o.x, dy = y - o.y; return { n: dx * o.nx + dy * o.ny, u: dx * o.ux + dy * o.uy }; }
+function idealBand(f, h) { const T = f.t.air * (.9 + .2 * h.stats.jmp); const d = h.v * T; const w = (.17 + .09 * h.stats.jmp) * f.t.win; return { a: -d * (.5 + w), b: -d * (.5 - w), T, w }; }
+function tryJump() {
+  const h = horse; if (!h || h.air > 0 || h.stop > 0 || h.gait === 0) return;
+  // which fence are we heading at?
+  let tgt = null;
+  for (const f of C.fences) { if (f.done || f.down) continue; const p = local(f, h.x, h.y); if (Math.abs(p.u) < f.len / 2 + 30 && p.n < 0 && p.n > -150) { tgt = f; break; } }
+  const T = tgt ? idealBand(tgt, h).T : .5 * (.9 + .2 * h.stats.jmp);
+  if (tgt && tgt === nextFence() && h.gait < tgt.t.minG) {
+    // too slow: refuses
+    refuse(tgt, h.gait < 2 ? 'Too slow to jump!' : 'Needs more speed: ' + (tgt.t.minG === 4 ? 'gallop' : 'canter') + '!');
+    return;
+  }
+  h.air = 1e-6; h.airT = 0; h.airDur = T; h.jumpFor = tgt; sfx.jump();
+}
+function refuse(f, why) {
+  const h = horse; faults += 4; refusals++; h.stop = 1.1; h.gait = 0; h.v = 0; h.air = 0;
+  // step back from the jump
+  const p = local(f, h.x, h.y); const back = Math.max(0, 60 + p.n);
+  h.x -= f.nx * back; h.y -= f.ny * back;
+  sfx.neigh(); shake = 6; msg('REFUSAL! +4', '#ff6a5a'); if (why) msg(why, '#ffd86a', 2.2);
+  if (refusals >= 3) { setTimeout(() => endCourse(true), 900); state = 'ending'; }
+}
+
+// ---------- update ----------
+function update(dt) {
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .92; p.vy *= .92; p.life -= dt; }
+  parts = parts.filter(p => p.life > 0);
+  for (const m of msgs) m.life -= dt; msgs = msgs.filter(m => m.life > 0);
+  shake = Math.max(0, shake - dt * 20);
+  if (state === 'count') {
+    countdown -= dt; const c = Math.ceil(countdown);
+    if (c < lastBeep && c >= 0) { lastBeep = c; if (c > 0) sfx.beep(false); }
+    if (countdown <= 0) { state = 'ride'; sfx.beep(true); msg('GO!', '#ffd86a', 1); horse.gait = 1; }
+    return;
+  }
+  if (state !== 'ride' && state !== 'ending') return;
+  if (state === 'ride') { runTime += dt; if (runTime > C.allowed * 2) { state = 'ending'; msg('Out of time!', '#ff6a5a', 2); setTimeout(() => endCourse(true, 'time'), 900); } }
+  const h = horse; const st = h.stats;
+  input.steer = ((keys.r || touch.r) ? 1 : 0) - ((keys.l || touch.l) ? 1 : 0);
+  if (h.stop > 0) { h.stop -= dt; h.v = Math.max(0, h.v - 600 * dt); }
+  else {
+    const tv = gaitSpeed(h.gait, h);
+    h.v += clamp(tv - h.v, -260 * dt, 170 * dt);
+    if (h.air === 0) {
+      const rate = (2.3 + 1.3 * st.turn) * (1 - .36 * h.v / 260);
+      h.a += input.steer * rate * dt * (h.v > 5 ? 1 : .8);
+    }
+  }
+  h.lean += (input.steer * (h.v / 240) - h.lean) * Math.min(1, dt * 8);
+  const ox = h.x, oy = h.y;
+  h.x += Math.cos(h.a) * h.v * dt; h.y += Math.sin(h.a) * h.v * dt;
+  h.stride += h.v * dt * (h.gait >= 3 ? .07 : .09);
+  h.tail += dt * (2 + h.v * .02);
+  if (h.air === 0 && h.v > 10) { hoofT -= dt * (h.gait >= 3 ? 2.6 : h.gait === 2 ? 3.4 : 2.2) * (h.v / 100 + .5); if (hoofT <= 0) { hoofT = 1; sfx.hoof(); } }
+  if (h.air === 0 && h.v > 150 && Math.random() < dt * 20) parts.push({ x: h.x - Math.cos(h.a) * 22 + rnd(-6, 6), y: h.y - Math.sin(h.a) * 22 + rnd(-6, 6), vx: rnd(-20, 20), vy: rnd(-20, 20), life: .5, col: 'rgba(190,150,90,.6)', r: rnd(2, 4) });
+  // airborne
+  if (h.air > 0) {
+    h.airT += dt; h.air = clamp(h.airT / h.airDur, 1e-6, 1);
+    if (h.airT >= h.airDur) { h.air = 0; sfx.land(); burst(h.x, h.y, 'rgba(200,160,100,.7)', 8, 80); }
+  }
+  // arena walls
+  const m = 20;
+  if (h.x < AX0 + m || h.x > AX1 - m || h.y < AY0 + m || h.y > AY1 - m) {
+    h.x = clamp(h.x, AX0 + m, AX1 - m); h.y = clamp(h.y, AY0 + m, AY1 - m);
+    if (h.v > 70) { sfx.bump(); shake = 4; msg('Whoa! Watch the fence', '#ffd86a', 1); }
+    h.gait = Math.min(h.gait, 1); h.v = Math.min(h.v, 50);
+  }
+  // fences
+  for (const f of C.fences) {
+    const p = local(f, h.x, h.y); const inside = Math.abs(p.u) < f.len / 2 + 2;
+    if (f.prevN !== null && inside) {
+      const crossedFwd = f.prevN < 0 && p.n >= 0, crossedBack = f.prevN > 0 && p.n <= 0;
+      if (crossedFwd || crossedBack) {
+        if (h.air > 0 && h.jumpFor !== undefined) {
+          if (crossedFwd) clearFence(f, h);
+        } else if (!f.down) {
+          // ran into it
+          if (crossedFwd && f === nextFence()) { h.x = ox; h.y = oy; refuse(f, 'Press jump on the yellow strip'); p.n = local(f, h.x, h.y).n; }
+          else { h.x = ox; h.y = oy; h.v = 0; h.gait = Math.min(h.gait, 1); sfx.bump(); msg('That jump is the other way', '#ffd86a', 1.2); p.n = local(f, h.x, h.y).n; }
+        }
+      }
+    }
+    f.prevN = p.n; f.wob = Math.max(0, f.wob - dt);
+  }
+  // gate
+  const gp = local(C.gate, h.x, h.y);
+  if (C.gate.prevN !== null && Math.abs(gp.u) < C.gate.len / 2 && C.gate.prevN < 0 && gp.n >= 0 && state === 'ride') {
+    if (nextIdx >= C.fences.length) { finished = true; state = 'ending'; sfx.cheer(); burst(h.x, h.y, '#ffd86a', 30, 220); setTimeout(() => endCourse(false), 700); }
+    else msg('Jump #' + C.fences[nextIdx].label + ' first!', '#ffd86a', 1.2);
+  }
+  C.gate.prevN = gp.n;
+}
+function clearFence(f, h) {
+  if (f.done) return;
+  const want = nextFence();
+  if (f !== want) { msg(want ? 'Wrong jump! Next is #' + want.label : 'Head for the finish!', '#ffd86a', 1.6); return; }
+  // judge timing: phase at crossing
+  const ph = h.air; const w = (.17 + .09 * h.stats.jmp) * f.t.win;
+  const off = Math.abs(ph - .5);
+  let clean;
+  if (h.gait < f.t.minG) clean = false;
+  else if (off <= w) clean = true;
+  else if (off <= w + .12) clean = Math.random() < .45 + .3 * h.stats.jmp;
+  else clean = false;
+  f.done = true; nextIdx++;
+  if (f.type === 'w') {
+    if (clean) { msg('Clear! 💧', '#7ad8ff'); sfx.ding(); }
+    else { faults += 4; f.down = true; sfx.splash(); burst(f.x, f.y, '#5ab8ff', 24, 160); msg('SPLASH! +4', '#ff6a5a'); shake = 5; }
+  } else if (clean) { sfx.ding(); msg(off < w * .5 ? 'Perfect! ✨' : 'Clear!', '#9aff7a'); burst(f.x, f.y, '#ffffff', 10, 90); }
+  else { faults += 4; f.down = true; f.wob = .6; sfx.clunk(); shake = 6; msg('Rail down! +4', '#ff6a5a'); burst(f.x, f.y, '#ff5a5a', 14, 140); }
+  if (nextIdx >= C.fences.length) msg('Now the finish flags! 🏁', '#ffd86a', 2);
+}
+
+function endCourse(elim, why) {
+  state = 'result'; document.body.classList.remove('playing'); showTouch(false);
+  const allowed = C.allowed, t = runTime;
+  const tf = elim ? 0 : Math.max(0, Math.ceil(t - allowed));
+  const total = faults + tf;
+  let st = 0, rib = '❌', title = 'Eliminated';
+  if (!elim) {
+    st = total === 0 ? 3 : total <= 4 ? 2 : 1;
+    rib = st === 3 ? '🥇' : st === 2 ? '🥈' : '🥉';
+    title = total === 0 ? 'Clear round!' : total + ' faults';
+  }
+  const prev = stars[course] || 0;
+  let earn = elim ? 2 : 10 + st * 10 + course * 4;
+  if (st > prev) { earn += (st - prev) * 15; stars[course] = st; }
+  let newBest = false;
+  if (!elim && total === 0 && (!bests[course] || t < bests[course])) { bests[course] = +t.toFixed(2); newBest = true; }
+  coins += earn; save();
+  $('rRib').textContent = rib; $('rT').textContent = title;
+  $('rTime').textContent = elim ? (why === 'time' ? 'Out of time' : '3 refusals') : t.toFixed(2) + 's';
+  $('rInfo').textContent = elim ? (why === 'time' ? 'You took more than twice the time allowed. Follow the yellow arrow to the next jump.' : 'Your horse stopped three times. Try a faster gait and press jump on the yellow strip.') :
+    'Jump faults ' + faults + ' · Time faults ' + tf + ' (time allowed ' + allowed + 's)' + (newBest ? ' · NEW BEST TIME!' : bests[course] ? ' · Best ' + bests[course] + 's' : '');
+  $('rStars').textContent = elim ? '' : '★'.repeat(st) + '☆'.repeat(3 - st);
+  $('rCoins').textContent = '+' + earn + ' 🪙  (you have ' + coins + ')';
+  sfx.coin();
+  $('rNext').style.display = (!elim && course < COURSES.length - 1) ? '' : 'none';
+  show('result');
+}
+
+// ---------- drawing ----------
+function drawHorse(h, x, y, sc, ang, phase, tailT, airLift) {
+  const s = h.stats;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(sc, sc);
+  const legSw = Math.sin(phase) * (airLift > 0 ? 0 : 7), legSw2 = Math.cos(phase) * (airLift > 0 ? 0 : 7);
+  const tuck = airLift > 0 ? 5 : 0;
+  // legs
+  ctx.fillStyle = s.leg;
+  const leg = (lx, ly) => { ctx.beginPath(); ctx.ellipse(lx, ly, 6, 3.2, 0, 0, TAU); ctx.fill(); };
+  leg(14 + legSw - tuck, -9); leg(14 - legSw - tuck, 9); leg(-15 + legSw2 + tuck, -8); leg(-15 - legSw2 + tuck, 8);
+  // tail
+  ctx.strokeStyle = s.mane; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-22, 0); ctx.quadraticCurveTo(-32, Math.sin(tailT) * 6, -40, Math.sin(tailT * 1.3) * 8); ctx.stroke();
+  // body
+  ctx.fillStyle = s.coat; ctx.beginPath(); ctx.ellipse(0, 0, 24, 11, 0, 0, TAU); ctx.fill();
+  if (s.mark === 'dapple') { ctx.fillStyle = 'rgba(255,255,255,.35)'; for (const [dx, dy] of [[-10, -4], [4, 5], [10, -3], [-4, 3], [-14, 4]]) { ctx.beginPath(); ctx.arc(dx, dy, 2.5, 0, TAU); ctx.fill(); } }
+  // neck + head
+  ctx.beginPath(); ctx.ellipse(24, 0, 10, 6.5, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(36, 0, 9, 5, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(43, 0, 3, 3.6, 0, 0, TAU); ctx.fill();
+  if (s.mark === 'blaze' || s.mark === 'star') { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(37, 0, s.mark === 'blaze' ? 7 : 2.5, 1.6, 0, 0, TAU); ctx.fill(); }
+  // ears
+  ctx.fillStyle = s.coat; ctx.beginPath(); ctx.ellipse(30, -5, 3, 1.6, -.5, 0, TAU); ctx.ellipse(30, 5, 3, 1.6, .5, 0, TAU); ctx.fill();
+  // mane
+  ctx.strokeStyle = s.mane; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(31, 0); ctx.stroke();
+  // saddle pad + saddle
+  ctx.fillStyle = '#2a4aa8'; ctx.beginPath(); ctx.ellipse(-2, 0, 10, 12, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#5a3418'; ctx.beginPath(); ctx.ellipse(-2, 0, 7.5, 9, 0, 0, TAU); ctx.fill();
+  // rider
+  ctx.fillStyle = '#d83a3a'; ctx.beginPath(); ctx.ellipse(-3, 0, 6.5, 9.5, 0, 0, TAU); ctx.fill(); // red jacket
+  ctx.fillStyle = '#f2d2b0'; ctx.beginPath(); ctx.arc(4, -7, 2.2, 0, TAU); ctx.arc(4, 7, 2.2, 0, TAU); ctx.fill(); // hands
+  ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(4, -7); ctx.lineTo(34, -3); ctx.moveTo(4, 7); ctx.lineTo(34, 3); ctx.stroke(); // reins
+  ctx.fillStyle = '#1a1a2a'; ctx.beginPath(); ctx.arc(-1, 0, 5.2, 0, TAU); ctx.fill(); // helmet
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(.5, -1.5, 2, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function drawFence(f, active) {
+  ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.th + Math.PI / 2); // rail along local x
+  const L = f.len / 2; const wob = f.wob > 0 ? Math.sin(f.wob * 40) * 3 : 0;
+  // shadow
+  ctx.fillStyle = 'rgba(60,40,20,.25)'; ctx.fillRect(-L, -2 + 6, f.len, f.type === 'o' ? 22 : 10);
+  if (f.type === 'w') {
+    ctx.fillStyle = '#3a8ad8'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-L + 4, -2, f.len - 8, 34, 8) : ctx.rect(-L + 4, -2, f.len - 8, 34); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.4)'; for (let i = 0; i < 4; i++) ctx.fillRect(-L + 12 + i * 18, 6 + (i % 2) * 12, 10, 2);
+    ctx.fillStyle = '#fff'; ctx.fillRect(-L, -6, f.len, 4);
+  } else if (f.type === 'x') {
+    ctx.fillStyle = '#b8483a'; ctx.fillRect(-L + 4, -7, f.len - 8, 14);
+    ctx.strokeStyle = '#7a2a20'; ctx.lineWidth = 1;
+    for (let i = -L + 4; i < L - 4; i += 12) { ctx.strokeRect(i, -7, 12, 7); ctx.strokeRect(i + 6, 0, 12, 7); }
+    ctx.fillStyle = '#e8e0d0'; ctx.fillRect(-L + 4, -9, f.len - 8, 3);
+  } else {
+    const rails = f.type === 'o' ? [-8, 8] : [0];
+    for (const ry of rails) {
+      if (f.down) { // rail on the ground, skewed
+        ctx.save(); ctx.translate(0, ry + 10); ctx.rotate(.18); ctx.fillStyle = '#fff'; ctx.fillRect(-L + 4, -3, f.len - 8, 6); ctx.fillStyle = '#e83a3a'; for (let i = -L + 4; i < L - 8; i += 16) ctx.fillRect(i, -3, 8, 6); ctx.restore();
+      } else {
+        ctx.fillStyle = '#fff'; ctx.fillRect(-L + 4, ry - 3 + wob, f.len - 8, 6);
+        ctx.fillStyle = f.idx % 2 ? '#2a6ae8' : '#e83a3a'; for (let i = -L + 4; i < L - 8; i += 16) ctx.fillRect(i, ry - 3 + wob, 8, 6);
+      }
+    }
+  }
+  // wings/standards: red flag on rider's right, white on left
+  const wing = (x, col) => { ctx.fillStyle = '#5a5a5a'; ctx.fillRect(x - 4, -10, 8, f.type === 'o' ? 20 : 20); ctx.fillStyle = col; ctx.fillRect(x - 3, -9, 6, 6); };
+  wing(-L, '#ffffff'); wing(L, '#e83a3a');
+  ctx.restore();
+  // number board on approach side
+  const bx = f.x - f.nx * 26 + f.ux * (f.len / 2 + 16), by = f.y - f.ny * 26 + f.uy * (f.len / 2 + 16);
+  ctx.fillStyle = f.done ? (f.down ? '#c84a3a' : '#4aa83a') : active ? '#ffd86a' : '#ffffff';
+  ctx.beginPath(); ctx.arc(bx, by, 12, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#222'; ctx.font = '900 12px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(f.done ? (f.down ? '✗' : '✓') : f.label, bx, by + 1);
+}
+function drawGate(g, active) {
+  const L = g.len / 2;
+  const ax = g.x - g.ux * L, ay = g.y - g.uy * L, bx = g.x + g.ux * L, by = g.y + g.uy * L;
+  ctx.setLineDash([8, 8]); ctx.strokeStyle = active ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+  const flag = (x, y, col) => { ctx.fillStyle = '#444'; ctx.fillRect(x - 2, y - 2, 4, 4); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - 2); ctx.lineTo(x + 16, y - 9); ctx.lineTo(x, y - 16); ctx.fill(); };
+  // checkered board
+  flag(ax, ay, '#ffffff'); flag(bx, by, '#e83a3a');
+  ctx.fillStyle = active ? '#ffd86a' : 'rgba(255,255,255,.7)'; ctx.font = '900 13px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('FINISH', g.x - g.nx * 22, g.y - g.ny * 22);
+}
+function drawBorder() {
+  // white fence
+  ctx.strokeStyle = '#f4f0e6'; ctx.lineWidth = 4;
+  for (const off of [-6, 4]) { ctx.strokeRect(AX0 + off * -1 - 4, AY0 + off * -1 - 4, AX1 - AX0 - off * -2 + 8, AY1 - AY0 - off * -2 + 8); }
+  ctx.fillStyle = '#ffffff';
+  for (let x = AX0 - 6; x <= AX1 + 6; x += 50) { ctx.fillRect(x - 3, AY0 - 14, 6, 14); ctx.fillRect(x - 3, AY1, 6, 14); }
+  for (let y = AY0 - 6; y <= AY1 + 6; y += 50) { ctx.fillRect(AX0 - 14, y - 3, 14, 6); ctx.fillRect(AX1, y - 3, 14, 6); }
+}
+function arrowTo(h, tx, ty) {
+  const a = Math.atan2(ty - h.y, tx - h.x), d = Math.hypot(tx - h.x, ty - h.y);
+  if (d < 90) return;
+  const x = h.x + Math.cos(a) * 56, y = h.y + Math.sin(a) * 56;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = .75;
+  ctx.fillStyle = '#ffd86a'; ctx.strokeStyle = '#6a4a00'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-6, -8); ctx.lineTo(-2, 0); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function draw() {
+  ctx.save();
+  if (shake > 0) ctx.translate(rnd(-shake, shake), rnd(-shake, shake));
+  ctx.drawImage(sand, 0, 0);
+  drawBorder();
+  if (!C) { // menu preview: show a lone horse doing laps
+    drawMenuBg(); ctx.restore(); return;
+  }
+  const h = horse, nf = nextFence();
+  // take-off strip
+  if (nf && state !== 'result') {
+    const b = idealBand(nf, { v: Math.max(h.v, gaitSpeed(Math.max(nf.t.minG, h.gait), h)), stats: h.stats });
+    ctx.save(); ctx.translate(nf.x, nf.y); ctx.rotate(nf.th);
+    ctx.fillStyle = 'rgba(255,216,106,.32)'; ctx.fillRect(b.a, -nf.len / 2, b.b - b.a, nf.len);
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; for (let k = 0; k < 3; k++) { ctx.beginPath(); const x0 = b.a - 40 - k * 26; ctx.moveTo(x0 + 12, 0); ctx.lineTo(x0, -9); ctx.lineTo(x0, 9); ctx.fill(); }
+    ctx.restore();
+  }
+  for (const f of C.fences) drawFence(f, f === nf);
+  drawGate(C.gate, !nf);
+  // hoof prints/particles
+  for (const p of parts) { ctx.globalAlpha = clamp(p.life * 1.6, 0, 1); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  // horse
+  const lift = h.air > 0 ? Math.sin(Math.PI * h.air) : 0;
+  ctx.fillStyle = 'rgba(40,25,10,.28)';
+  ctx.beginPath(); ctx.ellipse(h.x + 4 + lift * 22, h.y + 6 + lift * 26, 30, 13, h.a, 0, TAU); ctx.fill();
+  drawHorse(h, h.x, h.y - lift * 6, 1 + lift * .32, h.a, h.stride, h.tail, lift);
+  if (state === 'ride' || state === 'count') arrowTo(h, nf ? nf.x - nf.nx * 60 : C.gate.x - C.gate.nx * 30, nf ? nf.y - nf.ny * 60 : C.gate.y - C.gate.ny * 30);
+  ctx.restore();
+  drawHud();
+}
+let menuT = 0;
+function drawMenuBg() {
+  menuT += 1 / 60;
+  const fake = { stats: horseById(horseId) };
+  const a = menuT * .5, x = 500 + Math.cos(a) * 330, y = 320 + Math.sin(a) * 200;
+  ctx.fillStyle = 'rgba(40,25,10,.28)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 6, 30, 13, a + Math.PI / 2, 0, TAU); ctx.fill();
+  drawHorse(fake, x, y, 1.2, a + Math.PI / 2, menuT * 14, menuT * 3, 0);
+}
+function pill(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+function drawHud() {
+  const h = horse;
+  ctx.textBaseline = 'middle';
+  // top-left: course + time
+  ctx.fillStyle = 'rgba(20,30,14,.7)'; pill(10, 6, 250, 26, 10); ctx.fill();
+  ctx.fillStyle = '#ffd86a'; ctx.font = '800 15px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText((course + 1) + '. ' + C.name, 20, 19);
+  ctx.fillStyle = 'rgba(20,30,14,.7)'; pill(W / 2 - 110, 6, 220, 26, 10); ctx.fill();
+  const over = runTime > C.allowed;
+  ctx.fillStyle = over ? '#ff7a6a' : '#fff'; ctx.textAlign = 'center';
+  ctx.fillText('⏱ ' + runTime.toFixed(1) + 's / ' + C.allowed + 's   ⚠ ' + faults, W / 2, 19);
+  ctx.fillStyle = 'rgba(20,30,14,.7)'; pill(W - 210, 6, 200, 26, 10); ctx.fill();
+  ctx.textAlign = 'right'; ctx.fillStyle = '#fff';
+  const dots = '●'.repeat(h.gait) + '○'.repeat(4 - h.gait);
+  ctx.fillText(GAIT_NAMES[h.gait] + '  ' + dots, W - 22, 19);
+  // messages
+  ctx.textAlign = 'center';
+  msgs.forEach((m, i) => {
+    const a = clamp(m.life / .3, 0, 1), y = 90 + i * 34 - (1 - m.life / m.max) * 14;
+    ctx.globalAlpha = a; ctx.font = '900 26px system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    ctx.strokeText(m.t, W / 2, y); ctx.fillStyle = m.col; ctx.fillText(m.t, W / 2, y);
+  });
+  ctx.globalAlpha = 1;
+  if (state === 'count') {
+    const c = Math.ceil(countdown);
+    ctx.font = '900 96px system-ui'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    const t = c > 0 ? String(c) : 'GO!';
+    ctx.strokeText(t, W / 2, H / 2); ctx.fillStyle = '#ffd86a'; ctx.fillText(t, W / 2, H / 2);
+    if (course === 0) { ctx.font = '800 18px system-ui'; ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 4; const tip = touchMode ? 'Tap ▲ to go faster, steer with ◀ ▶, press JUMP on the yellow strip' : 'Press ↑ to go faster, steer with ← →, press Space on the yellow strip'; ctx.strokeText(tip, W / 2, H / 2 + 80); ctx.fillText(tip, W / 2, H / 2 + 80); }
+  }
+}
+
+// ---------- menus ----------
+const OVS = ['menu', 'levels', 'stable', 'result', 'paused'];
+function hideAll() { for (const o of OVS) $(o).classList.remove('on'); }
+function show(id) { hideAll(); $(id).classList.add('on'); }
+function goMenu() { state = 'menu'; C = null; document.body.classList.remove('playing'); showTouch(false); $('mCoins').textContent = '🪙 ' + coins + '   ★ ' + totalStars() + '/' + COURSES.length * 3; show('menu'); }
+function openLevels() {
+  const g = $('lvGrid'); g.innerHTML = '';
+  COURSES.forEach((c, i) => {
+    const unlocked = i === 0 || (stars[i - 1] || 0) > 0;
+    const b = document.createElement('button'); b.className = 'lv' + (unlocked ? '' : ' lock');
+    const s = stars[i] || 0;
+    b.innerHTML = '<b>' + (unlocked ? i + 1 : '🔒') + '</b>' + c.n + '<span class="st">' + '★'.repeat(s) + '☆'.repeat(3 - s) + '</span>';
+    if (unlocked) b.onclick = () => startCourse(i);
+    g.appendChild(b);
+  });
+  $('lvInfo').textContent = '★ ' + totalStars() + ' / ' + COURSES.length * 3 + '   🪙 ' + coins + '   Riding ' + horseById(horseId).n;
+  state = 'levels'; show('levels');
+}
+function horseThumb(h) {
+  const c = document.createElement('canvas'); c.width = 192; c.height = 128;
+  const o = ctx; ctx = c.getContext('2d');
+  try { drawHorse({ stats: h }, 96, 64, 1.7, 0, 0, 1, 0); } finally { ctx = o; }
+  return c;
+}
+function openStable() {
+  const g = $('hGrid'); g.innerHTML = '';
+  HORSES.forEach(h => {
+    const d = document.createElement('div'); d.className = 'hs' + (h.id === horseId ? ' eq' : '');
+    d.appendChild(horseThumb(h));
+    const name = document.createElement('b'); name.textContent = h.n; d.appendChild(name);
+    const sub = document.createElement('span'); sub.style.color = '#cfe0c0'; sub.textContent = h.d; d.appendChild(sub);
+    for (const [k, l] of [['spd', 'Speed'], ['jmp', 'Jump'], ['turn', 'Turning']]) { const s = document.createElement('div'); s.className = 'stat'; s.innerHTML = '<span style="width:46px">' + l + '</span><i><u style="width:' + Math.round(20 + h[k] * 80) + '%"></u></i>'; d.appendChild(s); }
+    const b = document.createElement('button');
+    if (owned.includes(h.id)) { b.textContent = h.id === horseId ? 'Riding' : 'Ride'; b.disabled = h.id === horseId; b.onclick = () => { horseId = h.id; save(); sfx.neigh(); openStable(); }; }
+    else { b.textContent = '🪙 ' + h.cost; b.disabled = coins < h.cost; b.onclick = () => { if (coins >= h.cost) { coins -= h.cost; owned.push(h.id); horseId = h.id; save(); sfx.coin(); openStable(); } }; }
+    d.appendChild(b); g.appendChild(d);
+  });
+  $('sCoins').textContent = '🪙 ' + coins;
+  state = 'stable'; show('stable');
+}
+function pause() { if (state !== 'ride' && state !== 'count') return; pausedFrom = state; state = 'paused'; showTouch(false); show('paused'); }
+let pausedFrom = 'ride';
+$('playB').onclick = () => { ac(); openLevels(); };
+$('stableB').onclick = () => { ac(); openStable(); };
+$('lvBack').onclick = goMenu; $('sBack').onclick = goMenu;
+$('rNext').onclick = () => startCourse(Math.min(course + 1, COURSES.length - 1));
+$('rAgain').onclick = () => startCourse(course);
+$('rMenu').onclick = openLevels;
+$('resB').onclick = () => { hideAll(); state = pausedFrom; showTouch(true); last = performance.now(); };
+$('quitB').onclick = () => { openLevels(); C = null; document.body.classList.remove('playing'); };
+$('pauseB').onclick = () => { if (state === 'paused') $('resB').onclick(); else pause(); };
+$('snd').onclick = () => { muted = !muted; ls.set('su_muted', muted); $('snd').textContent = muted ? '🔇' : '🔊'; };
+$('snd').textContent = muted ? '🔇' : '🔊';
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.04, Math.max(0, (now - last) / 1000)); last = now;
+  update(dt); draw();
+  requestAnimationFrame(frame);
+}
+goMenu();
+requestAnimationFrame(frame);
+window.__su = { setHorse(id) { horseId = id; }, get msgs() { return msgs; }, get state() { return state; }, get horse() { return horse; }, get C() { return C; }, get faults() { return faults; }, get nextIdx() { return nextIdx; }, get runTime() { return runTime; }, startCourse, changeGait, tryJump, idealBand, local, keys, get coins() { return coins; }, set coins(v) { coins = v; }, COURSES, gaitSpeed };
+</script>
+<script src="lb.js?v=21" defer></script>
+<script src="presence.js?v=17" defer></script>
+</body>
+</html>
