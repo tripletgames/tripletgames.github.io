@@ -748,6 +748,8 @@
   if (!isAdmin && file !== 'banned.html') setTimeout(function () { if (FB) startFB(); else startPeer(); }, 800);
   // accounts + saved progress
   try { if (!window.TTACC && !/admin\.html/.test(location.pathname)) { var as = document.createElement('script'); as.src = 'account.js?v=4'; (document.head || document.documentElement).appendChild(as); } } catch (e) {}
+  // coins for playing (spent in the home page 🛒 Shop)
+  try { if (!/(admin|mod|banned|test|index)\.html$/.test(location.pathname) && !/\/$/.test(location.pathname) && !window.__ttCoins) { var cs = document.createElement('script'); cs.src = 'coins.js?v=1'; (document.head || document.documentElement).appendChild(cs); } } catch (e) {}
   // ---------- everyone needs a real name (no "Guest") ----------
   function needName() {
     if (/(admin|mod|banned)\.html/.test(location.pathname)) return;

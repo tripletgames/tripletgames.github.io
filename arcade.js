@@ -46,7 +46,7 @@
   function hide() { open = false; modal.classList.remove('on'); }
   function draw() {
     var own = owned()[game], eq = eqId(), c = coins();
-    var h = '<div class="bx"><button class="x">✕</button><h3>🛒 ' + esc(cfg.title || 'Shop') + '</h3><div class="sub">🪙 ' + c.toLocaleString() + ' Arcade Coins · earned in every quick arcade game, so play any of them to unlock stuff here.</div><div class="g">';
+    var h = '<div class="bx"><button class="x">✕</button><h3>🛒 ' + esc(cfg.title || 'Shop') + '</h3><div class="sub">🪙 ' + c.toLocaleString() + ' coins · earned by playing any game on the site. Spend them here or on home page skins in the 🛒 Shop.</div><div class="g">';
     cfg.items.forEach(function (it) {
       var o = !!own[it.id], e = it.id === eq, can = c >= (it.c || 0);
       h += '<div class="it' + (e ? ' eq' : '') + '"><div class="sw" style="background:' + swatch(it) + '"></div><b>' + esc(it.n) + '</b><small>' + esc(it.d || '') + '</small><button data-id="' + esc(it.id) + '"' + (e || (!o && !can) ? ' disabled' : '') + '>' + (e ? 'Equipped' : o ? 'Equip' : '🪙 ' + (it.c || 0).toLocaleString()) + '</button></div>';
@@ -97,6 +97,6 @@
   window.ARC = {
     HATS: HATS, hat: hat,
     init: function (g, c) { game = g; cfg = c; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui(); },
-    item: item, reward: reward, coins: coins, show: function () { ui(); show(); }
+    item: item, reward: reward, coins: coins, refresh: label, show: function () { ui(); show(); }
   };
 })();
