@@ -41,6 +41,9 @@
     deepblue: { key: 'deepBlueBest', t: 'Deep Blue', u: 'm deep' },
     hoopstars: { key: 'hoopWins', t: 'Hoop Stars', u: 'wins' },
     rocketball: { key: 'rbWins', t: 'Rocket Ball', u: 'wins' },
+    starflipper: { key: 'sfBest', t: 'Star Flipper', u: 'pts' },
+    gemcascade: { key: 'gcStars', t: 'Gem Cascade', u: 'stars' },
+    snackshack: { key: 'ssBest', t: 'Snack Shack', u: '$ earned' },
     survivors: { t: 'Survivors', u: 's', fmt: function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } }
   };
   var C = CFG[page]; if (!C) return;
