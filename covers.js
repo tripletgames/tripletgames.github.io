@@ -32,6 +32,25 @@
 
   // ---- scenes ----
   var S = {
+    starflipper: function () { var g = grad('#1a0636', '#05010f', true), o = R(0, 0, 320, 200, g.url) + sparkles(36, '#fff', 3);
+      o += P('M40 200 L40 70 A120 120 0 0 1 280 70 L280 200', 'none', { stroke: '#ff4ad8', 'stroke-width': 5, opacity: .9 }) + P('M40 200 L40 70 A120 120 0 0 1 280 70 L280 200', 'none', { stroke: '#ff4ad8', 'stroke-width': 14, opacity: .18 });
+      [[118, 92, '#3ad8ff'], [202, 92, '#ffd23a'], [160, 132, '#7aff9a']].forEach(function (b) { o += C(b[0], b[1], 24, b[2], { opacity: .22 }) + C(b[0], b[1], 17, '#140428', { stroke: b[2], 'stroke-width': 4 }) + star(b[0], b[1], 7, b[2]); });
+      ['S', 'T', 'A', 'R'].forEach(function (l, i) { var x = 112 + i * 32; o += R(x - 11, 40, 22, 18, '#2a0a50', { rx: 4, stroke: '#ffd23a', 'stroke-width': 2 }) + T(x, 54, 13, '#ffd23a', l); });
+      o += C(252, 150, 14, '#000', { stroke: '#b07aff', 'stroke-width': 3 }) + C(252, 150, 22, '#b07aff', { opacity: .2 });
+      o += '<g transform="translate(110 166) rotate(22)">' + R(-4, -7, 52, 14, '#ff4ad8', { rx: 7 }) + '</g><g transform="translate(210 166) rotate(158)">' + R(-4, -7, 52, 14, '#3ad8ff', { rx: 7 }) + '</g>';
+      o += C(174, 156, 9, '#e8ecf8') + C(171, 153, 3, '#fff') + P('M190 140 L182 150 M196 146 L186 154', 'none', { stroke: '#fff', 'stroke-width': 2, opacity: .6 }); return [g.def, o]; },
+    gemcascade: function () { var g = grad('#3a1a6a', '#120830', true), o = R(0, 0, 320, 200, g.url), cols = ['#ff3a5a', '#2a8aff', '#2ad87a', '#ffd23a', '#c85aff', '#ff8a2a'];
+      var gem = function (x, y, k, s) { var c = cols[k], q = s * 12, sh = ''; if (k === 0) sh = P('M' + (x - q) + ' ' + y + ' L' + (x - q / 2) + ' ' + (y - q) + ' L' + (x + q / 2) + ' ' + (y - q) + ' L' + (x + q) + ' ' + y + ' L' + (x + q / 2) + ' ' + (y + q) + ' L' + (x - q / 2) + ' ' + (y + q) + 'Z', c); else if (k === 1) sh = C(x, y, q, c); else if (k === 2) sh = R(x - q * .85, y - q * .85, q * 1.7, q * 1.7, c, { rx: q * .5 }); else if (k === 3) sh = P('M' + x + ' ' + (y - q) + ' L' + (x + q) + ' ' + (y + q * .8) + ' L' + (x - q) + ' ' + (y + q * .8) + 'Z', c); else if (k === 4) sh = P('M' + x + ' ' + (y - q) + ' L' + (x + q) + ' ' + y + ' L' + x + ' ' + (y + q) + ' L' + (x - q) + ' ' + y + 'Z', c); else sh = P('M' + x + ' ' + (y - q) + ' L' + (x + q) + ' ' + (y - q * .2) + ' L' + (x + q * .6) + ' ' + (y + q) + ' L' + (x - q * .6) + ' ' + (y + q) + ' L' + (x - q) + ' ' + (y - q * .2) + 'Z', c); return sh + EL(x - q * .3, y - q * .35, q * .3, q * .18, '#fff', { opacity: .55 }); };
+      o += R(46, 14, 228, 172, 'rgba(0,0,0,.35)', { rx: 14 });
+      for (var r = 0; r < 5; r++) for (var c = 0; c < 7; c++) { var k = (r * 3 + c * 5 + (r * c) % 4) % 6; if (r === 2 && c >= 2 && c <= 4) k = 4; o += gem(73 + c * 29, 40 + r * 30, k, 1); }
+      o += C(160, 100, 40, '#fff', { opacity: .12 }) + star(160, 100, 16, '#fff') + star(104, 64, 6, '#fff') + star(228, 134, 7, '#fff'); return [g.def, o]; },
+    snackshack: function () { var g = grad('#ffe8c0', '#ffb070', true), o = R(0, 0, 320, 200, g.url); for (var i = 0; i < 10; i++) o += R(i * 34, 0, 17, 120, 'rgba(232,64,26,.12)');
+      o += R(0, 116, 320, 26, '#c8642a') + R(0, 116, 320, 5, '#f0a060') + R(0, 142, 320, 58, '#5a3a2a');
+      o += R(196, 50, 66, 70, '#6ac8ff', { rx: 30 }) + EL(214, 74, 8, 9, '#fff') + EL(240, 74, 8, 9, '#fff') + C(216, 76, 4, '#1a1020') + C(242, 76, 4, '#1a1020') + P('M216 92 Q228 102 240 92', 'none', { stroke: '#1a1020', 'stroke-width': 3, 'stroke-linecap': 'round' }) + P('M200 50 Q229 28 258 50Z', '#e8302a');
+      o += R(108, 82, 22, 34, '#fff') + R(108, 82, 22, 6, '#e8302a') + R(110, 88, 18, 26, '#5a2a10', { opacity: .8 }) + P('M122 82 L128 66', 'none', { stroke: '#ff5a8a', 'stroke-width': 3 });
+      o += P('M30 104 Q30 76 64 76 Q98 76 98 104Z', '#f0a040') + R(28, 104, 72, 6, '#4ac83a') + R(30, 108, 68, 5, '#ffcc1a') + R(29, 112, 70, 9, '#6a3412', { rx: 4 }) + R(30, 120, 68, 9, '#e8a24a', { rx: 4 }) + EL(52, 86, 3, 1.6, '#fff6d8') + EL(66, 82, 3, 1.6, '#fff6d8') + EL(78, 88, 3, 1.6, '#fff6d8');
+      o += [0, 1, 2, 3, 4].map(function (k) { return R(146 + k * 7, 70 - (k % 2) * 6, 5, 22, '#ffd23a'); }).join('') + R(142, 84, 40, 32, '#e8302a') + star(162, 100, 7, '#ffd23a');
+      o += C(270, 30, 13, '#1a8a3a') + T(270, 35, 14, '#fff', '$'); return [g.def, o]; },
     toybox: function () { var g = grad('#c99258', '#8a5a2e', true), o = R(0, 0, 320, 200, g.url);
       for (var i = 0; i < 6; i++) o += R(i * 56, 0, 2, 200, '#6a3e18', { opacity: .35 });
       o += P('M30 200 L70 40 L250 40 L290 200Z', '#2f6a2f') + P('M38 196 L74 46 L246 46 L282 196Z', '#72c262');
