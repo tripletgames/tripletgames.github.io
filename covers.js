@@ -32,6 +32,17 @@
 
   // ---- scenes ----
   var S = {
+    toybox: function () { var g = grad('#c99258', '#8a5a2e', true), o = R(0, 0, 320, 200, g.url);
+      for (var i = 0; i < 6; i++) o += R(i * 56, 0, 2, 200, '#6a3e18', { opacity: .35 });
+      o += P('M30 200 L70 40 L250 40 L290 200Z', '#2f6a2f') + P('M38 196 L74 46 L246 46 L282 196Z', '#72c262');
+      o += P('M58 116 L262 116 L266 132 L54 132Z', '#3aa0f0') + R(96, 112, 26, 24, '#ffd23a', { rx: 3, stroke: '#7a5a10', 'stroke-width': 1.5 }) + R(198, 112, 26, 24, '#ff5a5a', { rx: 3, stroke: '#7a1a1a', 'stroke-width': 1.5 });
+      var tower = function (x, y, s, c) { var t = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + EL(0, 2, 24, 7, 'rgba(0,0,0,.3)'); ['#ffd23a', c, '#5ad86a'].forEach(function (k, j) { t += R(-20 + j * 2, -18 - j * 18, 40 - j * 4, 18, j === 1 ? c : k, { rx: 3, stroke: '#2a1a10', 'stroke-width': 2 }); }); return t + R(-14, -64, 8, 8, c, { stroke: '#2a1a10', 'stroke-width': 1.5 }) + R(-2, -64, 8, 8, c, { stroke: '#2a1a10', 'stroke-width': 1.5 }) + R(10, -64, 8, 8, c, { stroke: '#2a1a10', 'stroke-width': 1.5 }) + '</g>'; };
+      o += tower(110, 92, .8, '#ff3d3d') + tower(214, 92, .8, '#ff3d3d') + tower(92, 178, 1.05, '#2f7bff') + tower(232, 178, 1.05, '#2f7bff');
+      o += '<g transform="translate(162 168)">' + EL(0, 2, 26, 7, 'rgba(0,0,0,.3)') + C(-16, -6, 9, '#b47a3c', { stroke: '#2a1a10', 'stroke-width': 2 }) + C(16, -6, 9, '#b47a3c', { stroke: '#2a1a10', 'stroke-width': 2 }) + EL(0, -26, 22, 22, '#b47a3c', { stroke: '#2a1a10', 'stroke-width': 2 }) + EL(0, -24, 13, 14, '#e8c08a') + C(-13, -62, 7, '#b47a3c', { stroke: '#2a1a10', 'stroke-width': 2 }) + C(13, -62, 7, '#b47a3c', { stroke: '#2a1a10', 'stroke-width': 2 }) + C(0, -50, 16, '#b47a3c', { stroke: '#2a1a10', 'stroke-width': 2 }) + EL(0, -46, 7, 5, '#e8c08a') + C(-6, -53, 2, '#2a1a10') + C(6, -53, 2, '#2a1a10') + C(0, -47, 2.2, '#2a1a10') + P('M0 -36 L-10 -41 L-10 -31Z M0 -36 L10 -41 L10 -31Z', '#2f7bff', { stroke: '#2a1a10', 'stroke-width': 1.2 }) + '</g>';
+      o += '<g transform="translate(150 70) rotate(-30)">' + P('M0 -14 L12 12 L0 6 L-12 12Z', '#fbfbf4', { stroke: '#2a1a10', 'stroke-width': 1.5 }) + P('M4 0 L9 10 M-4 0 L-9 10', 'none', { stroke: '#ff3d3d', 'stroke-width': 3 }) + '</g>';
+      o += C(196, 150, 7, '#9cc8ff', { stroke: '#1a46b0', 'stroke-width': 1.5 }) + C(208, 158, 7, '#9cc8ff', { stroke: '#1a46b0', 'stroke-width': 1.5 }) + C(190, 162, 7, '#9cc8ff', { stroke: '#1a46b0', 'stroke-width': 1.5 });
+      o += R(20, 14, 34, 22, '#ffd23a', { rx: 6, stroke: '#a86a00', 'stroke-width': 2 }) + T(37, 31, 15, '#4a2400', '⚡7');
+      return [g.def, o]; },
     rocketball: function () { var g = grad('#0a1030', '#3a2a6a', true), o = R(0, 0, 320, 200, g.url);
       o += P('M0 200 L60 110 L260 110 L320 200Z', '#2f9a3e') + P('M0 200 L60 110 L160 110 L160 200Z', '#3aa8ff', { opacity: .12 }) + P('M160 200 L160 110 L260 110 L320 200Z', '#ff8a1a', { opacity: .12 });
       o += P('M160 110 V200', 'none', { stroke: '#fff', 'stroke-width': 2, opacity: .7 }) + EL(160, 150, 40, 12, 'none', { stroke: '#fff', 'stroke-width': 2, opacity: .7 });

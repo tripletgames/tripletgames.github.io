@@ -36,6 +36,7 @@
     madlab: { key: 'mlStars', t: 'Mad Lab', u: 'stars' },
     monstertamer: { key: 'mtDex', t: 'Monster Tamer', u: 'monsters caught' },
     arenalegends: { key: 'alWins', t: 'Arena Legends', u: 'wins' },
+    toybox: { key: 'tbtWins', t: 'Toybox Takedown', u: 'wins' },
     tinytycoon: { key: 'tycPop', t: 'Tiny Tycoon', u: 'people' },
     deepblue: { key: 'deepBlueBest', t: 'Deep Blue', u: 'm deep' },
     hoopstars: { key: 'hoopWins', t: 'Hoop Stars', u: 'wins' },
