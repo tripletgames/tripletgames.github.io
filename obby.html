@@ -67,7 +67,7 @@
   <a class="back" href="index.html">← Games</a>
   <h1>OBBY<br><span>RUSH 3D</span></h1>
   <div class="card">
-    <p>40 stages of floating parkour high above the clouds. Jump gaps, dodge lava bricks and spinning bars, ride moving platforms, bounce on jump pads, and don't slip off the ice. Every stage has a checkpoint. Collect coins to unlock new looks.</p>
+    <p>40 stages of floating parkour high above the clouds. Jump gaps, dodge lava bricks and spinning bars, ride moving platforms, bounce on jump pads, and don't slip off the ice. Every stage has a checkpoint. Collect coins, reach new stages and clear the obby to unlock new looks.</p>
     <div class="keys" id="keys"><b>WASD</b> move · <b>Space</b> jump · <b>Mouse</b> turn the camera (click to lock) · <b>Wheel</b> zoom · <b>R</b> reset to checkpoint · <b>Esc</b> pause</div>
   </div>
   <div class="row"><button class="btn" id="play">PLAY</button><button class="btn2" id="stBtn">🚩 Stages</button><button class="btn2" id="skBtn">👕 Skins</button></div>
@@ -287,6 +287,9 @@ const R_ = .42, HGT = 2.7;
 let yaw = Math.PI, pitch = .35, zoom = 9, sens = ls.get('obby_sens', 1);
 let state = 'menu', totalCoins = ls.get('obby_coins', 0), gotCoins = new Set(ls.get('obby_got', [])), maxReached = ls.get('obby_max', 1), curCp = ls.get('obby_cp', 1);
 const keys = {};
+function addCoins(n) { totalCoins += n; ls.set('obby_coins', totalCoins); }
+// coin bonuses so every look can be earned: +5 for each new stage reached, +150 for the first full clear, +40 for each clear after that
+if (!ls.get('obby_bonus', 0)) { const w = ls.get('obby_wins', 0); addCoins(5 * Math.max(0, Math.min(STAGES, maxReached) - 1) + (w ? 150 + 40 * (w - 1) : 0)); ls.set('obby_bonus', 1); }
 
 function respawn(at) {
   const c = checkpoints[at] || checkpoints[1];
@@ -302,8 +305,9 @@ function die() {
 function reachCheckpoint(n) {
   if (n <= curCp) return;
   curCp = n; ls.set('obby_cp', curCp);
-  if (n > maxReached) { maxReached = n; ls.set('obby_max', maxReached); ls.set('obbyBest', Math.min(STAGES, maxReached)); }
-  SFX.cp(); big('Stage ' + n, n % 10 === 0 ? 'Halfway hero!' : ['Nice!', 'Keep going!', 'Checkpoint!', 'Awesome!'][n % 4]);
+  let fresh = false; if (n > maxReached) { fresh = n <= STAGES; maxReached = n; ls.set('obby_max', maxReached); ls.set('obbyBest', Math.min(STAGES, maxReached)); }
+  if (fresh) addCoins(5);
+  SFX.cp(); big('Stage ' + n, fresh ? '+5 🪙 new stage bonus' : n % 10 === 0 ? 'Halfway hero!' : ['Nice!', 'Keep going!', 'Checkpoint!', 'Awesome!'][n % 4]);
   burst(P.x, P.y + 1, P.z, 0x3aff7a, 30);
 }
 let bigT = 0;
@@ -465,10 +469,10 @@ $('toMenu').onclick = () => { $('pause').classList.remove('on'); toMenu(); };
 function toMenu() { state = 'menu'; $('hud').classList.remove('on'); $('touch').classList.remove('on'); $('menu').classList.add('on'); document.exitPointerLock && document.exitPointerLock(); menuInfo(); }
 function menuInfo() { $('mInfo').textContent = `🚩 Best: stage ${Math.min(maxReached, STAGES)} / ${STAGES} · 🪙 ${totalCoins} coins` + (ls.get('obby_wins', 0) ? ` · 🏆 beaten ${ls.get('obby_wins', 0)}×` : ''); $('play').textContent = curCp > 1 ? 'CONTINUE · STAGE ' + curCp : 'PLAY'; }
 function win() {
-  P.won = true; SFX.win(); ls.set('obby_wins', ls.get('obby_wins', 0) + 1); ls.set('obbyBest', STAGES);
+  const wins0 = ls.get('obby_wins', 0), bonus = wins0 ? 40 : 150; P.won = true; SFX.win(); ls.set('obby_wins', wins0 + 1); ls.set('obbyBest', STAGES); addCoins(bonus);
   for (let i = 0; i < 6; i++) setTimeout(() => burst(P.x + (Math.random() - .5) * 8, P.y + 4, P.z + (Math.random() - .5) * 8, HUES[i % HUES.length], 24), i * 220);
   const m = Math.floor(P.time / 60), s = Math.floor(P.time % 60);
-  setTimeout(() => { state = 'win'; document.exitPointerLock && document.exitPointerLock(); $('hud').classList.remove('on'); $('touch').classList.remove('on'); $('winS').innerHTML = `<p style="font-size:18px">All ${STAGES} stages cleared!<br>This run: <b>${m}:${('0' + s).slice(-2)}</b> · <b>${P.deaths}</b> deaths<br>🪙 ${totalCoins} coins total</p>`; $('win').classList.add('on'); curCp = 1; ls.set('obby_cp', 1); }, 2200);
+  setTimeout(() => { state = 'win'; document.exitPointerLock && document.exitPointerLock(); $('hud').classList.remove('on'); $('touch').classList.remove('on'); $('winS').innerHTML = `<p style="font-size:18px">All ${STAGES} stages cleared!<br>This run: <b>${m}:${('0' + s).slice(-2)}</b> · <b>${P.deaths}</b> deaths<br>🪙 +${bonus} clear bonus · ${totalCoins} coins total</p>`; $('win').classList.add('on'); curCp = 1; ls.set('obby_cp', 1); }, 2200);
 }
 $('play').onclick = () => start(curCp);
 $('again').onclick = () => start(1);
