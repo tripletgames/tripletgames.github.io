@@ -35,6 +35,7 @@
     getaway: { key: 'gwEarned', t: 'Getaway 3D', u: '$ earned' },
     madlab: { key: 'mlStars', t: 'Mad Lab', u: 'stars' },
     monstertamer: { key: 'mtDex', t: 'Monster Tamer', u: 'monsters caught' },
+    arenalegends: { key: 'alWins', t: 'Arena Legends', u: 'wins' },
     survivors: { t: 'Survivors', u: 's', fmt: function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } }
   };
   var C = CFG[page]; if (!C) return;

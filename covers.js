@@ -32,6 +32,15 @@
 
   // ---- scenes ----
   var S = {
+    arenalegends: function () { var g = grad('#3a1a5a', '#ff8a4a', true), fig = function (x, s, f, top, bot, skin, hair, pose) { var o = '<g transform="translate(' + x + ' 132) scale(' + (f * s) + ' ' + s + ')">' + EL(0, 2, 24, 5, 'rgba(0,0,0,.3)');
+        o += P('M-4 -44 L-18 -22 L-16 0 M4 -44 L16 -22 L24 0', 'none', { stroke: '#120a18', 'stroke-width': 13, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) + P('M-4 -44 L-18 -22 L-16 0 M4 -44 L16 -22 L24 0', 'none', { stroke: bot, 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        o += R(-14, -84, 28, 44, top, { rx: 8, stroke: '#120a18', 'stroke-width': 3 }) + P(pose, 'none', { stroke: '#120a18', 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) + P(pose, 'none', { stroke: top, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        o += C(0, -98, 13, skin, { stroke: '#120a18', 'stroke-width': 3 }) + P('M-13 -100 Q-14 -116 0 -116 Q14 -116 13 -100 L8 -106 L0 -102 L-8 -106Z', hair) + C(6, -99, 2.5, '#120a18'); return o + '</g>'; };
+      var o = R(0, 0, 320, 200, g.url) + C(160, 70, 46, '#ffe08a', { opacity: .8 }) + P('M0 132 L320 132 L320 200 L0 200Z', '#6a3a2a') + R(0, 130, 320, 5, '#c83a2a');
+      o += fig(98, 1, 1, '#e8402a', '#2a2a3a', '#f0c090', '#2a1a1a', 'M8 -76 L34 -78 L60 -80 M-8 -76 L-20 -58 L-6 -48');
+      o += fig(226, 1, -1, '#6ad8ff', '#e8f8ff', '#f8e0e8', '#e8f4ff', 'M8 -76 L18 -58 L6 -50 M-8 -76 L-4 -56 L10 -52');
+      o += star(160, 70, 26, '#fff') + C(160, 70, 9, '#ff9a1a');
+      o += '<text x="160" y="48" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-style="italic" font-size="28" fill="#ffd23a" stroke="#7a0a1a" stroke-width="2">VS</text>'; return [g.def, o]; },
     monstertamer: function () { var g = grad('#7ad8ff', '#c8f0a0', true), blob = function (x, y, s, c, c2, ex) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + EL(0, 30, 30, 6, 'rgba(0,0,0,.2)') + EL(0, 0, 30, 28, c, { stroke: '#2a2238', 'stroke-width': 3 }) + EL(0, 8, 17, 12, c2) + EL(-9, -6, 6, 8, '#fff', { stroke: '#2a2238', 'stroke-width': 2 }) + EL(9, -6, 6, 8, '#fff', { stroke: '#2a2238', 'stroke-width': 2 }) + C(-8, -5, 3.5, '#1a1428') + C(10, -5, 3.5, '#1a1428') + P('M-6 8 Q0 14 6 8', 'none', { stroke: '#2a2238', 'stroke-width': 2.5 }) + (ex || '') + '</g>'; };
       var o = R(0, 0, 320, 150, g.url) + C(270, 28, 16, '#fff6a0') + EL(160, 150, 200, 34, '#5ac850') + EL(60, 150, 120, 26, '#4ab840');
       for (var i = 0; i < 14; i++) o += P('M' + (8 + i * 23) + ' 150 L' + (14 + i * 23) + ' 126 L' + (20 + i * 23) + ' 150Z', '#2a9a3a');
