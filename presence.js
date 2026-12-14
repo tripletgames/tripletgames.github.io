@@ -400,12 +400,13 @@
   function showImage(src, text, dur, block) {
     if (!document.body) return; css(); [].forEach.call(document.querySelectorAll('[data-gr-img]'), function (n) { n.remove(); });
     var ov = document.createElement('div'); ov.setAttribute('data-gr-troll', '1'); ov.setAttribute('data-gr-img', '1');
-    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:' + (block ? '#000' : 'rgba(0,0,0,.72)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;transition:opacity .3s;opacity:0';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:' + (block ? '#000' : 'rgba(0,0,0,.9)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 0 ' + (text ? '14px' : '0') + ';box-sizing:border-box;transition:opacity .3s;opacity:0';
     var im = document.createElement('img'); im.src = src; im.alt = ''; im.draggable = false;
-    im.style.cssText = block ? 'max-width:100vw;max-height:' + (text ? '86vh' : '100vh') + ';object-fit:contain' : 'max-width:82vw;max-height:' + (text ? '68vh' : '78vh') + ';border-radius:16px;border:5px solid #fff;box-shadow:0 20px 70px rgba(0,0,0,.7);transform:scale(.3) rotate(-8deg);transition:transform .45s cubic-bezier(.2,1.6,.4,1)';
+    // fill the whole screen (scaled up if the photo is small), keeping the photo's shape
+    im.style.cssText = 'display:block;flex:1 1 0;min-height:0;width:100%;height:100%;object-fit:contain' + (block ? '' : ';transform:scale(.3) rotate(-8deg);transition:transform .45s cubic-bezier(.2,1.6,.4,1)');
     ov.appendChild(im);
-    if (text) { var t = document.createElement('div'); t.textContent = text; t.style.cssText = 'color:#fff;font:900 clamp(20px,4vw,38px) system-ui,sans-serif;text-align:center;text-shadow:0 3px 10px #000;max-width:90vw'; ov.appendChild(t); }
-    var x = document.createElement('button'); x.textContent = '✕'; x.style.cssText = 'position:absolute;right:18px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;font:900 20px system-ui;cursor:pointer;display:none';
+    if (text) { var t = document.createElement('div'); t.textContent = text; t.style.cssText = 'flex:0 0 auto;color:#fff;font:900 clamp(20px,4vw,38px) system-ui,sans-serif;text-align:center;text-shadow:0 3px 10px #000;max-width:90vw'; ov.appendChild(t); }
+    var x = document.createElement('button'); x.textContent = '✕'; x.style.cssText = 'position:absolute;right:18px;top:14px;z-index:1;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;font:900 20px system-ui;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.6);display:none';
     ov.appendChild(x);
     var done = false, close = function () { if (done) return; done = true; ov.style.opacity = '0'; setTimeout(function () { ov.remove(); }, 320); };
     x.onclick = close; if (!block) setTimeout(function () { if (!done) x.style.display = 'block'; }, 1500);
