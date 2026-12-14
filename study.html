@@ -53,6 +53,21 @@
   .ov { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; z-index: 50; } .ov.on { display: flex; }
   .ov .bx { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; width: min(520px, 92vw); }
   .hidden { display: none !important; }
+  .gm { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 6px 0 14px; }
+  .gm .mode { background: linear-gradient(160deg, #22305a, #182033); }
+  .hud { display: flex; align-items: center; gap: 14px; margin: 10px 0; font-weight: 800; }
+  .hud .sp { flex: 1; } .hud .pill { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; }
+  .timer { height: 10px; background: #0b1019; border-radius: 99px; overflow: hidden; } .timer i { display: block; height: 100%; background: var(--gold); transition: width .1s linear; }
+  .kq { background: #fff; color: #111; border-radius: 16px; padding: 22px; font-size: clamp(18px, 2.6vw, 26px); font-weight: 800; text-align: center; min-height: 120px; display: flex; align-items: center; justify-content: center; margin: 12px 0; }
+  .kopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kopt { border: 0; border-radius: 12px; padding: 18px 14px; color: #fff; font: 800 17px system-ui; text-align: left; cursor: pointer; display: flex; gap: 10px; align-items: center; min-height: 74px; box-shadow: 0 5px 0 rgba(0,0,0,.35); transition: transform .1s, opacity .2s; }
+  .kopt:active { transform: translateY(3px); } .kopt .sh { font-size: 22px; } .kopt.k0 { background: #e21b3c; } .kopt.k1 { background: #1368ce; } .kopt.k2 { background: #d89e00; } .kopt.k3 { background: #26890c; }
+  .kopt.dim { opacity: .3; } .kopt.right { outline: 5px solid #fff; }
+  .pop { text-align: center; font-size: 30px; font-weight: 900; margin: 12px 0; min-height: 40px; }
+  .chests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+  .chest { background: var(--card); border: 3px solid var(--gold); border-radius: 16px; padding: 26px 10px; text-align: center; font-size: 60px; cursor: pointer; transition: transform .15s; }
+  .chest:hover { transform: translateY(-4px) scale(1.03); } .chest small { display: block; font-size: 15px; font-weight: 800; color: #fff; margin-top: 8px; min-height: 20px; }
+  @media (max-width: 700px) { .gm { grid-template-columns: 1fr 1fr; } .kopts { grid-template-columns: 1fr; } }
   @media (max-width: 700px) { .modes { grid-template-columns: 1fr 1fr; } .opts { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(3, 1fr); } .ed { grid-template-columns: 1fr 1fr 30px; } .ed .n { display: none; } }
 </style>
 </head>
@@ -80,11 +95,11 @@ $('ov').addEventListener('mousedown', e => { if (e.target === $('ov')) closeOv()
 // ---------- home: list of decks ----------
 function home() {
   setKeys(null); cur = null; $('hint').textContent = '';
-  app.innerHTML = '<div class="row" style="margin-bottom:14px"><button class="btn" id="new">➕ New deck</button><button class="btn sec" id="imp">📥 Get a shared deck</button><span class="sp" style="flex:1"></span><span class="muted">' + decks.length + ' deck' + (decks.length === 1 ? '' : 's') + '</span></div>' +
+  app.innerHTML = '<div class="row" style="margin-bottom:14px"><button class="btn" id="new">➕ New deck</button><button class="btn sec" id="imp">📥 Get a shared deck</button><button class="btn gold" id="jl">🏁 Join live game</button><span class="sp" style="flex:1"></span><span class="muted">' + decks.length + ' deck' + (decks.length === 1 ? '' : 's') + '</span></div>' +
     '<div class="grid">' + (decks.length ? decks.map(d => '<div class="deck" data-id="' + d.id + '"><span style="font-size:28px">📇</span><div><b>' + esc(d.title) + '</b><div class="muted">' + d.cards.length + ' cards · ' + Math.round(100 * d.cards.filter(c => c.s >= 2).length / Math.max(1, d.cards.length)) + '% learned' + (d.best ? ' · ⚡ match ' + (d.best / 1000).toFixed(1) + 's' : '') + '</div></div><span class="sp"></span><span class="muted">›</span></div>').join('') : '<div class="muted" style="text-align:center;padding:40px">No decks yet. Make one!</div>') + '</div>' +
     '<p class="muted" style="margin-top:18px;text-align:center">Your decks save on this computer, and back up to your account if you\'re logged in.</p>';
   $('new').onclick = () => edit(null);
-  $('imp').onclick = importShared;
+  $('imp').onclick = importShared; $('jl').onclick = () => joinLive();
   app.querySelectorAll('.deck').forEach(el => el.onclick = () => openDeck(el.dataset.id));
 }
 // ---------- one deck ----------
@@ -94,14 +109,15 @@ function openDeck(id) {
   app.innerHTML = '<div class="row"><button class="btn sec" id="bk">← Decks</button><span style="flex:1"></span><button class="btn sec" id="ed">✏️ Edit</button><button class="btn sec" id="sh">🔗 Share</button></div>' +
     '<h2 style="margin:16px 0 4px;font-size:26px">' + esc(cur.title) + '</h2><div class="muted">' + cur.cards.length + ' cards · ' + learned + ' learned' + (stars ? ' · ⭐ ' + stars + ' starred' : '') + '</div><div class="bar"><i style="width:' + (100 * learned / Math.max(1, cur.cards.length)) + '%"></i></div>' +
     '<div class="modes"><div class="mode" data-m="flip"><span class="ic">🃏</span>Flip<small>flip through cards</small></div><div class="mode" data-m="learn"><span class="ic">🧠</span>Learn<small>until you know them</small></div><div class="mode" data-m="test"><span class="ic">✍️</span>Test<small>type every answer</small></div><div class="mode" data-m="match"><span class="ic">⚡</span>Match<small>race the clock</small></div></div>' +
-    '<label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sw"> Answer with the term instead (show definitions first)</label>' +
+    '<div class="muted" style="font-weight:800;margin-top:4px">🎮 GAMES</div><div class="gm"><div class="mode" data-g="blitz"><span class="ic">⏱️</span>Blitz<small>' + (cur.gb && cur.gb.blitz ? 'best ' + cur.gb.blitz.toLocaleString() : 'speed = points') + '</small></div><div class="mode" data-g="surv"><span class="ic">❤️</span>Survival<small>' + (cur.gb && cur.gb.surv ? 'best ' + cur.gb.surv : '3 lives, endless') + '</small></div><div class="mode" data-g="gold"><span class="ic">🪙</span>Gold Rush<small>' + (cur.gb && cur.gb.gold ? 'best ' + cur.gb.gold.toLocaleString() : 'open chests') + '</small></div><div class="mode" data-g="live"><span class="ic">🏁</span>Live game<small>play with friends</small></div></div>' + '<label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sw"> Answer with the term instead (show definitions first)</label>' +
     (stars ? '<label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="so"> Only starred cards (' + stars + ')</label>' : '') +
     '<div style="margin-top:18px" class="grid">' + cur.cards.map(c => '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px"><b>' + (c.star ? '⭐ ' : '') + esc(c.t) + '</b><span>' + esc(c.d) + '</span></div>').join('') + '</div>' +
     '<div class="row" style="margin-top:16px"><button class="btn sec" id="rs">↺ Reset progress</button><button class="btn red" id="dl">🗑️ Delete deck</button></div>';
   $('bk').onclick = home; $('ed').onclick = () => edit(cur); $('sh').onclick = share;
   $('rs').onclick = () => { if (!confirm('Reset learned progress for this deck?')) return; cur.cards.forEach(c => c.s = 0); save(); openDeck(cur.id); };
   $('dl').onclick = () => { if (!confirm('Delete "' + cur.title + '"? This can\'t be undone.')) return; decks = decks.filter(d => d !== cur); save(); home(); };
-  app.querySelectorAll('.mode').forEach(m => m.onclick = () => { const opts = { swap: $('sw').checked, starred: $('so') && $('so').checked }; ({ flip, learn, test, match })[m.dataset.m](opts); });
+  app.querySelectorAll('.mode[data-m]').forEach(m => m.onclick = () => { const opts = { swap: $('sw').checked, starred: $('so') && $('so').checked }; ({ flip, learn, test, match })[m.dataset.m](opts); });
+  app.querySelectorAll('.mode[data-g]').forEach(m => m.onclick = () => { const opts = { swap: $('sw').checked, starred: $('so') && $('so').checked }; if (pool(opts).length < 2) { alert('Need at least 2 cards'); return; } ({ blitz, surv, gold, live: hostLive })[m.dataset.g](opts); });
 }
 const pool = o => { const c = cur.cards.filter(x => !o.starred || x.star); return c.length ? c : cur.cards; };
 const Q = (c, o) => o.swap ? c.d : c.t, A = (c, o) => o.swap ? c.t : c.d;
@@ -215,6 +231,155 @@ function match(o) {
     else { penalty += 1; [sel, el].forEach(x => { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad', 'sel'), 350); }); sel = null; tick(); }
   });
 }
+
+// =================== GAMES ===================
+let AC = null; const au = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; };
+const beep = (f, d, type, v, delay) => { const a = au(); if (!a) return; const t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(v || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d); };
+const SND = { right: () => { beep(660, .12, 'triangle'); beep(990, .18, 'triangle', .12, .09); }, wrong: () => beep(160, .35, 'sawtooth', .08), tick: () => beep(1200, .03, 'square', .03), win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .2, 'triangle', .12, i * .1)), coin: () => { beep(1200, .08, 'triangle', .1); beep(1600, .12, 'triangle', .1, .07); }, bad: () => beep(220, .4, 'square', .07) };
+const SHAPES = ['▲', '◆', '●', '■'];
+const setBest = (k, v, low) => { cur.gb = cur.gb || {}; const nb = cur.gb[k] == null || (low ? v < cur.gb[k] : v > cur.gb[k]); if (nb) { cur.gb[k] = v; save(); } return nb; };
+// one multiple-choice question with a timer. cb(ok, secondsLeft, limit)
+function askQ(box, c, list, o, limit, cb) {
+  const ch = choices(c, list, o); let left = limit, done = false, t0 = performance.now();
+  box.innerHTML = '<div class="timer"><i id="tbar" style="width:100%"></i></div><div class="kq">' + esc(Q(c, o)) + '</div><div class="kopts">' + ch.map((x, k) => '<button class="kopt k' + k + '" data-k="' + k + '"><span class="sh">' + SHAPES[k] + '</span>' + esc(x.txt) + '</button>').join('') + '</div><div class="pop" id="pop"></div>';
+  const fin = k => { if (done) return; done = true; clearInterval(iv); setKeys(null); const ok = k >= 0 && ch[k].ok; box.querySelectorAll('.kopt').forEach((b, i) => { if (ch[i].ok) b.classList.add('right'); else b.classList.add('dim'); }); (ok ? SND.right : SND.wrong)(); cb(ok, Math.max(0, left), limit, ch.find(x => x.ok).txt); };
+  box.querySelectorAll('.kopt').forEach(b => b.onclick = () => fin(+b.dataset.k));
+  const iv = setInterval(() => { left = limit - (performance.now() - t0) / 1000; const bar = $('tbar'); if (bar) bar.style.width = Math.max(0, 100 * left / limit) + '%'; if (left <= 0) fin(-1); }, 100);
+  setKeys(e => { const n = +e.key; if (n >= 1 && n <= 4) fin(n - 1); });
+  return () => { done = true; clearInterval(iv); };
+}
+function endScreen(icon, big, sub, nb, again) {
+  setKeys(null); SND.win();
+  app.innerHTML = '<div style="text-align:center;padding:26px"><div style="font-size:64px">' + icon + '</div><div class="big">' + big + '</div><div class="muted" style="margin:8px 0 4px">' + sub + '</div>' + (nb ? '<div style="color:var(--gold);font-weight:900;font-size:20px">🏆 New best!</div>' : '') + '<div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="ag">Play again</button><button class="btn sec" id="bk">Back to deck</button></div></div>';
+  $('ag').onclick = again; $('bk').onclick = () => openDeck(cur.id);
+}
+// ---------- ⏱️ Blitz: Kahoot-style ----------
+function blitz(o) {
+  const all = pool(o), qs = shuffle(all).slice(0, Math.min(15, all.length)); let i = 0, score = 0, streak = 0, right = 0, stop = null;
+  const head = () => '<div class="hud"><button class="btn sec" id="bk">✕</button><span class="pill">⏱️ Blitz</span><span class="pill">' + (i + 1) + ' / ' + qs.length + '</span><span class="sp"></span><span class="pill">🔥 ' + streak + '</span><span class="pill" style="color:var(--gold)">' + score.toLocaleString() + '</span></div><div id="qb"></div>';
+  const next = () => { if (i >= qs.length) { const nb = setBest('blitz', score); endScreen('⏱️', score.toLocaleString() + ' pts', right + ' / ' + qs.length + ' correct · best ' + cur.gb.blitz.toLocaleString(), nb, () => blitz(o)); return; }
+    app.innerHTML = head(); $('bk').onclick = () => { if (stop) stop(); openDeck(cur.id); };
+    const c = qs[i], lim = Math.min(30, Math.max(10, c.tl || 20));
+    stop = askQ($('qb'), c, all, o, lim, (ok, left, limit, ans) => { let pts = 0; if (ok) { streak++; right++; pts = Math.round(500 + 500 * left / limit) + Math.min(500, (streak - 1) * 100); score += pts; c.s = Math.min(2, (c.s || 0) + 1); } else { streak = 0; c.s = 0; } save();
+      $('pop').innerHTML = ok ? '<span style="color:var(--good)">+' + pts + (streak > 1 ? ' · 🔥' + streak + ' streak' : '') + '</span>' : '<span style="color:var(--bad)">' + (left <= 0 ? '⏰ Time\'s up' : '❌ Nope') + '</span>';
+      i++; setTimeout(next, ok ? 1300 : 2300); });
+  };
+  next();
+}
+// ---------- ❤️ Survival ----------
+function surv(o) {
+  const all = pool(o); let deckQ = shuffle(all), lives = 3, n = 0, lim = 15, stop = null;
+  const next = () => { if (lives <= 0) { const nb = setBest('surv', n); endScreen('💀', n + ' correct', 'You ran out of lives · best ' + cur.gb.surv, nb, () => surv(o)); return; }
+    if (!deckQ.length) deckQ = shuffle(all);
+    const c = deckQ.shift();
+    app.innerHTML = '<div class="hud"><button class="btn sec" id="bk">✕</button><span class="pill">❤️ Survival</span><span class="pill">' + '❤️'.repeat(lives) + '🖤'.repeat(3 - lives) + '</span><span class="sp"></span><span class="pill">⏱ ' + lim + 's</span><span class="pill" style="color:var(--gold)">✅ ' + n + '</span></div><div id="qb"></div>';
+    $('bk').onclick = () => { if (stop) stop(); openDeck(cur.id); };
+    stop = askQ($('qb'), c, all, o, lim, (ok, left, limit, ans) => { if (ok) { n++; c.s = Math.min(2, (c.s || 0) + 1); if (n % 5 === 0 && lim > 5) lim--; } else { lives--; c.s = 0; deckQ.splice(Math.min(deckQ.length, 4), 0, c); } save();
+      $('pop').innerHTML = ok ? '<span style="color:var(--good)">✅ ' + n + (n % 5 === 0 ? ' · faster now!' : '') + '</span>' : '<span style="color:var(--bad)">💔 ' + (lives > 0 ? lives + ' left' : 'out of lives') + '</span>';
+      setTimeout(next, ok ? 1000 : 2300); });
+  };
+  next();
+}
+// ---------- 🪙 Gold Rush ----------
+function gold(o) {
+  const all = pool(o); let deckQ = shuffle(all), g = 0, endAt = performance.now() + 150000, stop = null, over = false, mult = 1;
+  const clock = () => Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
+  const head = () => '<div class="hud"><button class="btn sec" id="bk">✕</button><span class="pill">🪙 Gold Rush</span><span class="sp"></span><span class="pill" id="clk">⏱ ' + clock() + 's</span><span class="pill" style="color:var(--gold)" id="gp">🪙 ' + g.toLocaleString() + '</span></div>';
+  const tk = setInterval(() => { const c = $('clk'); if (c) c.textContent = '⏱ ' + clock() + 's'; if (clock() <= 0 && !over) finish(); }, 250);
+  const finish = () => { over = true; clearInterval(tk); if (stop) stop(); const nb = setBest('gold', g); endScreen('🪙', g.toLocaleString() + ' gold', 'Best ' + cur.gb.gold.toLocaleString(), nb, () => gold(o)); };
+  const ask = () => { if (over) return; if (!deckQ.length) deckQ = shuffle(all); const c = deckQ.shift();
+    app.innerHTML = head() + '<div id="qb"></div>'; $('bk').onclick = () => { over = true; clearInterval(tk); if (stop) stop(); openDeck(cur.id); };
+    stop = askQ($('qb'), c, all, o, 20, ok => { if (over) return; if (ok) { c.s = Math.min(2, (c.s || 0) + 1); save(); setTimeout(chests, 700); } else { c.s = 0; save(); $('pop').innerHTML = '<span style="color:var(--bad)">❌ No chest this time</span>'; deckQ.splice(Math.min(deckQ.length, 3), 0, c); setTimeout(ask, 2200); } }); };
+  const chests = () => { if (over) return; const base = 20 + Math.floor(Math.random() * 30) + Math.floor(g * .05);
+    const pick = () => { const r = Math.random(); if (r < .45) return { ic: '🪙', t: '+' + base, f: () => g += base * mult }; if (r < .62) return { ic: '💰', t: '+' + base * 3, f: () => g += base * 3 * mult }; if (r < .72) return { ic: '✖️2', t: 'Double gold!', f: () => g *= 2 }; if (r < .8) return { ic: '💎', t: 'JACKPOT +500', f: () => g += 500 }; if (r < .87) return { ic: '⏰', t: '+15 seconds', f: () => endAt += 15000 }; if (r < .94) return { ic: '🕳️', t: 'Lose 25%', f: () => g = Math.floor(g * .75), bad: 1 }; return { ic: '🔥', t: 'x2 next chests', f: () => mult = 2 }; };
+    const opts = [pick(), pick(), pick()];
+    app.innerHTML = head() + '<div class="kq" style="background:var(--card);color:#fff;min-height:0">✅ Correct! Pick a chest</div><div class="chests">' + opts.map((x, k) => '<div class="chest" data-k="' + k + '">🎁<small></small></div>').join('') + '</div>';
+    $('bk').onclick = () => { over = true; clearInterval(tk); openDeck(cur.id); };
+    let picked = false; app.querySelectorAll('.chest').forEach(el => el.onclick = () => { if (picked) return; picked = true; const x = opts[+el.dataset.k]; x.f(); g = Math.max(0, Math.round(g)); (x.bad ? SND.bad : SND.coin)();
+      app.querySelectorAll('.chest').forEach((e2, k) => { e2.firstChild.textContent = opts[k].ic; e2.querySelector('small').textContent = opts[k].t; e2.style.opacity = e2 === el ? 1 : .35; e2.style.cursor = 'default'; });
+      $('gp').textContent = '🪙 ' + g.toLocaleString(); setTimeout(ask, 1300); });
+  };
+  ask();
+}
+
+// =================== 🏁 LIVE GAME (host on one screen, friends join with a code) ===================
+let OFF = 0; const now = () => Date.now() + OFF;
+async function syncClock() { const k = 'p' + Math.random().toString(36).slice(2, 8), t0 = Date.now(); const r = await fb('rooms/probe/' + k, 'PUT', { t: { '.sv': 'timestamp' } }); const t1 = Date.now(); if (r && r.t) OFF = r.t - (t0 + t1) / 2; fb('rooms/probe/' + k, 'DELETE'); }
+const LV = { stop: [] }; const lvClear = () => { LV.stop.forEach(f => { try { f(); } catch (e) {} }); LV.stop = []; };
+const myId = () => (window.GR && GR.id) || ('p' + Math.random().toString(36).slice(2, 8));
+const myName = () => String((window.GR && GR.name && GR.name()) || 'Player').slice(0, 16);
+async function hostLive(o) {
+  if (!FB()) { alert('Live games need the online database. Try again in a moment.'); return; }
+  lvClear(); setKeys(null); await syncClock();
+  const all = pool(o), qs = shuffle(all).slice(0, Math.min(15, all.length)).map(c => { const ch = choices(c, all, o); return { q: Q(c, o), ch: ch.map(x => x.txt), ok: ch.findIndex(x => x.ok), lim: Math.min(30, Math.max(10, c.tl || 20)) }; });
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code = ''; for (let i = 0; i < 5; i++) code += A[Math.floor(Math.random() * A.length)];
+  const base = 'live/' + code; await fb(base, 'PUT', { meta: { title: cur.title, st: 'lobby', qi: -1, n: qs.length, t: { '.sv': 'timestamp' } }, qs });
+  let players = {}, qi = -1;
+  const lobby = () => { app.innerHTML = '<div class="hud"><button class="btn sec" id="bk">✕ End</button><span class="pill">🏁 Live game · ' + esc(cur.title) + '</span></div><div style="text-align:center;margin:20px 0"><div class="muted">Friends go to <b>tripletgames.github.io/study.html</b>, press <b>🏁 Join live game</b> and type:</div><div style="font:900 64px ui-monospace,monospace;letter-spacing:10px;color:var(--gold);margin:10px 0">' + code + '</div><div class="muted" id="pc">Waiting for players…</div></div><div id="pl" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"></div><div style="text-align:center;margin-top:20px"><button class="btn gold" id="go" style="font-size:20px;padding:14px 30px" disabled>Start game</button></div>';
+    $('bk').onclick = () => { lvClear(); fb(base, 'DELETE'); openDeck(cur.id); }; $('go').onclick = () => { lvClear(); ask(0); }; };
+  const poll = async () => { const p = await fb(base + '/p') || {}; players = p; const ids = Object.keys(p); if ($('pl')) { $('pl').innerHTML = ids.map(id => '<span class="pill" style="font-size:18px">' + esc(p[id].n) + '</span>').join(''); $('pc').textContent = ids.length ? ids.length + ' player' + (ids.length === 1 ? '' : 's') + ' joined' : 'Waiting for players…'; $('go').disabled = !ids.length; } };
+  lobby(); poll(); const iv = setInterval(poll, 1200); LV.stop.push(() => clearInterval(iv));
+  const ask = async i => {
+    qi = i; const q = qs[i]; if (!q) return finish();
+    const at = now() + 1500; await fb(base + '/meta', 'PATCH', { st: 'q', qi: i, at, lim: q.lim });
+    app.innerHTML = '<div class="hud"><span class="pill">' + (i + 1) + ' / ' + qs.length + '</span><span class="sp"></span><span class="pill" id="ac">0 answers</span><span class="pill" id="cl">' + q.lim + '</span></div><div class="timer"><i id="tbar" style="width:100%"></i></div><div class="kq" style="font-size:clamp(22px,3vw,34px);min-height:170px">' + esc(q.q) + '</div><div class="kopts">' + q.ch.map((t, k) => '<div class="kopt k' + k + '"><span class="sh">' + SHAPES[k] + '</span>' + esc(t) + '</div>').join('') + '</div><div style="text-align:right;margin-top:10px"><button class="btn sec" id="skip">Skip ⏭</button></div>';
+    let ended = false; const end = () => { if (ended) return; ended = true; lvClear(); reveal(i); };
+    $('skip').onclick = end;
+    const iv2 = setInterval(async () => { const left = q.lim - (now() - at) / 1000; if ($('tbar')) $('tbar').style.width = Math.max(0, Math.min(100, 100 * left / q.lim)) + '%'; if ($('cl')) $('cl').textContent = Math.max(0, Math.ceil(left)); if (left <= 0) end(); }, 150);
+    const iv3 = setInterval(async () => { const a = await fb(base + '/a/' + i) || {}, n = Object.keys(a).length, np = Object.keys(players).length; if ($('ac')) $('ac').textContent = n + ' / ' + np + ' answered'; if (np && n >= np) end(); }, 900);
+    LV.stop.push(() => { clearInterval(iv2); clearInterval(iv3); });
+  };
+  const reveal = async i => {
+    const q = qs[i], a = await fb(base + '/a/' + i) || {}, p = await fb(base + '/p') || {}, cnt = [0, 0, 0, 0], gained = {};
+    for (const id in p) { const x = a[id], pl = p[id]; if (x && x.k === q.ok) { pl.st = (pl.st || 0) + 1; const pts = Math.round(500 + 500 * Math.max(0, 1 - (x.ms || 0) / (q.lim * 1000))) + Math.min(500, (pl.st - 1) * 100); pl.s = (pl.s || 0) + pts; gained[id] = pts; } else { pl.st = 0; gained[id] = 0; } if (x && x.k >= 0 && x.k < 4) cnt[x.k]++; }
+    const upd = {}; for (const id in p) upd[id] = { n: p[id].n, s: p[id].s || 0, st: p[id].st || 0, g: gained[id] || 0, ok: !!(a[id] && a[id].k === q.ok) };
+    await fb(base + '/p', 'PATCH', upd); players = upd; await fb(base + '/meta', 'PATCH', { st: 'reveal', ok: q.ok, cnt });
+    const mx = Math.max(1, ...cnt); SND.right();
+    app.innerHTML = '<div class="hud"><span class="pill">' + (i + 1) + ' / ' + qs.length + '</span></div><div class="kq">' + esc(q.q) + '</div><div style="display:flex;gap:12px;align-items:flex-end;justify-content:center;height:150px;margin:10px 0">' + cnt.map((c, k) => '<div style="text-align:center;width:70px"><div style="font-weight:900">' + c + '</div><div class="kopt k' + k + '" style="height:' + (14 + 110 * c / mx) + 'px;min-height:0;padding:0;justify-content:center;' + (k === q.ok ? '' : 'opacity:.35') + '">' + (k === q.ok ? '✔' : '') + '</div></div>').join('') + '</div><div class="kopt k' + q.ok + '" style="justify-content:center">✔ ' + esc(q.ch[q.ok]) + '</div><div style="text-align:center;margin-top:16px"><button class="btn" id="nx">Leaderboard →</button></div>';
+    $('nx').onclick = () => board(i);
+  };
+  const board = async i => {
+    const p = players, ids = Object.keys(p).sort((x, y) => (p[y].s || 0) - (p[x].s || 0)), last = i >= qs.length - 1;
+    await fb(base + '/meta', 'PATCH', { st: 'board' });
+    app.innerHTML = '<h2 style="text-align:center;margin:14px 0">🏆 Leaderboard</h2><div class="grid">' + ids.slice(0, 8).map((id, r) => '<div class="deck" style="cursor:default"><b style="width:30px">' + (['🥇', '🥈', '🥉'][r] || (r + 1) + '.') + '</b><b>' + esc(p[id].n) + '</b><span class="sp"></span>' + (p[id].st > 1 ? '<span class="muted">🔥' + p[id].st + '</span>' : '') + '<b style="color:var(--gold)">' + (p[id].s || 0).toLocaleString() + '</b></div>').join('') + '</div><div style="text-align:center;margin-top:16px"><button class="btn" id="nx">' + (last ? 'Final results 🏁' : 'Next question →') + '</button></div>';
+    $('nx').onclick = () => last ? finish() : ask(i + 1);
+  };
+  const finish = async () => {
+    lvClear(); const p = await fb(base + '/p') || {}, ids = Object.keys(p).sort((x, y) => (p[y].s || 0) - (p[x].s || 0)); await fb(base + '/meta', 'PATCH', { st: 'end' }); SND.win();
+    const pod = (r, h) => ids[r] ? '<div style="text-align:center;width:130px"><div style="font-weight:900;font-size:18px">' + esc(p[ids[r]].n) + '</div><div class="muted">' + (p[ids[r]].s || 0).toLocaleString() + '</div><div style="height:' + h + 'px;background:' + ['#ffc94a', '#c8d0e0', '#d08a4a'][r] + ';border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;font-size:36px;padding-top:8px">' + ['🥇', '🥈', '🥉'][r] + '</div></div>' : '';
+    app.innerHTML = '<h2 style="text-align:center;margin:14px 0">🏁 Final results</h2><div style="display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:20px 0">' + pod(1, 120) + pod(0, 170) + pod(2, 90) + '</div><div style="text-align:center"><button class="btn" id="bk">Back to deck</button></div>';
+    $('bk').onclick = () => openDeck(cur.id); setTimeout(() => fb(base, 'DELETE'), 600000);
+  };
+}
+async function joinLive(pre) {
+  if (!FB()) { alert('Live games need the online database. Try again in a moment.'); return; }
+  lvClear(); setKeys(null);
+  app.innerHTML = '<div class="row"><button class="btn sec" id="bk">← Decks</button></div><div style="text-align:center;margin-top:30px"><h2>🏁 Join a live game</h2><p class="muted" style="margin:8px 0 14px">Type the code on the host\'s screen</p><input type="text" id="lc" maxlength="5" value="' + esc(pre || '') + '" style="max-width:260px;text-transform:uppercase;font:900 34px ui-monospace,monospace;letter-spacing:8px;text-align:center"><div style="margin-top:12px"><button class="btn gold" id="lj" style="font-size:18px">Join as ' + esc(myName()) + '</button></div><div id="le" style="color:var(--bad);margin-top:10px;min-height:20px"></div></div>';
+  $('bk').onclick = home; $('lc').focus(); $('lc').onkeydown = e => { if (e.key === 'Enter') $('lj').click(); };
+  $('lj').onclick = async () => {
+    const code = $('lc').value.trim().toUpperCase(); if (code.length !== 5) { $('le').textContent = 'Codes are 5 characters'; return; }
+    $('le').textContent = 'Joining…'; const meta = await fb('live/' + code + '/meta'); if (!meta) { $('le').textContent = 'No game with that code'; return; } if (meta.st === 'end') { $('le').textContent = 'That game already ended'; return; }
+    await syncClock(); const id = myId(), base = 'live/' + code; await fb(base + '/p/' + id, 'PUT', { n: myName(), s: 0, st: 0 });
+    const qs = await fb(base + '/qs') || []; let seen = '', answered = -1;
+    const show = h => { app.innerHTML = '<div class="hud"><span class="pill">🏁 ' + esc(meta.title) + '</span><span class="sp"></span><span class="pill">' + esc(myName()) + '</span><span class="pill" style="color:var(--gold)" id="ms"></span></div>' + h; };
+    const loop = async () => {
+      const m = await fb(base + '/meta'); if (!m) { show('<div class="pop">The host ended the game</div>'); lvClear(); return; }
+      const key = m.st + ':' + m.qi; const me = await fb(base + '/p/' + id) || {}; if ($('ms')) $('ms').textContent = (me.s || 0).toLocaleString();
+      if (key === seen && m.st !== 'q') return; 
+      if (m.st === 'lobby') { if (seen !== key) show('<div style="text-align:center;padding:40px"><div style="font-size:54px">✅</div><h2>You\'re in!</h2><p class="muted">Waiting for the host to start…</p></div>'); }
+      else if (m.st === 'q') { if (seen !== key) { const q = qs[m.qi]; answered = -1; show('<div class="timer"><i id="tbar" style="width:100%"></i></div><div class="kq">' + esc(q.q) + '</div><div class="kopts">' + q.ch.map((t, k) => '<button class="kopt k' + k + '" data-k="' + k + '"><span class="sh">' + SHAPES[k] + '</span>' + esc(t) + '</button>').join('') + '</div><div class="pop" id="pop"></div>');
+          app.querySelectorAll('.kopt').forEach(b => b.onclick = async () => { if (answered >= 0) return; const left = m.lim * 1000 - (now() - m.at); if (left <= 0) return; answered = +b.dataset.k; app.querySelectorAll('.kopt').forEach(x => { if (x !== b) x.classList.add('dim'); }); $('pop').textContent = '🔒 Locked in!'; beep(880, .08, 'triangle'); await fb(base + '/a/' + m.qi + '/' + id, 'PUT', { k: answered, ms: Math.max(0, Math.round(now() - m.at)) }); });
+          setKeys(e => { const n = +e.key; if (n >= 1 && n <= 4) { const b = app.querySelectorAll('.kopt')[n - 1]; if (b) b.click(); } }); }
+        const left = m.lim - (now() - m.at) / 1000; if ($('tbar')) $('tbar').style.width = Math.max(0, Math.min(100, 100 * left / m.lim)) + '%'; if (left > m.lim) { if ($('pop') && answered < 0) $('pop').textContent = 'Get ready…'; } else if ($('pop') && $('pop').textContent === 'Get ready…') $('pop').textContent = ''; }
+      else if (m.st === 'reveal') { setKeys(null); const ok = !!me.ok; (ok ? SND.right : SND.wrong)(); show('<div style="text-align:center;padding:30px;border-radius:18px;margin-top:14px;background:' + (ok ? '#1d6b3a' : '#7a2020') + '"><div style="font-size:64px">' + (ok ? '✅' : '❌') + '</div><h2>' + (ok ? 'Correct! +' + (me.g || 0) : answered < 0 ? 'No answer' : 'Not quite') + '</h2>' + (me.st > 1 ? '<p>🔥 ' + me.st + ' streak</p>' : '') + '<p style="margin-top:8px">Answer: <b>' + esc(qs[m.qi].ch[m.ok]) + '</b></p></div>'); }
+      else if (m.st === 'board') { const p = await fb(base + '/p') || {}, ids = Object.keys(p).sort((x, y) => (p[y].s || 0) - (p[x].s || 0)), r = ids.indexOf(id) + 1; show('<div style="text-align:center;padding:40px"><div style="font-size:54px">' + (['🥇', '🥈', '🥉'][r - 1] || '📊') + '</div><h2>You\'re in ' + r + (['st', 'nd', 'rd'][r - 1] || 'th') + ' place</h2><p class="muted">' + (me.s || 0).toLocaleString() + ' points · look at the host\'s screen</p></div>'); }
+      else if (m.st === 'end') { lvClear(); const p = await fb(base + '/p') || {}, ids = Object.keys(p).sort((x, y) => (p[y].s || 0) - (p[x].s || 0)), r = ids.indexOf(id) + 1; SND.win(); show('<div style="text-align:center;padding:40px"><div style="font-size:64px">' + (['🏆', '🥈', '🥉'][r - 1] || '🎉') + '</div><h2>Game over! You finished ' + r + (['st', 'nd', 'rd'][r - 1] || 'th') + '</h2><p class="muted">' + (me.s || 0).toLocaleString() + ' points</p><button class="btn" id="hm" style="margin-top:14px">Done</button></div>'); $('hm').onclick = home; }
+      seen = key;
+    };
+    loop(); const iv = setInterval(loop, 500); LV.stop.push(() => clearInterval(iv));
+  };
+  if (pre) $('lj').click();
+}
 // ---------- sharing ----------
 async function share() {
   if (!FB()) { alert('Sharing needs the online database. Try again in a moment.'); return; }
@@ -232,7 +397,7 @@ function importShared() {
   $('cg').onclick = async () => { const code = $('cd').value.trim().toUpperCase(); if (code.length !== 6) { $('ce').textContent = 'Codes are 6 characters'; return; } $('ce').textContent = 'Looking…'; const d = await fb('decks/' + code); if (!d || !d.cards) { $('ce').textContent = 'No deck with that code'; return; }
     const nd = { id: uid(), title: String(d.title || 'Shared deck'), cards: d.cards.map(c => Object.assign({ t: c[0], d: c[1], s: 0 }, Array.isArray(c[2]) ? { o: c[2], tl: c[3] || 0 } : {})), made: Date.now(), from: d.by }; decks.unshift(nd); save(); closeOv(); openDeck(nd.id); };
 }
-home();
+const jm = location.hash.match(/join=([A-Z0-9]{5})/i); if (jm) { home(); setTimeout(() => joinLive(jm[1].toUpperCase()), 600); } else home();
 </script>
 <script src="presence.js?v=17" defer></script>
 </body>
