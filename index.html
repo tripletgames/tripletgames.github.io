@@ -180,6 +180,7 @@ function load(key) { try { return localStorage.getItem(key); } catch (e) { retur
 function loadJ(key, d) { try { const v = JSON.parse(load(key) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
 
 const GAMES = [
+  { id: 'study', href: 'study.html', t: 'Flashcards', d: 'Make flashcard decks or paste a list, then study with Flip, Learn, Test and a timed Match game. Share decks with friends by code.', i: '📚', cat: 'study', tags: [], c: ['#6aa8ff', '#0f1420'], n: 54 },
   { id: 'castle', href: 'castle.html', t: 'Castle Clash', d: 'Strategy battle. Train squires, archers, spearmen, knights, mages, catapults and giants, order them to charge, hold or retreat, and cast spells to smash the enemy castle. 12-level campaign vs goblins, skeletons and the Dark Legion, with boss fights and royal upgrades.', i: '🏰', cat: 'arcade', tags: ['NEW', 'BIG'], c: ['#2a5aff', '#c83a1e'], n: 60 },
   { id: 'getaway', href: 'getaway.html', t: 'Getaway 3D', d: 'A whole 3D city to explore! Jump into any car — sports cars, monster trucks, hot dog vans and garbage trucks — and pull off huge stunt jumps. Deliver pizzas, drive a taxi, win street races and pull the big heist, then lose the cops before they bust you. Buy cars and upgrades, and hunt for 25 golden donuts.', i: '🚓', cat: 'arcade', tags: ['NEW', '3D'], c: ['#ff4fa0', '#3af0ff'], n: 61 },
   { id: 'madlab', href: 'madlab.html', t: 'Mad Lab', d: 'A crazy physics laboratory! Spawn crates, bowling balls, crash-test dummies, TNT, bombs, rockets, balloons, fans, magnets, portals and black holes, then tie them together with ropes and springs and watch the chaos. Or beat 9 brain-bending challenges with as few items as you can.', i: '🧪', cat: 'puzzle', tags: ['NEW'], c: ['#7dff6a', '#ff5ad8'], n: 62 },
@@ -257,8 +258,8 @@ const GAMES = [
   { id: 'pig', href: 'pig.html', t: 'Pig Run', d: 'Race through the farm as a muddy pig. Jump hay bales and fences, grab apples.', i: '🐷', cat: 'arcade', tags: [], c: ['#fda4af', '#65a30d'], n: 7 },
   { id: 'ttt', href: '#ttt', t: 'Tic-Tac-Toe', d: 'Play against the computer or a friend. Three in a row wins.', i: '❌', cat: 'puzzle', tags: ['2P'], c: ['#60a5fa', '#f472b6'], n: 2 }
 ];
-const COVERS = {}, CATN = { arcade: 'Action', puzzle: 'Puzzle', demetrius: 'Characters' };
-const CHIPS = [['all', 'All'], ['fav', 'Favorites'], ['arcade', 'Action'], ['puzzle', 'Puzzle'], ['demetrius', 'Characters'], ['multi', 'With friends']];
+const COVERS = {}, CATN = { arcade: 'Action', puzzle: 'Puzzle', demetrius: 'Characters', study: 'Study' };
+const CHIPS = [['all', 'All'], ['fav', 'Favorites'], ['arcade', 'Action'], ['puzzle', 'Puzzle'], ['demetrius', 'Characters'], ['multi', 'With friends'], ['study', '📚 Study']];
 let filter = 'all', query = '', favs = loadJ('gr_favs', []);
 const plays = id => parseInt(load('gr_open_' + id) || '0', 10);
 function opened(id) { save('gr_open_' + id, String(plays(id) + 1)); }

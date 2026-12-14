@@ -32,6 +32,7 @@
 
   // ---- scenes ----
   var S = {
+    study: function () { var g = grad('#2a3a6a', '#0f1420', true), o = R(0, 0, 320, 200, g.url); var card = function (x, y, r, fill, txt) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')">' + R(-62, -40, 124, 80, fill, { rx: 10 }) + '<text x="0" y="6" text-anchor="middle" font-family="system-ui" font-weight="800" font-size="15" fill="#1a2240">' + txt + '</text></g>'; }; o += card(110, 110, -12, '#ffc94a', 'hola') + card(205, 95, 8, '#6aa8ff', 'mitosis') + card(160, 78, -2, '#f4f6fb', '2 + 2 = ?'); o += C(258, 150, 18, '#3ddc84') + P('M250 150 l6 6 l12 -12', 'none', { stroke: '#062', 'stroke-width': 4 }); return [g.def, o]; },
     starflipper: function () { var g = grad('#1a0636', '#05010f', true), o = R(0, 0, 320, 200, g.url) + sparkles(36, '#fff', 3);
       o += P('M40 200 L40 70 A120 120 0 0 1 280 70 L280 200', 'none', { stroke: '#ff4ad8', 'stroke-width': 5, opacity: .9 }) + P('M40 200 L40 70 A120 120 0 0 1 280 70 L280 200', 'none', { stroke: '#ff4ad8', 'stroke-width': 14, opacity: .18 });
       [[118, 92, '#3ad8ff'], [202, 92, '#ffd23a'], [160, 132, '#7aff9a']].forEach(function (b) { o += C(b[0], b[1], 24, b[2], { opacity: .22 }) + C(b[0], b[1], 17, '#140428', { stroke: b[2], 'stroke-width': 4 }) + star(b[0], b[1], 7, b[2]); });
