@@ -222,14 +222,20 @@ function buildTiles(L, th) {
   for (let ty = 0; ty < L.h; ty++) for (let tx = 0; tx < L.w; tx++) {
     const v = L.t[ty * L.w + tx], px = tx * T, py = ty * T;
     if (v === 1) {
-      x.fillStyle = th.dirt; x.fillRect(px, py, T, T);
+      let depth = 0; for (let k = 1; k <= 3; k++) if ([1, 2, 5].includes(L.t[(ty - k) * L.w + tx]) && ty - k >= 0) depth++; else break;
+      x.fillStyle = th.dirt; x.fillRect(px, py, T, T); x.fillStyle = 'rgba(0,0,0,' + (depth * .07) + ')'; x.fillRect(px, py, T, T);
       for (let k = 0; k < 5; k++) { x.fillStyle = th.dirt2; x.fillRect(px + Math.floor(hash(tx * 7 + k, ty) * 14), py + Math.floor(hash(tx, ty * 5 + k) * 14), 2, 2); }
+      if (hash(tx * 3, ty * 11) < .3) { const sx = px + 2 + Math.floor(hash(tx, ty * 9) * 9), sy = py + 6 + Math.floor(hash(tx * 9, ty) * 7); x.fillStyle = th.stone2; x.fillRect(sx, sy, 4, 3); x.fillStyle = th.stone; x.fillRect(sx, sy, 3, 2); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(sx, sy, 2, 1); }
       const open = ty === 0 || ![1, 2, 5].includes(L.t[(ty - 1) * L.w + tx]);
-      if (open) { x.fillStyle = th.top; x.fillRect(px, py, T, 5); x.fillStyle = th.top2; x.fillRect(px, py, T, 2); for (let k = 0; k < 4; k++) { const gx = px + Math.floor(hash(tx, ty + k * 3) * 15); x.fillStyle = th.top; x.fillRect(gx, py + 5, 1, 2 + Math.floor(hash(gx, ty) * 2)); x.fillStyle = th.top2; x.fillRect(gx, py - 2, 1, 2); } }
+      if (open) { x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(px, py + 5, T, 2); x.fillStyle = th.top; x.fillRect(px, py, T, 5); x.fillStyle = th.top2; x.fillRect(px, py, T, 2); for (let k = 0; k < 4; k++) { const gx = px + Math.floor(hash(tx, ty + k * 3) * 15); x.fillStyle = th.top; x.fillRect(gx, py + 5, 1, 2 + Math.floor(hash(gx, ty) * 2)); x.fillStyle = th.top2; x.fillRect(gx, py - 2, 1, 2); }
+        for (let k = 0; k < 3; k++) { const gx = px + Math.floor(hash(tx * 5 + k, ty * 3) * 15), hh = 2 + Math.floor(hash(gx, ty + k) * 3); x.fillStyle = th.top; x.fillRect(gx, py - hh, 1, hh); }
+        const fh = hash(tx * 13, ty * 7); if (fh < .22) { const fx = px + 3 + Math.floor(hash(tx, ty * 13) * 9), fc = th === THEMES[0] ? ['#ffffff', '#ffd84a', '#ff7ab8', '#8ad8ff'][Math.floor(fh * 18) % 4] : th === THEMES[1] ? '#9af0ff' : '#ffb040'; x.fillStyle = th.top; x.fillRect(fx + 1, py - 3, 1, 3); x.fillStyle = fc; x.fillRect(fx, py - 5, 3, 2); x.fillRect(fx + 1, py - 6, 1, 1); } }
       const lo = tx === 0 || ![1, 2, 5].includes(L.t[ty * L.w + tx - 1]), ro = tx === L.w - 1 || ![1, 2, 5].includes(L.t[ty * L.w + tx + 1]);
       x.fillStyle = 'rgba(0,0,0,.18)'; if (lo) x.fillRect(px, py, 1, T); if (ro) x.fillRect(px + T - 1, py, 1, T);
     } else if (v === 2) {
-      x.fillStyle = th.stone; x.fillRect(px, py, T, T); x.fillStyle = th.stone2; x.fillRect(px, py + 7, T, 1); x.fillRect(px, py + 15, T, 1); const o = (ty % 2) * 8; x.fillRect(px + o, py, 1, 7); x.fillRect(px + ((o + 8) % 16), py + 8, 1, 7);
+      x.fillStyle = th.stone; x.fillRect(px, py, T, T); const o = (ty % 2) * 8;
+      for (const [bx, by, bw] of [[o - 8, 0, 8], [o, 0, 8], [o + 8, 0, 8], [(o + 8) % 16 - 8, 8, 8], [(o + 8) % 16, 8, 8], [(o + 8) % 16 + 8, 8, 8]]) { const x0 = Math.max(0, bx), x1 = Math.min(T, bx + bw); if (x1 <= x0) continue; x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(px + x0, py + by, x1 - x0, 1); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(px + x0, py + by + 6, x1 - x0, 1); if (hash(tx * 4 + bx, ty * 2 + by) < .25) { x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(px + x0, py + by + 1, x1 - x0, 5); } }
+      x.fillStyle = th.stone2; x.fillRect(px, py + 7, T, 1); x.fillRect(px, py + 15, T, 1); x.fillRect(px + o, py, 1, 7); x.fillRect(px + ((o + 8) % 16), py + 8, 1, 7);
       x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(px, py, T, 1);
     } else if (v === 3) {
       x.fillStyle = '#a8763f'; x.fillRect(px, py, T, 5); x.fillStyle = '#d9a35f'; x.fillRect(px, py, T, 1); x.fillStyle = '#7a5229'; x.fillRect(px + 3, py + 5, 2, 3); x.fillRect(px + 11, py + 5, 2, 3); x.fillRect(px + 7, py + 1, 1, 4);
@@ -242,18 +248,28 @@ function buildTiles(L, th) {
   return c;
 }
 function buildBg(th) { // parallax layers, each 800px wide and tiles horizontally
-  const layers = [];
+  const layers = [], wi = THEMES.indexOf(th);
+  const mix = (c, k) => { const n = parseInt(c.slice(1), 16), r = n >> 16, gg = n >> 8 & 255, b = n & 255; return 'rgb(' + [r, gg, b].map(v => Math.round(v + (255 - v) * k)).join(',') + ')'; };
   [[th.far, 0.15, 70, 40], [th.mid, 0.35, 110, 30], [th.near, 0.6, 150, 22]].forEach(([col, par, base, amp], i) => {
-    const c = document.createElement('canvas'); c.width = 800; c.height = VH; const x = c.getContext('2d'); x.fillStyle = col; x.beginPath(); x.moveTo(0, VH);
-    for (let px = 0; px <= 800; px += 4) { const yy = base + Math.sin(px / 800 * Math.PI * 2 * (2 + i)) * amp * 0.6 + Math.sin(px / 800 * Math.PI * 2 * (5 + i * 2) + i) * amp * 0.4; x.lineTo(px, i === 0 && th === THEMES[1] ? yy - 20 : yy); }
-    x.lineTo(800, VH); x.fill();
-    if (th === THEMES[0] && i === 2) for (let k = 0; k < 24; k++) { const tx = Math.floor(hash(k, 3) * 800), tyy = base + Math.sin(tx / 800 * Math.PI * 2 * 4) * amp * 0.6 + Math.sin(tx / 800 * Math.PI * 2 * 9 + 2) * amp * 0.4; x.fillStyle = '#3f8a47'; x.beginPath(); x.arc(tx, tyy - 8, 9, 0, 7); x.fill(); x.fillStyle = '#5a3b22'; x.fillRect(tx - 1, tyy - 2, 3, 6); }
-    if (th === THEMES[1] && i === 1) for (let k = 0; k < 18; k++) { const tx = Math.floor(hash(k, 9) * 800); x.fillStyle = ['#7be0ff', '#c58bff', '#ff8be0'][k % 3]; x.globalAlpha = 0.5; x.beginPath(); x.moveTo(tx, 160); x.lineTo(tx + 5, 140 - hash(k, 1) * 25); x.lineTo(tx + 10, 160); x.fill(); x.globalAlpha = 1; }
-    if (th === THEMES[2] && i === 0) { x.fillStyle = '#5a1e14'; x.beginPath(); x.moveTo(250, VH); x.lineTo(400, 40); x.lineTo(430, 40); x.lineTo(580, VH); x.fill(); x.fillStyle = '#ff6a2a'; x.fillRect(402, 38, 26, 5); }
+    const c = document.createElement('canvas'); c.width = 800; c.height = VH; const x = c.getContext('2d');
+    const yAt = px => Math.round(base + Math.sin(px / 800 * Math.PI * 2 * (2 + i)) * amp * 0.6 + Math.sin(px / 800 * Math.PI * 2 * (5 + i * 2) + i) * amp * 0.4 - (i === 0 && wi === 1 ? 20 : 0));
+    x.fillStyle = col; x.beginPath(); x.moveTo(0, VH); for (let px = 0; px <= 800; px += 4) x.lineTo(px, yAt(px)); x.lineTo(800, VH); x.fill();
+    // shade toward the bottom, light along the ridge
+    x.globalCompositeOperation = 'source-atop'; const sg = x.createLinearGradient(0, base - amp, 0, VH); sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,' + (wi === 0 ? .16 : .28) + ')'); x.fillStyle = sg; x.fillRect(0, 0, 800, VH);
+    for (let px = 0; px < 800; px += 2) { const y0 = yAt(px); x.fillStyle = mix(col, wi === 0 ? .28 : .14); x.fillRect(px, y0, 2, 2); if (i < 2 && hash(px, i * 7) < .08) { x.fillStyle = 'rgba(0,0,0,.07)'; x.fillRect(px, y0 + 6, 2, 10 + Math.floor(hash(px, 3) * 14)); } }
+    x.globalCompositeOperation = 'source-over';
+    if (wi === 0 && i === 1) for (let k = 0; k < 30; k++) { const tx = Math.floor(hash(k, 17) * 800), ty = yAt(tx), hh = 8 + Math.floor(hash(k, 18) * 6); x.fillStyle = '#5aa868'; for (let r = 0; r < hh; r += 2) { const ww = Math.max(1, Math.round((r / hh) * 7)); x.fillRect(tx - ww, ty - hh + r + 2, ww * 2 + 1, 2); } }
+    if (wi === 0 && i === 2) for (let k = 0; k < 24; k++) { const tx = Math.floor(hash(k, 3) * 800), tyy = base + Math.sin(tx / 800 * Math.PI * 2 * 4) * amp * 0.6 + Math.sin(tx / 800 * Math.PI * 2 * 9 + 2) * amp * 0.4; x.fillStyle = '#5a3b22'; x.fillRect(tx - 1, tyy - 2, 3, 6); x.fillStyle = '#367a3e'; x.beginPath(); x.arc(tx, tyy - 8, 9, 0, 7); x.fill(); x.fillStyle = '#4c9a52'; x.beginPath(); x.arc(tx - 2, tyy - 10, 6, 0, 7); x.fill(); x.fillStyle = '#6cbc68'; x.fillRect(tx - 5, tyy - 14, 3, 2); }
+    if (wi === 1 && i === 0) { x.fillStyle = '#140c24'; for (let k = 0; k < 40; k++) { const sx = Math.floor(hash(k, 31) * 800), ww = 4 + Math.floor(hash(k, 32) * 8), hh = 10 + Math.floor(hash(k, 33) * 40); x.beginPath(); x.moveTo(sx - ww, 0); x.lineTo(sx, hh); x.lineTo(sx + ww, 0); x.fill(); } }
+    if (wi === 1 && i === 1) for (let k = 0; k < 18; k++) { const tx = Math.floor(hash(k, 9) * 800), hc = ['#7be0ff', '#c58bff', '#ff8be0'][k % 3], hh = 20 + hash(k, 1) * 25, ty = Math.min(VH - 10, yAt(tx) + 12); x.globalAlpha = 0.6; x.fillStyle = hc; x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx + 5, ty - hh); x.lineTo(tx + 10, ty); x.fill(); x.globalAlpha = .9; x.fillStyle = '#fff'; x.fillRect(tx + 4, ty - hh + 4, 1, hh * .5); x.globalAlpha = 1; }
+    if (wi === 2 && i === 0) { x.fillStyle = '#5a1e14'; x.beginPath(); x.moveTo(250, VH); x.lineTo(400, 40); x.lineTo(430, 40); x.lineTo(580, VH); x.fill(); x.fillStyle = '#7a2a18'; x.beginPath(); x.moveTo(405, 46); x.lineTo(380, 120); x.lineTo(392, 120); x.lineTo(412, 50); x.fill(); x.fillStyle = '#ff6a2a'; x.fillRect(402, 38, 26, 5); x.fillStyle = '#ffd23a'; x.fillRect(408, 38, 12, 2); x.fillStyle = '#ff6a2a'; for (let k = 0; k < 5; k++) x.fillRect(404 + k * 5, 43, 2, 6 + Math.floor(hash(k, 44) * 20)); }
+    if (wi === 2 && i === 2) { const lg = x.createLinearGradient(0, VH - 40, 0, VH); lg.addColorStop(0, 'rgba(255,90,30,0)'); lg.addColorStop(1, 'rgba(255,90,30,.35)'); x.globalCompositeOperation = 'source-atop'; x.fillStyle = lg; x.fillRect(0, 0, 800, VH); x.globalCompositeOperation = 'source-over'; }
     layers.push({ c, par });
   });
   return layers;
 }
+const CLOUDP = [[0, 4, 34, 6], [4, 0, 14, 6], [14, -4, 14, 8], [24, 0, 10, 6]];
+function pixCloud(x, y, s) { for (const [dx, dy, w, hh] of CLOUDP) { g.fillStyle = 'rgba(190,220,245,.9)'; g.fillRect(Math.round(x + dx * s), Math.round(y + (dy + 2) * s), Math.round(w * s), Math.round(hh * s)); } for (const [dx, dy, w, hh] of CLOUDP) { g.fillStyle = '#ffffff'; g.fillRect(Math.round(x + dx * s), Math.round(y + dy * s), Math.round(w * s), Math.round(hh * s)); } }
 function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
 function drawPlayer(P, cx, cy, t) {
   if (P.dead) return;
@@ -264,15 +280,21 @@ function drawPlayer(P, cx, cy, t) {
   const sc = P.dashes > 0 || !LEVEL.dash ? '#ff4d4d' : '#4da3ff';
   P.trail = P.trail || []; P.trail.unshift([bx + w / 2 - P.face * 3, by + 5]); P.trail.length = 6;
   for (let i = 5; i > 0; i--) { const p = P.trail[i]; if (!p) continue; rect(p[0] - P.face * i * 1.2, p[1] + i * 0.4 + Math.sin(t * 14 + i) * 0.7, 3, 2, sc); }
+  // little leaf sprout on top, bobbing with movement
+  const bob = Math.round(Math.sin(t * 9) * (Math.abs(P.vx) > 20 ? 1 : 0)), lx = bx + Math.floor(w / 2) - P.face;
+  rect(lx, by - 3 + bob, 1, 3, '#2a1a10'); rect(lx + P.face, by - 4 + bob, 3 * P.face > 0 ? 3 : 3, 2, '#3a9a3a'); rect(lx + (P.face > 0 ? 1 : -3), by - 4 + bob, 3, 2, '#5cc35a'); rect(lx + (P.face > 0 ? 1 : -3), by - 4 + bob, 2, 1, '#9af07a');
   rect(bx, by + 1, w, h - 1, '#2a1a10'); rect(bx + 1, by, w - 2, h, '#2a1a10');
-  rect(bx + 1, by + 1, w - 2, h - 2, P.dashT > 0 ? '#ffffff' : '#ffb347');
-  rect(bx + 1, by + 1, w - 2, 3, P.dashT > 0 ? '#ffffff' : '#ffd38a');
-  rect(bx, by + 5, w, 2, sc);
+  const dsh = P.dashT > 0;
+  rect(bx + 1, by + 1, w - 2, h - 2, dsh ? '#ffffff' : '#ffb347');
+  rect(bx + 1, by + 1, w - 2, 3, dsh ? '#ffffff' : '#ffd38a');
+  if (!dsh) { rect(bx + 1, by + h - 3, w - 2, 2, '#e8892a'); rect(bx + 2, by + 1, 2, 1, '#fff2d0'); rect(bx + 1, by + 2, 1, 2, '#fff2d0'); }
+  rect(bx, by + 5, w, 2, sc); rect(bx + (P.face > 0 ? 1 : w - 3), by + 7, 2, 2, sc);
+  if (!dsh) { const ck = bx + w / 2 + P.face * 2 - 1; rect(ck - 3, by + 8, 2, 1, '#ff7a6a'); rect(ck + 4, by + 8, 2, 1, '#ff7a6a'); }
   const ex = bx + w / 2 + P.face * 2 - 1, blink = (t % 3.2) < 0.12;
   if (!blink) { rect(ex - 2, by + 2, 2, 3, '#fff'); rect(ex + 2, by + 2, 2, 3, '#fff'); rect(ex - 2 + (P.face > 0 ? 1 : 0), by + 3, 1, 2, '#111'); rect(ex + 2 + (P.face > 0 ? 1 : 0), by + 3, 1, 2, '#111'); }
   else { rect(ex - 2, by + 4, 2, 1, '#111'); rect(ex + 2, by + 4, 2, 1, '#111'); }
   const legs = P.ground && Math.abs(P.vx) > 20 ? Math.floor(t * 12) % 2 : 0;
-  rect(bx + 2, by + h, 3, 1 + (legs ? 1 : 0), '#2a1a10'); rect(bx + w - 5, by + h, 3, 2 - (legs ? 1 : 0), '#2a1a10');
+  rect(bx + 1, by + h, 4, 1 + (legs ? 1 : 0), '#2a1a10'); rect(bx + w - 5, by + h, 4, 2 - (legs ? 1 : 0), '#2a1a10'); rect(bx + 2, by + h, 2, 1, '#7a3a1a'); rect(bx + w - 4, by + h, 2, 1, '#7a3a1a');
 }
 
 // =================== game state ===================
@@ -303,6 +325,7 @@ function startLevel(i) {
     return o;
   });
   let n = 0; ENTS.forEach(o => { if (o.ch === '*') o.idx = n++; }); gemsTotal = n;
+  ENTS.filter(o => o.ch === 'F').sort((a, b) => a.x - b.x).forEach((o, k) => o.cpi = k); runCps = []; split = null;
   parts = []; tPlay = 0; deaths = 0; coins = 0; gemsGot = []; deadT = 0; shake = 0; doneT = 0;
   cam.x = Math.max(0, P.x - VW / 2); cam.y = clampCamY(P.y - VH / 2);
   state = 'play'; show(null); document.getElementById('hud').style.display = '';
@@ -311,16 +334,18 @@ function startLevel(i) {
   music.start(LEVELS[i].world);
   hud();
 }
-let gemsCount = 0, gemsTotal = 0;
+let gemsCount = 0, gemsTotal = 0, runCps = [], split = null;
+function showSplit(now, ref, label) { split = ref == null ? { d: null, lab: label, t: 1.6 } : { d: now - ref, lab: label, t: 2.4 }; }
 function clampCamY(y) { return Math.max(0, Math.min(LEVEL.h * T - VH, y)); }
 function die() {
   if (P.dead && deadT > 0) return; P.dead = true; deaths++; deadT = 0.55; shake = 0.25; sfx('die');
   for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2; parts.push({ x: P.x + PW / 2, y: P.y + PHH / 2, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, l: 0.5, c: k % 2 ? '#ffb347' : '#ff4d4d', s: 3 }); }
 }
-function revive() { const np = newPlayer(LEVEL); np.x = respawn.x; np.y = respawn.y; P = np; for (const e of ENTS) if ((e.ch === 'e' || e.ch === 'k' || e.ch === 'b') && !e.alive) { /* stay defeated */ } }
+function revive() { const np = newPlayer(LEVEL); np.x = respawn.x; np.y = respawn.y; P = np; for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; parts.push({ x: P.x + PW / 2 + Math.cos(a) * 18, y: P.y + PHH / 2 + Math.sin(a) * 18, vx: -Math.cos(a) * 70, vy: -Math.sin(a) * 70, l: 0.25, c: k % 2 ? '#fff6c8' : '#8ad8ff', s: 2 }); } for (const e of ENTS) if ((e.ch === 'e' || e.ch === 'k' || e.ch === 'b') && !e.alive) { /* stay defeated */ } }
 function dust(x, y, n, c) { for (let k = 0; k < n; k++) parts.push({ x, y, vx: (Math.random() - .5) * 60, vy: -Math.random() * 40, l: 0.35 + Math.random() * 0.2, c: c || 'rgba(255,255,255,.8)', s: 2, g: 60 }); }
 function update(dt) {
   if (bannerT > 0) bannerT -= dt;
+  if (split && state !== 'pause' && (split.t -= dt) <= 0) split = null;
   document.getElementById('banner').classList.toggle('on', bannerT > 0 && state === 'play');
   if (state !== 'play') return;
   const inp = input();
@@ -340,7 +365,7 @@ function update(dt) {
       if (e === 'crumble') sfx('crumble');
       if (e === 'die') die();
     }
-    if (P.dashT > 0) parts.push({ x: P.x + PW / 2, y: P.y + PHH / 2, vx: 0, vy: 0, l: 0.2, c: 'rgba(120,200,255,.6)', s: 6 });
+    if (P.dashT > 0 && (P.gh = (P.gh || 0) + 1) % 2) parts.push({ x: P.x + PW / 2, y: P.y + PHH - 7, vx: 0, vy: 0, l: 0.22, c: 'rgba(120,200,255,.55)', s: 6, ghost: 1 });
     if (P.slide && Math.random() < 0.4) dust(P.x + (P.slide > 0 ? PW : 0), P.y + PHH - 2, 1);
   }
   updateLevel(LEVEL, P, dt);
@@ -357,7 +382,7 @@ function update(dt) {
     if (P.dead || !overlap(P, e)) continue;
     if (e.ch === 'o') { e.alive = false; coins++; sfx('coin'); for (let k = 0; k < 6; k++) parts.push({ x: e.x + 4, y: e.y + 4, vx: (Math.random() - .5) * 80, vy: -Math.random() * 80, l: 0.4, c: '#ffe066', s: 2, g: 200 }); hud(); }
     else if (e.ch === '*') { e.alive = false; gemsGot[e.idx] = true; sfx('gem'); shake = 0.1; for (let k = 0; k < 14; k++) parts.push({ x: e.x + 5, y: e.y + 5, vx: (Math.random() - .5) * 140, vy: (Math.random() - .5) * 140, l: 0.6, c: '#5ee6ff', s: 3 }); hud(); }
-    else if (e.ch === 'F') { if (!e.on) { ENTS.forEach(o => { if (o.ch === 'F') o.on = false; }); e.on = true; respawn = { x: e.x - 1, y: e.y + 32 - PHH }; sfx('check'); for (let k = 0; k < 10; k++) parts.push({ x: e.x + 4, y: e.y + 4, vx: (Math.random() - .5) * 100, vy: -Math.random() * 100, l: 0.6, c: '#7dff8a', s: 2, g: 150 }); } }
+    else if (e.ch === 'F') { if (!e.on) { ENTS.forEach(o => { if (o.ch === 'F') o.on = false; }); e.on = true; e.onT = tPlay; respawn = { x: e.x - 1, y: e.y + 32 - PHH }; sfx('check'); if (runCps[e.cpi] == null) { runCps[e.cpi] = tPlay; const bc = (SAVE.lv[LEVELS[LI].id] || {}).cps; showSplit(tPlay, bc && bc[e.cpi], 'CHECKPOINT ' + (e.cpi + 1)); } for (let k = 0; k < 10; k++) parts.push({ x: e.x + 4, y: e.y + 4, vx: (Math.random() - .5) * 100, vy: -Math.random() * 100, l: 0.6, c: '#7dff8a', s: 2, g: 150 }); } }
     else if (e.ch === 'G') { if (state === 'play') complete(); }
     else if (e.ch === 'e' || e.ch === 'b' || e.ch === 't') {
       if (P.vy > 0 && P.y + PHH - e.y < 8 || P.dashT > 0 && e.ch !== 't' && P.dvy > 0) { e.alive = false; P.vy = -(keys.Space || keys.KeyZ || keys.ArrowUp || keys.KeyW ? K.JUMP : K.STOMP); P.dashes = 1; P.spring = false; sfx('stomp'); shake = 0.08; for (let k = 0; k < 10; k++) parts.push({ x: e.x + 6, y: e.y + 5, vx: (Math.random() - .5) * 120, vy: -Math.random() * 90, l: 0.45, c: e.ch === 'e' ? '#6fdc5a' : e.ch === 'b' ? '#6a4c93' : '#999', s: 3, g: 300 }); }
@@ -380,7 +405,9 @@ function render(t) {
   if (!LEVEL) { menuBg(t); return; }
   const th = THEMES[LEVELS[LI].world];
   const sg = g.createLinearGradient(0, 0, 0, VH); sg.addColorStop(0, th.sky[0]); sg.addColorStop(1, th.sky[1]); g.fillStyle = sg; g.fillRect(0, 0, VW, VH);
-  if (LEVELS[LI].world === 0) for (let k = 0; k < 6; k++) { const x = ((hash(k, 1) * 900 - cam.x * 0.08 + t * 6) % 900 + 900) % 900 - 100, y = 18 + hash(k, 2) * 60; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x, y, 40, 8); g.fillRect(x + 8, y - 6, 22, 8); }
+  if (LEVELS[LI].world === 0) { const sx = 320 - cam.x * .02, sgl = g.createRadialGradient(sx, 38, 6, sx, 38, 70); sgl.addColorStop(0, 'rgba(255,250,210,.7)'); sgl.addColorStop(1, 'rgba(255,250,210,0)'); g.fillStyle = sgl; g.fillRect(sx - 70, 0, 140, 110); rect(sx - 10, 30, 20, 16, '#fff6c8'); rect(sx - 8, 28, 16, 20, '#fff6c8'); rect(sx - 6, 31, 6, 4, '#ffffff');
+    for (let k = 0; k < 6; k++) { const x = ((hash(k, 1) * 900 - cam.x * 0.08 + t * 6) % 900 + 900) % 900 - 100, y = 18 + hash(k, 2) * 60; pixCloud(x, y, .8 + hash(k, 3) * .5); } }
+  if (LEVELS[LI].world === 1) for (let k = 0; k < 24; k++) { const x = ((hash(k, 21) * 900 - cam.x * 0.2 + Math.sin(t * .7 + k) * 12) % 900 + 900) % 900 - 100, y = 30 + hash(k, 22) * 150 + Math.sin(t * 1.3 + k * 2) * 6, a = .35 + .35 * Math.sin(t * 2 + k); g.fillStyle = 'rgba(160,240,255,' + a + ')'; g.fillRect(Math.round(x), Math.round(y), 2, 2); g.fillStyle = 'rgba(160,240,255,' + a * .3 + ')'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 4, 4); }
   if (LEVELS[LI].world === 2) for (let k = 0; k < 30; k++) { const x = (hash(k, 4) * VW + t * 8 * hash(k, 5)) % VW, y = VH - ((t * 20 * (0.5 + hash(k, 6)) + hash(k, 7) * VH) % VH); g.fillStyle = 'rgba(255,140,60,' + (0.3 + hash(k, 8) * 0.5) + ')'; g.fillRect(x, y, 2, 2); }
   const lvlH = LEVEL.h * T;
   for (const l of bgCache) { const ox = -((cam.x * l.par) % 800), oy = (VH - (lvlH - cam.y)) * 0 - (cam.y - (lvlH - VH)) * l.par * 0.5; g.drawImage(l.c, Math.floor(ox), Math.floor(oy)); g.drawImage(l.c, Math.floor(ox) + 800, Math.floor(oy)); }
@@ -403,16 +430,16 @@ function render(t) {
     if (!e.alive && e.ch !== 'F') continue; const ex = Math.round(e.x - cx), ey = Math.round(e.y - cy); if (ex < -40 || ex > VW + 40 || ey < -40 || ey > VH + 40) continue;
     if (e.ch === 'o') { const w = Math.max(1, Math.round(Math.abs(Math.cos(t * 4 + e.x)) * 8)); rect(ex + 4 - w / 2, ey, w, 8, '#e0a800'); rect(ex + 4 - w / 2 + (w > 3 ? 1 : 0), ey + 1, Math.max(1, w - 2), 6, '#ffd84a'); if (w > 4) rect(ex + 3, ey + 2, 1, 3, '#fff6c0'); }
     else if (e.ch === '*') { const b = Math.round(Math.sin(t * 3 + e.x) * 2); g.fillStyle = '#18a9d6'; g.beginPath(); g.moveTo(ex + 5, ey - 1 + b); g.lineTo(ex + 11, ey + 5 + b); g.lineTo(ex + 5, ey + 12 + b); g.lineTo(ex - 1, ey + 5 + b); g.fill(); g.fillStyle = '#5ee6ff'; g.beginPath(); g.moveTo(ex + 5, ey + 1 + b); g.lineTo(ex + 9, ey + 5 + b); g.lineTo(ex + 5, ey + 5 + b); g.lineTo(ex + 1, ey + 5 + b); g.fill(); if ((t * 2 + e.x) % 2 < 0.2) rect(ex + 8, ey + b, 2, 2, '#fff'); }
-    else if (e.ch === 'F') { rect(ex + 3, ey, 2, 32, '#d8dce6'); const c = e.on ? '#5ee07a' : '#9aa3b5', wv = Math.round(Math.sin(t * 6) * 1); rect(ex + 5, ey + 1 + wv, 10, 7, c); rect(ex + 5, ey + 1 + wv, 10, 2, e.on ? '#a5ffb5' : '#c5cbd6'); rect(ex, ey + 30, 8, 2, '#5d6577'); }
+    else if (e.ch === 'F') { rect(ex + 3, ey, 2, 32, '#d8dce6'); rect(ex + 3, ey, 1, 32, '#ffffff'); rect(ex + 2, ey - 2, 4, 3, '#ffd84a'); const c = e.on ? '#5ee07a' : '#9aa3b5', wv = Math.round(Math.sin(t * 6) * 1), up = e.on ? Math.max(0, 1 - (tPlay - (e.onT || 0)) / .35) : 1, fy = ey + 1 + Math.round(up * 20); rect(ex + 5, fy + wv, 10, 7, c); rect(ex + 5, fy + wv, 10, 2, e.on ? '#a5ffb5' : '#c5cbd6'); rect(ex + 13, fy + 2 + wv, 2, 5, e.on ? '#3eb05a' : '#7d8799'); if (e.on) { rect(ex + 8, fy + 3 + wv, 3, 2, '#fff'); } rect(ex, ey + 30, 8, 2, '#5d6577'); }
     else if (e.ch === 'G') { rect(ex + 2, ey - 8, 2, 40, '#f1f3f8'); rect(ex + 1, ey - 10, 4, 3, '#ffd84a'); for (let r = 0; r < 4; r++) for (let c2 = 0; c2 < 6; c2++) rect(ex + 4 + c2 * 3, ey - 6 + r * 3 + Math.round(Math.sin(t * 5 + c2) * 1), 3, 3, (r + c2) % 2 ? '#111' : '#fff'); if ((t * 3) % 1 < 0.5) rect(ex + 8 + Math.round(Math.sin(t) * 6), ey - 14, 1, 1, '#fff'); }
-    else if (e.ch === 'e') { const sq = Math.abs(Math.sin(t * 8 + e.x)) * 2; rect(ex, ey + 2 + sq, 12, 8 - sq, '#3e9e3a'); rect(ex + 1, ey + 1 + sq, 10, 8 - sq, '#6fdc5a'); rect(ex + 2, ey + 2 + sq, 4, 2, '#b5f5a8'); const fx = e.vx > 0 ? 6 : 2; rect(ex + fx, ey + 4 + sq, 2, 2, '#111'); rect(ex + fx + 3, ey + 4 + sq, 2, 2, '#111'); }
+    else if (e.ch === 'e') { const sq = Math.round(Math.abs(Math.sin(t * 8 + e.x)) * 2); rect(ex - 1, ey + 9, 14, 1, 'rgba(0,0,0,.25)'); rect(ex, ey + 2 + sq, 12, 8 - sq, '#2e7e2a'); rect(ex + 1, ey + 1 + sq, 10, 8 - sq, '#3e9e3a'); rect(ex + 1, ey + 1 + sq, 10, 6 - sq, '#6fdc5a'); rect(ex + 2, ey + 2 + sq, 3, 2, '#b5f5a8'); rect(ex + 2, ey + 2 + sq, 1, 1, '#ffffff'); const fx = e.vx > 0 ? 6 : 2; rect(ex + fx - 1, ey + 3 + sq, 3, 3, '#fff'); rect(ex + fx + 2, ey + 3 + sq, 3, 3, '#fff'); rect(ex + fx + (e.vx > 0 ? 0 : -1) + 1, ey + 4 + sq, 1, 2, '#111'); rect(ex + fx + 3 + (e.vx > 0 ? 1 : 0), ey + 4 + sq, 1, 2, '#111'); }
     else if (e.ch === 'k') { rect(ex + 1, ey + 3, 10, 7, '#7a3fb0'); rect(ex + 2, ey + 4, 8, 3, '#a56ad9'); for (let k = 0; k < 4; k++) rect(ex + 1 + k * 3, ey + (k % 2), 2, 3, '#e6e6f0'); const fx = e.vx > 0 ? 6 : 3; rect(ex + fx, ey + 5, 2, 2, '#fff'); rect(ex + fx, ey + 6, 1, 1, '#111'); rect(ex + 2, ey + 10, 3, 1, '#3a1d55'); rect(ex + 7, ey + 10, 3, 1, '#3a1d55'); }
     else if (e.ch === 'b') { const f = Math.floor(t * 10 + e.ph) % 2; rect(ex + 4, ey + 2, 5, 6, '#4a3466'); rect(ex + (f ? 0 : 1), ey + (f ? 1 : 4), 4, f ? 3 : 2, '#6a4c93'); rect(ex + 9, ey + (f ? 1 : 4), 4, f ? 3 : 2, '#6a4c93'); rect(ex + 5, ey + 4, 1, 1, '#ff4d4d'); rect(ex + 7, ey + 4, 1, 1, '#ff4d4d'); }
-    else if (e.ch === 't') { rect(ex, ey + 2, 16, 14, '#4a4040'); rect(ex + 1, ey + 3, 14, 3, '#6a5a5a'); const d = P.x > e.x ? 1 : -1; rect(ex + (d > 0 ? 12 : -2), ey + 6, 6, 4, '#2a2020'); rect(ex + 6, ey + 7, 4, 3, e.cd < 0.4 ? '#ff5a2a' : '#7a2a1a'); }
-    else if (e.ch === 'bul') { rect(ex, ey, 5, 5, '#ff7a2a'); rect(ex + 1, ey + 1, 3, 3, '#ffd23a'); }
+    else if (e.ch === 't') { rect(ex, ey + 2, 16, 14, '#4a4040'); rect(ex + 1, ey + 3, 14, 3, '#6a5a5a'); rect(ex + 1, ey + 13, 14, 2, '#2e2626'); for (const bx2 of [2, 13]) rect(ex + bx2, ey + 4, 1, 1, '#9a8a8a'); const d = P.x > e.x ? 1 : -1; rect(ex + (d > 0 ? 12 : -2), ey + 6, 6, 4, '#2a2020'); rect(ex + 6, ey + 7, 4, 3, e.cd < 0.4 ? '#ff5a2a' : '#7a2a1a'); }
+    else if (e.ch === 'bul') { g.fillStyle = 'rgba(255,120,40,.3)'; g.fillRect(ex - 2, ey - 2, 9, 9); rect(ex - Math.sign(e.vx) * 4, ey + 1, 4, 3, 'rgba(255,160,60,.5)'); rect(ex, ey, 5, 5, '#ff7a2a'); rect(ex + 1, ey + 1, 3, 3, '#ffd23a'); rect(ex + 1, ey + 1, 1, 1, '#fff'); }
   }
   drawPlayer(P, cx, cy, t);
-  for (const p of parts) { g.globalAlpha = Math.min(1, p.l * 3); rect(p.x - cx - p.s / 2, p.y - cy - p.s / 2, p.s, p.s, p.c); } g.globalAlpha = 1;
+  for (const p of parts) { g.globalAlpha = Math.min(1, p.l * 3); if (p.ghost) { rect(p.x - cx - 6, p.y - cy - 6, 12, 13, p.c); rect(p.x - cx - 5, p.y - cy - 7, 10, 15, p.c); } else rect(p.x - cx - p.s / 2, p.y - cy - p.s / 2, p.s, p.s, p.c); } g.globalAlpha = 1;
   if (LEVELS[LI].world === 1) { const vg = g.createRadialGradient(P.x - cx, P.y - cy, 40, P.x - cx, P.y - cy, 260); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(5,0,15,.55)'); g.fillStyle = vg; g.fillRect(0, 0, VW, VH); }
   if (doneT > 0) { g.fillStyle = 'rgba(255,255,255,' + Math.min(0.6, doneT) + ')'; g.fillRect(0, 0, VW, VH); }
 }
@@ -449,6 +476,8 @@ function complete() {
   const l = LEVELS[LI], prev = SAVE.lv[l.id] || {}, gemsN = gemsGot.filter(Boolean).length, medal = medalOf(LI, tPlay);
   const best = !prev.time || tPlay < prev.time;
   SAVE.lv[l.id] = { time: Math.min(prev.time || 1e9, tPlay), gems: Math.max(prev.gems || 0, gemsN), medal: Math.max(prev.medal || 0, medal), deaths: Math.min(prev.deaths == null ? 1e9 : prev.deaths, deaths) };
+  const cps = best ? runCps.map(v => v == null ? null : Math.round(v * 100) / 100) : prev.cps; if (cps && cps.length) SAVE.lv[l.id].cps = cps;
+  showSplit(tPlay, prev.time, 'FINISH'); split.t = 2.6;
   sv('ch_save', SAVE);
   setTimeout(() => {
     $('dTitle').textContent = l.name + ' complete!'; $('dTime').textContent = fmtT(tPlay); $('dDeaths').textContent = deaths; $('dCoins').textContent = coins; $('dGems').textContent = gemsN + ' / ' + gemsTotal;
@@ -509,12 +538,25 @@ const music = (() => {
 
 // =================== loop ===================
 let last = performance.now(), acc = 0;
+function drawSplit() {
+  const k = cv.width / VW, a = Math.min(1, split.t * 3), y0 = cv.height * .2;
+  const txt = split.d == null ? (split.lab === 'FINISH' ? 'FIRST CLEAR' : 'NEW SPLIT') : (split.d < 0 ? '−' : '+') + Math.abs(split.d).toFixed(2) + 's', col = split.d == null ? '#ffd84a' : split.d < 0 ? '#5ee07a' : '#ff7a6a';
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '700 ' + Math.round(5 * k) + 'px system-ui,sans-serif'; const lw = ctx.measureText(split.lab).width;
+  ctx.font = '800 ' + Math.round(10 * k) + 'px system-ui,sans-serif'; const tw = Math.max(lw, ctx.measureText(txt).width) + 18 * k, hh = 22 * k;
+  ctx.fillStyle = 'rgba(10,14,28,.72)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cv.width / 2 - tw / 2, y0 - hh / 2, tw, hh, 6 * k) : ctx.rect(cv.width / 2 - tw / 2, y0 - hh / 2, tw, hh); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, k * .8); ctx.stroke();
+  ctx.fillStyle = col; ctx.fillText(txt, cv.width / 2, y0 + 3 * k);
+  ctx.font = '700 ' + Math.round(5 * k) + 'px system-ui,sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillText(split.lab, cv.width / 2, y0 - 6.5 * k);
+  ctx.restore();
+}
 function loop(now) {
   const t = now / 1000; acc += Math.min(0.1, (now - last) / 1000); last = now;
   while (acc >= 1 / 60) { update(1 / 60); acc -= 1 / 60; }
   if (doneT > 0) doneT -= 1 / 60;
   render(t);
   ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, cv.width, cv.height);
+  if (split && (state === 'play' || state === 'done')) drawSplit();
   requestAnimationFrame(loop);
 }
 menu(); requestAnimationFrame(loop);
