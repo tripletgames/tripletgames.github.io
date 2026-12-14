@@ -211,6 +211,13 @@
       o += P('M0 0 V200 H40 Q60 160 44 120 Q64 80 40 40 Q56 20 44 0 Z', '#fff', { opacity: .9 });
       for (var i = 0; i < 18; i++) o += C((i * 67) % 320, (i * 41) % 200, 1.8, '#fff', { opacity: .8 });
       return [g.def, o]; },
+    oddfish: function () { var g = grad('#ffd98a', '#1793a0', true), o = R(0, 0, 320, 200, g.url) + P('M0 150 Q80 138 160 150 T320 148 V200 H0 Z', '#0a4a68', { opacity: .55 });
+      o += C(160, 104, 52, '#ffc94a') + C(146, 88, 16, '#fff', { opacity: .35 });
+      for (var s = 0; s < 14; s++) { var a = s / 14 * Math.PI * 2, x1 = 160 + Math.cos(a) * 50, y1 = 104 + Math.sin(a) * 50, x2 = 160 + Math.cos(a) * 64, y2 = 104 + Math.sin(a) * 64; o += P('M' + (x1 - 4) + ' ' + y1 + ' L' + x2 + ' ' + y2 + ' L' + (x1 + 4) + ' ' + y1 + ' Z', '#e8a020'); }
+      o += C(142, 96, 10, '#fff') + C(178, 96, 10, '#fff') + C(144, 98, 5, '#1a1a2a') + C(180, 98, 5, '#1a1a2a') + EL(160, 124, 9, 6, '#e8505a');
+      o += P('M140 56 L160 18 L180 56 Z', '#ff5aa0') + C(160, 18, 6, '#ffd23a') + P('M146 44 L174 44', 'none') + R(146, 42, 28, 4, '#fff', { opacity: .5 });
+      [[40, 40, '#ff5aa0'], [280, 36, '#5ab0ff'], [60, 120, '#b65aff'], [262, 112, '#4ad86a']].forEach(function (b) { o += EL(b[0], b[1], 15, 19, b[2]) + P('M' + b[0] + ' ' + (b[1] + 19) + ' q4 14 -2 30', 'none', { stroke: '#fff', 'stroke-width': 1.5, opacity: .7 }) + C(b[0] - 5, b[1] - 7, 4, '#fff', { opacity: .5 }); });
+      return [g.def, o]; },
     ttt: function () { var o = R(0, 0, 320, 200, '#151826'), L = 'stroke-linecap="round"'; o += P('M130 30 V170 M190 30 V170 M90 76 H230 M90 124 H230', 'none', { stroke: '#3a4060', 'stroke-width': 6, 'stroke-linecap': 'round' }); var X = function (x, y) { return P('M' + (x - 14) + ' ' + (y - 14) + ' L' + (x + 14) + ' ' + (y + 14) + ' M' + (x + 14) + ' ' + (y - 14) + ' L' + (x - 14) + ' ' + (y + 14), 'none', { stroke: '#60a5fa', 'stroke-width': 8, 'stroke-linecap': 'round' }); }, O = function (x, y) { return C(x, y, 15, 'none', { stroke: '#f472b6', 'stroke-width': 8 }); }; o += X(110, 52) + O(160, 52) + X(160, 100) + O(210, 100) + X(210, 148) + P('M96 38 L224 162', 'none', { stroke: '#fff', 'stroke-width': 4, opacity: .5, 'stroke-linecap': 'round' }); return ['', o]; }
   };
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
