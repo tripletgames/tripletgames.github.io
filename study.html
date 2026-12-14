@@ -106,7 +106,7 @@ function home() {
 function openDeck(id) {
   cur = decks.find(d => d.id === id); if (!cur) return home(); setKeys(null);
   const learned = cur.cards.filter(c => c.s >= 2).length, stars = cur.cards.filter(c => c.star).length;
-  app.innerHTML = '<div class="row"><button class="btn sec" id="bk">← Decks</button><span style="flex:1"></span><button class="btn sec" id="ed">✏️ Edit</button><button class="btn sec" id="sh">🔗 Share</button></div>' +
+  app.innerHTML = '<div class="row"><button class="btn sec" id="bk">← Decks</button><span style="flex:1"></span><button class="btn sec" id="ed">✏️ Edit</button><button class="btn sec" id="sh">🔗 Share</button>' + (IS_ADMIN ? '<button class="btn gold" id="pin">📌 Put on all my admin computers</button>' : '') + '</div>' +
     '<h2 style="margin:16px 0 4px;font-size:26px">' + esc(cur.title) + '</h2><div class="muted">' + cur.cards.length + ' cards · ' + learned + ' learned' + (stars ? ' · ⭐ ' + stars + ' starred' : '') + '</div><div class="bar"><i style="width:' + (100 * learned / Math.max(1, cur.cards.length)) + '%"></i></div>' +
     '<div class="modes"><div class="mode" data-m="flip"><span class="ic">🃏</span>Flip<small>flip through cards</small></div><div class="mode" data-m="learn"><span class="ic">🧠</span>Learn<small>until you know them</small></div><div class="mode" data-m="test"><span class="ic">✍️</span>Test<small>type every answer</small></div><div class="mode" data-m="match"><span class="ic">⚡</span>Match<small>race the clock</small></div></div>' +
     '<div class="muted" style="font-weight:800;margin-top:4px">🎮 GAMES</div><div class="gm"><div class="mode" data-g="blitz"><span class="ic">⏱️</span>Blitz<small>' + (cur.gb && cur.gb.blitz ? 'best ' + cur.gb.blitz.toLocaleString() : 'speed = points') + '</small></div><div class="mode" data-g="surv"><span class="ic">❤️</span>Survival<small>' + (cur.gb && cur.gb.surv ? 'best ' + cur.gb.surv : '3 lives, endless') + '</small></div><div class="mode" data-g="gold"><span class="ic">🪙</span>Gold Rush<small>' + (cur.gb && cur.gb.gold ? 'best ' + cur.gb.gold.toLocaleString() : 'open chests') + '</small></div><div class="mode" data-g="live"><span class="ic">🏁</span>Live game<small>play with friends</small></div></div>' + '<label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sw"> Answer with the term instead (show definitions first)</label>' +
@@ -114,6 +114,7 @@ function openDeck(id) {
     '<div style="margin-top:18px" class="grid">' + cur.cards.map(c => '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px"><b>' + (c.star ? '⭐ ' : '') + esc(c.t) + '</b><span>' + esc(c.d) + '</span></div>').join('') + '</div>' +
     '<div class="row" style="margin-top:16px"><button class="btn sec" id="rs">↺ Reset progress</button><button class="btn red" id="dl">🗑️ Delete deck</button></div>';
   $('bk').onclick = home; $('ed').onclick = () => edit(cur); $('sh').onclick = share;
+  if ($('pin')) $('pin').onclick = async () => { const code = await share(true); if (!code) return; cur.src = code; save(); await fb('admindecks/' + code, 'PUT', { title: cur.title, t: { '.sv': 'timestamp' } }); alert('📌 Done! "' + cur.title + '" will show up on every computer that\'s logged into your admin panel.'); };
   $('rs').onclick = () => { if (!confirm('Reset learned progress for this deck?')) return; cur.cards.forEach(c => c.s = 0); save(); openDeck(cur.id); };
   $('dl').onclick = () => { if (!confirm('Delete "' + cur.title + '"? This can\'t be undone.')) return; decks = decks.filter(d => d !== cur); save(); home(); };
   app.querySelectorAll('.mode[data-m]').forEach(m => m.onclick = () => { const opts = { swap: $('sw').checked, starred: $('so') && $('so').checked }; ({ flip, learn, test, match })[m.dataset.m](opts); });
@@ -381,12 +382,13 @@ async function joinLive(pre) {
   if (pre) $('lj').click();
 }
 // ---------- sharing ----------
-async function share() {
+async function share(quiet) {
   if (!FB()) { alert('Sharing needs the online database. Try again in a moment.'); return; }
   const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code = ''; for (let i = 0; i < 6; i++) code += A[Math.floor(Math.random() * A.length)];
   const by = window.GR ? GR.name() : 'someone';
   const ok = await fb('decks/' + code, 'PUT', { title: cur.title.slice(0, 80), by: String(by).slice(0, 20), cards: cur.cards.slice(0, 500).map(c => [String(c.t).slice(0, 300), String(c.d).slice(0, 600)].concat(c.o ? [c.o.slice(0, 5).map(x => String(x).slice(0, 300)), c.tl || 0] : [])), t: { '.sv': 'timestamp' } });
   if (!ok) { alert('Couldn\'t share right now. Try again.'); return; }
+  if (quiet) return code;
   $('ovb').innerHTML = '<h3>🔗 Share "' + esc(cur.title) + '"</h3><p class="muted" style="margin:8px 0">Give a friend this code. They press <b>📥 Get a shared deck</b> on the Flashcards page and type it in:</p><div style="font:900 40px ui-monospace,monospace;letter-spacing:6px;text-align:center;color:var(--gold);margin:12px 0;user-select:all">' + code + '</div><div class="row" style="justify-content:flex-end"><button class="btn" id="okc">Done</button></div>';
   $('ov').classList.add('on'); $('okc').onclick = closeOv;
 }
@@ -395,8 +397,20 @@ function importShared() {
   $('ov').classList.add('on'); setTimeout(() => $('cd').focus(), 30); $('cc').onclick = closeOv;
   $('cd').onkeydown = e => { if (e.key === 'Enter') $('cg').click(); };
   $('cg').onclick = async () => { const code = $('cd').value.trim().toUpperCase(); if (code.length !== 6) { $('ce').textContent = 'Codes are 6 characters'; return; } $('ce').textContent = 'Looking…'; const d = await fb('decks/' + code); if (!d || !d.cards) { $('ce').textContent = 'No deck with that code'; return; }
-    const nd = { id: uid(), title: String(d.title || 'Shared deck'), cards: d.cards.map(c => Object.assign({ t: c[0], d: c[1], s: 0 }, Array.isArray(c[2]) ? { o: c[2], tl: c[3] || 0 } : {})), made: Date.now(), from: d.by }; decks.unshift(nd); save(); closeOv(); openDeck(nd.id); };
+    const nd = { id: uid(), src: code, title: String(d.title || 'Shared deck'), cards: d.cards.map(c => Object.assign({ t: c[0], d: c[1], s: 0 }, Array.isArray(c[2]) ? { o: c[2], tl: c[3] || 0 } : {})), made: Date.now(), from: d.by }; decks.unshift(nd); save(); closeOv(); openDeck(nd.id); };
 }
+// ---------- owner decks: every computer logged into the admin panel gets them ----------
+let IS_ADMIN = false;
+async function adminDecks() {
+  try { const c = localStorage.getItem('gr_admin_code'); if (!c) return; const code = String(c).toLowerCase().replace(/[\s\-_.]/g, '');
+    const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chk:' + code)))].map(x => x.toString(16).padStart(2, '0')).join(''); if (h !== '67c178791bf71890fdb31592dab6aee513c1a41abe22ab30c6873b03fbf13d08') return;
+    IS_ADMIN = true; if (!FB()) { setTimeout(adminDecks, 1500); return; }
+    const list = await fb('admindecks') || {}; let added = 0;
+    for (const k of Object.keys(list)) { if (decks.some(d => d.src === k)) continue; const d = await fb('decks/' + k); if (!d || !d.cards) continue;
+      decks.unshift({ id: uid(), src: k, title: String(d.title || 'Deck'), cards: d.cards.map(c => Object.assign({ t: c[0], d: c[1], s: 0 }, Array.isArray(c[2]) ? { o: c[2], tl: c[3] || 0 } : {})), made: Date.now() }); added++; }
+    if (added) { save(); if (!cur) home(); }
+  } catch (e) {} }
+setTimeout(adminDecks, 700);
 const jm = location.hash.match(/join=([A-Z0-9]{5})/i); if (jm) { home(); setTimeout(() => joinLive(jm[1].toUpperCase()), 600); } else home();
 </script>
 <script src="presence.js?v=17" defer></script>
