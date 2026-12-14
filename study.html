@@ -406,8 +406,11 @@ async function adminDecks() {
     const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chk:' + code)))].map(x => x.toString(16).padStart(2, '0')).join(''); if (h !== '67c178791bf71890fdb31592dab6aee513c1a41abe22ab30c6873b03fbf13d08') return;
     IS_ADMIN = true; if (!FB()) { setTimeout(adminDecks, 1500); return; }
     const list = await fb('admindecks') || {}; let added = 0;
-    for (const k of Object.keys(list)) { if (decks.some(d => d.src === k)) continue; const d = await fb('decks/' + k); if (!d || !d.cards) continue;
-      decks.unshift({ id: uid(), src: k, title: String(d.title || 'Deck'), cards: d.cards.map(c => Object.assign({ t: c[0], d: c[1], s: 0 }, Array.isArray(c[2]) ? { o: c[2], tl: c[3] || 0 } : {})), made: Date.now() }); added++; }
+    for (const k of Object.keys(list)) { const ver = (list[k] && list[k].t) || 0; const ex = decks.find(d => d.src === k); if (ex && (ex.v || 0) >= ver) continue; if (ex && !ex.v && !list[k].upd) { ex.v = ver; added++; continue; }
+      const d = await fb('decks/' + k); if (!d || !d.cards) continue;
+      const cards = d.cards.map(c => Object.assign({ t: c[0], d: c[1], s: 0 }, Array.isArray(c[2]) ? { o: c[2], tl: c[3] || 0 } : {}));
+      if (ex) { const old = {}; ex.cards.forEach(c => old[c.t] = c); cards.forEach(c => { const o = old[c.t]; if (o && o.d === c.d) { c.s = o.s || 0; if (o.star) c.star = o.star; } }); ex.title = String(d.title || ex.title); ex.cards = cards; ex.v = ver; ex.best = 0; }
+      else decks.unshift({ id: uid(), src: k, v: ver, title: String(d.title || 'Deck'), cards, made: Date.now() }); added++; }
     if (added) { save(); if (!cur) home(); }
   } catch (e) {} }
 setTimeout(adminDecks, 700);
