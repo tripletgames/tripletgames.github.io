@@ -33,6 +33,7 @@
     me.pending = 0; me.disp = a.disp || me.u; put('tt_acct', me);
     if (window.GR && GR.name() !== me.disp) GR.setName(me.disp);
     fb('acct/' + me.u + '/last', 'PUT', { '.sv': 'timestamp' });
+    await pullNewer();
     startSync();
   }
   function startSync() { clearInterval(syncT); last = get('ttacc_last', {}) || {}; syncT = setInterval(push, 8000); addEventListener('pagehide', push); document.addEventListener('visibilitychange', function () { if (document.hidden) push(); }); }
@@ -41,8 +42,15 @@
     for (var k in now) if (now[k] !== last[k]) { diff[fbKey(k)] = now[k]; n++; }
     for (var j in last) if (!(j in now)) { diff[fbKey(j)] = null; n++; }
     if (!n) return; last = now; put('ttacc_last', last);
-    fb('save/' + me.u + '/d', 'PATCH', diff); fb('save/' + me.u + '/t', 'PUT', { '.sv': 'timestamp' });
+    fb('save/' + me.u + '/d', 'PATCH', diff); fb('save/' + me.u + '/t', 'PUT', { '.sv': 'timestamp' }).then(function (t) { if (t) put('ttacc_t', t); });
   }
+  async function pullNewer() {
+    try { var ct = await fb('save/' + me.u + '/t'), lt = get('ttacc_t', 0); if (!ct || ct <= lt) return;
+      var cloud = await pullAll(), base = get('ttacc_last', null), changed = 0; if (!base) return;
+      for (var k in cloud) { var lv = LS.getItem(k); if (cloud[k] !== lv && (lv === base[k] || lv == null)) { LS.setItem(k, cloud[k]); base[k] = cloud[k]; changed++; } }
+      put('ttacc_last', base); last = base; put('ttacc_t', ct);
+      if (changed && !/index\.html$|\/$/.test(location.pathname)) setTimeout(function () { location.reload(); }, 50); else if (changed) setTimeout(function () { location.reload(); }, 50);
+    } catch (e) {} }
   async function pullAll() { var s = await fb('save/' + me.u + '/d'); var out = {}; if (s) for (var k in s) out[unKey(k)] = s[k]; return out; }
   function applyCloud(cloud) { var local = snapshot(); for (var k in local) if (!(k in cloud)) try { LS.removeItem(k); } catch (e) {} for (var c in cloud) try { LS.setItem(c, cloud[c]); } catch (e) {} last = snapshot(); put('ttacc_last', last); }
   async function uploadAll() { var s = snapshot(), d = {}; for (var k in s) d[fbKey(k)] = s[k]; await fb('save/' + me.u, 'PUT', { d: d, t: { '.sv': 'timestamp' } }); last = s; put('ttacc_last', last); }

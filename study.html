@@ -105,6 +105,8 @@ function openDeck(id) {
 }
 const pool = o => { const c = cur.cards.filter(x => !o.starred || x.star); return c.length ? c : cur.cards; };
 const Q = (c, o) => o.swap ? c.d : c.t, A = (c, o) => o.swap ? c.t : c.d;
+// 4 choices: the card's own wrong answers if it has them (quiz imports), otherwise other cards' answers
+function choices(c, list, o) { const right = A(c, o); let wrong = !o.swap && c.o && c.o.length ? c.o.slice(0, 3) : shuffle(list.filter(x => x !== c && A(x, o) !== right).map(x => A(x, o))).slice(0, 3); return shuffle([{ txt: right, ok: 1 }].concat(wrong.map(w => ({ txt: w, ok: 0 })))); }
 // ---------- edit ----------
 function edit(d) {
   setKeys(null); const isNew = !d; const rows = d ? d.cards.map(c => Object.assign({}, c)) : [{ t: '', d: '' }, { t: '', d: '' }, { t: '', d: '' }];
@@ -124,7 +126,7 @@ function edit(d) {
     $('pa').onclick = () => { const add = parseList($('pt').value); if (!add.length) { alert('Couldn\'t find any cards. Use "term - definition", one per line.'); return; } const keep = rows.filter(r => r.t.trim() || r.d.trim()); rows.length = 0; rows.push(...keep, ...add); closeOv(); draw(); };
   };
   $('sv').onclick = () => {
-    const title = $('ti').value.trim(), cards = rows.map(r => ({ t: String(r.t || '').trim(), d: String(r.d || '').trim(), s: r.s || 0, star: r.star || 0 })).filter(r => r.t && r.d);
+    const title = $('ti').value.trim(), cards = rows.map(r => Object.assign({ t: String(r.t || '').trim(), d: String(r.d || '').trim(), s: r.s || 0, star: r.star || 0 }, r.o ? { o: r.o, tl: r.tl } : {})).filter(r => r.t && r.d);
     if (!title) { alert('Give your deck a name'); $('ti').focus(); return; } if (cards.length < 2) { alert('Add at least 2 cards (each needs a term and a definition)'); return; }
     if (d) { d.title = title; d.cards = cards; } else { d = { id: uid(), title, cards, made: Date.now() }; decks.unshift(d); }
     save(); openDeck(d.id);
@@ -159,11 +161,11 @@ function learn(o) {
   let done = 0, total = queue.length, locked = false;
   const next = () => {
     if (!queue.length) { save(); app.innerHTML = '<div style="text-align:center;padding:30px"><div style="font-size:60px">🎉</div><div class="big">You learned them all!</div><p class="muted" style="margin:10px 0 20px">' + total + ' cards mastered</p><div class="row" style="justify-content:center"><button class="btn" id="ag">Go again</button><button class="btn sec" id="bk">Back to deck</button></div></div>'; $('ag').onclick = () => { list.forEach(c => c.s = 0); save(); learn(o); }; $('bk').onclick = () => openDeck(cur.id); setKeys(null); return; }
-    const c = queue[0], typed = c.s >= 1 || list.length < 4; locked = false;
+    const c = queue[0], typed = (c.s >= 1 && !(c.o && c.o.length && !o.swap)) || (list.length < 4 && !(c.o && c.o.length)); locked = false;
     app.innerHTML = '<div class="row"><button class="btn sec" id="bk">← ' + esc(cur.title) + '</button><span style="flex:1"></span><span class="muted">' + done + ' / ' + total + ' learned</span></div><div class="bar"><i style="width:' + (100 * done / total) + '%"></i></div>' +
       '<div class="muted" style="margin-top:8px">' + (typed ? '✍️ Type the answer' : '👆 Pick the answer') + '</div><div class="q">' + esc(Q(c, o)) + '</div>' +
       (typed ? '<div class="row"><input type="text" id="ans" placeholder="Type your answer" autocomplete="off" style="flex:1"><button class="btn" id="go">Check</button><button class="btn sec" id="idk">I don\'t know</button></div>'
-        : '<div class="opts">' + shuffle([c].concat(shuffle(list.filter(x => x !== c && A(x, o) !== A(c, o))).slice(0, 3))).map((x, k) => '<button class="opt" data-ok="' + (x === c ? 1 : 0) + '"><b style="color:var(--m)">' + (k + 1) + '</b>&nbsp; ' + esc(A(x, o)) + '</button>').join('') + '</div>') +
+        : '<div class="opts">' + choices(c, list, o).map((x, k) => '<button class="opt" data-ok="' + (x.ok ? 1 : 0) + '"><b style="color:var(--m)">' + (k + 1) + '</b>&nbsp; ' + esc(x.txt) + '</button>').join('') + '</div>') +
       '<div class="fb" id="fb"></div><div class="kbd">' + (typed ? 'Enter = check' : '1-4 = pick') + '</div>';
     $('bk').onclick = () => { save(); openDeck(cur.id); };
     const result = ok => { if (locked) return; locked = true;
@@ -218,7 +220,7 @@ async function share() {
   if (!FB()) { alert('Sharing needs the online database. Try again in a moment.'); return; }
   const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code = ''; for (let i = 0; i < 6; i++) code += A[Math.floor(Math.random() * A.length)];
   const by = window.GR ? GR.name() : 'someone';
-  const ok = await fb('decks/' + code, 'PUT', { title: cur.title.slice(0, 80), by: String(by).slice(0, 20), cards: cur.cards.slice(0, 500).map(c => [String(c.t).slice(0, 300), String(c.d).slice(0, 600)]), t: { '.sv': 'timestamp' } });
+  const ok = await fb('decks/' + code, 'PUT', { title: cur.title.slice(0, 80), by: String(by).slice(0, 20), cards: cur.cards.slice(0, 500).map(c => [String(c.t).slice(0, 300), String(c.d).slice(0, 600)].concat(c.o ? [c.o.slice(0, 5).map(x => String(x).slice(0, 300)), c.tl || 0] : [])), t: { '.sv': 'timestamp' } });
   if (!ok) { alert('Couldn\'t share right now. Try again.'); return; }
   $('ovb').innerHTML = '<h3>🔗 Share "' + esc(cur.title) + '"</h3><p class="muted" style="margin:8px 0">Give a friend this code. They press <b>📥 Get a shared deck</b> on the Flashcards page and type it in:</p><div style="font:900 40px ui-monospace,monospace;letter-spacing:6px;text-align:center;color:var(--gold);margin:12px 0;user-select:all">' + code + '</div><div class="row" style="justify-content:flex-end"><button class="btn" id="okc">Done</button></div>';
   $('ov').classList.add('on'); $('okc').onclick = closeOv;
@@ -228,10 +230,10 @@ function importShared() {
   $('ov').classList.add('on'); setTimeout(() => $('cd').focus(), 30); $('cc').onclick = closeOv;
   $('cd').onkeydown = e => { if (e.key === 'Enter') $('cg').click(); };
   $('cg').onclick = async () => { const code = $('cd').value.trim().toUpperCase(); if (code.length !== 6) { $('ce').textContent = 'Codes are 6 characters'; return; } $('ce').textContent = 'Looking…'; const d = await fb('decks/' + code); if (!d || !d.cards) { $('ce').textContent = 'No deck with that code'; return; }
-    const nd = { id: uid(), title: String(d.title || 'Shared deck'), cards: d.cards.map(c => ({ t: c[0], d: c[1], s: 0 })), made: Date.now(), from: d.by }; decks.unshift(nd); save(); closeOv(); openDeck(nd.id); };
+    const nd = { id: uid(), title: String(d.title || 'Shared deck'), cards: d.cards.map(c => Object.assign({ t: c[0], d: c[1], s: 0 }, Array.isArray(c[2]) ? { o: c[2], tl: c[3] || 0 } : {})), made: Date.now(), from: d.by }; decks.unshift(nd); save(); closeOv(); openDeck(nd.id); };
 }
 home();
 </script>
-<script src="presence.js?v=16" defer></script>
+<script src="presence.js?v=17" defer></script>
 </body>
 </html>
