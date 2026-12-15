@@ -198,6 +198,12 @@
       o += EL(160, 176, 26, 16, '#ff5a3a') + EL(130, 166, 10, 8, '#ff5a3a') + EL(190, 166, 10, 8, '#ff5a3a') + C(152, 158, 5, '#fff') + C(168, 158, 5, '#fff') + C(152, 158, 2.4, '#111') + C(168, 158, 2.4, '#111') + C(160, 140, 13, '#3a9aff') + C(156, 136, 4, '#fff', { opacity: .6 });
       for (var j = 0; j < 5; j++) o += C(160, 124 - j * 14, 2.5, '#fff', { opacity: .7 - j * .1 });
       return [g.def, o]; },
+    kartgp: function () { var g = grad('#ff9a5a', '#5a3aa8', true), kt = function (x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + EL(0, 20, 30, 6, 'rgba(0,0,0,.3)') + R(-26, 0, 52, 14, c, { rx: 5 }) + R(-20, -4, 40, 6, '#222', { rx: 3 }) + C(-18, 16, 7, '#222') + C(18, 16, 7, '#222') + C(-26, 10, 6, '#222') + C(26, 10, 6, '#222') + R(-9, -16, 18, 14, '#fff', { rx: 4 }) + C(0, -20, 10, c) + R(-7, -23, 14, 5, '#122', { rx: 2 }) + '</g>'; }; var o = R(0, 0, 320, 200, g.url) + C(250, 62, 26, '#ffd23a', { opacity: .8 }) + P('M0 96 L50 70 L96 92 L150 62 L210 90 L262 66 L320 88 V200 H0 Z', '#3a2a6a');
+      o += P('M-20 200 Q60 120 170 112 Q280 104 340 120 L340 150 Q270 136 180 142 Q90 150 50 200 Z', '#4a4458') + P('M-20 200 Q60 120 170 112 Q280 104 340 120', 'none', { stroke: '#ffb03a', 'stroke-width': 4, 'stroke-dasharray': '10 8' }) + P('M50 200 Q90 150 180 142 Q270 136 340 150', 'none', { stroke: '#ffb03a', 'stroke-width': 4, 'stroke-dasharray': '10 8' });
+      o += R(140, 52, 6, 62, '#ddd') + R(232, 46, 6, 66, '#ddd'); for (var i = 0; i < 12; i++) o += R(146 + i * 7.3, 52, 7.3, 7, i % 2 ? '#111' : '#fff') + R(146 + i * 7.3, 59, 7.3, 7, i % 2 ? '#fff' : '#111');
+      o += kt(120, 150, 1.15, '#ff3b3b') + kt(196, 128, .85, '#3ad8ff') + kt(258, 122, .62, '#ffd23a');
+      o += '<g transform="translate(70 92)">' + C(0, 0, 16, '#7aff9a', { opacity: .25 }) + P('M0 -13 L11 0 L0 13 L-11 0 Z', '#7aff9a', { stroke: '#fff', 'stroke-width': 2 }) + '</g>' + P('M84 150 L64 146 L68 152 L56 156', 'none', { stroke: '#ffd23a', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: .8 });
+      return [g.def, o]; },
     cratecrew: function () { var o = R(0, 0, 320, 200, '#3a3040');
       for (var y = 0; y < 5; y++) for (var x = 0; x < 8; x++) o += R(x * 40, y * 40, 40, 40, (x + y) % 2 ? '#8a7a6a' : '#94846f');
       for (var x2 = 0; x2 < 8; x2++) o += R(x2 * 40, 0, 40, 36, '#5a6a7a') + R(x2 * 40 + 2, 4, 36, 12, '#6e8090');
