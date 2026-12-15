@@ -103,11 +103,16 @@
     // Poll instead of holding an EventSource open: the free Firebase plan caps simultaneous
     // connections (~100), and a persistent stream per player blows past that once a lot of
     // people are on at once. Short polls don't count as held connections, so this scales.
-    var seen = {};
-    function exec(k, c) { if (seen[k]) return; seen[k] = 1; fb(path + '/' + k, 'DELETE'); if (!c || typeof c !== 'object') return; if (typeof c.t === 'number' && offset != null && serverNow() - c.t > 45000) return; handle(c); }
-    function poll() { if (document.visibilityState === 'hidden') return; fb(path).then(function (d) { if (d && typeof d === 'object') for (var k in d) exec(k, d[k]); }); }
-    poll(); setInterval(poll, 1500);
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden') poll(); });
+    var seen = {}, told = {};
+    // run a command once, then send the admin a receipt (1 = done). Commands wait while the tab is hidden and run when they come back (up to 10 min).
+    function exec(k, c) { if (seen[k]) return; seen[k] = 1; fb(path + '/' + k, 'DELETE'); if (!c || typeof c !== 'object') return; if (typeof c.t === 'number' && offset != null && serverNow() - c.t > 600000) return; try { handle(c); } catch (e) {} if (c.k !== 'peek') fb('rcpt/' + k + '/' + id, 'PUT', 1); }
+    var busy = false, busyAt = 0;
+    function poll() { if (busy && Date.now() - busyAt < 8000) return; busy = true; busyAt = Date.now(); fb(path).then(function (d) { busy = false; if (!d || typeof d !== 'object') return;
+      if (document.visibilityState === 'hidden') { for (var k in d) if (!told[k] && !(d[k] && d[k].k === 'peek')) { told[k] = 1; fb('rcpt/' + k + '/' + id, 'PUT', 2); } return; } // 2 = waiting until they look at the tab
+      for (var k2 in d) exec(k2, d[k2]); }, function () { busy = false; }); }
+    poll(); setInterval(function () { if (document.visibilityState !== 'hidden' || Math.random() < .25) poll(); }, 1000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden') { busy = false; poll(); } });
+    window.addEventListener('focus', function () { busy = false; poll(); });
   }
   function ack(what) {
     if (FB) fb('ev', 'POST', { k: 'got', uid: id, name: name(), what: what, page: curPage, t: SV });
