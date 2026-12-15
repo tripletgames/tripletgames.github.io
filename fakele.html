@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Fakele · Triple T Games</title>
+<title>Five Letters · Triple T Games</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -79,7 +79,7 @@
 <body>
 <header>
   <div class="l"><a class="ib" href="index.html" aria-label="Back to games">←</a><button class="ib" id="helpBtn" aria-label="How to play">?</button></div>
-  <h1 aria-label="Fakele"><span style="background:var(--ok)">F</span><span style="background:var(--near)">A</span><span style="background:var(--miss)">K</span>ELE</h1>
+  <h1 aria-label="Five Letters"><span style="background:var(--ok)">F</span><span style="background:var(--near)">I</span><span style="background:var(--miss)">V</span>E LETTERS</h1>
   <div class="r"><button class="ib" id="statsBtn" aria-label="Statistics">📊</button><button class="ib" id="setBtn" aria-label="Settings">⚙️</button></div>
 </header>
 <div class="tabs"><button id="tabDaily" class="on">📅 Daily</button><button id="tabFree">♾️ Unlimited</button></div>
@@ -164,7 +164,7 @@
       dayNo = dayNumber(); answer = ANS[(dayNo - 1) % ANS.length];
       const st = loadJ('fk_daily', null);
       if (st && st.day === dayNo) { guesses = st.guesses || []; done = !!st.done; won = !!st.won; } else { guesses = []; done = false; won = false; }
-      $('sub').textContent = 'Fakele #' + dayNo + (set.hard ? ' · Hard mode' : '');
+      $('sub').textContent = 'Five Letters #' + dayNo + (set.hard ? ' · Hard mode' : '');
     } else {
       const st = loadJ('fk_free', null);
       if (st && st.answer && !st.done) { answer = st.answer; guesses = st.guesses || []; } else { answer = ANS[Math.floor(Math.random() * ANS.length)]; guesses = []; }
@@ -301,7 +301,7 @@
   }
   function shareString() {
     const sc = guesses.map(g => score(g, answer).map(x => x === 'ok' ? (set.cb ? '🟧' : '🟩') : x === 'near' ? (set.cb ? '🟦' : '🟨') : '⬛').join(''));
-    const head = (mode === 'daily' ? 'Fakele #' + dayNo : 'Fakele Unlimited') + ' ' + (won ? guesses.length : 'X') + '/6' + (set.hard ? '*' : '');
+    const head = (mode === 'daily' ? 'Five Letters #' + dayNo : 'Five Letters Unlimited') + ' ' + (won ? guesses.length : 'X') + '/6' + (set.hard ? '*' : '');
     return head + '\n\n' + sc.join('\n') + '\n\n' + location.origin + location.pathname;
   }
   $('shareBtn').onclick = () => {
@@ -323,7 +323,7 @@
   function paintSet() { $('swHard').classList.toggle('on', set.hard); $('swCb').classList.toggle('on', set.cb); $('swSnd').classList.toggle('on', set.snd); document.body.classList.toggle('cb', set.cb); }
   $('swHard').onclick = () => {
     if (!set.hard && guesses.length && !done) { toast('Hard mode can only be turned on at the start of a game'); return; }
-    set.hard = !set.hard; saveSet(); paintSet(); $('sub').textContent = (mode === 'daily' ? 'Fakele #' + dayNo : 'Unlimited · Random word') + (set.hard ? ' · Hard mode' : '');
+    set.hard = !set.hard; saveSet(); paintSet(); $('sub').textContent = (mode === 'daily' ? 'Five Letters #' + dayNo : 'Unlimited · Random word') + (set.hard ? ' · Hard mode' : '');
   };
   $('swCb').onclick = () => { set.cb = !set.cb; saveSet(); paintSet(); };
   $('swSnd').onclick = () => { set.snd = !set.snd; saveSet(); paintSet(); };

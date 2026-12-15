@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Five Nights at Demetrius 2</title>
+<title>Demetrius Night Shift 2 · Triple T Games</title>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -716,8 +716,8 @@
     ctx.save(); ctx.globalAlpha = 0.25 + Math.sin(stateT * 0.7) * 0.12 + (Math.random() < 0.05 ? 0.3 : 0);
     drawHead(ctx, 960, 340, 460, 'grayscale(1) contrast(1.5) brightness(0.8)'); ctx.restore();
     drawNoise(0.12); scanlines(0.25);
-    text('FIVE NIGHTS', 90, 170, 86, '#ddd', 'left', "'Special Elite', serif");
-    text('AT DEMETRIUS', 90, 250, 70, '#b01818', 'left', "'Special Elite', serif");
+    text('DEMETRIUS', 90, 170, 86, '#ddd', 'left', "'Special Elite', serif");
+    text('NIGHT SHIFT', 90, 250, 70, '#b01818', 'left', "'Special Elite', serif");
     text('2: THE LURE', 90, 330, 64, '#9be29b', 'left', "'Special Elite', serif");
     button2(...MENU_NEW, 'New Game', inRect(mouse.x, mouse.y, MENU_NEW));
     if (night > 1) button2(...MENU_CONT, 'Continue  Night ' + night, inRect(mouse.x, mouse.y, MENU_CONT));
@@ -752,7 +752,7 @@
   function drawWin() {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     text('YOU SURVIVED', W / 2, 230, 90, '#ddd', 'center', "'Special Elite', serif");
-    text('FIVE NIGHTS AT DEMETRIUS 2', W / 2, 310, 50, '#b01818', 'center', "'Special Elite', serif");
+    text('DEMETRIUS NIGHT SHIFT 2', W / 2, 310, 50, '#b01818', 'center', "'Special Elite', serif");
     text('★ ★ ★ ★ ★', W / 2, 390, 60, '#e8c040', 'center'); text('Click to return to the menu', W / 2, 470, 30, '#888', 'center');
     if (stateT > 4 && stateT < 4.25) drawHead(ctx, W / 2, H / 2, 700, 'contrast(1.6)');
     drawNoise(0.08); vignette(0.8);

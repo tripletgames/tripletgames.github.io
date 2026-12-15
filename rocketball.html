@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Rocket Ball · Triple T Games</title>
+<title>Turbo Goal 3D · Triple T Games</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #050818; font-family: system-ui, 'Segoe UI', sans-serif; color: #fff; user-select: none; -webkit-user-select: none; touch-action: none; }
@@ -141,7 +141,7 @@
 
 <div id="title" class="modal" style="background:rgba(4,6,20,.25)">
   <div class="card" style="background:rgba(10,14,36,.84)">
-    <div class="logo">ROCKET <span>BALL</span></div>
+    <div class="logo">TURBO <span>GOAL</span></div>
     <div class="sub">Car soccer! Drive, jump, boost and flip into a GIANT ball to score.</div>
     <div id="lvlBar"></div>
     <div class="tabs" id="tabs"><button data-t="play" class="on">🏟️ Play</button><button data-t="garage">🎨 Garage</button><button data-t="set">⚙️ Settings</button><button data-t="how">❓ How to play</button></div>
@@ -287,7 +287,7 @@ function fieldTexFor(th) { return canvasTex(2048, 1474, (g, w, h) => {
   g.strokeRect(X(-L / 2 + RR), Z(-W / 2 + RR), (L - 2 * RR) * sx, (W - 2 * RR) * sz);
   g.beginPath(); g.moveTo(w / 2, Z(-W / 2 + RR)); g.lineTo(w / 2, Z(W / 2 - RR)); g.stroke(); g.beginPath(); g.arc(w / 2, h / 2, 18 * sx, 0, 6.283); g.stroke();
   [-1, 1].forEach(s => { const e = s * (L / 2 - RR); g.strokeRect(Math.min(X(e), X(e - s * 26)), Z(-GW), 26 * sx, 2 * GW * sz); g.strokeRect(Math.min(X(e), X(e - s * 10)), Z(-GW / 2 - 4), 10 * sx, (GW + 8) * sz); g.beginPath(); g.arc(X(e - s * 26), h / 2, 12 * sx, s > 0 ? Math.PI / 2 : -Math.PI / 2, s > 0 ? Math.PI * 1.5 : Math.PI / 2); g.stroke(); });
-  g.save(); g.translate(w / 2, h / 2); g.fillStyle = th.word[0]; g.font = 'italic 900 ' + (7 * sx) + 'px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ROCKET', 0, -4.4 * sz); g.fillStyle = th.word[1]; g.fillText('BALL', 0, 4.4 * sz); g.restore();
+  g.save(); g.translate(w / 2, h / 2); g.fillStyle = th.word[0]; g.font = 'italic 900 ' + (7 * sx) + 'px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TURBO', 0, -4.4 * sz); g.fillStyle = th.word[1]; g.fillText('GOAL', 0, 4.4 * sz); g.restore();
 }); }
 const fieldMat = new THREE.MeshStandardMaterial({ roughness: .9 });
 const field = new THREE.Mesh(new THREE.PlaneGeometry(L, W), fieldMat); field.rotation.x = -Math.PI / 2; field.receiveShadow = true; scene.add(field);

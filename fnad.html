@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Five Nights at Demetrius</title>
+<title>Demetrius Night Shift · Triple T Games</title>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -768,9 +768,9 @@
     if (Math.random() < 0.02) { ctx.save(); ctx.globalAlpha = 0.7; drawHead(ctx, 960, 340, 520, 'contrast(1.8)'); ctx.restore(); }
     drawNoise(0.12); scanlines(0.25);
     const jit = Math.random() < 0.1 ? rnd(-4, 4) : 0;
-    text('FIVE', 90 + jit, 170, 90, '#ddd', 'left', "'Special Elite', serif");
-    text('NIGHTS', 90 - jit, 255, 90, '#ddd', 'left', "'Special Elite', serif");
-    text('AT DEMETRIUS', 90, 335, 70, '#b01818', 'left', "'Special Elite', serif");
+    text('DEMETRIUS', 90 + jit, 170, 90, '#ddd', 'left', "'Special Elite', serif");
+    text('NIGHT', 90 - jit, 255, 90, '#ddd', 'left', "'Special Elite', serif");
+    text('SHIFT', 90, 335, 70, '#b01818', 'left', "'Special Elite', serif");
     button2(...MENU_NEW, 'New Game', inRect(mouse.x, mouse.y, MENU_NEW));
     if (night > 1) button2(...MENU_CONT, 'Continue  Night ' + night, inRect(mouse.x, mouse.y, MENU_CONT));
     text('Survive from 12 AM to 6 AM. Watch the cameras. Close the doors when he comes.', 90, 610, 26, '#888');
@@ -842,7 +842,7 @@
   function drawWin() {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     text('YOU SURVIVED', W / 2, 230, 90, '#ddd', 'center', "'Special Elite', serif");
-    text('FIVE NIGHTS AT DEMETRIUS', W / 2, 310, 54, '#b01818', 'center', "'Special Elite', serif");
+    text('DEMETRIUS NIGHT SHIFT', W / 2, 310, 54, '#b01818', 'center', "'Special Elite', serif");
     text('★ ★ ★ ★ ★', W / 2, 390, 60, '#e8c040', 'center');
     text('Click to return to the menu', W / 2, 470, 30, '#888', 'center');
     if (stateT > 4 && stateT < 4.25) { drawHead(ctx, W / 2, H / 2, 700, 'contrast(1.6)'); if (!G.winScare) { G.winScare = true; sting(); } }

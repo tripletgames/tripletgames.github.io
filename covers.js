@@ -287,8 +287,13 @@
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   window.coverSVG = function (g) {
     var f = S[g.id], parts = f ? f() : (function () { var gr = grad(g.c[0], g.c[1]); return [gr.def, R(0, 0, 320, 200, gr.url) + T(160, 112, 60, '#fff', esc(g.i || '?'))]; })();
-    var sc = grad('rgba(0,0,0,0)', 'rgba(0,0,0,.78)', true), title = esc(g.t), fs = title.length > 22 ? 17 : title.length > 15 ? 20 : 24;
+    // Title lettering: bold white name on a dark fade, inset so the card's 16:11 crop never clips it; size steps down for longer names.
+    var sc = grad('rgba(0,0,0,0)', 'rgba(0,0,0,.85)', true), title = esc(g.t), n = String(g.t).length, fs = n > 21 ? 15 : n > 18 ? 18 : n > 13 ? 22 : 27;
+    var fit = n * fs * 0.72 > 266 ? { textLength: 262, lengthAdjust: 'spacingAndGlyphs' } : {}; // only very long names get squeezed
+    var font = { 'text-anchor': 'start', 'font-family': "'Arial Black','Segoe UI Black',system-ui,Arial,sans-serif", 'font-weight': 900, 'letter-spacing': '.2' };
     return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + title + '" preserveAspectRatio="xMidYMid slice"><defs>' + parts[0] + sc.def + '</defs>' + parts[1] +
-      R(0, 120, 320, 80, sc.url) + T(15, 186, fs, '#000', title, { 'text-anchor': 'start', opacity: .3, transform: 'translate(1 1)' }) + T(15, 186, fs, '#b8b8b8', title, { 'text-anchor': 'start', 'letter-spacing': '-.3', 'font-weight': 600 }) + '</svg>';
+      R(0, 112, 320, 88, sc.url) +
+      T(25, 185, fs, 'rgba(0,0,0,.55)', title, Object.assign({}, font, fit, { transform: 'translate(1.5 2)' })) +
+      T(25, 185, fs, '#ffffff', title, Object.assign({}, font, fit, { stroke: 'rgba(0,0,0,.35)', 'stroke-width': .6, 'paint-order': 'stroke' })) + '</svg>';
   };
 })();

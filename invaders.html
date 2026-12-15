@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Banana Invaders · Triple T Games</title>
+<title>Demetrius Invaders · Triple T Games</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -19,7 +19,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="bar"><a class="back" href="index.html">← Back</a><h1>BANANA INVADERS</h1><span></span></div>
+  <div class="bar"><a class="back" href="index.html">← Back</a><h1>DEMETRIUS INVADERS</h1><span></span></div>
   <canvas id="c" width="500" height="600"></canvas>
   <p class="help">← → or A / D to move, Space to fire bananas. On a phone: drag to move, it fires automatically. Defend the zoo from the Demetrius invasion!</p>
 </div>
@@ -155,7 +155,7 @@ if (window.ARC) ARC.init('invaders', { title: 'Ships', pay: s => Math.ceil(s / 1
     for (let i = 0; i < Math.max(0, lives); i++) { const hx = W - 110 - i * 22, hy = 22; ctx.fillStyle = '#ff4a6a'; ctx.beginPath(); ctx.moveTo(hx, hy + 7); ctx.bezierCurveTo(hx - 12, hy - 2, hx - 6, hy - 10, hx, hy - 4); ctx.bezierCurveTo(hx + 6, hy - 10, hx + 12, hy - 2, hx, hy + 7); ctx.fill(); }
     if (state !== 'run') {
       ctx.fillStyle = 'rgba(5,4,18,.65)'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center';
-      ctx.save(); ctx.shadowColor = '#ffb81a'; ctx.shadowBlur = 20; ctx.fillStyle = '#ffe14a'; ctx.font = '22px "Press Start 2P", monospace'; ctx.fillText(state === 'over' ? 'GAME OVER' : 'BANANA INVADERS', W / 2, H / 2 - 24); ctx.restore();
+      ctx.save(); ctx.shadowColor = '#ffb81a'; ctx.shadowBlur = 20; ctx.fillStyle = '#ffe14a'; ctx.font = '22px "Press Start 2P", monospace'; ctx.fillText(state === 'over' ? 'GAME OVER' : 'DEMETRIUS INVADERS', W / 2, H / 2 - 24); ctx.restore();
       ctx.fillStyle = 'rgba(242,243,255,' + (0.65 + 0.35 * Math.sin(Date.now() / 250)) + ')'; ctx.font = '700 17px Rubik, sans-serif'; ctx.fillText(state === 'over' ? 'Score ' + score + ' · tap or Space to retry' : 'Tap or press Space to start', W / 2, H / 2 + 20);
     }
     ctx.textBaseline = 'alphabetic';
