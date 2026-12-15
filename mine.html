@@ -324,6 +324,26 @@ setTab('w'); requestAnimationFrame(frame);
 window.__dd = { S: () => S, dig, dps, clickDmg };
 </script>
 <script src="lb.js?v=6" defer></script>
+<script>
+// ---------- 🛠️ admin cheats (only on computers logged into the admin panel) ----------
+(async () => { try { const c0 = localStorage.getItem('gr_admin_code'); if (!c0) return; const c = String(c0).toLowerCase().replace(/[\s\-_.]/g, ''); const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chk:' + c)); if ([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') !== '67c178791bf71890fdb31592dab6aee513c1a41abe22ab30c6873b03fbf13d08') return; } catch (e) { return; }
+  const st = document.createElement('style'); st.textContent = '#chBtn{position:fixed;left:12px;bottom:12px;z-index:9999;background:#ffd23a;color:#222;border:0;border-radius:12px;padding:10px 14px;font:800 15px system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}#chP{position:fixed;left:12px;bottom:60px;z-index:9999;background:#141a2b;border:2px solid #ffd23a;border-radius:14px;padding:12px;width:300px;display:none;color:#fff;font:600 13px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.6)}#chP.on{display:block}#chP h4{margin:0 0 8px;font-size:15px}#chP .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}#chP button{background:#243050;color:#fff;border:1px solid #3a4a75;border-radius:9px;padding:8px 6px;font:700 12px system-ui;cursor:pointer}#chP button:hover{background:#2f3f68}#chP .w{grid-column:span 2}';
+  document.head.appendChild(st);
+  const bt = document.createElement('button'); bt.id = 'chBtn'; bt.textContent = '🛠️ Cheats'; document.body.appendChild(bt);
+  const P = document.createElement('div'); P.id = 'chP'; document.body.appendChild(P);
+  const go = (f, msg) => { try { f(); } catch (e) {} if (S.d > S.maxD) S.maxD = S.d; if (S.d > S.allMax) S.allMax = S.d; S.dmg = 0; curLayer = layerAt(S.d); save(); render(true); txts.push({ x: W / 2, y: 200, t: '🛠️ ' + msg, c: '#ffd23a', l: 1.6, big: 1 }); };
+  const A = [
+    ['💰 +$1M', () => S.cash += 1e6, '+$1M'], ['💰 Cash ×1000', () => S.cash = Math.max(1000, S.cash * 1000), 'Cash ×1000'],
+    ['⏬ +10m deeper', () => S.d += 10, '+10m'], ['⏬ +100m deeper', () => S.d += 100, '+100m'],
+    ['👷 +10 every worker', () => TIERS.forEach(t => S.own[t.id] = (S.own[t.id] || 0) + 10), '+10 workers'], ['⛏️ +10 pickaxe', () => S.pick += 10, '+10 pickaxe'],
+    ['💎 +10 relics', () => S.relics += 10, '+10 relics'], ['🔮 Max all relic upgrades', () => RELICS.forEach(r => S.rl[r.id] = r.max), 'Relic upgrades maxed'],
+    ['✨ Gold Rush 60s', () => frenzy = 60, 'Gold Rush!'], ['🧨 TNT ready', () => tntCd = 0, 'TNT ready'],
+    ['🏺 All artifacts', () => ARTS.forEach(a => S.arts[a.id] = 1), 'All artifacts'], ['🎁 Boss chest now', () => bossChest(Math.max(1000, dps() * 120)), 'Boss chest']];
+  P.innerHTML = '<h4>🛠️ Admin cheats</h4><div class="g">' + A.map((a, i) => '<button data-i="' + i + '">' + a[0] + '</button>').join('') + '<button class="w" id="chX">✕ Close</button></div>';
+  P.querySelectorAll('[data-i]').forEach(b => b.onclick = e => { e.target.blur(); const a = A[+b.dataset.i]; go(a[1], a[2]); });
+  bt.onclick = e => { e.target.blur(); P.classList.toggle('on'); }; P.querySelector('#chX').onclick = () => P.classList.remove('on');
+})();
+</script>
 <script src="presence.js?v=18" defer></script>
 </body>
 </html>
