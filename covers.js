@@ -199,6 +199,21 @@
       o += EL(160, 176, 26, 16, '#ff5a3a') + EL(130, 166, 10, 8, '#ff5a3a') + EL(190, 166, 10, 8, '#ff5a3a') + C(152, 158, 5, '#fff') + C(168, 158, 5, '#fff') + C(152, 158, 2.4, '#111') + C(168, 158, 2.4, '#111') + C(160, 140, 13, '#3a9aff') + C(156, 136, 4, '#fff', { opacity: .6 });
       for (var j = 0; j < 5; j++) o += C(160, 124 - j * 14, 2.5, '#fff', { opacity: .7 - j * .1 });
       return [g.def, o]; },
+    funfair: function () { var g = grad('#ff9ac8', '#ffe08a', true), o = R(0, 0, 320, 200, g.url) + C(268, 40, 22, '#fff6c8', { opacity: .9 });
+      o += C(40, 30, 1.5, '#fff') + C(120, 18, 1.2, '#fff') + C(200, 26, 1.4, '#fff');
+      o += P('M0 150 Q160 138 320 150 V200 H0 Z', '#5ab04a');
+      var wx = 78, wy = 86, i, a; o += C(wx, wy, 56, 'none', { stroke: '#fff', 'stroke-width': 4 }) + C(wx, wy, 44, 'none', { stroke: '#ffd23a', 'stroke-width': 2 });
+      for (i = 0; i < 12; i++) { a = i / 12 * Math.PI * 2; o += P('M' + wx + ' ' + wy + ' L' + (wx + Math.cos(a) * 56).toFixed(1) + ' ' + (wy + Math.sin(a) * 56).toFixed(1), 'none', { stroke: '#fff', 'stroke-width': 1.6 }); }
+      for (i = 0; i < 8; i++) { a = i / 8 * Math.PI * 2 + .3; o += R(wx + Math.cos(a) * 56 - 7, wy + Math.sin(a) * 56 - 2, 14, 11, ['#ff4a6a', '#3a8aff', '#2ac86a', '#b04aff'][i % 4], { rx: 3 }); }
+      o += P('M' + (wx - 30) + ' 160 L' + wx + ' ' + wy + ' L' + (wx + 30) + ' 160', 'none', { stroke: '#8a4ab8', 'stroke-width': 6 }) + C(wx, wy, 7, '#ffd23a');
+      o += P('M150 150 L150 96 Q190 20 214 70 Q232 108 252 70 A26 26 0 1 1 290 96 L304 150', 'none', { stroke: '#3a6ad8', 'stroke-width': 6, 'stroke-linecap': 'round' });
+      for (i = 0; i < 6; i++) o += R(156 + i * 26, 100 + (i % 2) * 6, 3, 60, '#3a6ad8', { opacity: .5 });
+      o += R(178, 36, 16, 10, '#ff4a6a', { rx: 3, transform: 'rotate(-35 186 41)' }) + R(194, 44, 16, 10, '#ffd23a', { rx: 3, transform: 'rotate(-12 202 49)' });
+      o += P('M118 150 L170 104 L222 150 Z', '#fff') + P('M118 150 L144 127 L144 150 Z M170 104 L170 150 L196 150 L196 127 Z', '#e8302a') + R(124, 150, 92, 26, '#ffe8c0') + R(160, 156, 20, 20, '#7a3a2a', { rx: 10 }) + C(170, 100, 4, '#ffd23a');
+      o += P('M0 22 Q80 42 160 22 T320 22', 'none', { stroke: '#7a3a6a', 'stroke-width': 1.5 });
+      for (i = 0; i < 16; i++) { var fx = i * 20 + 6, fy = 22 + Math.sin((i * 20 + 6) / 160 * Math.PI) * 10; o += P('M' + fx + ' ' + fy + ' l10 0 l-5 10 z', ['#ff4a6a', '#3a8aff', '#ffd23a', '#2ac86a'][i % 4]); }
+      o += EL(250, 126, 9, 11, '#ff4a8a') + P('M250 137 q3 8 -2 16', 'none', { stroke: '#7a3a6a', 'stroke-width': 1 }) + EL(266, 118, 9, 11, '#3ac8ff') + P('M266 129 q-3 8 2 18', 'none', { stroke: '#7a3a6a', 'stroke-width': 1 });
+      return [g.def, o]; },
     cratecrew: function () { var o = R(0, 0, 320, 200, '#3a3040');
       for (var y = 0; y < 5; y++) for (var x = 0; x < 8; x++) o += R(x * 40, y * 40, 40, 40, (x + y) % 2 ? '#8a7a6a' : '#94846f');
       for (var x2 = 0; x2 < 8; x2++) o += R(x2 * 40, 0, 40, 36, '#5a6a7a') + R(x2 * 40 + 2, 4, 36, 12, '#6e8090');
