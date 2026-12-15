@@ -78,6 +78,9 @@
   .ans { font-size: 26px; font-weight: 900; margin: 6px 0; text-transform: capitalize; }
   .tips { font-size: 14px; color: #4a6276; background: #f2f8fb; border-radius: 12px; padding: 8px 12px; margin: 10px 0 4px; text-transform: none; }
   .tips b { text-transform: capitalize; }
+  .tips .cnt { margin-top: 6px; font-size: 13px; font-weight: 800; color: #5a7286; }
+  .tries { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-width: 640px; padding: 4px 12px 0; min-height: 26px; }
+  .tries span { background: rgba(255,255,255,.7); color: #8a3a46; border-radius: 10px; padding: 2px 9px; font-size: 14px; font-weight: 800; text-decoration: line-through; animation: fin .3s; }
 
   /* party */
   .roster { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: 100%; max-width: 720px; padding: 8px 10px 0; }
@@ -179,7 +182,8 @@
     <div class="menuBtns">
       <button class="mb party" id="bParty"><span class="ic">🎈</span><span><b>Pass the Puffer</b><small>Party mode for 2 to 10 on one device, or against bot fish. Answer before your puffer pops!</small></span></button>
       <button class="mb online" id="bOnline"><span class="ic">🌐</span><span><b>Online Puffer Party</b><small>Play friends on their own devices with a room code, or jump into a public room. Up to 11 fish.</small></span><span class="tag hidden" id="onTag"></span></button>
-      <button class="mb" id="bDaily"><span class="ic">📅</span><span><b>Daily Catch</b><small>Seven categories, the same for everyone today. One try, 25 seconds each. Keep your streak going!</small></span><span class="tag hidden" id="dailyTag"></span></button>
+      <button class="mb" id="bDaily"><span class="ic">📅</span><span><b>Daily Catch</b><small>Seven categories, the same for everyone today. 25 seconds each, guess as much as you like. Keep your streak going!</small></span><span class="tag hidden" id="dailyTag"></span></button>
+      <button class="mb" id="bDeep"><span class="ic">🤿</span><span><b>Deep Dive</b><small>Endless categories. Run out the clock and you lose an air tank. How deep can you go on 3 tanks?</small></span><span class="tag hidden" id="deepTag"></span></button>
       <div class="menuGrid">
         <button class="mb" id="bFree"><span class="ic">🎣</span><span><b>Free Play</b><small>7 random categories</small></span><span class="tag hidden" id="freeTag"></span></button>
         <button class="mb" id="bPacks"><span class="ic">🎒</span><span><b>Themed Packs</b><small>Dives, stars, unlocks</small></span><span class="tag hidden" id="packTag"></span></button>
@@ -202,6 +206,7 @@
     <div class="depth"><i id="sDepthFill"></i></div><div class="depthTxt" id="sDepthTxt">0 m</div>
     <div class="bigPuff" id="sPuff"></div>
     <div class="fb" id="sFb">Think of something nobody else would say!</div>
+    <div class="tries" id="sTries"></div>
     <div class="reveal hidden" id="sReveal"><div class="card"><div id="rvBody"></div><button class="btn" id="rvNext">Next ▶</button></div></div>
   </div>
   <form class="inputRow" id="sForm" autocomplete="off"><input id="sIn" placeholder="Type an answer…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"><button type="submit">Go</button></form>
@@ -227,11 +232,12 @@
   <p>Every round gives you a category, like <b>Name a fruit</b>. Type any answer that fits. The fewer people who would think of it, the more it's worth.</p>
   <div class="tiers" id="howTiers"></div>
   <div class="steps"><b>⭐ Golden Puffer</b><br>Every category hides one golden answer worth 100 points. You'll see it after each round.</div>
-  <div class="steps"><b>📅 Daily Catch &amp; 🎣 Free Play</b><br>Seven categories, 25 seconds each, one answer per round. If your answer isn't on the list it's a <b>No</b>, and you try again next round. Every point takes you 10 m deeper: the perfect dive is 7,000 m. Play the Daily Catch every day to build a streak.</div>
+  <div class="steps"><b>📅 Daily Catch &amp; 🎣 Free Play</b><br>Seven categories. You get a moment to read each one, then 25 seconds. Guess as many times as you like: an answer that isn't on the list just gets crossed out, and your first answer that is on the list locks in. Go for a rare one before the clock runs out! Every point takes you 10 m deeper: the perfect dive is 7,000 m.</div>
+  <div class="steps"><b>🤿 Deep Dive</b><br>Category after category, as long as you last. You start with 3 air tanks, and each time the clock runs out you lose one.</div>
   <div class="steps"><b>🎒 Themed Packs</b><br>Each pack is split into dives of about 5 categories. Earn up to 3 stars per dive, and finish a dive to unlock the next one.</div>
   <div class="steps"><b>🎈 Pass the Puffer</b><br>Players take turns on the same category. While it's your turn your puffer fish inflates. Answer before it pops! No repeats. A pop costs a heart, and the last fish floating wins. Rare answers fill your bubble meter: fill it to win an extra heart.</div>
   <div class="steps"><b>🌐 Online</b><br>Make a room and share its 4-letter code or link, or tap Quick Play to join a public room. The host can add bot fish and picks the hearts and speed.</div>
-  <p style="font-size:13px;color:#5a7286">No hints while you type. Close spellings are corrected for you, so a small typo still counts. Rarity is based on our own answer lists, so not every real answer is on them yet.</p>
+  <p style="font-size:13px;color:#5a7286">No hints while you type. A small typo on a common answer is fixed for you, but Odd Fish and Deep Sea answers need the right spelling. Rarity is based on our own answer lists, which hold tens of thousands of answers, so not every real answer is on them yet.</p>
   <button class="btn" data-close>Got it!</button>
 </div></div>
 
@@ -315,6 +321,7 @@
   </div>
 </div></div>
 <div class="modal hidden" id="mMsg"><div class="card"><h2 id="msgT"></h2><p id="msgD"></p><button class="btn" data-close>OK</button></div></div>
+<script src="oddfish-data.js?v=1"></script>
 <script>
 // Categories: [prompt, emoji, "tier1 | tier2 | tier3 | tier4"]
 // Tiers run from answers almost everyone says (Guppy) to ones almost nobody thinks of (Legendary).
@@ -710,17 +717,27 @@ function norm(s) {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/['’`.*!?]/g, '')
     .replace(/[^a-z0-9+#]+/g, ' ').trim().replace(/^(the|a|an) /, '');
 }
-const CAT = CATS.map(([q, em, raw]) => {
-  const ans = [], keys = new Map(), seen = new Set();
-  raw.split('|').forEach((grp, t) => grp.split(',').forEach(item => {
+// The big answer lists live in oddfish-data.js: extra answers for the hand-made categories above, and more categories.
+// New categories always go at the end so the numbers of the older ones (used by saved games and packs) never change.
+const ODD = window.ODD_DATA || { add: {}, cats: [] };
+const BASE_N = CATS.length;
+const SRC = CATS.map(([q, em, raw], i) => ({ q, em, raw, extra: ODD.add[i] || '', pk: null, base: true }))
+  .concat(ODD.cats.map(([q, em, pk, raw]) => ({ q, em, raw, extra: '', pk, base: false })));
+const CAT = SRC.map(({ q, em, raw, extra, pk, base }) => {
+  const ans = [], keys = new Map(), seen = new Set(), count = [0, 0, 0, 0];
+  // hand: answers from a hand-made list (the bots and the golden answer come from these)
+  const add = (text, hand) => text.split('|').forEach((grp, t) => grp.split(',').forEach(item => {
     const forms = item.split('/').map(x => x.trim()).filter(Boolean); if (!forms.length) return;
-    const k0 = norm(forms[0]); if (seen.has(k0)) return; seen.add(k0);
-    const i = ans.length; ans.push({ name: forms[0], t });
+    const k0 = norm(forms[0]); if (!k0 || seen.has(k0) || keys.has(k0)) return; seen.add(k0);
+    const i = ans.length; ans.push({ name: forms[0], t: Math.min(t, 3), h: hand || (!base && t <= 2) }); count[Math.min(t, 3)]++;
     for (const f of forms) { const k = norm(f); if (!k) continue; if (!keys.has(k)) keys.set(k, i); const k2 = k.replace(/ /g, ''); if (!keys.has(k2)) keys.set(k2, i); }
   }));
-  const deep = ans.map((a, i) => i).filter(i => ans[i].t === 3), gr = seeded('gold:' + q);
-  const gold = deep.length ? deep[gr() * deep.length | 0] : -1;
-  return { q, em, ans, keys, keyList: [...keys.keys()], gold };
+  add(raw, base); if (extra) add(extra, false);
+  // the golden answer is "niche, not obscure": a hand-picked Odd Fish answer when there is one
+  const gr = seeded('gold:' + q), pool = [a => a.t === 2 && a.h, a => a.t === 3 && a.h, a => a.t === 2, a => a.t === 3];
+  let gold = -1;
+  for (const f of pool) { const c = ans.map((a, i) => i).filter(i => f(ans[i])); if (c.length) { gold = c[gr() * c.length | 0]; break; } }
+  return { q, em, ans, keys, keyList: [...keys.keys()], gold, count, pk };
 });
 const tierOf = (cat, i) => i === cat.gold ? 4 : cat.ans[i].t;
 function lev(a, b, max) {
@@ -755,7 +772,8 @@ function match(cat, text) {
   for (const v of variants(q)) if (cat.keys.has(v)) return cat.keys.get(v);
   const qs = q.replace(/ /g, ''); if (qs.length < 5) return -1;
   const max = qs.length >= 9 ? 2 : 1; let best = -1, bd = max + 1;
-  for (const k of cat.keyList) { const ks = k.replace(/ /g, ''); if (ks.length < 4) continue; const d = lev(qs, ks, max); if (d < bd) { bd = d; best = cat.keys.get(k); } }
+  for (const k of cat.keyList) { const ks = k.replace(/ /g, ''); if (ks.length < 4 || Math.abs(ks.length - qs.length) > max) continue; const d = lev(qs, ks, max); const i = cat.keys.get(k);
+    if (d < bd || (d === bd && best >= 0 && cat.ans[i].t < cat.ans[best].t)) { bd = d; best = i; } }
   if (best >= 0) match.close = true;
   return best;
 }
@@ -871,7 +889,8 @@ function todayKey() { return dayKey(new Date()); }
 function daysAgo(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return dayKey(d); }
 function prettyDay(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
 function shuffled(arr, rng) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rng() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function dailyCats(date) { return shuffled(CAT.map((_, i) => i), seeded('oddfish:' + date)).slice(0, ROUNDS); }
+const BIG_DAY = '2026-12-16'; // first Daily Catch drawn from every category
+function dailyCats(date) { const n = date < BIG_DAY ? BASE_N : CAT.length; return shuffled(Array.from({ length: n }, (_, i) => i), seeded('oddfish:' + date)).slice(0, ROUNDS); }
 
 // ---------------- themed packs ----------------
 const PACKS = [
@@ -882,13 +901,16 @@ const PACKS = [
   { id: 'fun', n: 'Fun & Games', em: '🎉', d: 'Sports, music, games and holidays', cats: [8, 9, 28, 55, 56, 57, 64, 69, 74, 82, 84] },
   { id: 'home', n: 'Everyday Stuff', em: '🏠', d: 'Things around the house and beyond', cats: [16, 17, 32, 41, 44, 45, 46, 47, 51, 52, 65, 66, 70, 85, 86, 89] },
   { id: 'words', n: 'Word Play', em: '🔤', d: 'Colors, shapes, rhymes and feelings', cats: [7, 25, 30, 33, 35, 58, 60, 75, 88] },
+  { id: 'sports', n: 'Game Day', em: '🏆', d: 'Teams, athletes and big events', cats: [] },
+  { id: 'pop', n: 'Pop Culture', em: '🎬', d: 'Movies, games, brands and characters', cats: [] },
 ];
+CAT.forEach((c, i) => { if (!c.pk) return; const p = PACKS.find(x => x.id === c.pk); if (p) p.cats.push(i); });
 function dives(pack) { const c = pack.cats, out = []; for (let i = 0; i < c.length; i += 5) out.push(c.slice(i, i + 5)); if (out.length > 1 && out[out.length - 1].length < 3) out[out.length - 2].push(...out.pop()); return out; }
 function starsFor(score, n) { const f = score / (n * 100); return f >= .65 ? 3 : f >= .45 ? 2 : f >= .25 ? 1 : 0; }
 const packSave = () => ls.get('odd_packs', {});
 
 // =============== SOLO ===============
-const ROUNDS = 7, ROUND_TIME = 25000;
+const ROUNDS = 7, ROUND_TIME = 25000, PREVIEW = 2500, TANKS = 3;
 const RANKS = [[0, 'Fish Stick 🐟'], [.15, 'Guppy Gang 🐠'], [.33, 'Reef Regular 🪸'], [.5, 'Odd Fish 🐡'], [.66, 'Deep Diver 🦑'], [.8, 'Legend of the Lagoon 👑']];
 let S = null;
 function startSolo(mode, opt) {
@@ -896,46 +918,77 @@ function startSolo(mode, opt) {
   let cats;
   if (mode === 'daily' || mode === 'past') cats = dailyCats(opt.date);
   else if (mode === 'pack') cats = dives(PACKS[opt.pack])[opt.dive].slice();
+  else if (mode === 'deep') cats = [];
   else cats = shuffled(CAT.map((_, i) => i), R).slice(0, ROUNDS);
-  S = { mode, date: opt.date, pack: opt.pack, dive: opt.dive, cats, n: cats.length, round: -1, score: 0, res: [], t0: 0, paused: false, active: false };
+  const deep = mode === 'deep';
+  S = { mode, date: opt.date, pack: opt.pack, dive: opt.dive, cats, n: deep ? 0 : cats.length, deep, tanks: deep ? TANKS : 0, order: deep ? shuffled(CAT.map((_, i) => i), R) : null,
+    round: -1, score: 0, res: [], t0: 0, paused: false, active: false, tries: [] };
   $('sPuff').innerHTML = puffSVG(COLORS[0], HAT[0]);
   $('sDots').innerHTML = Array.from({ length: S.n }, () => '<i></i>').join('');
   $('sDepthFill').style.height = '0%'; $('sDepthTxt').textContent = '0 m';
   show('scrSolo'); nextSoloRound();
 }
+const tanksTxt = () => '🫧'.repeat(Math.max(0, S.tanks)) + '<span style="opacity:.3">' + '🫧'.repeat(Math.max(0, TANKS - S.tanks)) + '</span>';
 function nextSoloRound() {
   closeReveal(); S.round++;
-  if (S.round >= S.n) return endSolo();
+  if (S.deep) { if (S.tanks <= 0) return endSolo(); S.cats.push(S.order[S.round % S.order.length]); }
+  else if (S.round >= S.n) return endSolo();
   const cat = CAT[S.cats[S.round]];
-  showCat($('sCat'), cat); $('sRound').textContent = `${S.round + 1} / ${S.n}`; $('sScore').textContent = S.score + ' pts';
+  showCat($('sCat'), cat);
+  $('sRound').innerHTML = S.deep ? `${tanksTxt()} · ${S.round + 1}` : `${S.round + 1} / ${S.n}`; $('sScore').textContent = S.score + ' pts';
   [...$('sDots').children].forEach((d, i) => { d.classList.toggle('cur', i === S.round); if (i < S.round) { const r = S.res[i]; d.style.background = r.t < 0 ? 'rgba(0,0,0,.25)' : TIERS[r.t].c; } });
-  feedback($('sFb'), 'Think of something nobody else would say!');
+  S.tries = []; S.close = 0; $('sTries').innerHTML = '';
+  feedback($('sFb'), 'Get ready…');
   const inp = $('sIn'); inp.value = ''; inp.readOnly = false; inp.focus();
-  S.t0 = now(); S.active = true; S.lastSec = 99;
+  S.t0 = now() + PREVIEW; S.active = true; S.lastSec = 99; S.ready = false;
+  $('sTimer').style.transform = 'scaleX(1)';
 }
+// guesses are unlimited until the clock runs out; the first answer on the list ends the round
 function soloSubmit(text) {
   if (!S || !S.active || S.paused) return;
-  const cat = CAT[S.cats[S.round]], t = text.trim(); if (!t) return;
-  const i = match(cat, t);
-  if (i < 0) { SFX.bad(); $('sForm').classList.remove('shake'); void $('sForm').offsetWidth; $('sForm').classList.add('shake'); return finishSoloRound(-1, t); }
-  if (match.close) $('sIn').value = cat.ans[i].name; // close spelling: fill in the real answer
-  finishSoloRound(i, null, match.close);
+  const cat = CAT[S.cats[S.round]], t = text.trim().slice(0, 40); if (!t) return;
+  const inp = $('sIn');
+  if (now() < S.t0) { feedback($('sFb'), 'Wait for it… the clock starts in a moment!'); return; }
+  const i = match(cat, t), k = norm(t);
+  if (i >= 0 && match.close && cat.ans[i].t >= 2) {
+    // a rare answer has to be spelled right, so a near miss on one isn't a free pass
+    S.close++; SFX.dup(); feedback($('sFb'), 'So close! Rare answers need the right spelling.', $('sForm')); inp.select(); return; }
+  if (i < 0) {
+    SFX.bad(); inp.value = '';
+    if (S.tries.some(x => norm(x) === k)) { feedback($('sFb'), `You already tried “${esc(t)}”. Keep going!`, $('sForm')); return; }
+    S.tries.push(t);
+    const chip = document.createElement('span'); chip.textContent = t; $('sTries').appendChild(chip);
+    feedback($('sFb'), `“${esc(t)}” isn't on our list. Keep guessing!`, $('sForm'));
+    return; }
+  if (match.close) inp.value = cat.ans[i].name; // close spelling of a common answer: fill in the real one
+  finishSoloRound(i, match.close);
 }
-function setDepth() { const max = S.n * 100, m = S.score * 10; $('sDepthFill').style.height = (S.score / max * 100).toFixed(1) + '%'; $('sDepthTxt').textContent = fmtM(m); }
-function finishSoloRound(i, wrong, close) {
+function setDepth() { const max = Math.max(S.n, S.round + 1, ROUNDS) * 100, m = S.score * 10; $('sDepthFill').style.height = Math.min(100, S.score / max * 100).toFixed(1) + '%'; $('sDepthTxt').textContent = fmtM(m); }
+function fmtN(n) { return n >= 1000 ? (Math.floor(n / 100) / 10).toLocaleString() + 'k' : String(n); }
+function finishSoloRound(i, close) {
   S.active = false; $('sIn').readOnly = true; $('sIn').blur();
-  const cat = CAT[S.cats[S.round]], gold = cat.gold >= 0 ? cat.ans[cat.gold].name : '';
+  const cat = CAT[S.cats[S.round]], gold = cat.gold >= 0 ? cat.ans[cat.gold].name : '', tries = S.tries.length;
   let html;
-  if (i < 0 && wrong) { S.res.push({ c: S.cats[S.round], t: -1, a: wrong, miss: 'no' }); html = `<div class="burst" style="color:#e8505a">No!</div><div class="ans">“${esc(wrong)}” isn't on our list</div><div style="font-weight:900;font-size:20px">0 points · try next time</div>`; }
-  else if (i < 0) { SFX.timeup(); S.res.push({ c: S.cats[S.round], t: -1, a: '', miss: 'time' }); html = `<div class="burst">⏰</div><div class="ans">Time's up!</div>`; }
-  else { const a = cat.ans[i], t = tierOf(cat, i), tr = TIERS[t]; S.score += tr.p; S.res.push({ c: S.cats[S.round], t, a: a.name }); SFX.good(t);
-    html = (close ? `<div style="font-weight:900;opacity:.8">Close enough!</div>` : '') + `<div class="ans">${esc(a.name)}</div><div class="burst" style="color:${tr.c}">${t === 4 ? '⭐ ' : ''}${tr.n}!</div><div style="font-weight:900;font-size:20px">+${tr.p} points · ${tr.p * 10} m deeper</div>`;
+  if (i < 0) { SFX.timeup(); S.res.push({ c: S.cats[S.round], t: -1, a: S.tries[tries - 1] || '', miss: 'time', g: tries });
+    if (S.deep) S.tanks--;
+    html = `<div class="burst">⏰</div><div class="ans">Time's up!</div>` + (tries ? `<div style="font-weight:800;opacity:.75">${tries} ${tries === 1 ? 'guess' : 'guesses'}, none on the list</div>` : '') +
+      (S.deep ? `<div style="font-weight:900;font-size:18px;margin-top:4px">${S.tanks > 0 ? `You lost an air tank · ${S.tanks} left` : 'Out of air!'}</div>` : ''); }
+  else { const a = cat.ans[i], t = tierOf(cat, i), tr = TIERS[t], secs = Math.max(0, (now() - S.t0) / 1000); S.score += tr.p; S.res.push({ c: S.cats[S.round], t, a: a.name, g: tries }); SFX.good(t);
+    html = (close ? `<div style="font-weight:900;opacity:.8">Close enough!</div>` : '') + `<div class="ans">${esc(a.name)}</div><div class="burst" style="color:${tr.c}">${t === 4 ? '⭐ ' : ''}${tr.n}!</div><div style="font-weight:900;font-size:20px">+${tr.p} points · ${tr.p * 10} m deeper</div>` +
+      `<div style="font-weight:800;opacity:.7;font-size:14px">${secs.toFixed(1)} s${tries ? ` · after ${tries} ${tries === 1 ? 'miss' : 'misses'}` : ''}</div>`;
     const [x, y] = centerOf($('sPuff')); confetti(x, y, 12 + t * 20, 6 + t * 2); if (t >= 3) rainConfetti(); setDepth(); }
+  // what was out there: how big the list is, what most people say, the golden answer and a few deep cuts
   const pop = cat.ans.filter(a => a.t === 0).slice(0, 3).map(a => `<b>${esc(a.name)}</b>`);
-  if (i !== cat.gold && gold) html += `<div class="tips">⭐ Golden Puffer: <b>${esc(gold)}</b><br>Most people say: ${pop.join(', ')}</div>`;
+  const deepCuts = shuffled(cat.ans.map((a, k) => k).filter(k => cat.ans[k].t === 3 && k !== cat.gold && k !== i), R).slice(0, 3).map(k => `<b>${esc(cat.ans[k].name)}</b>`);
+  const total = cat.ans.length, cnt = cat.count;
+  html += `<div class="tips">`;
+  if (i !== cat.gold && gold) html += `⭐ Golden Puffer: <b>${esc(gold)}</b><br>`;
+  html += `Most people say: ${pop.join(', ')}` + (deepCuts.length ? `<br>Deep cuts: ${deepCuts.join(', ')}` : '') +
+    `<div class="cnt">${total.toLocaleString()} answers on our list · ${[0, 1, 2, 3].map(t => `<span style="color:${TIERS[t].c}">${TIERS[t].sq} ${fmtN(cnt[t])}</span>`).join(' ')}</div></div>`;
   $('rvBody').innerHTML = html; $('sReveal').classList.remove('hidden');
-  $('rvNext').textContent = S.round + 1 >= S.n ? 'See my score ▶' : 'Next ▶';
+  $('rvNext').textContent = (S.deep ? S.tanks <= 0 : S.round + 1 >= S.n) ? 'See my score ▶' : 'Next ▶';
   $('sScore').textContent = S.score + ' pts';
+  if (S.deep) $('sRound').innerHTML = `${tanksTxt()} · ${S.round + 1}`;
   setTimeout(() => $('rvNext').focus(), 50);
 }
 function closeReveal() { $('sReveal').classList.add('hidden'); }
@@ -948,23 +1001,25 @@ function bumpStreak(date) {
 }
 function liveStreak() { const st = ls.get('odd_streak', { last: '', cur: 0, best: 0 }); return (st.last === todayKey() || st.last === daysAgo(1)) ? st.cur : 0; }
 function endSolo() {
-  const rec = { score: S.score, res: S.res, n: S.n };
+  const rec = { score: S.score, res: S.res, n: S.deep ? S.res.length : S.n };
   if (S.mode === 'daily' || S.mode === 'past') { const h = ls.get('odd_hist', {}); h[S.date] = rec; const keys = Object.keys(h).sort(); while (keys.length > 60) delete h[keys.shift()]; ls.set('odd_hist', h); }
   if (S.mode === 'daily') { ls.set('odd_daily', { date: S.date, score: S.score, res: S.res }); bumpStreak(S.date); }
   if (S.mode === 'pack') { const ps = packSave(), p = PACKS[S.pack].id; ps[p] = ps[p] || {}; const old = ps[p][S.dive] || { s: 0, st: 0 }; const st = starsFor(S.score, S.n); ps[p][S.dive] = { s: Math.max(old.s, S.score), st: Math.max(old.st, st) }; ls.set('odd_packs', ps); }
-  if (S.n === ROUNDS) { const best = ls.get('odd_best', 0); if (S.score > best) ls.set('odd_best', S.score); }
+  if (S.deep) { const best = ls.get('odd_deep_best', 0); rec.best = best; if (S.score > best) ls.set('odd_deep_best', S.score); }
+  else if (S.n === ROUNDS) { const best = ls.get('odd_best', 0); if (S.score > best) ls.set('odd_best', S.score); }
   showSoloEnd(S.mode, rec, S);
-  if (S.score >= S.n * 50) rainConfetti(); SFX.win();
+  if (S.score >= Math.max(1, rec.n) * 50) rainConfetti(); SFX.win();
 }
 function shareText(mode, date, rec) {
-  const max = rec.n * 100;
-  return `🐡 Odd Fish ${mode === 'past' ? 'Past Catch' : 'Daily Catch'} ${date}\n${rec.res.map(r => r.t < 0 ? '⬛' : TIERS[r.t].sq).join('')}  ${rec.score}/${max}\n🌊 ${fmtM(rec.score * 10)} deep · ${rankOf(rec.score, rec.n)}` + (mode === 'daily' && liveStreak() > 1 ? `\n🔥 ${liveStreak()} day streak` : '');
+  const max = rec.n * 100, sq = rec.res.map(r => r.t < 0 ? '⬛' : TIERS[r.t].sq).join('');
+  if (mode === 'deep') return `🐡 Odd Fish Deep Dive\n${sq}\n${rec.score} points in ${rec.res.length} categories\n🌊 ${fmtM(rec.score * 10)} deep`;
+  return `🐡 Odd Fish ${mode === 'past' ? 'Past Catch' : 'Daily Catch'} ${date}\n${sq}  ${rec.score}/${max}\n🌊 ${fmtM(rec.score * 10)} deep · ${rankOf(rec.score, rec.n)}` + (mode === 'daily' && liveStreak() > 1 ? `\n🔥 ${liveStreak()} day streak` : '');
 }
 function showSoloEnd(mode, rec, ctx) {
   ctx = ctx || {};
   const n = rec.n || rec.res.length || ROUNDS, max = n * 100;
-  $('seTitle').textContent = mode === 'daily' ? `Daily Catch · ${prettyDay(ctx.date)}` : mode === 'past' ? `Past Catch · ${prettyDay(ctx.date)}` : mode === 'pack' ? `${PACKS[ctx.pack].em} ${PACKS[ctx.pack].n} · Dive ${ctx.dive + 1}` : 'Free Play';
-  $('seScore').textContent = rec.score; $('seMax').textContent = `points out of ${max}`;
+  $('seTitle').textContent = mode === 'daily' ? `Daily Catch · ${prettyDay(ctx.date)}` : mode === 'past' ? `Past Catch · ${prettyDay(ctx.date)}` : mode === 'pack' ? `${PACKS[ctx.pack].em} ${PACKS[ctx.pack].n} · Dive ${ctx.dive + 1}` : mode === 'deep' ? '🤿 Deep Dive' : 'Free Play';
+  $('seScore').textContent = rec.score; $('seMax').textContent = mode === 'deep' ? `points in ${n} ${n === 1 ? 'category' : 'categories'}` + (rec.best != null ? (rec.score > rec.best ? ' · new best!' : ` · best ${rec.best}`) : '') : `points out of ${max}`;
   $('seRank').textContent = rankOf(rec.score, n);
   $('seDepth').textContent = `🌊 You dove ${fmtM(rec.score * 10)} deep`;
   const sk = mode === 'daily' ? liveStreak() : 0, best = ls.get('odd_streak', { best: 0 }).best;
@@ -972,13 +1027,13 @@ function showSoloEnd(mode, rec, ctx) {
   const stars = mode === 'pack' ? starsFor(rec.score, n) : -1;
   $('seStars').classList.toggle('hidden', stars < 0); $('seStars').textContent = stars >= 0 ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
   $('seList').innerHTML = rec.res.map(r => { const c = CAT[r.c] || { em: r.em || '', q: r.q || '', ans: [], gold: -1 }, g = c.gold >= 0 && r.t !== 4 ? c.ans[c.gold].name : '';
-    return `<div><span>${c.em}</span><span class="qq">${esc(short(c.q))}${g ? `<small>⭐ ${esc(g)}</small>` : ''}</span><span class="a">${r.t < 0 ? (r.miss === 'no' ? '<s>' + esc(r.a) + '</s>' : '–') : esc(r.a)}</span><span class="r">${r.t < 0 ? `<span class="tierTag" style="background:#9aaab8">${r.miss === 'no' ? 'No' : 'Missed'}</span>` : tag(r.t)}</span></div>`; }).join('');
-  const share = mode === 'daily' || mode === 'past';
+    return `<div><span>${c.em}</span><span class="qq">${esc(short(c.q))}${g ? `<small>⭐ ${esc(g)}</small>` : ''}</span><span class="a">${r.t < 0 ? (r.a ? '<s>' + esc(r.a) + '</s>' : '–') : esc(r.a)}</span><span class="r">${r.t < 0 ? `<span class="tierTag" style="background:#9aaab8">${r.miss === 'no' ? 'No' : 'Missed'}</span>` : tag(r.t)}</span></div>`; }).join('');
+  const share = mode === 'daily' || mode === 'past' || mode === 'deep';
   $('seShare').classList.toggle('hidden', !share);
   if (share) $('seShare').dataset.text = shareText(mode, ctx.date, rec);
   $('seShare').textContent = '📋 Copy my result';
   const pk = mode === 'pack' ? dives(PACKS[ctx.pack]) : null;
-  $('seAgain').textContent = mode === 'pack' ? (ctx.dive + 1 < pk.length ? `▶ Next dive (${ctx.dive + 2}/${pk.length})` : '🔁 Dive again') : mode === 'free' ? '🎣 Play again' : '🎣 Play Free Play';
+  $('seAgain').textContent = mode === 'pack' ? (ctx.dive + 1 < pk.length ? `▶ Next dive (${ctx.dive + 2}/${pk.length})` : '🔁 Dive again') : mode === 'deep' ? '🤿 Dive again' : mode === 'free' ? '🎣 Play again' : '🎣 Play Free Play';
   $('seAgain').dataset.mode = mode; $('seAgain').dataset.pack = ctx.pack ?? ''; $('seAgain').dataset.dive = ctx.dive ?? '';
   openM('mSoloEnd'); refreshMenu();
 }
@@ -987,7 +1042,7 @@ $('rvNext').addEventListener('click', () => { SFX.click(); nextSoloRound(); });
 $('seShare').addEventListener('click', async () => { const t = $('seShare').dataset.text; try { await navigator.clipboard.writeText(t); $('seShare').textContent = '✅ Copied!'; } catch (e) { msg('Your result', t); } });
 $('seAgain').addEventListener('click', () => { closeM('mSoloEnd'); const d = $('seAgain').dataset;
   if (d.mode === 'pack') { const pk = +d.pack, dv = +d.dive, n = dives(PACKS[pk]).length; startSolo('pack', { pack: pk, dive: dv + 1 < n ? dv + 1 : dv }); }
-  else startSolo('free'); });
+  else startSolo(d.mode === 'deep' ? 'deep' : 'free'); });
 $('seMenu').addEventListener('click', () => { closeM('mSoloEnd'); goMenu(); });
 
 // ---------- packs & past catches menus ----------
@@ -1090,7 +1145,8 @@ function evTurn(e) {
 }
 function scheduleBot() {
   const cat = CAT[P.catIdx], sm = P.smart;
-  const free = cat.ans.map((a, i) => i).filter(i => !P.used.has(i));
+  let free = cat.ans.map((a, i) => i).filter(i => !P.used.has(i) && cat.ans[i].h);
+  if (free.length < 6) free = cat.ans.map((a, i) => i).filter(i => !P.used.has(i));
   const fail = free.length === 0 || R() < sm.fail + P.turns * .018 + (free.length < 6 ? .25 : 0);
   let ans = -1;
   if (!fail) { let r = R(), t = 0; for (; t < 3; t++) { r -= sm.w[t]; if (r < 0) break; }
@@ -1337,7 +1393,8 @@ setInterval(() => { if (document.hidden && NET && NET.host) authStep(now()); }, 
 function loop() {
   const t = now();
   if (S && S.active && !S.paused && !$('scrSolo').classList.contains('hidden')) {
-    const k = Math.min(1, (t - S.t0) / ROUND_TIME);
+    const k = Math.max(0, Math.min(1, (t - S.t0) / ROUND_TIME));
+    if (!S.ready && t >= S.t0) { S.ready = true; if (!S.tries.length) feedback($('sFb'), 'Go! Guess as many times as you like.'); SFX.click(); }
     $('sTimer').style.transform = `scaleX(${1 - k})`;
     setInflate($('sPuff'), Math.min(1, .15 + S.score / (S.n * 100) * .85) * (1 - k * .15), false);
     const secLeft = Math.ceil((ROUND_TIME - (t - S.t0)) / 1000);
@@ -1384,10 +1441,12 @@ function refreshMenu() {
   if (best) { ft.textContent = `Best ${best}`; ft.classList.remove('hidden'); ft.style.background = '#fff4d6'; ft.style.color = '#8a5a00'; } else ft.classList.add('hidden');
   const ps = packSave(); let stars = 0, all = 0; PACKS.forEach(p => { const dv = dives(p); all += dv.length * 3; dv.forEach((_, i) => stars += ((ps[p.id] || {})[i] || {}).st || 0); });
   $('packTag').textContent = `★ ${stars}/${all}`; $('packTag').classList.toggle('hidden', !stars);
+  const db = ls.get('odd_deep_best', 0); $('deepTag').textContent = `Best ${db}`; $('deepTag').classList.toggle('hidden', !db);
   const w = ls.get('odd_wins', 0); $('onTag').textContent = `🏆 ${w}`; $('onTag').classList.toggle('hidden', !w);
 }
 $('bDaily').addEventListener('click', () => { SFX.click(); const d = ls.get('odd_daily', null), k = todayKey(); if (d && d.date === k) showSoloEnd('daily', { score: d.score, res: d.res, n: d.res.length }, { date: k }); else startSolo('daily', { date: k }); });
 $('bFree').addEventListener('click', () => { SFX.click(); startSolo('free'); });
+$('bDeep').addEventListener('click', () => { SFX.click(); startSolo('deep'); });
 $('bPacks').addEventListener('click', () => { SFX.click(); renderPacks(); openM('mPacks'); });
 $('bPast').addEventListener('click', () => { SFX.click(); renderPast(); openM('mPast'); });
 $('bParty').addEventListener('click', () => { au(); SFX.click(); renderSetup(); openM('mSetup'); });
@@ -1402,7 +1461,7 @@ setInflate($('mascot'), .55);
 setSound(SOUND); refreshMenu(); show('scrMenu');
 { const q = new URLSearchParams(location.search).get('room'); if (q) openOnline(q.toUpperCase().slice(0, 4)); }
 requestAnimationFrame(loop);
-window.__odd = { CAT, PACKS, match, tierOf, dives, get P() { return P; }, get S() { return S; }, get NET() { return NET; } };
+window.__odd = { CAT, PACKS, match, tierOf, dives, dailyCats, get P() { return P; }, get S() { return S; }, get NET() { return NET; } };
 })();
 </script>
 <script src="lb.js?v=21" defer></script>
