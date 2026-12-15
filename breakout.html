@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-<title>Breakout · Triple T Games</title>
+<title>Brick Blitz · Triple T Games</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -18,7 +18,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="bar"><a class="back" href="index.html">← Back</a><h1>BREAKOUT</h1><span style="width:70px"></span></div>
+  <div class="bar"><a class="back" href="index.html">← Back</a><h1>BRICK BLITZ</h1><span style="width:70px"></span></div>
   <canvas id="c"></canvas>
   <p class="help">Move with the mouse, finger or ←/→. Click / Space to launch. Catch capsules: <b>L</b> laser · <b>F</b> fireball · <b>M</b> multi-ball · <b>W</b> wide · <b>S</b> slow · <b>C</b> catch · ❤ life</p>
 </div>
@@ -227,7 +227,7 @@ if (window.ARC) ARC.init('breakout', { title: 'Paddles & Balls', pay: s => Math.
     let px = 150; for (const [key, lab, col] of [['laser', 'LASER', '#ff4a4a'], ['fire', 'FIRE', '#ff9a1a'], ['slow', 'SLOW', '#4ade80'], ['catch', 'CATCH', '#ffd23a']]) { if (fx[key] > 0) { ctx.fillStyle = col; ctx.globalAlpha = fx[key] < 120 && (T / 8 | 0) % 2 ? .4 : 1; rr(px, 14, 56, 18, 9); ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = '#111'; ctx.font = '900 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText(lab, px + 28, 24); px += 62; } }
     if (combo >= 3) { ctx.textAlign = 'right'; ctx.font = '900 italic 16px system-ui'; ctx.fillStyle = '#ff6ad0'; ctx.fillText('x' + Math.min(8, 1 + (combo - 1) * .5).toFixed(1) + ' COMBO', W - 140, 24); }
     if (state !== 'run' || balls.some(b => b.stuck)) {
-      const t = state === 'over' ? 'GAME OVER' : state === 'ready' ? 'BREAKOUT' : 'LEVEL ' + level;
+      const t = state === 'over' ? 'GAME OVER' : state === 'ready' ? 'BRICK BLITZ' : 'LEVEL ' + level;
       ctx.textAlign = 'center'; ctx.font = '900 italic 56px system-ui'; const tg = ctx.createLinearGradient(W / 2 - 200, 0, W / 2 + 200, 0); tg.addColorStop(0, '#5ae0ff'); tg.addColorStop(.5, '#c86aff'); tg.addColorStop(1, '#ff5ab4');
       ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(t, W / 2, H / 2 + 70); ctx.fillStyle = tg; ctx.fillText(t, W / 2, H / 2 + 70);
       ctx.font = '700 17px system-ui'; ctx.fillStyle = '#fff'; ctx.globalAlpha = .6 + Math.sin(T * .08) * .4; ctx.fillText(state === 'over' ? 'Score ' + score.toLocaleString() + ' · Click or Space to play again' : 'Click or press Space to launch', W / 2, H / 2 + 112); ctx.globalAlpha = 1;

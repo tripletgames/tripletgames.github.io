@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pong · Triple T Games</title>
+<title>Paddle Duel · Triple T Games</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,7 +22,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="bar"><a class="back" href="index.html">← Back</a><h1>PONG</h1><span></span></div>
+  <div class="bar"><a class="back" href="index.html">← Back</a><h1>PADDLE DUEL</h1><span></span></div>
   <div class="row"><button id="cpu" class="on">1 Player (vs CPU)</button><button id="pvp">2 Players</button></div>
   <div class="row" id="lvls"><button data-l="0">😊 Easy</button><button data-l="1">🙂 Medium</button><button data-l="2">😤 Hard</button><button data-l="3">💀 Impossible</button></div>
   <div class="help" id="rec" style="margin:-4px 0 10px"></div>
@@ -146,7 +146,7 @@ if (window.ARC) ARC.init('pong', { title: 'Paddle Colors', pay: s => s, items: [
     if (state !== 'run') {
       ctx.fillStyle = 'rgba(4,4,15,.55)'; ctx.fillRect(W / 2 - 260, H / 2 - 56, 520, 112);
       ctx.save(); ctx.font = '26px "Press Start 2P", monospace'; ctx.fillStyle = '#fff'; ctx.shadowColor = state === 'over' ? '#ffd23a' : '#5ae0ff'; ctx.shadowBlur = 20;
-      ctx.fillText(state === 'over' ? (sL > sR ? (mode === 'cpu' ? 'YOU WIN!' : 'BLUE WINS!') : (mode === 'cpu' ? LV[lvl].n.toUpperCase() + ' CPU WINS' : 'PINK WINS!')) : 'PONG', W / 2, H / 2 - 6); ctx.restore();
+      ctx.fillText(state === 'over' ? (sL > sR ? (mode === 'cpu' ? 'YOU WIN!' : 'BLUE WINS!') : (mode === 'cpu' ? LV[lvl].n.toUpperCase() + ' CPU WINS' : 'PINK WINS!')) : 'PADDLE DUEL', W / 2, H / 2 - 6); ctx.restore();
       ctx.fillStyle = 'rgba(242,243,255,' + (0.6 + 0.4 * Math.sin(Date.now() / 250)) + ')'; ctx.font = '700 18px Rubik, sans-serif'; ctx.fillText(state === 'over' ? 'Press Space or tap to play again' : 'Press Space or tap to serve', W / 2, H / 2 + 34);
     }
     ctx.restore();
