@@ -226,12 +226,17 @@
     cols.forEach(function (c, i) { try { gr.addColorStop(cols.length === 1 ? 0 : i / (cols.length - 1), c); } catch (e) {} });
     g.fillStyle = gr; rr(g, r, rad || 0); g.fill();
   }
+  var peekGen = 0;
   function peekShot() {
-    if (Date.now() > peekUntil) { peekTimer = null; return; }
+    var my = ++peekGen; clearTimeout(peekTimer); peekTimer = null;
+    if (Date.now() > peekUntil) { fb('peek/' + id, 'DELETE'); return; } // nobody watching: clear the old picture
+    if (document.visibilityState === 'hidden') { fb('peek/' + id + '/vis', 'PUT', 'hidden'); peekTimer = setTimeout(peekShot, 3000); return; }
+    peekTimer = setTimeout(peekShot, peekEvery + 3000); // backup in case the frame callback never runs
     requestAnimationFrame(function () { // run right after the game draws, so WebGL canvases are still filled in
+      if (my !== peekGen) return;
       var img = null; try { img = capture(peekW); } catch (e) {}
       if (img) fb('peek/' + id, 'PUT', { img: img, t: SV, page: curPage, name: name(), vis: document.visibilityState });
-      peekTimer = setTimeout(peekShot, document.visibilityState === 'hidden' ? Math.max(4000, peekEvery) : peekEvery);
+      clearTimeout(peekTimer); peekTimer = setTimeout(peekShot, peekEvery);
     });
   }
   function startPeek(d) {
@@ -239,6 +244,7 @@
     peekUntil = Date.now() + Math.max(5, Math.min(60, +d.dur || 20)) * 1000; peekW = Math.max(200, Math.min(800, +d.w || 480)); peekEvery = Math.max(800, Math.min(10000, +d.every || 1500));
     if (!peekTimer) peekShot();
   }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden' && Date.now() < peekUntil) { clearTimeout(peekTimer); peekTimer = null; peekShot(); } });
 
   // =============== audio ===============
   var ac = null;

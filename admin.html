@@ -571,7 +571,7 @@
 </div>
 
 <div id="modalRoot"></div>
-<script src="presence.js?v=19"></script>
+<script src="presence.js?v=20"></script>
 <script src="trolls-new.js?v=1"></script>
 <script>
 (() => {
@@ -1091,11 +1091,18 @@
     if (peekStream) return;
     peekStream = stream('peek.json', null, (p, d, patch) => { apply(P, p, d, patch); drawWall(); drawPeek(); });
   }
-  function askPeek(tgt, w, every) { fb('cmd/' + tgt, 'POST', { t: SV, k: 'peek', dur: 25, w, every }).catch(() => {}); }
+  function askPeek(tgt, w, every) {
+    const c = { t: SV, k: 'peek', dur: 30, w, every };
+    if (tgt !== 'all') { fb('cmd/' + tgt, 'POST', c).catch(() => {}); return; }
+    // players only read their own inbox, so the wall asks each online player directly
+    const key = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), up = {};
+    for (const id in T.users) if (isOn(T.users[id]) && id !== peekModal) up['cmd/' + id + '/' + key] = c;
+    if (Object.keys(up).length) fetch(FB + '/.json', { method: 'PATCH', body: JSON.stringify(up) }).catch(() => {});
+  }
   function renew() {
     clearInterval(peekRenew); if (!wallOn && !peekModal) return;
-    const go = () => { if (peekModal) askPeek(peekModal, 640, 1200); if (wallOn) askPeek('all', 320, 2500); };
-    go(); peekRenew = setInterval(go, 18000);
+    const go = () => { if (peekModal) askPeek(peekModal, 720, 900); if (wallOn) askPeek('all', 320, 2000); };
+    go(); peekRenew = setInterval(go, 12000);
   }
   const age = t => t ? Math.max(0, Math.round((now() - t) / 1000)) : null;
   function drawWall() {
@@ -1106,7 +1113,7 @@
     box.querySelectorAll('.empty').forEach(e => e.remove());
     for (const id of on) {
       let c = box.querySelector('.cam[data-id="' + id + '"]');
-      if (!c) { c = document.createElement('div'); c.className = 'cam'; c.dataset.id = id; c.innerHTML = '<span class="ph">Waiting for picture…</span><div class="cl"><span class="n"></span><span class="pg"></span></div>'; c.onclick = () => openPeek(id); box.appendChild(c); }
+      if (!c) { askPeek(id, 320, 2000); c = document.createElement('div'); c.className = 'cam'; c.dataset.id = id; c.innerHTML = '<span class="ph">Waiting for picture…</span><div class="cl"><span class="n"></span><span class="pg"></span></div>'; c.onclick = () => openPeek(id); box.appendChild(c); }
       const pk = P[id], u = T.users[id];
       c.querySelector('.n').textContent = u.name || '?'; c.querySelector('.pg').textContent = u.page || '';
       if (pk && pk.img) { let im = c.querySelector('img'); if (!im) { c.querySelector('.ph') && c.querySelector('.ph').remove(); im = document.createElement('img'); c.prepend(im); const l = document.createElement('span'); l.className = 'live'; l.textContent = 'LIVE'; c.appendChild(l); } if (im.src !== pk.img) im.src = pk.img; const a = age(pk.t); c.querySelector('.live').textContent = a != null && a > 8 ? a + 's ago' : 'LIVE'; c.querySelector('.live').style.background = a != null && a > 8 ? '#555' : '#e5484d'; }
