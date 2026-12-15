@@ -468,7 +468,7 @@
               <h3>🖼️ Show an image <span class="hint">puts your photo on their screen (same photo as the photo jumpscare)</span></h3>
               <div class="photoRow">
                 <label class="photoDrop" title="Click or drop a photo here"><img class="photoPrev" alt=""><span class="photoEmpty">📁 Pick a photo<br><small>or drop one here</small></span><input type="file" accept="image/*" class="photoIn" hidden></label>
-                <div><input type="text" id="shareText" maxlength="80" placeholder="Caption (optional)"><div class="rowf"><select id="shareMode"><option value="pop">Pop-up (they can close it)</option><option value="block">Full screen (stays until time runs out)</option></select><select id="shareDur" style="flex:0 1 90px"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="20">20 s</option><option value="60">60 s</option></select><button class="btn" id="shareGo">🖼️ Show it</button></div><div class="muted photoInfo"></div></div>
+                <div><input type="text" id="shareText" maxlength="80" placeholder="Caption (optional)"><div class="rowf"><select id="shareMode"><option value="pop">Pop-up (they can close it)</option><option value="block">Full screen (stays until time runs out)</option><option value="google">Google Images search (caption = what they searched)</option></select><select id="shareDur" style="flex:0 1 90px"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="20">20 s</option><option value="60">60 s</option></select><button class="btn" id="shareGo">🖼️ Show it</button></div><div class="muted photoInfo"></div></div>
               </div>
             </div>
           </div>
@@ -571,7 +571,7 @@
 </div>
 
 <div id="modalRoot"></div>
-<script src="presence.js?v=18"></script>
+<script src="presence.js?v=19"></script>
 <script src="trolls-new.js?v=1"></script>
 <script>
 (() => {
@@ -737,7 +737,8 @@
     $('photoScareKind').innerHTML = SCARES.filter(([k]) => !['calm', 'ladydog', 'pug'].includes(k)).map(([k, l]) => '<option value="' + k + '">' + esc(l) + '</option>').join('');
     $('photoScareKind').value = ls.get('adm_pscare') || 'face'; $('photoScareKind').onchange = () => ls.set('adm_pscare', $('photoScareKind').value);
     $('photoScareGo').onclick = () => { if (!photo) { flash('Pick a photo first 📁'); return; } const dv = $('scareDelay').value; send({ k: 'scare', kind: $('photoScareKind').value, img: photo, delay: dv === 'random' ? 2000 + Math.random() * 13000 : +dv }); fire($('photoScareGo'), '📸 photo jumpscare'); };
-    $('shareGo').onclick = () => { if (!photo) { flash('Pick a photo first 📁'); return; } send({ k: 'img', img: photo, text: $('shareText').value.trim() || undefined, mode: $('shareMode').value, dur: +$('shareDur').value || 10 }); fire($('shareGo'), '🖼️ image'); };
+    $('shareMode').onchange = () => { $('shareText').placeholder = $('shareMode').value === 'google' ? 'What they "searched", e.g. cute frogs' : 'Caption (optional)'; };
+    $('shareGo').onclick = () => { if (!photo) { flash('Pick a photo first 📁'); return; } if ($('shareMode').value === 'google' && !$('shareText').value.trim()) { flash('Type what they "searched" in the caption box 🔎'); $('shareText').focus(); return; } send({ k: 'img', img: photo, text: $('shareText').value.trim() || undefined, mode: $('shareMode').value, dur: +$('shareDur').value || 10 }); fire($('shareGo'), '🖼️ image'); };
     photoUI();
     $('randGo').onclick = () => { const all = TGROUPS.flatMap(g => g[1]).filter(k => TROLLS.some(x => x[0] === k)), k = all[Math.floor(Math.random() * all.length)]; trollKind = k; send({ k: 'troll', kind: k, dur: +$('trollDur').value || 15, text: $('trollText').value.trim() || undefined }); flash('🎲 ' + lbl(k) + ' → ' + who()); };
     $('scareFace').value = ls.get('adm_face') || 'any'; $('scareFace').onchange = () => ls.set('adm_face', $('scareFace').value);
