@@ -80,7 +80,7 @@
 'use strict';
 const FB = () => window.GR && GR.FB;
 let MISS = null; const ANS = () => +(localStorage.getItem('fc_answered') || 0);
-const answered = () => { localStorage.setItem('fc_answered', ANS() + 1); const t = new Date().toDateString(); let d = {}; try { d = JSON.parse(localStorage.getItem('fc_ansday') || '{}'); } catch (e) {} if (d.d !== t) d = { d: t, n: 0 }; d.n++; localStorage.setItem('fc_ansday', JSON.stringify(d)); fb('stats', 'PATCH', { fcAnswered: { '.sv': { increment: 1 } } }); const m = document.getElementById('ansn'); if (m) m.textContent = ANS().toLocaleString(); };
+const answered = () => { localStorage.setItem('fc_answered', ANS() + 1); const t = new Date().toDateString(); let d = {}; try { d = JSON.parse(localStorage.getItem('fc_ansday') || '{}'); } catch (e) {} if (d.d !== t) d = { d: t, n: 0 }; d.n++; localStorage.setItem('fc_ansday', JSON.stringify(d)); fb('stats', 'PATCH', { fcAnswered: { '.sv': { increment: 1 } } }); if (IS_ADMIN) fb('fcprog/admin', 'PATCH', { ans: { '.sv': { increment: 1 } } }); const m = document.getElementById('ansn'); if (m) m.textContent = ANS().toLocaleString(); };
 const today = () => { try { const d = JSON.parse(localStorage.getItem('fc_ansday') || '{}'); return d.d === new Date().toDateString() ? d.n : 0; } catch (e) { return 0; } };
 // counter + last-miss banner shown on top of every question screen
 const showMiss = () => { const el = document.createElement('div'); el.className = 'missbar'; el.innerHTML = (MISS ? '<span class="mb-bad">❌ Last answer was: <b>' + esc(MISS) + '</b></span>' : '<span></span>') + '<span class="mb-n">📊 <b id="ansn">' + ANS().toLocaleString() + '</b> answered</span>'; app.prepend(el); MISS = null; };
@@ -409,6 +409,32 @@ function importShared() {
 }
 // ---------- owner decks: every computer logged into the admin panel gets them ----------
 let IS_ADMIN = false;
+
+// ---------- cloud: device backup for everyone + shared progress on all admin computers ----------
+const hk = x => { let h = 5381; for (const ch of String(x)) h = (h * 33 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
+const dk = d => d.src || ('t' + hk(d.title));
+const cval = c => (c.s || 0) + (c.star ? 10 : 0);
+let PROG_ON = false, lastProg = {}, lastBak = '';
+const progSnap = () => { const o = {}; decks.forEach(d => d.cards.forEach(c => { o[dk(d) + '/' + hk(c.t)] = cval(c); })); return o; };
+async function progPull(first) {
+  const cl = await fb('fcprog/admin'); if (cl === null && !first) return; const all = cl || {}; let ch = false;
+  decks.forEach(d => { const m = all[dk(d)] || {}; d.cards.forEach(c => { const e = m[hk(c.t)]; if (!e || typeof e.v !== 'number') return;
+    if (first && !c.pt) { const s2 = Math.max(c.s || 0, e.v % 10), st = !!c.star || e.v >= 10; if (s2 !== (c.s || 0) || st !== !!c.star) { c.s = s2; c.star = st; ch = true; } c.pt = e.t; }
+    else if (e.t > (c.pt || 0)) { if (cval(c) !== e.v) { c.s = e.v % 10; c.star = e.v >= 10; ch = true; } c.pt = e.t; } }); });
+  if (all.ans && all.ans > ANS()) localStorage.setItem('fc_answered', all.ans);
+  else if (first && ANS() > (all.ans || 0)) fb('fcprog/admin', 'PATCH', { ans: ANS() });
+  if (first) { lastProg = {}; const m = {}; Object.keys(all).forEach(k => { if (all[k] && typeof all[k] === 'object') Object.keys(all[k]).forEach(h => { if (all[k][h] && typeof all[k][h].v === 'number') m[k + '/' + h] = all[k][h].v; }); }); lastProg = m; }
+  if (ch) { save(); if (!cur) home(); } }
+async function progPush() {
+  const snap = progSnap(), up = {}, now = Date.now(); let n = 0;
+  for (const k in snap) if ((lastProg[k] || 0) !== snap[k]) { up[k] = { v: snap[k], t: now }; n++; }
+  if (!n) return; const r = await fb('fcprog/admin', 'PATCH', up); if (r === null) return;
+  Object.assign(lastProg, Object.fromEntries(Object.keys(up).map(k => [k, up[k].v])));
+  decks.forEach(d => d.cards.forEach(c => { if (up[dk(d) + '/' + hk(c.t)]) c.pt = now; })); save(); }
+async function backup() { try { const id = localStorage.getItem('gr_uid'); if (!id || !FB()) return; const raw = localStorage.getItem('fc_decks') || '[]', key = raw.length + ':' + hk(raw) + ':' + ANS(); if (key === lastBak) return;
+  const r = await fb('fcbak/' + id, 'PUT', { t: Date.now(), n: localStorage.getItem('tt_name') || '', a: ANS(), adm: IS_ADMIN ? 1 : 0, d: raw }); if (r !== null) lastBak = key; } catch (e) {} }
+setInterval(backup, 10000); setTimeout(backup, 2500);
+async function startProg() { if (PROG_ON) return; PROG_ON = true; await progPull(true); await progPush(); setInterval(progPush, 5000); setInterval(() => progPull(false), 20000); }
 async function syncDecks(list) { let added = 0;
   for (const k of Object.keys(list || {})) { const ver = (list[k] && list[k].t) || 0; const ex = decks.find(d => d.src === k); if (ex && (ex.v || 0) >= ver) continue; if (ex && !ex.v && !list[k].upd) { ex.v = ver; added++; continue; }
     const d = await fb('decks/' + k); if (!d || !d.cards) continue;
@@ -423,6 +449,7 @@ async function adminDecks() {
       const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chk:' + code)))].map(x => x.toString(16).padStart(2, '0')).join('');
       if (h === '67c178791bf71890fdb31592dab6aee513c1a41abe22ab30c6873b03fbf13d08') { IS_ADMIN = true; added += await syncDecks(await fb('admindecks') || {}); } }
     if (added) { save(); if (!cur) home(); }
+    if (IS_ADMIN) startProg();
   } catch (e) {} }
 setTimeout(adminDecks, 700);
 const jm = location.hash.match(/join=([A-Z0-9]{5})/i); if (jm) { home(); setTimeout(() => joinLive(jm[1].toUpperCase()), 600); } else home();
