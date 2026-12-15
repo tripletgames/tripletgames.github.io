@@ -228,6 +228,7 @@
 <div class="toast" id="toast"></div>
 <canvas class="fx" id="fx"></canvas>
 <script src="presence.js?v=21"></script>
+<script>window.__gsHash = location.hash.slice(1); // lets casino-plus.js open a #game link to one of its games</script>
 <script>
 // =================== shared ===================
 const START = 10000;
@@ -960,5 +961,6 @@ renderBal(); shown = BAL; document.getElementById('bal').textContent = fmt(BAL);
 open(location.hash.slice(1) || null);
 window.__gs = { open, bal: () => BAL, setBal(v) { BAL = v; save(); renderBal(); } };
 </script>
+<script src="casino-plus.js?v=1"></script>
 </body>
 </html>
