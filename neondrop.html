@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
 <title>Neon Drop · Triple T Games</title>
 <style>
   :root { color-scheme: dark; --cy: #3af0ff; --pk: #ff3aa8; --yl: #ffd23a; --bg: #0b0918; --pn: rgba(14,12,34,.86); }
@@ -105,6 +105,49 @@
   .spect { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: rgba(8,6,22,.8); border-radius: 12px; padding: 8px 12px; font-weight: 800; }
   .back { position: fixed; top: 12px; left: 14px; z-index: 6; background: rgba(8,6,22,.6); color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 14px; }
   @media (max-height: 700px) { .side { top: 120px; } .logo { font-size: 40px; } }
+  /* ---------- touch controls (phones and tablets) ---------- */
+  #tc { position: fixed; inset: 0; z-index: 4; touch-action: none; }
+  #tLook { position: absolute; inset: 0; touch-action: none; }
+  #joy { position: absolute; left: 5vw; bottom: 6vh; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,.06); border: 2px solid rgba(58,240,255,.35); pointer-events: none; }
+  #joyK { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(58,240,255,.3); border: 2px solid var(--cy); }
+  .tb { position: absolute; width: 60px; height: 60px; border-radius: 50%; background: rgba(8,6,22,.62); border: 2px solid rgba(255,255,255,.3); color: #fff; font-weight: 900; font-size: 12px; letter-spacing: .03em; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; touch-action: none; }
+  .tb.on, .tb.lock { border-color: var(--cy); background: rgba(58,240,255,.32); }
+  #tFire { right: 4vw; bottom: 20vh; width: 88px; height: 88px; font-size: 15px; background: rgba(255,58,168,.42); border-color: var(--pk); }
+  #tFire.on { background: rgba(255,58,168,.75); }
+  #tAds { right: calc(4vw + 14px); bottom: calc(20vh + 100px); }
+  #tJump { right: calc(4vw + 104px); bottom: 5vh; }
+  #tBuild { right: calc(4vw + 108px); bottom: calc(5vh + 74px); }
+  #tRel { right: calc(4vw + 186px); bottom: 5vh; width: 52px; height: 52px; }
+  #tUse { right: calc(4vw + 186px); bottom: calc(5vh + 66px); width: 52px; height: 52px; }
+  #tPieces { position: absolute; right: calc(4vw + 176px); bottom: calc(5vh + 140px); display: flex; gap: 8px; }
+  #tPieces .tb { position: static; width: 50px; height: 50px; font-size: 11px; }
+  #tMap { left: 12px; top: 142px; width: 46px; height: 46px; font-size: 10px; }
+  #tPause { left: 66px; top: 142px; width: 46px; height: 46px; font-size: 16px; }
+  #rot { position: fixed; inset: 0; z-index: 30; background: #0b0918; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 900; font-size: 22px; padding: 30px; gap: 12px; }
+  #rot small { font-size: 14px; color: #c9c4ee; font-weight: 700; }
+  @media (orientation: portrait) { body.touch.playing #rot { display: flex; } }
+  body.touch .bars { left: 12px; top: 10px; bottom: auto; width: 190px; }
+  body.touch .bar { height: 18px; margin-top: 4px; } body.touch .bar span { font-size: 12px; top: 1px; }
+  body.touch .mats { font-size: 13px; }
+  body.touch .feed { top: 196px; left: 12px; font-size: 11px; }
+  body.touch #mini { width: 104px; height: 104px; top: 8px; right: 8px; }
+  body.touch .zonet { top: 116px; right: 8px; width: 104px; font-size: 10px; padding: 3px; }
+  body.touch .top { right: 120px; top: 8px; } body.touch .chip { font-size: 12px; padding: 4px 8px; }
+  body.touch .slots { right: auto; left: 50%; transform: translateX(-50%); bottom: 6px; gap: 4px; pointer-events: auto; z-index: 5; }
+  body.touch .slot { width: 46px; height: 46px; } body.touch .slot .ic { font-size: 16px; } body.touch .slot .k { display: none; }
+  body.touch .slot.on { transform: translateY(-4px); }
+  body.touch .ammo { right: auto; left: 50%; transform: translateX(-50%); bottom: 58px; font-size: 18px; } body.touch .ammo small { font-size: 12px; }
+  body.touch .bhint, body.touch .keys { display: none !important; }
+  body.touch .msg { font-size: 16px; top: 18%; } body.touch .big { font-size: 26px; }
+  body.touch .prompt { top: 56%; font-size: 13px; }
+  /* small screens: stack the menu so DROP IN is always on screen */
+  @media (max-width: 900px), (max-height: 560px) {
+    .scr.lobby { display: block; overflow-y: auto; padding: 14px 14px 30px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+    .lobby .logo, .lobby .side, .lobby .right, .lobby .nameplate, .lobby .touchnote { position: static; transform: none; width: auto; max-width: 420px; margin: 0 auto 12px; }
+    .lobby .logo { font-size: 36px; } .lobby .right { gap: 10px; } .lobby .nameplate { display: none; }
+    .lobby .keys { display: none; }
+    .panel { padding: 18px; margin: 12px; } .place { font-size: 46px; }
+  }
 </style>
 </head>
 <body>
@@ -126,6 +169,12 @@
   <div class="dropbar off" id="dropbar"></div>
   <canvas id="bigmap" class="off" width="800" height="800"></canvas>
 </div>
+<div id="tc" class="off"><div id="tLook"></div><div id="joy"><div id="joyK"></div></div>
+  <div class="tb" id="tFire">FIRE</div><div class="tb" id="tAds">AIM</div><div class="tb" id="tJump">JUMP</div><div class="tb" id="tBuild">BUILD</div>
+  <div class="tb" id="tRel">RELOAD</div><div class="tb" id="tUse">E<br>USE</div>
+  <div id="tPieces" class="off"><div class="tb" id="tWall">WALL</div><div class="tb" id="tRamp">RAMP</div><div class="tb" id="tFloor">FLOOR</div></div>
+  <div class="tb" id="tMap">MAP</div><div class="tb" id="tPause">II</div></div>
+<div id="rot">📱↻<span>Turn your phone sideways to play</span><small>Neon Drop plays best in landscape.</small></div>
 <div class="scr lobby" id="lobbyS">
   <div class="logo"><span>NEON</span> <em>DROP</em><small>BATTLE ROYALE · GRID CITY</small></div>
   <div class="side">
@@ -1302,8 +1351,10 @@ function botUpdate(f, dt) {
 // =====================================================================
 let MODE = SET.mode === 'prac' ? 'prac' : 'br', DIFFI = clamp(SET.diff | 0, 0, 2), PHASE = 'lobby', T = 0, paused = false, matchOver = false;
 const KEYS = {}; let mouseDown = false, firedPress = false, adsDown = false, recoil = 0, dmgVT = 0, dmgDir = 0, dmgDirT = 0, msgT = 0, bigT = 0, hitT = 0, mapOpen = false, lastBuildKey = '', SPEC = null, useHoldT = 0, ePressed = false;
-function locked() { return document.pointerLockElement === $('gl'); }
-function lockPointer() { if (TEST) return; try { const p = $('gl').requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+let TOUCH = !TEST && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches);
+const JOY = { on: false, x: 0, y: 0 };
+function locked() { return TOUCH || document.pointerLockElement === $('gl'); }
+function lockPointer() { if (TEST || TOUCH) return; try { const p = $('gl').requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 addEventListener('keydown', e => {
   KEYS[e.code] = true; audioInit();
   if (PHASE !== 'match' || !ME || !ME.alive) return;
@@ -1329,7 +1380,7 @@ $('gl').addEventListener('mousedown', e => {
 addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; else if (e.button === 2) adsDown = false; });
 addEventListener('contextmenu', e => { if (PHASE === 'match') e.preventDefault(); });
 addEventListener('mousemove', e => {
-  if (!locked() || !ME || PHASE !== 'match') return;
+  if (TOUCH || !locked() || !ME || PHASE !== 'match') return;
   const k = .0022 * SET.sens * (ME.ads ? (curItem(ME) && curItem(ME).k === 'rail' ? .3 : .65) : 1);
   ME.yaw -= e.movementX * k; ME.pitch = clamp(ME.pitch - e.movementY * k, -1.25, 1.3);
 });
@@ -1344,9 +1395,10 @@ function aimDir(f, out) { const cp = Math.cos(f.pitch); return out.set(Math.sin(
 function playerUpdate(dt) {
   const f = ME;
   // movement
-  const fw = (KEYS.KeyW ? 1 : 0) - (KEYS.KeyS ? 1 : 0), st = (KEYS.KeyD ? 1 : 0) - (KEYS.KeyA ? 1 : 0);
+  let fw = (KEYS.KeyW ? 1 : 0) - (KEYS.KeyS ? 1 : 0), st = (KEYS.KeyD ? 1 : 0) - (KEYS.KeyA ? 1 : 0);
+  if (JOY.on && (JOY.x || JOY.y)) { fw = -JOY.y; st = JOY.x; }
   const sy = Math.sin(f.yaw), cy = Math.cos(f.yaw);
-  let mx = sy * fw - cy * st, mz = cy * fw + sy * st; const ml = Math.hypot(mx, mz); if (ml > 0) { mx /= ml; mz /= ml; }
+  let mx = sy * fw - cy * st, mz = cy * fw + sy * st; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
   if (recoil > 0) { const k = Math.min(recoil, dt * .5); f.pitch = Math.min(1.3, f.pitch + k); recoil -= k; }
   const it = curItem(f);
   f.ads = adsDown && it && it.t === 'gun' && !f.building && f.state === 'ground';
@@ -1640,10 +1692,61 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
   if (!paused) update(dt);
+  touchFrame();
   if (PHASE === 'lobby') renderer.render(lobbyScene, lobbyCam); else renderer.render(scene, camera);
   // if the computer is struggling, quietly drop to Fast graphics once
   fpsAcc += dt; fpsN++; if (fpsAcc > 3) { const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; if (PHASE === 'match' && fps < 24 && SET.gfx > 0) { lowFps++; if (lowFps >= 2) { SET.gfx = 0; applyGfx(); msg('Switched to Fast graphics to keep things smooth'); } } else lowFps = 0; }
 }
+
+// =====================================================================
+//  Touch controls: left thumb moves, right thumb looks, buttons for the rest
+// =====================================================================
+let tcShown = false;
+function touchInit() {
+  document.body.classList.add('touch');
+  $('touchnote').textContent = 'Touch controls are on. Drag the left side to move and the right side to look. Turn your phone sideways to play.'; $('touchnote').classList.remove('off');
+  const look = $('tLook'), joy = $('joy'), knob = $('joyK'), RJ = 58; let jid = null, jx = 0, jy = 0, lid = null, lx = 0, ly = 0;
+  const cap = (el, id) => { try { el.setPointerCapture(id); } catch (e) {} };
+  const lookMove = (dx, dy) => { if (!ME || !ME.alive) return; const it = curItem(ME); const k = .0062 * SET.sens * (ME.ads ? (it && it.k === 'rail' ? .3 : .6) : 1); ME.yaw -= dx * k; ME.pitch = clamp(ME.pitch - dy * k, -1.25, 1.3); };
+  look.addEventListener('pointerdown', e => {
+    e.preventDefault(); audioInit();
+    if (e.clientX < innerWidth * .42 && jid === null) { jid = e.pointerId; jx = e.clientX; jy = e.clientY; joy.style.left = (jx - 75) + 'px'; joy.style.top = (jy - 75) + 'px'; joy.style.bottom = 'auto'; JOY.on = true; JOY.x = JOY.y = 0; }
+    else if (lid === null) { lid = e.pointerId; lx = e.clientX; ly = e.clientY; }
+    cap(look, e.pointerId);
+  });
+  look.addEventListener('pointermove', e => {
+    if (e.pointerId === jid) { let dx = e.clientX - jx, dy = e.clientY - jy; const d = Math.hypot(dx, dy); if (d > RJ) { dx *= RJ / d; dy *= RJ / d; } JOY.x = dx / RJ; JOY.y = dy / RJ; knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+    else if (e.pointerId === lid) { lookMove(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY; }
+  });
+  const lup = e => { if (e.pointerId === jid) { jid = null; JOY.on = false; JOY.x = JOY.y = 0; knob.style.transform = ''; joy.style.left = joy.style.top = joy.style.bottom = ''; } if (e.pointerId === lid) lid = null; };
+  look.addEventListener('pointerup', lup); look.addEventListener('pointercancel', lup);
+  const live = () => PHASE === 'match' && ME && ME.alive && !paused;
+  const btn = (id, down, up, drag) => {
+    const b = $(id); let pid = null, bx = 0, by = 0;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audioInit(); pid = e.pointerId; bx = e.clientX; by = e.clientY; cap(b, pid); b.classList.add('on'); if (down) down(); });
+    b.addEventListener('pointermove', e => { if (drag && e.pointerId === pid) { lookMove(e.clientX - bx, e.clientY - by); bx = e.clientX; by = e.clientY; } });
+    const u = e => { if (e.pointerId !== pid) return; pid = null; b.classList.remove('on'); if (up) up(); };
+    b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u);
+  };
+  btn('tFire', () => { if (live()) { mouseDown = true; firedPress = false; lastBuildKey = ''; } }, () => { mouseDown = false; }, true);
+  btn('tJump', () => { KEYS.Space = true; }, () => { KEYS.Space = false; });
+  btn('tAds', () => { adsDown = !adsDown; });
+  btn('tRel', () => { if (live()) startReload(ME); });
+  btn('tUse', () => { ePressed = true; KEYS.KeyE = true; }, () => { KEYS.KeyE = false; useHoldT = 0; });
+  btn('tBuild', () => { if (live()) setBuild(ME.building ? null : (lastPiece || 'wall')); });
+  btn('tWall', () => { if (live()) setBuild('wall'); }); btn('tRamp', () => { if (live()) setBuild('ramp'); }); btn('tFloor', () => { if (live()) setBuild('floor'); });
+  btn('tMap', () => { mapOpen = !mapOpen; $('bigmap').classList.toggle('off', !mapOpen); });
+  btn('tPause', () => { if (live()) pause(true); });
+  $('slots').addEventListener('pointerdown', e => { const s = e.target.closest && e.target.closest('.slot'); if (!s || !live()) return; e.preventDefault(); selectSlot([...$('slots').children].indexOf(s)); });
+}
+function touchFrame() {
+  document.body.classList.toggle('playing', PHASE !== 'lobby');
+  if (!TOUCH) return;
+  const show = PHASE === 'match' && !!ME && ME.alive && !paused && !matchOver;
+  if (show !== tcShown) { tcShown = show; $('tc').classList.toggle('off', !show); if (!show) { mouseDown = false; adsDown = false; JOY.on = false; KEYS.Space = false; KEYS.KeyE = false; } }
+  if (show) { $('tPieces').classList.toggle('off', !ME.building); $('tBuild').classList.toggle('lock', !!ME.building); $('tAds').classList.toggle('lock', adsDown); }
+}
+if (TOUCH) touchInit();
 buildLobby(); applyGfx(); resize();
 if (!TEST) requestAnimationFrame(frame);
 // hooks for automated tests
@@ -1653,6 +1756,7 @@ window.__nd = {
   st() { return { phase: PHASE, T, alive: FIGHTERS.filter(f => f.alive).length, me: ME && { x: ME.x, y: ME.y, z: ME.z, hp: ME.hp, sh: ME.sh, alive: ME.alive, state: ME.state, kills: ME.kills, bricks: ME.bricks, cells: ME.cells, inv: ME.inv.map(i => i && itemName(i)), sel: ME.sel, place: ME.place }, pieces: PIECES.size, pickups: PICKUPS.length, caches: CACHES.length, open: CACHES.filter(c => c.open).length, zone: { ph: ZONE.ph, r: ZONE.r, mode: ZONE.mode }, over: matchOver }; },
   me: () => ME, fighters: () => FIGHTERS, pieces: () => PIECES, pickups: () => PICKUPS, caches: () => CACHES, props: () => PROPS, zone: ZONE, keys: KEYS,
   mouse(d) { mouseDown = d; if (d) { firedPress = false; lastBuildKey = ''; } }, ads(d) { adsDown = d; }, press(code) { dispatchEvent(new KeyboardEvent('keydown', { code })); dispatchEvent(new KeyboardEvent('keyup', { code })); },
+  touchInit() { TOUCH = true; touchInit(); }, touchFrame, joy: JOY,
   groundAt, rayWorld, buildTarget, placePiece, hurt, camera, scene, POIS, CACHE_SPOTS, FLOOR_SPOTS, MAPR, toLobby, update, setPhase(p) { PHASE = p; },
 };
 
