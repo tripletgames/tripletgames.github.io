@@ -258,7 +258,7 @@ const CA = (() => {
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 let backId = 'navy', backURL = '', backKey = '';
 const BACK_ITEMS = Object.keys(CA.BACKS).map(id => { const B = CA.BACKS[id]; return { id, n: B.n, c: B.c, sw: [B.a, B.b], d: B.c ? '' : 'Free' }; });
-if (window.ARC) { ARC.init('solitaire', { title: 'Card Backs', pay: s => 15 + Math.ceil(s / 150), items: BACK_ITEMS, onChange: it => { backId = it.id; backKey = ''; if (P) layout(); } }); const it = ARC.item(); if (it && CA.BACKS[it.id]) backId = it.id; const b = document.getElementById('arcB'); if (b) document.querySelector('.bar').insertBefore(b, document.querySelector('.bar .sp')); }
+if (window.ARC) { ARC.init('solitaire', { title: 'Card Backs', pay: s => 15 + Math.ceil(s / 150), items: BACK_ITEMS, onChange: it => { backId = it.id; backKey = ''; if (P) layout(); } }); const it = ARC.item(); if (it && CA.BACKS[it.id]) backId = it.id; const mv = () => { const b = document.getElementById('arcB'); if (b) document.querySelector('.bar').insertBefore(b, document.querySelector('.bar .sp')); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mv); else mv(); }
 function cardCanvas(w, h) { const cv = document.createElement('canvas'); cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); const x = cv.getContext('2d'); x.scale(DPR, DPR); return [cv, x]; }
 function backImg() { const k = backId + L.cw; if (k !== backKey) { const [cv, x] = cardCanvas(L.cw, L.ch); CA.back(x, backId, L.cw, L.ch); backURL = 'url(' + cv.toDataURL() + ')'; backKey = k; } return backURL; }
 function faceCanvas(c) { if (!c.cv || c.cvW !== L.cw) { const [cv, x] = cardCanvas(L.cw, L.ch); CA.face(x, c.s, c.r, L.cw, L.ch); c.cv = cv; c.cvW = L.cw; } return c.cv; }
@@ -333,6 +333,7 @@ function layout(deal) {
       if (deal) { const d = k++ * 18; setTimeout(() => { c.el.style.left = x + 'px'; c.el.style.top = y + 'px'; paint(c, true); }, d); }
       else { c.el.style.left = x + 'px'; c.el.style.top = y + 'px'; paint(c); }
       c.el.classList.toggle('top', name === 'stock' && i === pile.length - 1);
+      c.el.style.boxShadow = (name === 'stock' || name[0] === 'f' || (name === 'waste' && i < pile.length - drawN)) && i < pile.length - 2 ? 'none' : '';
     });
   }
   checkAuto();
