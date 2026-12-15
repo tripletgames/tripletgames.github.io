@@ -225,7 +225,7 @@ const TAX = [{ n: 'Low', p: 5, inc: .7, hap: 6, d: .12 }, { n: 'Normal', p: 9, i
 // trophies: little goals with a cash reward
 const TROPHIES = [
   { id: 'hundred', ic: '👥', n: 'Hundred Club', d: 'Reach 100 people', r: 500, ok: () => S.pop >= 100 },
-  { id: 'bridge', ic: '🌉', n: 'Bridge Builder', d: 'Build 8 bridge tiles', r: 800, ok: () => S.t.filter(q => q.k === 'road' && q.g === 1).length >= 8 },
+  { id: 'bridge', ic: '🌉', n: 'Bridge Builder', d: 'Build 8 bridge tiles', r: 800, ok: () => S.t.filter(q => q.k === 'road' && q.g === 1 && !q.hw).length >= 8 },
   { id: 'happy', ic: '😄', n: 'Happy Place', d: '80% happy with 300+ people', r: 2000, ok: () => S.hap >= 80 && S.pop >= 300 },
   { id: 'green', ic: '🌱', n: 'Green City', d: '500 people, no smoky power plants', r: 3000, ok: () => S.pop >= 500 && !S.t.some(q => q.k === 'b' && q.b === 'power') },
   { id: 'funtown', ic: '🎢', n: 'Fun Town', d: 'Build 5 different fun places', r: 3000, ok: () => TOOLS.filter(t => t.cat === 'fun' && t.id !== 'tree' && S.has && S.has[t.id]).length >= 5 },
@@ -237,20 +237,54 @@ const TROPHIES = [
   { id: 'zookeeper', ic: '🦒', n: 'Zookeeper', d: 'Open a zoo', r: 4000, ok: () => !!(S.has && S.has.zoo) },
   { id: 'rocket', ic: '🚀', n: 'To the Stars', d: 'Launch a rocket', r: 20000, ok: () => (S.stats.launch || 0) >= 1 },
   { id: 'rich', ic: '💎', n: 'Money Bags', d: 'Have $250,000 in the bank', r: 25000, ok: () => S.money >= 250000 },
+  { id: 'land', ic: '🗺️', n: 'Land Baron', d: 'Buy all 8 pieces of land around your island', r: 30000, ok: () => landCount() >= 8 },
   { id: 'tycoon', ic: '🏆', n: 'TYCOON', d: 'Build the Tycoon Tower', r: 50000, ok: () => !!S.won },
 ];
 function checkTrophies() { for (const t of TROPHIES) if (!S.troph[t.id] && t.ok()) { S.troph[t.id] = S.day; S.money += t.r; SFX.cash(); toast(`${t.ic} Trophy: <b>${t.n}</b>! +${fmt(t.r)}`); } }
 function winGame() { if (S.won) return; S.won = S.day; confetti(); SFX.cash(); showMsg('🏆 YOU WIN!', `The Tycoon Tower is finished and <b>${S.name}</b> is famous all over the world!<br><br>👥 ${S.pop.toLocaleString()} people · 📅 Day ${S.day}<br>🏆 ${Object.keys(S.troph).length + 1}/${TROPHIES.length} trophies<br><br>Keep building as long as you like!`); }
 
 // ---------------- city state ----------------
-const N = 44;
+// The world: the starting island (HOME x HOME) sits in the middle of a bigger map.
+// The 8 areas around it are misty land that can be bought as the city grows.
+const HOME = 44, OFF = 18, N = HOME + OFF * 2;
 let S = null;
+const DIST = new Uint8Array(N * N); // which land area each tile is in: 4 = the starting island
+for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) DIST[j * N + i] = (j < OFF ? 0 : j < OFF + HOME ? 1 : 2) * 3 + (i < OFF ? 0 : i < OFF + HOME ? 1 : 2);
+const LAND = [{ n: 'Pine Woods', ic: '🌲' }, { n: 'Sunflower Fields', ic: '🌻' }, { n: 'Coconut Cove', ic: '🥥' }, { n: 'Gateway Farms', ic: '🚜' }, null, { n: 'Cow Meadows', ic: '🐄' }, { n: 'Duck Pond', ic: '🦆' }, { n: 'Pebble Beach', ic: '🐚' }, { n: 'Sunset Point', ic: '🌅' }];
+const LANDP = [[60, 2500], [200, 6000], [450, 12000], [800, 20000], [1300, 30000], [2000, 45000], [3000, 60000], [4500, 80000]]; // [people needed, price] for the 1st, 2nd, ... area bought
+const mist = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgb(${Math.round((n >> 16) * (1 - a) + 236 * a)},${Math.round((n >> 8 & 255) * (1 - a) + 242 * a)},${Math.round((n & 255) * (1 - a) + 255 * a)})`; }; // blend a colour with white mist
+const landCount = () => Object.keys(S.land || {}).length;
+const ownedD = d => d === 4 || !!(S.sandbox || (S.land && S.land[d])); // sandbox cities own all the land; challenge cities only the island
+const landMsg = () => S.ch ? '🎯 Challenge cities stay on the starting island.' : '🗺️ That land is for sale. Tap it with 🔍 Look to buy it.';
+const owned = (i, j) => i >= 0 && j >= 0 && i < N && j < N && ownedD(DIST[j * N + i]);
+function landPrice(d) { const [p, c] = LANDP[Math.min(LANDP.length - 1, landCount())]; return [p, Math.round(c * (d % 2 ? 1 : .6) / 500) * 500]; } // corner areas are smaller, so cheaper
+let LCEN = null, LCS = null;
+function landInfo() { // centre and size of each area's dry land, for signs and the info panel
+  if (LCS === S && LCEN) return LCEN; const a = Array.from({ length: 9 }, () => ({ i: 0, j: 0, n: 0 }));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; if (S.t[k].g === 1) continue; const o = a[DIST[k]]; o.i += i; o.j += j; o.n++; }
+  for (const o of a) if (o.n) { o.i = Math.round(o.i / o.n); o.j = Math.round(o.j / o.n); }
+  LCS = S; return LCEN = a;
+}
+function buyLand(d) {
+  const L = LAND[d]; if (!L || ownedD(d)) return false; const [p, c] = landPrice(d);
+  if (S.ch) { toast(landMsg()); SFX.no(); return false; }
+  if (S.best < p) { toast(`🔒 ${L.n} opens at ${p.toLocaleString()} people`); SFX.no(); return false; }
+  if (S.money < c) { toast('💸 Not enough money! Need ' + fmt(c)); SFX.no(); return false; }
+  S.money -= c; S.land = S.land || {}; S.land[d] = S.day; SFX.unlock(); confetti(); toast(`${L.ic} <b>${L.n}</b> is yours! Time to build.`);
+  const o = landInfo()[d]; if (o.n) flyTo(o.i, o.j); cityChanged(); refreshRoads(); updTop(); return true;
+}
+function landTip() { // tell the player when the next piece of land is ready to buy
+  if (S.demo || S.ch || S.sandbox || landCount() >= 8) return; const n = landCount(), p = LANDP[n][0];
+  if (S.best < p || (S.landTip || 0) > n) return; S.landTip = n + 1;
+  if (n === 0) showMsg('🗺️ New land for sale!', `Your island is getting full? The misty land all around it is for sale.<br><br>Tap misty land with 🔍 <b>Look</b> to see the price, then build a bridge to reach it.`);
+  else toast('🗺️ More land is for sale! Tap the misty land to buy it.');
+}
 const idx = (i, j) => j * N + i, inb = (i, j) => i >= 0 && j >= 0 && i < N && j < N;
 const T = (i, j) => inb(i, j) ? S.t[idx(i, j)] : null;
 function mkTile(g) { return { g, k: '', z: '', lv: 0, b: '', ax: 0, ay: 0, v: R() * 4 | 0, bt: 0, pw: 0, ra: 0, hap: 50, fire: 0, nl: 0 }; }
 
-function genMap(seed) {
-  const t = [];
+function genHome() {
+  const N = HOME, t = [];
   const s1 = rnd(0, 100), s2 = rnd(0, 100), s3 = rnd(0, 100);
   const nz = (x, y) => Math.sin(x * .21 + s1) * Math.cos(y * .17 + s2) + Math.sin((x + y) * .11 + s3) * .7 + Math.sin(x * .07 - y * .09 + s1) * .6;
   const rv = { a: rnd(-.4, .4), b: rnd(10, 34), w: rnd(.15, .3) };
@@ -274,8 +308,33 @@ function genMap(seed) {
   for (let j = hj - 2; j <= hj + 2; j++) for (let i = 13; i < 18; i++) { const q = t[j * N + i]; if (q.k === 'tree') q.k = ''; }
   return t;
 }
+function genMap() {
+  const h = genHome(), t = new Array(N * N);
+  for (let j = 0; j < HOME; j++) for (let i = 0; i < HOME; i++) t[(j + OFF) * N + i + OFF] = h[j * HOME + i];
+  genOuter(t, OFF + (HOME / 2 | 0)); return t;
+}
+function genOuter(t, hwj) { // fills every empty slot of t: a ring of land around the island, with a channel of water between
+  const s1 = rnd(0, 100), s2 = rnd(0, 100), s3 = rnd(0, 100);
+  const nz = (x, y) => Math.sin(x * .21 + s1) * Math.cos(y * .17 + s2) + Math.sin((x + y) * .11 + s3) * .7 + Math.sin(x * .07 - y * .09 + s1) * .6;
+  const out = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    if (t[j * N + i]) continue;
+    const dx = (i - N / 2 + .5) / (N / 2), dy = (j - N / 2 + .5) / (N / 2), d = Math.max(Math.abs(dx), Math.abs(dy)) * .85 + Math.hypot(dx, dy) * .15 + nz(i, j) * .04;
+    const dh0 = Math.max(OFF - i, i - (OFF + HOME - 1), OFF - j, j - (OFF + HOME - 1)), dh = dh0 + nz(i * 1.3, j * 1.3) * .5; // distance from the island's square
+    let g = d > .93 ? 1 : d > .88 ? 2 : 0;
+    if (dh0 <= 1 || dh < 1.6) g = 1; else if (dh < 2.4 && g === 0) g = 2;
+    t[j * N + i] = mkTile(g); out.push([i, j]);
+  }
+  // lakes
+  for (let n = 0; n < 4; n++) { const [lx, ly] = pick(out), lr = rnd(1.8, 3.2); if (Math.abs(ly - hwj) < 5) continue;
+    for (let j = Math.max(0, ly - 5); j < Math.min(N, ly + 6); j++) for (let i = Math.max(0, lx - 5); i < Math.min(N, lx + 6); i++) { if (DIST[j * N + i] === 4) continue; const q = t[j * N + i], d = Math.hypot(i - lx, (j - ly) * 1.2); if (d < lr) q.g = 1; else if (d < lr + 1 && q.g === 0) q.g = 2; } }
+  // forests (thickest in Pine Woods)
+  for (const [i, j] of out) { const q = t[j * N + i]; if (q.g === 0 && nz(i * 1.7, j * 1.7) > (DIST[j * N + i] === 0 ? .2 : .85) && R() < .75) q.k = 'tree'; }
+  // the highway carries on west to the edge of the world
+  for (let i = 0; i < OFF; i++) { const q = t[hwj * N + i]; q.k = 'road'; q.hw = 1; if (q.g === 2) q.g = 0; for (const dj of [-1, 1]) { const o = t[(hwj + dj) * N + i]; if (o.k === 'tree') o.k = ''; } }
+}
 function newCity(name, ch) {
-  S = { v: 2, name, money: 1000, day: 1, t: genMap(), ms: 0, best: 0, dis: true, pop: 0, hap: 50, inc: 0, jobs: 0, workers: 0, D: { R: .5, C: 0, I: 0 }, nextDis: 140, stats: { built: 0 }, saved: Date.now(), tut: 0, tax: 1, troph: {}, jam: 0, packIntro: 1 };
+  S = { v: 3, land: {}, name, money: 1000, day: 1, t: genMap(), ms: 0, best: 0, dis: true, pop: 0, hap: 50, inc: 0, jobs: 0, workers: 0, D: { R: .5, C: 0, I: 0 }, nextDis: 140, stats: { built: 0 }, saved: Date.now(), tut: 0, tax: 1, troph: {}, jam: 0, packIntro: 1 };
   if (ch) { S.ch = { id: ch.id }; S.money = ch.money; S.tut = 5; if (ch.dis) S.nextDis = rnd(ch.dis[0] + 8, ch.dis[1] + 8) | 0; }
   cityChanged();
 }
@@ -290,7 +349,7 @@ function zoneMax() { return S.sandbox ? 4 : S.best >= 1500 ? 4 : S.best >= 300 ?
 
 // ---------------- placing ----------------
 function costAt(tool, i, j) {
-  const q = T(i, j); if (!q) return -1;
+  const q = T(i, j); if (!q || !owned(i, j)) return -1;
   if (tool.id === 'road') { if (q.k === 'road') return 0; if (q.k && q.k !== 'tree' && !(q.k === 'zone' && q.lv === 0 && !q.bt) && q.k !== 'rub') return -1; return q.g === 1 ? 50 : tool.c + (q.k === 'tree' ? 5 : 0); }
   if (tool.zone) { if (q.g === 1) return -1; if (q.k === 'zone' && q.z === tool.id) return 0; if (q.k === '' || q.k === 'tree' || (q.k === 'zone' && q.lv === 0 && !q.bt)) return tool.c; return -1; }
   if (tool.id === 'tree') return q.g !== 1 && q.k === '' ? tool.c : -1;
@@ -299,12 +358,12 @@ function costAt(tool, i, j) {
 }
 function canSpecial(tool, i, j) {
   const s = tool.s || 1; let ok = true;
-  forFoot(i, j, s, (x, y) => { const q = T(x, y); if (!q || q.g === 1 || (tool.sand && q.g !== 2) || !(q.k === '' || q.k === 'tree' || (q.k === 'zone' && q.lv === 0 && !q.bt))) ok = false; });
+  forFoot(i, j, s, (x, y) => { const q = T(x, y); if (!q || !owned(x, y) || q.g === 1 || (tool.sand && q.g !== 2) || !(q.k === '' || q.k === 'tree' || (q.k === 'zone' && q.lv === 0 && !q.bt))) ok = false; });
   if (ok && tool.shore && !touchesWater(i, j, s)) ok = false;
   return ok;
 }
 function placeSpecial(tool, i, j) {
-  if (!canSpecial(tool, i, j)) { SFX.no(); if (tool.sand) toast(`🏖️ The ${tool.n} has to go on the beach (sand).`); else if (tool.shore) toast(`🌊 The ${tool.n} has to touch the water.`); return false; }
+  if (!canSpecial(tool, i, j)) { SFX.no(); let lk = false; forFoot(i, j, tool.s || 1, (x, y) => { if (inb(x, y) && !owned(x, y)) lk = true; }); if (lk) toast(landMsg()); else if (tool.sand) toast(`🏖️ The ${tool.n} has to go on the beach (sand).`); else if (tool.shore) toast(`🌊 The ${tool.n} has to touch the water.`); return false; }
   if (S.money < tool.c) { toast('💸 Not enough money! Need ' + fmt(tool.c)); SFX.no(); return false; }
   S.money -= tool.c; const s = tool.s || 1;
   forFoot(i, j, s, (x, y) => { const q = T(x, y); Object.assign(q, { k: 'b', b: tool.id, ax: i, ay: j, z: '', lv: 0, bt: 0, fire: 0 }); if (q.g === 2 && !tool.sand) q.g = 0; });
@@ -369,7 +428,7 @@ function simDay() {
   const unemp = workers0 > 0 ? Math.max(0, workers0 - jobs0 - 8) / workers0 : 0;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const k = j * N + i, q = S.t[k];
-    if (q.k === 'road') { roads++; if (q.g === 1) bridges++; continue; }
+    if (q.k === 'road') { if (!q.hw || DIST[k] === 4) { roads++; if (q.g === 1) bridges++; } continue; }
     if (q.k === 'b') { q.pw = cov.pw[k]; if (q.ax === i && q.ay === j) { const tool = TM[q.b]; q.ra = roadNear(i, j, tool.s || 1); up += tool.up && (tool.up > 0 || q.ra) ? tool.up * (tool.up < 0 ? earnMul(tool, i, j) : 1) : 0; if (!q.bt && q.ra) { cj += tool.cj || 0; ij += tool.ij || 0; } if (q.bt > 0 && --q.bt === 0) { S.fin = 1; puff(i + ((tool.s || 1) - 1) / 2, j + ((tool.s || 1) - 1) / 2, 12); if (q.b === 'space') launchRocket(i, j); if (q.b === 'tower') winGame(); } } continue; }
     if (q.k !== 'zone') continue;
     q.pw = cov.pw[k]; q.ra = roadNear(i, j);
@@ -415,14 +474,14 @@ function simDay() {
     if (cov.fire[j * N + i] && q.fire === 2) sendFireTruck(i, j);
     if (cov.fire[j * N + i] && q.fire > 2 && R() < .5) { q.fire = 0; S.stats.fires = (S.stats.fires || 0) + 1; floatTxt(i, j, '🚒 Fire out!', '#fff'); continue; }
     if (q.fire > 7) { burnDown(i, j); continue; }
-    if (R() < .14) { const [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); const o = T(i + dx, j + dy); if (o && !o.fire && (o.k === 'zone' && o.lv || o.k === 'b' || o.k === 'tree')) o.fire = 1; }
+    if (R() < .14) { const [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); const o = T(i + dx, j + dy); if (o && !o.fire && owned(i + dx, j + dy) && (o.k === 'zone' && o.lv || o.k === 'b' || o.k === 'tree')) o.fire = 1; }
   }
   if (S.fin) { S.fin = 0; refreshRoads(); } // a building just finished: count it
   if (S.day % 3 === 0 || !S.ends) tripEnds();
   if (S.day > 1 && (S.day - 1) % 30 === 0) { const [nm, ic] = SEASONS[season()]; toast(`${ic} <b>${nm}</b> is here!` + (season() === 3 ? ' Ice rinks ⛸️ are extra fun now.' : season() === 2 && S.has && (S.has.farm || S.has.orchard || S.has.barn) ? ' Harvest comes in the middle of fall 🌾' : '')); }
   if (season() === 2 && (S.day - 1) % 30 === 15) harvest();
   if (S.day % 2 === 0) checkTrophies();
-  milestones(); chalCheck();
+  milestones(); chalCheck(); landTip();
   const CH = chalOf(), cd = CH && CH.dis;
   if ((S.dis || cd) && !S.demo && (S.best >= 80 || (cd && S.day > 20)) && --S.nextDis <= 0) { S.nextDis = (cd ? rnd(cd[0], cd[1]) : rnd(110, 200)) | 0; disaster(); }
   if (S.money < 0 && S.day % 10 === 0 && !S.demo) toast('⚠️ You are in debt! Build fewer things or grow your city to earn more.');
@@ -713,14 +772,14 @@ function tripEnds() { // road tiles next to homes / jobs, rebuilt with the road 
       if (o.k === 'zone' && o.lv) (o.z === 'R' ? home : job).push([i, j]); else if (o.k === 'b' && !TM[o.b].noCar) { fun.push([i, j]); if (TM[o.b].harvest) farm.push([i, j]); } } }
   S.ends = { home, job, fun, farm };
 }
-function hwEnd() { if (!S.hwj && S.hwj !== 0) S.hwj = N / 2 | 0; return isRoad(0, S.hwj) ? [0, S.hwj] : null; }
+function hwEnd() { if (!S.hwj && S.hwj !== 0) S.hwj = N / 2 | 0; let x = ownedD(DIST[S.hwj * N]) ? 0 : OFF; while (x < OFF && !isRoad(x, S.hwj)) x++; return isRoad(x, S.hwj) ? [x, S.hwj] : null; }
 function spawnCar(kind, from, to) {
   let p = from && to ? bfsPath(from, to) : null;
   if (!p && from) p = wanderPath(from, 10 + (R() * 10 | 0));
   if (!p) return null;
   const he = hwEnd();
-  if (he && p[0][0] === he[0] && p[0][1] === he[1]) p.unshift([-1, he[1]]);
-  const L = p[p.length - 1]; if (he && L[0] === he[0] && L[1] === he[1]) p.push([-1, he[1]]);
+  if (he && p[0][0] === he[0] && p[0][1] === he[1]) p.unshift([he[0] - 1, he[1]]);
+  const L = p[p.length - 1]; if (he && L[0] === he[0] && L[1] === he[1]) p.push([he[0] - 1, he[1]]);
   const c = { p, k: 0, u: R() * .3, sp: kind === 'bus' ? .9 : kind === 'truck' ? .85 : kind === 'tractor' ? .55 : kind === 'fire' || kind === 'police' ? 1.6 : rnd(1, 1.35), v: 0, kind, col: kind === 'car' ? pick(CARC) : '', life: 1 };
   CARS.push(c); return c;
 }
@@ -754,7 +813,7 @@ function carGeo(c) {
 function updCars(dt) {
   if (!S) return;
   const want = carWant();
-  if (CARS.length < want && (S.roadList || []).length > 1 && R() < .5) { const [kind, a, b] = carTarget(); if (a && !CARS.some(c => c.k < 2 && c.u < .5 && c.p[0][0] === (a[0] === 0 && a[1] === S.hwj ? -1 : a[0]) && c.p[0][1] === a[1])) spawnCar(kind, a, b); }
+  if (CARS.length < want && (S.roadList || []).length > 1 && R() < .5) { const [kind, a, b] = carTarget(), he = hwEnd(); if (a && !CARS.some(c => c.k < 2 && c.u < .5 && c.p[0][0] === (he && a[0] === he[0] && a[1] === he[1] ? a[0] - 1 : a[0]) && c.p[0][1] === a[1])) spawnCar(kind, a, b); }
   if (CARS.length > want + 8) CARS.shift();
   // who is where, for queueing
   const occ = new Map(); for (const c of CARS) { const a = c.p[c.k], key = a[0] + ',' + a[1]; (occ.get(key) || occ.set(key, []).get(key)).push(c); c.geo = carGeo(c); }
@@ -886,7 +945,7 @@ function drawRocket(t, dt) {
 }
 
 // ---------------- rendering ----------------
-const CLOUDS = Array.from({ length: 6 }, (_, k) => ({ x: rnd(-1500, 1500), y: rnd(-200, 1400), s: rnd(.8, 1.6) }));
+const CLOUDS = Array.from({ length: 12 }, (_, k) => ({ x: rnd(-2700, 2700), y: rnd(-200, 2600), s: rnd(.8, 1.6) }));
 let hover = null, drag = null, OVER = false;
 function render(t, dt) {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -899,22 +958,41 @@ function render(t, dt) {
   const vx0 = cam.x - SW / 2 / z - 80, vx1 = cam.x + SW / 2 / z + 80, vy0 = cam.y - SH / 2 / z - 40, vy1 = cam.y + SH / 2 / z + 160;
   const vis = (i, j) => { const x = isoX(i, j), y = isoY(i, j); return x > vx0 && x < vx1 && y > vy0 && y < vy1; };
   // sea waves around island
-  g.fillStyle = 'rgba(255,255,255,.06)'; for (let k = 0; k < 30; k++) { const x = ((k * 197) % 3000) - 1500 + Math.sin(t + k) * 20, y = ((k * 131) % 1600) - 200; g.fillRect(x, y, 30, 2); }
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (vis(i, j)) drawGround(i, j, S.t[j * N + i], isoX(i, j), isoY(i, j), t);
-  if (OVER && cov) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { if (!vis(i, j)) continue; const k = j * N + i, q = S.t[k]; if (q.g === 1) continue; const h = q.k === 'zone' && q.z === 'R' ? q.hap : 50 + Math.min(45, cov.hap[k]) - cov.poll[k]; dia(isoX(i, j), isoY(i, j), HW, HH, cov.pw[k] ? `hsla(${clamp(h, 0, 100) * 1.2},80%,50%,.45)` : 'rgba(40,40,60,.5)'); }
+  g.fillStyle = 'rgba(255,255,255,.06)'; for (let k = 0; k < 70; k++) { const x = ((k * 197) % 5800) - 2900 + Math.sin(t + k) * 20, y = ((k * 131) % 3000) - 200; g.fillRect(x, y, 30, 2); }
+  // land you don't own yet is drawn misty, in a few big batched shapes so the bigger map stays fast
+  const lk = [[], [], []], lkOver = [], lkEdge = [], lkTrees = [[], []], lod = z < .75, se = season();
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (vis(i, j)) { const k = j * N + i, q = S.t[k], cx = isoX(i, j), cy = isoY(i, j);
+    if (ownedD(DIST[k])) { drawGround(i, j, q, cx, cy, t); continue; }
+    if (q.k === 'road') { drawGround(i, j, q, cx, cy, t); lkOver.push(cx, cy); } else lk[q.g].push(cx, cy);
+    if (lod && q.k === 'tree') lkTrees[(i * 7 + j) % 3 === 0 ? 1 : 0].push(cx, cy);
+    for (let e = 0; e < 4; e++) { const [dx, dy] = DIRS[e]; if (owned(i + dx, j + dy)) lkEdge.push(cx, cy, e); } }
+  const diaPath = (a, w, h) => { g.beginPath(); for (let n = 0; n < a.length; n += 2) { const x = a[n], y = a[n + 1]; g.moveTo(x, y - h); g.lineTo(x + w, y); g.lineTo(x, y + h); g.lineTo(x - w, y); g.closePath(); } };
+  const W = WINTER(), LKC = [mist(GRASS[se][0], .42), mist(W ? '#7ab8e6' : '#3a9ae8', .3), mist('#f0dc9a', .4)];
+  for (let n = 0; n < 3; n++) if (lk[n].length) { diaPath(lk[n], HW + .7, HH + .4); g.fillStyle = LKC[n]; g.fill(); }
+  if (lkOver.length) { diaPath(lkOver, HW + .7, HH + .4); g.fillStyle = 'rgba(236,242,255,.4)'; g.fill(); }
+  if (lkEdge.length) { g.beginPath(); for (let n = 0; n < lkEdge.length; n += 3) { const x = lkEdge[n], y = lkEdge[n + 1], e = lkEdge[n + 2], P = [[x - HW, y], [x, y - HH], [x + HW, y], [x, y + HH]]; g.moveTo(P[e][0], P[e][1]); const b = P[(e + 1) % 4]; g.lineTo(b[0], b[1]); }
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2.5; g.setLineDash([6, 5]); g.stroke(); g.setLineDash([]); }
+  if (lod) { // far away: misty trees as simple shapes, all in one go
+    if (lkTrees[0].length) { g.beginPath(); for (let n = 0; n < lkTrees[0].length; n += 2) { const x = lkTrees[0][n], y = lkTrees[0][n + 1]; g.moveTo(x + 9, y - 13); g.ellipse(x, y - 13, 9, 8, 0, 0, 6.283); } g.fillStyle = mist(LEAF[se][0], .35); g.fill(); }
+    if (lkTrees[1].length) { g.beginPath(); for (let n = 0; n < lkTrees[1].length; n += 2) { const x = lkTrees[1][n], y = lkTrees[1][n + 1]; g.moveTo(x - 10, y - 5); g.lineTo(x + 10, y - 5); g.lineTo(x, y - 30); g.closePath(); } g.fillStyle = W ? '#eef4f8' : mist('#2f8a42', .35); g.fill(); } }
+  if (OVER && cov) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { if (!vis(i, j)) continue; const k = j * N + i, q = S.t[k]; if (q.g === 1 || !ownedD(DIST[k])) continue; const h = q.k === 'zone' && q.z === 'R' ? q.hap : 50 + Math.min(45, cov.hap[k]) - cov.poll[k]; dia(isoX(i, j), isoY(i, j), HW, HH, cov.pw[k] ? `hsla(${clamp(h, 0, 100) * 1.2},80%,50%,.45)` : 'rgba(40,40,60,.5)'); }
   // preview
   drawPreview(t);
   // objects in depth order
   const buckets = {}; for (const c of CARS) { const [pu, pv] = carPos(c), d = clamp(Math.round(pu + pv), 0, 2 * N - 2); (buckets[d] = buckets[d] || []).push(c); }
   for (let d = 0; d <= 2 * N - 2; d++) {
     for (let i = Math.max(0, d - N + 1); i <= Math.min(N - 1, d); i++) { const j = d - i; if (!vis(i, j)) continue; const q = S.t[j * N + i], cx = isoX(i, j), cy = isoY(i, j);
-      if (q.k === 'tree') tree(cx, cy, 1, q.v, (i * 7 + j) % 3 === 0);
+      if (q.k === 'tree') { const lt = !ownedD(DIST[j * N + i]); if (!(lt && lod)) { if (lt) g.globalAlpha = .62; tree(cx, cy, 1, q.v, (i * 7 + j) % 3 === 0); g.globalAlpha = 1; } }
       else if (q.k === 'zone') drawZone(q, i, j, cx, cy, t);
       else if (q.k === 'b') { const s = TM[q.b].s || 1; if (i === q.ax + s - 1 && j === q.ay + s - 1) drawSpecial(T(q.ax, q.ay), q.ax, q.ay, t); }
       if (q.fire) { for (let n = 0; n < 4; n++) { const fx = cx + Math.sin(t * 9 + n * 2) * 8 + (n - 1.5) * 7, fh = 18 + Math.sin(t * 13 + n) * 6; g.fillStyle = n % 2 ? '#ff8a1a' : '#ffd23a'; g.beginPath(); g.moveTo(fx - 6, cy - 4); g.quadraticCurveTo(fx, cy - fh * 2, fx + 6, cy - 4); g.fill(); } if (R() < .3) smoke(cx, cy - 30, 'rgba(70,70,70,'); }
     }
     if (buckets[d]) for (const c of buckets[d]) drawCar(c);
   }
+  // for-sale signs on land you don't own yet
+  if (playing && !S.ch) { const LI = landInfo(); for (let d = 0; d < 9; d++) { if (ownedD(d) || !LI[d].n) continue; const o = LI[d], x = isoX(o.i, o.j), y = isoY(o.i, o.j); if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
+    const [p, c] = landPrice(d), sc = clamp(1 / z, 1, 2.4); g.save(); g.translate(x, y); g.scale(sc, sc); g.fillStyle = '#8a5a2a'; g.fillRect(-2, -30, 4, 30);
+    label(0, -42, LAND[d].ic + ' ' + LAND[d].n, '#fff'); label(0, -20, S.best >= p ? '🏷️ For sale: ' + fmt(c) : '🔒 Opens at ' + p.toLocaleString() + ' people', S.best >= p ? (S.money >= c ? '#9affb0' : '#ffd27a') : '#c8d0e0'); g.restore(); } }
   // planes
   for (const p of PLANES) plane(p.x, p.y, p.alt, 1);
   drawFlyers(t);
@@ -926,7 +1004,7 @@ function render(t, dt) {
     else { g.globalAlpha = Math.min(1, k * 1.4); g.fillStyle = f.col; g.beginPath(); g.arc(f.x, f.y, f.r * (1.4 - k * .4), 0, 6.283); g.fill(); } }
   g.globalAlpha = 1;
   // clouds
-  for (const c of CLOUDS) { c.x += dt * 6; if (c.x > 1700) c.x = -1700; g.fillStyle = 'rgba(0,0,0,.06)'; g.beginPath(); g.ellipse(c.x + 60, c.y + 160, 90 * c.s, 30 * c.s, 0, 0, 6.283); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(c.x, c.y, 80 * c.s, 26 * c.s, 0, 0, 6.283); g.ellipse(c.x + 34 * c.s, c.y - 16 * c.s, 46 * c.s, 24 * c.s, 0, 0, 6.283); g.ellipse(c.x - 30 * c.s, c.y - 10 * c.s, 36 * c.s, 18 * c.s, 0, 0, 6.283); g.fill(); }
+  for (const c of CLOUDS) { c.x += dt * 6; if (c.x > 2900) c.x = -2900; g.fillStyle = 'rgba(0,0,0,.06)'; g.beginPath(); g.ellipse(c.x + 60, c.y + 160, 90 * c.s, 30 * c.s, 0, 0, 6.283); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(c.x, c.y, 80 * c.s, 26 * c.s, 0, 0, 6.283); g.ellipse(c.x + 34 * c.s, c.y - 16 * c.s, 46 * c.s, 24 * c.s, 0, 0, 6.283); g.ellipse(c.x - 30 * c.s, c.y - 10 * c.s, 36 * c.s, 18 * c.s, 0, 0, 6.283); g.fill(); }
   // night
   if (NIGHT > .02) {
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = `rgba(12,18,60,${NIGHT * .55})`; g.fillRect(0, 0, SW, SH);
@@ -972,6 +1050,7 @@ function applyDrag() {
   for (const [i, j] of tiles) { const r = applyTile(tool, i, j); if (r === -1) { broke = true; break; } if (r > 0) { spent += r; n++; } }
   if (n) { cityChanged(); (tool.id === 'road' ? SFX.road : tool.id === 'bull' ? SFX.bull : SFX.zone)(); const [i, j] = tiles[tiles.length - 1]; if (spent >= 1) floatTxt(i, j, '-' + fmt(spent), '#ffb0b0'); refreshRoads(); }
   if (broke) { toast('💸 Not enough money!'); SFX.no(); }
+  else if (!n && tiles.some(([i, j]) => inb(i, j) && !owned(i, j))) { toast(landMsg()); SFX.no(); }
 }
 function refreshRoads() { const r = []; let air = null; const has = {}, hubs = [], wx = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = S.t[j * N + i]; if (q.k === 'road') r.push([i, j]); if (q.k === 'b' && q.ax === i && q.ay === j && !q.bt) { has[q.b] = (has[q.b] || 0) + 1; if (q.b === 'airport') air = [i, j]; if (q.b === 'drone') hubs.push([i, j]); if (q.b === 'weather') wx.push([i, j]); } } S.roadList = r; S.hasAirport = air; S.has = has; S.hubs = hubs; S.wx = wx; S.hasBus = !!has.bus; S.hasTrain = !!has.train; S.hasPolice = !!has.police; tripEnds(); }
 
@@ -1042,6 +1121,13 @@ function inspect(tl) {
   const [i, j] = tl, q = T(i, j), el = $('info'); if (!q) { el.classList.add('hidden'); return; }
   SFX.click(); let h = '';
   const yes = b => b ? '✅' : '❌';
+  const dd = DIST[j * N + i];
+  if (!ownedD(dd) && S.ch) { const L = LAND[dd]; el.innerHTML = `<span class="x">✕</span><h3>${L.ic} ${L.n}</h3>🎯 This challenge is played on the starting island, so this land isn't for sale.`; el.classList.remove('hidden'); el.querySelector('.x').onclick = () => el.classList.add('hidden'); return; }
+  if (!ownedD(dd)) { const L = LAND[dd], [p, c] = landPrice(dd), ok = S.best >= p;
+    h = `<h3>${L.ic} ${L.n}</h3>This misty land is for sale: about <b>${landInfo()[dd].n}</b> tiles to build on.<br>` + (ok ? `<button class="btn" id="buyLand" style="font-size:16px;padding:8px;margin:6px 0 2px">Buy for ${fmt(c)}</button>` + (S.money < c ? `💸 You need ${fmt(c - S.money)} more.` : '') : `🔒 Opens at <b>${p.toLocaleString()}</b> people (best so far: ${S.best.toLocaleString()}).`) + (q.hw ? '<br>🛣️ The highway runs through here.' : '');
+    el.innerHTML = '<span class="x">✕</span>' + h; el.classList.remove('hidden'); el.querySelector('.x').onclick = () => el.classList.add('hidden');
+    if (ok) $('buyLand').onclick = () => { if (buyLand(dd)) el.classList.add('hidden'); };
+    return; }
   if (q.k === 'zone') {
     const Z = ZONE[q.z], amt = Z.lv[q.lv];
     h = `<h3>${tool.ic === '' ? '' : ''}${q.z === 'R' ? '🏠' : q.z === 'C' ? '🏪' : '🏭'} ${LVN[q.z][q.lv]}${q.bt ? ' 🏗️' : ''}</h3>` + (q.lv ? `${q.z === 'R' ? '👥 Residents' : '💼 Jobs'}: <b>${amt}</b><br>` : '') + `${face(q.hap)} Happiness: <b>${Math.round(q.hap)}%</b><br>⚡ Power ${yes(q.pw)} &nbsp; 🛣️ Road ${yes(q.ra)}<br>`;
@@ -1267,9 +1353,13 @@ function showPacks() {
   for (const b of $('packL').querySelectorAll('button')) b.onclick = () => { SFX.click(); S.packs = S.packs || {}; S.packs[b.dataset.p] = packOn(b.dataset.p) ? 0 : 1; if (!tabList().some(x => x[0] === TAB)) TAB = 'build'; if (tool.cat && !tabList().some(x => x[0] === tool.cat)) selTool('look'); buildBar(); showPacks(); };
   $('mMenu').classList.add('hidden'); $('mPacks').classList.remove('hidden');
 }
-function packIntro() {
-  if (S.demo || S.packIntro) return; S.packIntro = 1; if (S.day <= 1) return;
-  showMsg('📦 New expansion packs!', 'Three new packs just arrived: 🏖️ <b>Beach Resort</b>, 🌾 <b>Farm Country</b> and 🚀 <b>Future City</b>. Look for their new tabs on the build bar!<br><br>Want something different? Try 🎯 <b>Challenges</b> from the title screen.<br><br>Turn packs on or off any time in ☰ Menu → 📦 Expansion Packs.');
+function bigNews() { // one "what's new" message for a city from before this update
+  if (S.demo) return; const land = S.landNews && !S.ch, packs = !S.packIntro && S.day > 1; delete S.landNews; S.packIntro = 1;
+  const nm = S.name.replace(/[<>&"]/g, ''), P = 'Three new packs just arrived: 🏖️ <b>Beach Resort</b>, 🌾 <b>Farm Country</b> and 🚀 <b>Future City</b>. Look for their new tabs on the build bar!<br><br>Want something different? Try 🎯 <b>Challenges</b> from the title screen.<br><br>Turn packs on or off any time in ☰ Menu → 📦 Expansion Packs.';
+  const L = `${nm} now sits in a much bigger world. The misty land all around your island is for sale.<br><br>Tap misty land with 🔍 <b>Look</b> to see the price, then build a bridge to reach it.`;
+  if (land && packs) showMsg('🎉 Big update!', `🗺️ <b>Your world got bigger!</b> ${L}<br><br>📦 <b>New expansion packs!</b> ${P}`);
+  else if (land) showMsg('🗺️ Your world got bigger!', L);
+  else if (packs) showMsg('📦 New expansion packs!', P);
 }
 
 // ---------------- save / load ----------------
@@ -1281,8 +1371,14 @@ function save() {
   ls.set(SKEY(), o); if (!S.ch) ls.set('tycPop', S.best);
 }
 function load(key) {
-  const o = ls.get(key || 'tyc_save', null); if (!o || !o.t || o.t.length !== N * N) return false;
+  const o = ls.get(key || 'tyc_save', null); if (!o || !o.t || (o.t.length !== N * N && o.t.length !== HOME * HOME)) return false;
   o.t = o.t.map(a => { const q = mkTile(a[0]); q.k = KC[a[1]] || ''; q.z = a[2]; q.lv = a[3]; q.b = a[4]; q.ax = a[5]; q.ay = a[6]; q.v = a[7]; q.hw = a[8]; q.bt = a[9] || 0; q.nl = a[10] || 0; return q; });
+  if (o.t.length === HOME * HOME) { // a city from before the map got bigger
+    const t = new Array(N * N);
+    o.t.forEach((q, k) => { const i = k % HOME, j = k / HOME | 0; if (q.k === 'b') { q.ax += OFF; q.ay += OFF; } t[(j + OFF) * N + i + OFF] = q; });
+    o.hwj = (o.hwj == null ? HOME / 2 | 0 : o.hwj) + OFF; genOuter(t, o.hwj); o.t = t; o.v = 3; o.land = {}; o.landNews = 1;
+  }
+  o.land = o.land || {};
   S = o; S.D = S.D || { R: .5, C: 0, I: 0 }; if (S.tax == null) S.tax = 1; S.troph = S.troph || {}; S.jam = S.jam || 0; S.stats = Object.assign({ built: 0 }, S.stats); delete S.jamTip; refreshRoads(); computeMaps(); return true;
 }
 addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -1295,8 +1391,8 @@ function startPlaying() {
   playing = true; for (const m of ['mTitle', 'mNew']) $(m).classList.add('hidden');
   for (const id of ['top', 'bar', 'goal']) $(id).classList.remove('hidden'); document.body.classList.add('playing');
   refreshRoads(); computeMaps(); buildBar(); selTool('look'); setSpeed(1); CARS = []; FX = []; DIS = null; updTop();
-  if (S.day < 3 && S.tut === 0) centerOn(16, N / 2 | 0);
-  packIntro();
+  if (S.day < 3 && S.tut === 0) centerOn(OFF + 16, N / 2 | 0);
+  bigNews();
   HOOK('start');
 }
 function titleScreen() {
@@ -1339,25 +1435,25 @@ function loop(ts) {
       if (FLY) { cam.x = lerp(cam.x, FLY.x, .06); cam.y = lerp(cam.y, FLY.y, .06); if (Math.hypot(cam.x - FLY.x, cam.y - FLY.y) < 4) FLY = null; }
       if (speed) { dayAcc += dt; if (dayAcc >= SPD[speed]) { dayAcc = 0; simDay(); } updDis(dt * (speed === 2 ? 1.5 : 1)); updCars(dt * (speed === 2 ? 2 : 1)); }
       if ((topAcc += dt) > .25) { topAcc = 0; updTop(); }
-    } else { cam.x += dt * 12; if (cam.x > isoX(N, 0) * .6) cam.x = isoX(0, N) * .6; updCars(dt); if (S.demo && R() < dt / 2) simDay(); }
+    } else { cam.x += dt * 12; if (cam.x > isoX(HOME, 0) * .6) cam.x = isoX(0, HOME) * .6; updCars(dt); if (S.demo && R() < dt / 2) simDay(); }
     cam.x = clamp(cam.x, isoX(0, N), isoX(N, 0)); cam.y = clamp(cam.y, 0, isoY(N, N));
   }
   updFX(dt); render(tt, dt);
 }
 // API for the add-on (tinytycoon-plus.js); the game runs fine without it
 window.TT = { hooks: HOOKS, get S() { return S; }, set S(v) { S = v; }, get N() { return N; }, get playing() { return playing; }, get speed() { return speed; }, get CARS() { return CARS; }, get cov() { return cov; }, get tool() { return tool; }, get SOUND() { return SOUND; }, set SOUND(v) { SOUND = v; }, get master() { return master; }, get AC() { return AC; },
-  TM, TOOLS, TABS, TROPHIES, MILES, TAX, ZONE, SEASONS, cam, T, HW, HH, TOUCH, newCity, startPlaying, titleScreen, save, load, simDay, setSpeed, selTool, buildBar, updTop, toast, showMsg, confetti, SFX, tone, au, centerOn, flyTo, isoX, isoY, fmt, fmtK, season, offline, demoTown, disaster, refreshRoads, computeMaps, inspect };
+  TM, TOOLS, TABS, TROPHIES, OFF, HOME, owned, MILES, TAX, ZONE, SEASONS, cam, T, HW, HH, TOUCH, newCity, startPlaying, titleScreen, save, load, simDay, setSpeed, selTool, buildBar, updTop, toast, showMsg, confetti, SFX, tone, au, centerOn, flyTo, isoX, isoY, fmt, fmtK, season, offline, demoTown, disaster, refreshRoads, computeMaps, inspect };
 // boot: show a demo town or the saved city behind the title
 if (!load()) { newCity('Demo'); S.demo = 1; demoTown(); }
 function demoTown() {
-  const j0 = N / 2 | 0; for (let i = 15; i < 30; i++) { const q = T(i, j0); if (q.g !== 1) { q.k = 'road'; } }
-  for (let j = j0 - 6; j < j0 + 7; j++) { const q = T(22, j); if (q.g !== 1) q.k = 'road'; }
-  for (let i = 15; i < 30; i++) for (const dj of [-1, 1, -2, 2]) { const q = T(i, j0 + dj); if (q && q.g === 0 && !q.k) { q.k = 'zone'; q.z = Math.abs(dj) === 2 ? 'R' : i < 22 ? 'C' : 'I'; q.lv = 1 + (R() * 3 | 0); } }
-  for (let j = j0 - 6; j < j0 + 7; j++) for (const di of [-1, 1]) { const q = T(22 + di, j); if (q && q.g === 0 && !q.k) { q.k = 'zone'; q.z = 'R'; q.lv = 1 + (R() * 2 | 0); } }
-  const p = T(25, j0 - 4); if (p.g === 0) { Object.assign(p, { k: 'b', b: 'power', ax: 25, ay: j0 - 4 }); }
+  const j0 = N / 2 | 0, o = OFF; for (let i = o + 15; i < o + 30; i++) { const q = T(i, j0); if (q.g !== 1) { q.k = 'road'; } }
+  for (let j = j0 - 6; j < j0 + 7; j++) { const q = T(o + 22, j); if (q.g !== 1) q.k = 'road'; }
+  for (let i = o + 15; i < o + 30; i++) for (const dj of [-1, 1, -2, 2]) { const q = T(i, j0 + dj); if (q && q.g === 0 && !q.k) { q.k = 'zone'; q.z = Math.abs(dj) === 2 ? 'R' : i < o + 22 ? 'C' : 'I'; q.lv = 1 + (R() * 3 | 0); } }
+  for (let j = j0 - 6; j < j0 + 7; j++) for (const di of [-1, 1]) { const q = T(o + 22 + di, j); if (q && q.g === 0 && !q.k) { q.k = 'zone'; q.z = 'R'; q.lv = 1 + (R() * 2 | 0); } }
+  const p = T(o + 25, j0 - 4); if (p.g === 0) { Object.assign(p, { k: 'b', b: 'power', ax: o + 25, ay: j0 - 4 }); }
   refreshRoads(); computeMaps();
 }
-centerOn(22, N / 2 | 0); cam.z = TOUCH ? .8 : 1.1;
+centerOn(OFF + 22, N / 2 | 0); cam.z = TOUCH ? .8 : 1.1;
 titleScreen();
 requestAnimationFrame(loop);
 })();

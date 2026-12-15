@@ -97,7 +97,7 @@ function setActive(k) {
   if (nx) ls.set('tyc_save', nx); else ls.del('tyc_save');
   ls.del(slotKey(k)); active = k; ls.set('tyc_active', k);
 }
-function showDemo() { TT.newCity('Demo'); TT.S.demo = 1; TT.demoTown(); TT.centerOn(22, TT.N / 2 | 0); }
+function showDemo() { TT.newCity('Demo'); TT.S.demo = 1; TT.demoTown(); TT.centerOn((TT.OFF || 0) + 22, TT.N / 2 | 0); }
 function playSlot(k) {
   TT.SFX.click();
   if (k !== active) { setActive(k); if (!TT.load()) return; }
@@ -485,7 +485,7 @@ function showHud() {
   }
   mapCv.style.display = SET.map ? 'block' : 'none';
 }
-function cityCenter() { const s = S(), N = TT.N; let si = 0, sj = 0, n = 0; s.t.forEach((q, k) => { if (q.k === 'zone' || q.k === 'b') { si += k % N; sj += k / N | 0; n++; } }); return n ? [si / n, sj / n] : [16, N / 2 | 0]; }
+function cityCenter() { const s = S(), N = TT.N; let si = 0, sj = 0, n = 0; s.t.forEach((q, k) => { if (q.k === 'zone' || q.k === 'b') { si += k % N; sj += k / N | 0; n++; } }); return n ? [si / n, sj / n] : [(TT.OFF || 0) + 16, N / 2 | 0]; }
 // minimap is drawn as a diamond like the game view: world x = (i-j)*HW, y = (i+j)*HH
 const mapScale = () => (MAPW - 12) / (2 * TT.N * TT.HW);
 const MCOL = { road: '#5a6068', tree: '#2f7a2f', rub: '#8a6a4a' }, ZCOL = { R: '#3ac85a', C: '#3a8aff', I: '#ffb81a' };
@@ -508,7 +508,8 @@ function drawMap() {
     else if (q.k === 'tree') c = MCOL.tree;
     else if (q.k === 'rub') c = MCOL.rub;
     else c = q.g === 1 ? '#3a8ad8' : q.g === 2 ? '#e8d8a0' : winter ? '#e4ebf0' : '#6cc04a';
-    const [r, g2, b] = hex(c); D[k * 4] = r; D[k * 4 + 1] = g2; D[k * 4 + 2] = b; D[k * 4 + 3] = 255;
+    let [r, g2, b] = hex(c); if (TT.owned && q.g !== 1 && !TT.owned(k % N, k / N | 0)) { r = r * .45 + 236 * .55 | 0; g2 = g2 * .45 + 242 * .55 | 0; b = b * .45 + 255 * .55 | 0; } // land for sale looks misty
+    D[k * 4] = r; D[k * 4 + 1] = g2; D[k * 4 + 2] = b; D[k * 4 + 3] = 255;
   }
   og.putImageData(img, 0, 0);
   const g = mapCv.getContext('2d');
