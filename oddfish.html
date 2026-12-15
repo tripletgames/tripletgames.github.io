@@ -11,6 +11,17 @@
   html, body { width: 100%; height: 100%; overflow: hidden; font-family: system-ui, 'Segoe UI', sans-serif; color: var(--ink); }
   body { background: linear-gradient(180deg, #ffd98a 0%, #ffb27a 14%, #4fc6c0 38%, #1793a0 64%, #0a4a68 100%); }
   #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  #sea { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .cat { background: linear-gradient(180deg, #fff 0%, #f1fbff 100%) !important; border: 2px solid rgba(255,255,255,.9); }
+  .cat .em { filter: drop-shadow(0 3px 2px rgba(0,0,0,.18)); }
+  .mb { transition: transform .12s, box-shadow .12s; }
+  @media (hover: hover) { .mb:hover { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(0,0,0,.18), 0 10px 22px rgba(0,40,70,.18); } }
+  .reveal .card { animation: cardIn .5s cubic-bezier(.3,1.5,.5,1); box-shadow: 0 8px 0 rgba(0,0,0,.15), 0 0 0 4px var(--tc, transparent), 0 0 38px 6px var(--tg, transparent); }
+  @keyframes cardIn { from { transform: translateY(30px) scale(.85); opacity: 0; } }
+  .reveal .burst { text-shadow: 0 0 18px var(--tg, transparent); }
+  .reveal .ans { animation: ansIn .6s .1s both cubic-bezier(.3,1.6,.5,1); }
+  @keyframes ansIn { from { transform: scale(.4); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .reveal .card, .reveal .ans, .cat.pop, .mascot { animation: none !important; } }
   .garland { position: fixed; left: 0; right: 0; top: 0; height: 46px; z-index: 2; pointer-events: none; }
   a.back { position: fixed; left: 10px; top: 10px; z-index: 60; color: #fff; background: rgba(0,0,0,.45); padding: 7px 13px; border-radius: 10px; text-decoration: none; font-weight: 800; font-size: 14px; }
   body.playing a.back, body.playing #ttlbB { display: none !important; }
@@ -168,6 +179,7 @@
 </head>
 <body>
 <a class="back" href="index.html">← Games</a>
+<canvas id="sea"></canvas>
 <canvas id="fx"></canvas>
 <svg class="garland" id="garland"></svg>
 
@@ -322,6 +334,7 @@
 </div></div>
 <div class="modal hidden" id="mMsg"><div class="card"><h2 id="msgT"></h2><p id="msgD"></p><button class="btn" data-close>OK</button></div></div>
 <script src="oddfish-data.js?v=1"></script>
+<script src="oddfish-more.js?v=1"></script>
 <script>
 // Categories: [prompt, emoji, "tier1 | tier2 | tier3 | tier4"]
 // Tiers run from answers almost everyone says (Guppy) to ones almost nobody thinks of (Legendary).
@@ -673,7 +686,7 @@ CATS.push(
 ['Name a part of a car', '🚙', `wheel/wheels, tire/tyre, engine, steering wheel, door, seat, brakes/brake, windshield/windscreen, mirror, headlights/headlight, horn, trunk/boot, hood/bonnet, seatbelt/seat belt, battery, gas tank/fuel tank
 | bumper, windshield wipers/wipers, radio, gear shift/gearstick, clutch, accelerator/gas pedal, brake pedal, dashboard, speedometer, odometer, glove box/glove compartment, sunroof, roof, window, tail lights/taillights, turn signal/indicator/blinker, license plate/number plate, muffler/silencer, exhaust, tailpipe, transmission/gearbox, radiator, alternator, spark plug, axle, rims, hubcap, airbag, cup holder, steering column, rearview mirror, side mirror, cruise control, ignition, key, keys, grille/grill, fender, mud flap, spare tire, jack, antenna, air conditioning/ac, heater, defroster, gps, back seat, headrest, armrest
 | carburetor/carburettor, fuel injector, throttle body, intake manifold, exhaust manifold, catalytic converter, oxygen sensor, mass airflow sensor, crankshaft, camshaft, pistons/piston, cylinders/cylinder, cylinder head, head gasket, valves, timing belt, timing chain, serpentine belt, fan belt, water pump, thermostat, coolant, oil pan, oil filter, air filter, cabin filter, fuel pump, fuel filter, starter/starter motor, solenoid, distributor, ignition coil, flywheel, torque converter, differential, driveshaft, cv joint, u-joint, transfer case, struts/strut, shocks/shock absorbers, springs/coil springs, leaf springs, control arm, ball joint, tie rod, rack and pinion, power steering pump, brake pads, brake rotors/rotors/discs, brake calipers/calipers, brake drums, master cylinder, brake lines, abs, wheel bearing, hub, lug nuts, valve stem, chassis, frame, subframe, unibody, body panel, quarter panel, rocker panel, a pillar, b pillar, c pillar, pillar, door handle, door lock, window regulator, wiper motor, washer fluid reservoir, fuse box, relay, ecu/engine control unit, obd port, turbocharger/turbo, supercharger, intercooler, blow off valve, dipstick, oil cap, radiator cap, hose, gasket, bushing, sway bar, anti-roll bar, spoiler, diffuser, splitter, roll cage, tow hitch, trailer hitch, roof rack, running board, bull bar
-| harmonic balancer, rocker arm, lifter, pushrod, valve spring, valve cover, oil pump, pcv valve, egr valve, evap canister, purge valve, idle air control valve, map sensor, knock sensor, crank position sensor, cam position sensor, throttle position sensor, wastegate, downpipe, resonator, glasspack, header, x-pipe, h-pipe, flex pipe, heat shield, motor mount, transmission mount, bellhousing, pressure plate, throwout bearing, pilot bearing, slave cylinder, synchro, dog clutch, planetary gearset, valve body, transmission cooler, pinion gear, ring gear, spider gears, limited slip differential/lsd, half shaft, propeller shaft, carrier bearing, trailing arm, panhard rod, watts linkage, torsion bar, macpherson strut, double wishbone, multi-link, idler arm, pitman arm, drag link, steering knuckle, spindle, kingpin, proportioning valve, brake booster, wheel cylinder, parking brake cable, e-brake, abs module, tone ring, tpms sensor, bead, sidewall, tread, contact patch, a/c compressor, condenser, evaporator, blower motor, heater core, expansion valve, receiver drier, accumulator, cowl, firewall, crumple zone, strut tower, strut brace, bonnet catch, hood latch, trunk latch, decklid, liftgate, tailgate, sill, scuttle panel, headliner, a-pillar trim, dome light, sun visor, vanity mirror, gear knob, shift boot, paddle shifters, column stalk, horn pad, instrument cluster, tachometer, trip computer, hud/head up display, infotainment, head unit, subwoofer, tweeter, amplifier`],
+| harmonic balancer, rocker arm, lifter, pushrod, valve spring, valve cover, oil pump, pcv valve, egr valve, evap canister, purge valve, idle air control valve, map sensor, knock sensor, crank position sensor, cam position sensor, throttle position sensor, wastegate, downpipe, resonator, glasspack, header, x-pipe, h-pipe, flex pipe, heat shield, motor mount, transmission mount, bellhousing, pressure plate, throwout bearing, pilot bearing, slave cylinder, synchro, dog clutch, planetary gearset, valve body, transmission cooler, pinion gear, ring gear, spider gears, limited slip differential/lsd, half shaft, propeller shaft, carrier bearing, trailing arm, panhard rod, watts linkage, torsion bar, macpherson strut, double wishbone, multi-link, idler arm, pitman arm, drag link, steering knuckle, spindle, kingpin, proportioning valve, brake booster, wheel cylinder, parking brake cable, e-brake, abs module, tone ring, tpms sensor, bead, sidewall, tread, contact patch, ac compressor/air conditioning compressor/compressor, condenser, evaporator, blower motor, heater core, expansion valve, receiver drier, accumulator, cowl, firewall, crumple zone, strut tower, strut brace, bonnet catch, hood latch, trunk latch, decklid, liftgate, tailgate, sill, scuttle panel, headliner, a-pillar trim, dome light, sun visor, vanity mirror, gear knob, shift boot, paddle shifters, column stalk, horn pad, instrument cluster, tachometer, trip computer, hud/head up display, infotainment, head unit, subwoofer, tweeter, amplifier`],
 ['Name something you take camping', '🏕️', `tent, sleeping bag, flashlight/torch, marshmallows, food, water, backpack, pillow, matches, lighter, firewood, cooler, chair, bug spray, sunscreen, map, phone
 | lantern, headlamp, compass, first aid kit, pocket knife/knife, multitool, rope, tarp, sleeping pad, air mattress, camp stove/stove, pots, pans, cooking pot, plates, cups, utensils, water bottle, water filter, hiking boots, rain jacket/raincoat, jacket, hat, sunglasses, toilet paper, trash bags, hot dogs, smores/s'mores, graham crackers, chocolate, roasting sticks, hammock, axe, hatchet, saw, fishing rod, guitar, cards, binoculars, camera, batteries, power bank, radio, whistle, bear spray, sunscreen, towel, toothbrush, soap
 | bivvy/bivy sack, hammock tent, rainfly, footprint/ground sheet, tent stakes/pegs, guy lines, mallet, tent poles, mosquito net, camp pillow, quilt, liner, closed cell foam pad, self inflating mat, camp table, camp kitchen, dutch oven, cast iron skillet, percolator, french press, kettle, spork, mess kit, canteen, hydration bladder/camelbak, collapsible bucket, solar shower, camp shower, wash basin, biodegradable soap, trowel, wag bag, bear canister/bear can, bear bag, carabiner, paracord, duct tape, firestarter, ferro rod/firesteel, tinder, kindling, fire grate, grill, charcoal, cooler ice, dry bag, stuff sack, trekking poles, gaiters, snowshoes, crampons, ice axe, gps, satellite messenger, personal locator beacon, emergency blanket/space blanket, signal mirror, water purification tablets, iodine tablets, uv purifier, sawyer squeeze, jetboil, butane canister, propane tank, white gas, alcohol stove, wood stove, rocket stove, camp chair, sit pad, headnet, bandana, buff, long johns, thermal underwear, fleece, puffy jacket, beanie, gloves, wool socks, camp shoes, sandals, insect repellent, permethrin, after bite, moleskin, blister kit, tweezers, tick key, sunhat, lip balm, hand sanitizer, wet wipes, trash compactor bag, zip lock bags, aluminum foil, paper towels, dish soap, sponge, tablecloth, clothesline, clothespins, glow sticks, string lights, deck of cards, board game, book, journal, harmonica, ukulele, campfire songs, hot cocoa, instant noodles, trail mix, granola bars, jerky, oatmeal, freeze dried meals, peanut butter, tortillas, beans, canned chili, foil packets, pie iron, popcorn popper, banana boats
@@ -713,71 +726,155 @@ const tag = t => `<span class="tierTag" style="background:${TIERS[t].c}">${TIERS
 
 // ---------------- answers ----------------
 function seeded(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+const FOLDC = { 'ł': 'l', 'ß': 'ss', 'ø': 'o', 'æ': 'ae', 'đ': 'd', 'œ': 'oe', 'ı': 'i', 'þ': 'th', 'ð': 'd' };
 function norm(s) {
-  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/['’`.*!?]/g, '')
+  return String(s).toLowerCase().replace(/[łßøæđœıþð]/g, c => FOLDC[c]).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/['’‘`.*!?]/g, '')
     .replace(/[^a-z0-9+#]+/g, ' ').trim().replace(/^(the|a|an) /, '');
 }
-// The big answer lists live in oddfish-data.js: extra answers for the hand-made categories above, and more categories.
-// New categories always go at the end so the numbers of the older ones (used by saved games and packs) never change.
-const ODD = window.ODD_DATA || { add: {}, cats: [] };
-const BASE_N = CATS.length;
-const SRC = CATS.map(([q, em, raw], i) => ({ q, em, raw, extra: ODD.add[i] || '', pk: null, base: true }))
-  .concat(ODD.cats.map(([q, em, pk, raw]) => ({ q, em, raw, extra: '', pk, base: false })));
-const CAT = SRC.map(({ q, em, raw, extra, pk, base }) => {
-  const ans = [], keys = new Map(), seen = new Set(), count = [0, 0, 0, 0];
-  // hand: answers from a hand-made list (the bots and the golden answer come from these)
-  const add = (text, hand) => text.split('|').forEach((grp, t) => grp.split(',').forEach(item => {
-    const forms = item.split('/').map(x => x.trim()).filter(Boolean); if (!forms.length) return;
-    const k0 = norm(forms[0]); if (!k0 || seen.has(k0) || keys.has(k0)) return; seen.add(k0);
-    const i = ans.length; ans.push({ name: forms[0], t: Math.min(t, 3), h: hand || (!base && t <= 2) }); count[Math.min(t, 3)]++;
-    for (const f of forms) { const k = norm(f); if (!k) continue; if (!keys.has(k)) keys.set(k, i); const k2 = k.replace(/ /g, ''); if (!keys.has(k2)) keys.set(k2, i); }
-  }));
-  add(raw, base); if (extra) add(extra, false);
-  // the golden answer is "niche, not obscure": a hand-picked Odd Fish answer when there is one
-  const gr = seeded('gold:' + q), pool = [a => a.t === 2 && a.h, a => a.t === 3 && a.h, a => a.t === 2, a => a.t === 3];
-  let gold = -1;
-  for (const f of pool) { const c = ans.map((a, i) => i).filter(i => f(ans[i])); if (c.length) { gold = c[gr() * c.length | 0]; break; } }
-  return { q, em, ans, keys, keyList: [...keys.keys()], gold, count, pk };
-});
-const tierOf = (cat, i) => i === cat.gold ? 4 : cat.ans[i].t;
+// ---- spelling helpers: the same answer typed a different (but fair) way ----
+const NUMW = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
+const WORDMAP = { st: 'saint', ste: 'sainte', mt: 'mount', ft: 'fort', dr: 'doctor', mr: 'mister', mrs: 'missus', jr: 'junior', sr: 'senior', grey: 'gray', vs: 'versus', n: 'and', bbq: 'barbecue', bar_b_q: 'barbecue', xmas: 'christmas', tv: 'television', pc: 'computer' };
+// American and British spellings, numbers as digits or words, short forms like St and Mt
+const CANON_RX = /\b(st|ste|mt|ft|dr|mr|mrs|jr|sr|grey|vs|n|bbq|xmas|tv|pc|\d+)\b|\w{4,}(our|ise|ised|ises|ising|isation|yse|re|ogue)\b|\w*ae\w{3,}/;
+function canon(k) {
+  return k.split(' ').map(w => {
+    if (WORDMAP[w]) return WORDMAP[w];
+    if (/^\d+$/.test(w) && +w <= 20) return NUMW[+w];
+    if (w.length >= 6) w = w.replace(/our$/, 'or').replace(/is(e|ed|es|ing|ation)$/, 'iz$1').replace(/yse$/, 'yze').replace(/([^aeiou])re$/, '$1er').replace(/ogue$/, 'og').replace(/ae/g, 'e');
+    return w;
+  }).join(' ');
+}
+const IRR = { geese: 'goose', teeth: 'tooth', feet: 'foot', mice: 'mouse', lice: 'louse', children: 'child', people: 'person', oxen: 'ox', cacti: 'cactus', fungi: 'fungus', octopi: 'octopus', dice: 'die',
+  knives: 'knife', wives: 'wife', lives: 'life', leaves: 'leaf', loaves: 'loaf', thieves: 'thief', wolves: 'wolf', halves: 'half', calves: 'calf', shelves: 'shelf', elves: 'elf', scarves: 'scarf', hooves: 'hoof',
+  potatoes: 'potato', tomatoes: 'tomato', heroes: 'hero', echoes: 'echo', mangoes: 'mango', volcanoes: 'volcano', mosquitoes: 'mosquito', buffaloes: 'buffalo', dominoes: 'domino', torpedoes: 'torpedo',
+  criteria: 'criterion', phenomena: 'phenomenon', bacteria: 'bacterium', larvae: 'larva', antennae: 'antenna', alumni: 'alumnus', nuclei: 'nucleus', radii: 'radius', indices: 'index', matrices: 'matrix', vertices: 'vertex' };
+// singular and plural forms of the last word
+function wordForms(w) {
+  const out = [w];
+  if (IRR[w]) out.push(IRR[w]);
+  if (/men$/.test(w) && w.length > 4) out.push(w.slice(0, -3) + 'man');
+  if (/man$/.test(w) && w.length > 4) out.push(w.slice(0, -3) + 'men');
+  if (/ies$/.test(w)) out.push(w.slice(0, -3) + 'y');
+  if (/ves$/.test(w)) out.push(w.slice(0, -3) + 'f', w.slice(0, -3) + 'fe');
+  if (/(s|x|z|ch|sh|o)es$/.test(w)) out.push(w.slice(0, -2));
+  if (/s$/.test(w) && !/ss$/.test(w)) out.push(w.slice(0, -1));
+  if (!/s$/.test(w)) out.push(w + 's', /(s|x|z|ch|sh)$/.test(w) ? w + 'es' : w + 's');
+  if (/y$/.test(w) && !/[aeiou]y$/.test(w)) out.push(w.slice(0, -1) + 'ies');
+  return out;
+}
+function variants(q) {
+  const out = new Set(), ws = q.split(' '), last = ws.pop(), head = ws.length ? ws.join(' ') + ' ' : '';
+  for (const f of wordForms(last)) { const v = head + f; out.add(v); out.add(canon(v)); }
+  for (const v of [...out]) out.add(v.replace(/ /g, ''));
+  // "and" is easy to leave out ("salt pepper") or swap for "n" ("rock n roll")
+  if (/ and /.test(q)) out.add(q.replace(/ and /g, ' ').replace(/ /g, ''));
+  return [...out];
+}
+// a rough sound-alike key: "fone" and "phone", "kat" and "cat", "jiraffe" and "giraffe"
+function phon(s) {
+  return s.replace(/ /g, '').replace(/([aeiou])h(?=[aeiou])/g, '$1').replace(/^kn/, 'n').replace(/^wr/, 'r').replace(/^ps/, 's').replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/q/g, 'k').replace(/x/g, 'ks')
+    .replace(/c([eiy])/g, 's$1').replace(/c/g, 'k').replace(/z/g, 's').replace(/dg(e|i|y)/g, 'j$1').replace(/g([ei])/g, 'j$1').replace(/y/g, 'i').replace(/ee|ea|ie/g, 'i').replace(/oo|ou/g, 'u')
+    .replace(/(.)\1+/g, '$1').replace(/(.)e$/, '$1').replace(/([wg])h/g, '$1');
+}
+// keys that sit next to each other on a keyboard: hitting the one beside the right key is the most common typo
+const KB = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'], KPOS = {};
+KB.forEach((r, y) => [...r].forEach((ch, x) => { KPOS[ch] = [x + y * .5, y]; }));
+const VOW = 'aeiouy';
+function subCost(a, b) {
+  if (a === b) return 0;
+  const p = KPOS[a], q = KPOS[b];
+  if (p && q && Math.abs(p[0] - q[0]) <= 1 && Math.abs(p[1] - q[1]) <= 1) return .5;
+  if (VOW.includes(a) && VOW.includes(b)) return .75;
+  return 1;
+}
+// edit distance with smaller costs for the typos people really make: a neighbouring key, swapped letters, a doubled or missed double letter
 function lev(a, b, max) {
-  // edit distance where swapping two neighbouring letters counts as one typo
-  if (Math.abs(a.length - b.length) > max) return max + 1;
-  let pp = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  if (Math.abs(a.length - b.length) > max * 2) return max + 1;
+  let pp = null, prev = new Float32Array(b.length + 1);
+  for (let j = 1; j <= b.length; j++) prev[j] = prev[j - 1] + (j > 1 && b[j - 1] === b[j - 2] ? .5 : 1);
   for (let i = 1; i <= a.length; i++) {
-    const cur = [i]; let best = i;
+    const cur = new Float32Array(b.length + 1); cur[0] = prev[0] + (i > 1 && a[i - 1] === a[i - 2] ? .5 : 1); let best = cur[0];
     for (let j = 1; j <= b.length; j++) {
-      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pp[j - 2] + 1);
+      const del = (i > 1 && a[i - 1] === a[i - 2]) ? .5 : 1, ins = (j > 1 && b[j - 1] === b[j - 2]) ? .5 : 1;
+      let v = Math.min(prev[j] + del, cur[j - 1] + ins, prev[j - 1] + subCost(a[i - 1], b[j - 1]));
+      if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pp[j - 2] + .5);
       cur[j] = v; if (v < best) best = v;
     }
     if (best > max) return max + 1; pp = prev; prev = cur;
   }
   return prev[b.length];
 }
-function variants(q) {
-  const out = new Set([q, q.replace(/ /g, '')]);
-  for (const v of [...out]) {
-    if (v.endsWith('ies')) out.add(v.slice(0, -3) + 'y');
-    if (v.endsWith('es')) out.add(v.slice(0, -2));
-    if (v.endsWith('s')) out.add(v.slice(0, -1));
-    else out.add(v + 's');
-  }
-  return [...out];
+// every answer in the game: a real answer to some other question is never "a typo" of this one
+// (filled in a little at a time while the page is idle; see knownStep)
+const KNOWN = new Set((window.ODD_MORE && ODD_MORE.words || '').split(' ')); let knownAt = 0;
+function knownStep(deadline) {
+  do { if (knownAt >= CAT.length) break; for (const k of CAT[knownAt].keyList) KNOWN.add(k); knownAt++; } while (!deadline || deadline());
+  return knownAt >= CAT.length;
 }
-// returns answer index or -1
+const known = () => KNOWN;
+// returns answer index or -1. match.close: it was a near spelling. match.sure: a near spelling we're confident about.
 function match(cat, text) {
-  match.close = false;
+  match.close = false; match.sure = false;
   const q = norm(text); if (!q) return -1;
-  for (const v of variants(q)) if (cat.keys.has(v)) return cat.keys.get(v);
-  const qs = q.replace(/ /g, ''); if (qs.length < 5) return -1;
-  const max = qs.length >= 9 ? 2 : 1; let best = -1, bd = max + 1;
-  for (const k of cat.keyList) { const ks = k.replace(/ /g, ''); if (ks.length < 4 || Math.abs(ks.length - qs.length) > max) continue; const d = lev(qs, ks, max); const i = cat.keys.get(k);
-    if (d < bd || (d === bd && best >= 0 && cat.ans[i].t < cat.ans[best].t)) { bd = d; best = i; } }
-  if (best >= 0) match.close = true;
+  const vs = variants(q);
+  for (const v of vs) if (cat.keys.has(v)) return cat.keys.get(v);
+  const qs = q.replace(/ /g, ''); if (qs.length < 4) return -1;
+  // sounds the same, spelled differently
+  const ph = phon(qs), pi = ph.length >= 4 ? cat.phon.get(ph) : undefined;
+  if (pi !== undefined && pi >= 0) { match.close = true; match.sure = true; return pi; }
+  const kn = known(); if (vs.some(v => kn.has(v))) return -1;
+  const max = qs.length < 5 ? .5 : qs.length < 8 ? 1 : qs.length < 13 ? 1.5 : 2.5;
+  let best = -1, bd = max + .01, rival = 99;
+  const forms = [...new Set(wordForms(qs).filter(f => f.length <= qs.length && f.length >= 4))];
+  for (const k of cat.keyList) {
+    if (k.indexOf(' ') >= 0 && cat.keys.has(k.replace(/ /g, ''))) continue; // the no-space copy is checked instead
+    if (Math.abs(k.length - qs.length) > max * 2 || k.length < 4) continue;
+    // the first letter is almost always right (unless the first two are swapped, or it sounds the same)
+    if (k[0] !== qs[0] && !(k[0] === qs[1] && k[1] === qs[0]) && phon(k[0] + k[1]) [0] !== ph[0]) continue;
+    let d = max + 1; for (const f of forms) d = Math.min(d, lev(f, k, max)); if (d > max) continue;
+    const i = cat.keys.get(k);
+    if (d < bd || (d === bd && best >= 0 && cat.ans[i].t < cat.ans[best].t)) { if (best >= 0 && best !== i) rival = Math.min(rival, bd); bd = d; best = i; }
+    else if (i !== best) rival = Math.min(rival, d);
+  }
+  if (best < 0) return -1;
+  match.close = true;
+  match.sure = rival > bd + .5 && (bd <= .5 || (bd <= 1 && qs.length >= 6) || (bd <= 1.5 && qs.length >= 10) || (bd <= 2 && qs.length >= 13));
   return best;
 }
-
+// The big answer lists live in oddfish-data.js and oddfish-more.js: extra answers for the hand-made categories above, and more categories.
+// New categories always go at the end so the numbers of the older ones (used by saved games and packs) never change.
+const ODD = window.ODD_DATA || { add: {}, cats: [] }, MORE = window.ODD_MORE || { add: {}, cats: [] };
+const BASE_N = CATS.length, DATA_N = BASE_N + ODD.cats.length;
+const SRC = CATS.map(([q, em, raw], i) => ({ q, em, raw, extra: [ODD.add[i], MORE.add[i]], pk: null, base: true }))
+  .concat(ODD.cats.map(([q, em, pk, raw], j) => ({ q, em, raw, extra: [MORE.add[BASE_N + j]], pk, base: false })))
+  .concat(MORE.cats.map(([q, em, pk, raw]) => ({ q, em, raw, extra: [], pk, base: false })));
+function buildCat({ q, em, raw, extra, pk, base }) {
+  const ans = [], keys = new Map(), seen = new Set(), count = [0, 0, 0, 0];
+  const key = (k, i) => { if (k && !keys.has(k)) keys.set(k, i); };
+  // hand: answers from a hand-made list (the bots and the golden answer come from these)
+  const add = (text, hand) => text.split('|').forEach((grp, t) => grp.split(',').forEach(item => {
+    const forms = item.split('/').map(x => x.trim()).filter(Boolean); if (!forms.length) return;
+    const k0 = norm(forms[0]); if (!k0 || seen.has(k0) || keys.has(k0)) return; seen.add(k0);
+    const i = ans.length; ans.push({ name: forms[0], t: Math.min(t, 3), h: hand || (!base && t <= 2) }); count[Math.min(t, 3)]++;
+    for (const f of forms) { const k = norm(f); if (!k) continue; key(k, i); key(k.replace(/ /g, ''), i); if (CANON_RX.test(k)) { const c = canon(k); key(c, i); key(c.replace(/ /g, ''), i); } }
+  }));
+  add(raw, base); for (const x of extra) if (x) add(x, false);
+  // the golden answer is "niche, not obscure": a hand-picked Odd Fish answer when there is one
+  const gr = seeded('gold:' + q), pool = [a => a.t === 2 && a.h, a => a.t === 3 && a.h, a => a.t === 2, a => a.t === 3];
+  let gold = -1;
+  for (const f of pool) { const c = ans.map((a, i) => i).filter(i => f(ans[i])); if (c.length) { gold = c[gr() * c.length | 0]; break; } }
+  let phonMap = null;
+  return { ans, keys, keyList: [...keys.keys()], gold, count, get phon() {
+    if (!phonMap) { phonMap = new Map(); for (const [k, i] of keys) { if (k.indexOf(' ') >= 0) continue; const p = phon(k); if (p.length < 4) continue; const o = phonMap.get(p); phonMap.set(p, o === undefined || o === i ? i : -1); } }
+    return phonMap; } };
+}
+// each category's answer list is built the first time it's needed, so the menu opens fast
+const CAT = SRC.map(src => {
+  const c = { q: src.q, em: src.em, pk: src.pk }; let built = null;
+  for (const f of ['ans', 'keys', 'keyList', 'gold', 'count', 'phon']) Object.defineProperty(c, f, { get() { return (built || (built = buildCat(src)))[f]; }, enumerable: true });
+  return c;
+});
+const tierOf = (cat, i) => i === cat.gold ? 4 : cat.ans[i].t;
 // ---------------- audio ----------------
 let AC = null, master = null, SOUND = ls.get('odd_snd', true);
 function au() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .45; master.connect(AC.destination); } catch (e) { return null; } if (AC.state === 'suspended') AC.resume(); return AC; }
@@ -836,6 +933,114 @@ const cv = $('fx'), cx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
 addEventListener('resize', resize); resize();
+// ---------------- the sea behind everything ----------------
+// sunlit surface, light rays, swaying kelp, a reef and schools of fish; it gets darker as you dive deeper
+const sea = $('sea'), sx = sea.getContext('2d');
+const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const SEA = { depth: 0, want: 0, W: 0, H: 0, dpr: 1, reef: null, last: 0, kelp: [], schools: [], glow: [], dirty: true };
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+const rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a == null ? 1 : a})`;
+const SKY = [[255, 217, 138], [255, 178, 122]], SHALLOW = [[79, 198, 192], [23, 147, 160], [10, 74, 104]], DEEP = [[18, 72, 110], [8, 36, 72], [3, 12, 34]];
+function seaResize() {
+  SEA.dpr = Math.min(1.5, devicePixelRatio || 1); SEA.W = innerWidth; SEA.H = innerHeight;
+  sea.width = SEA.W * SEA.dpr; sea.height = SEA.H * SEA.dpr; sx.setTransform(SEA.dpr, 0, 0, SEA.dpr, 0, 0);
+  const rr = seeded('reef'), W = SEA.W, H = SEA.H;
+  // the reef is drawn once per size, then copied every frame
+  const c = document.createElement('canvas'); c.width = W * SEA.dpr; c.height = H * .34 * SEA.dpr; const g = c.getContext('2d'); g.scale(SEA.dpr, SEA.dpr);
+  const h = H * .34;
+  const hills = (col, base, amp, n) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, h); for (let i = 0; i <= n; i++) { const x = i / n * W; g.lineTo(x, h - base - amp * (rr() * .7 + .3 * Math.sin(i * 1.3))); } g.lineTo(W, h); g.fill(); };
+  hills('rgba(9,60,84,.35)', h * .35, h * .25, 14);
+  hills('rgba(7,46,66,.55)', h * .2, h * .2, 22);
+  // corals: little fans, tubes and brains in soft party colors
+  const CC = ['#ff7a8a', '#ffb347', '#c38bff', '#ff8fd0', '#6fe0c8', '#ffd166'];
+  for (let i = 0; i < Math.max(8, W / 70); i++) {
+    const x = rr() * W, y = h - h * (.06 + rr() * .1), s = 10 + rr() * 22, col = CC[rr() * CC.length | 0];
+    g.globalAlpha = .55 + rr() * .3; g.fillStyle = col; g.strokeStyle = col; g.lineCap = 'round';
+    const kind = rr();
+    if (kind < .35) { g.lineWidth = 3; for (let b = 0; b < 5; b++) { const a = -Math.PI / 2 + (b - 2) * .35; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * s * .6, y + Math.sin(a) * s * .5, x + Math.cos(a) * s * 1.3, y + Math.sin(a) * s * 1.4); g.stroke(); } }
+    else if (kind < .65) { for (let b = 0; b < 4; b++) { const tw = 5 + rr() * 4, th = s * (.6 + rr() * .9); g.beginPath(); g.roundRect ? g.roundRect(x + b * (tw + 2) - 10, y - th, tw, th + 4, tw / 2) : g.rect(x + b * (tw + 2) - 10, y - th, tw, th + 4); g.fill(); } }
+    else { g.beginPath(); g.ellipse(x, y, s * .8, s * .55, 0, Math.PI, 0); g.fill(); g.globalAlpha *= .5; g.strokeStyle = '#fff'; g.lineWidth = 1.2; for (let b = 1; b < 4; b++) { g.beginPath(); g.ellipse(x, y, s * .8 * b / 4, s * .55 * b / 4, 0, Math.PI, 0); g.stroke(); } }
+  }
+  g.globalAlpha = 1;
+  // sand
+  const sand = g.createLinearGradient(0, h * .82, 0, h); sand.addColorStop(0, 'rgba(240,206,150,0)'); sand.addColorStop(.35, 'rgba(232,196,140,.55)'); sand.addColorStop(1, 'rgba(214,170,112,.8)');
+  g.fillStyle = sand; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= W; x += 20) g.lineTo(x, h * .9 - Math.sin(x / 90) * 5 - Math.sin(x / 37) * 2); g.lineTo(W, h); g.fill();
+  SEA.reef = c;
+  SEA.kelp = Array.from({ length: Math.max(5, Math.round(W / 110)) }, (_, i) => ({ x: (i + rr() * .8) / Math.max(5, Math.round(W / 110)) * W, h: H * (.16 + rr() * .2), ph: rr() * 6, w: 4 + rr() * 4, c: rr() < .5 ? [46, 140, 92] : [72, 160, 84] }));
+  SEA.schools = Array.from({ length: Math.max(3, Math.round(W / 300)) }, () => newSchool(rr, true));
+  SEA.glow = Array.from({ length: 40 }, () => ({ x: rr(), y: .3 + rr() * .7, r: 1 + rr() * 2.2, ph: rr() * 6, v: .2 + rr() * .5 }));
+  SEA.dirty = true;
+}
+function newSchool(r, anywhere) {
+  r = r || R; const dir = r() < .5 ? 1 : -1, far = r();
+  return { dir, y: .3 + r() * .5, x: anywhere ? r() : dir > 0 ? -.25 : 1.25, v: (.012 + r() * .02) * (1.2 - far * .6), s: 5 + (1 - far) * 9, a: .25 + (1 - far) * .45,
+    c: [[255, 200, 90], [255, 140, 110], [170, 230, 255], [210, 160, 255], [255, 255, 255]][r() * 5 | 0], ph: r() * 6,
+    fish: Array.from({ length: 4 + (r() * 9 | 0) }, () => ({ dx: (r() - .5) * 90, dy: (r() - .5) * 46, ph: r() * 6 })) };
+}
+function drawSeaFish(x, y, s, dir, wig) {
+  sx.save(); sx.translate(x, y); sx.scale(dir, 1);
+  sx.beginPath(); sx.ellipse(0, 0, s, s * .45, 0, 0, 7); sx.fill();
+  sx.beginPath(); sx.moveTo(-s * .8, 0); sx.lineTo(-s * 1.55, -s * .45 + wig * s * .15); sx.lineTo(-s * 1.55, s * .45 + wig * s * .15); sx.closePath(); sx.fill();
+  sx.restore();
+}
+function drawSea(t) {
+  const { W, H } = SEA; if (!W) return;
+  if (REDUCED && !SEA.dirty && Math.abs(SEA.want - SEA.depth) < .002) return;
+  if (!REDUCED && t - SEA.last < 32 && !SEA.dirty) return; // about 30 frames a second is plenty for the background
+  SEA.last = t; SEA.dirty = false;
+  SEA.depth += (SEA.want - SEA.depth) * (REDUCED ? 1 : .03);
+  const d = SEA.depth, tt = REDUCED ? 0 : t / 1000, surf = H * .1 * (1 - d * .9);
+  // water, getting darker the deeper you are
+  const sh = SHALLOW.map((c, i) => mix(c, DEEP[i], d));
+  const gr = sx.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, rgb(mix(SKY[0], sh[0], d))); gr.addColorStop(Math.max(.01, surf / H), rgb(mix(SKY[1], sh[0], d)));
+  gr.addColorStop(Math.min(.99, surf / H + .02), rgb(sh[0])); gr.addColorStop(.62, rgb(sh[1])); gr.addColorStop(1, rgb(sh[2]));
+  sx.fillStyle = gr; sx.fillRect(0, 0, W, H);
+  // the surface: a wavy bright line with glints of sun
+  if (d < .9) {
+    sx.globalAlpha = .55 * (1 - d); sx.fillStyle = '#fff'; sx.beginPath(); sx.moveTo(0, surf);
+    for (let x = 0; x <= W; x += 12) sx.lineTo(x, surf + Math.sin(x / 46 + tt * 1.6) * 3 + Math.sin(x / 19 - tt * 2.3) * 1.5);
+    for (let x = W; x >= 0; x -= 12) sx.lineTo(x, surf + 5 + Math.sin(x / 46 + tt * 1.6) * 3);
+    sx.fill(); sx.globalAlpha = 1;
+  }
+  // light rays from the surface
+  sx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 6; i++) {
+    const cxr = W * (.08 + i * .18) + Math.sin(tt * .25 + i * 1.7) * W * .05, top = surf, wTop = 18 + (i % 3) * 14, wBot = W * (.1 + (i % 2) * .06), len = H * (.55 + (i % 3) * .12);
+    const a = (.06 + .04 * Math.sin(tt * .7 + i * 2.1)) * (1 - d * .85);
+    const lg = sx.createLinearGradient(0, top, 0, top + len); lg.addColorStop(0, `rgba(255,250,220,${a})`); lg.addColorStop(1, 'rgba(255,250,220,0)');
+    sx.fillStyle = lg; sx.beginPath(); sx.moveTo(cxr - wTop, top); sx.lineTo(cxr + wTop, top); sx.lineTo(cxr + wBot + len * .25, top + len); sx.lineTo(cxr - wBot + len * .25, top + len); sx.fill();
+  }
+  // glowing specks once you're deep
+  if (d > .25) for (const g of SEA.glow) {
+    const a = (d - .25) * (0.5 + .5 * Math.sin(tt * g.v * 3 + g.ph));
+    sx.fillStyle = `rgba(140,255,230,${(a * .8).toFixed(3)})`; sx.beginPath(); sx.arc(g.x * W + Math.sin(tt * .3 + g.ph) * 12, g.y * H + Math.cos(tt * .2 + g.ph) * 10, g.r, 0, 7); sx.fill();
+  }
+  sx.globalCompositeOperation = 'source-over';
+  // schools of fish
+  for (let k = 0; k < SEA.schools.length; k++) {
+    const sc = SEA.schools[k]; if (!REDUCED) sc.x += sc.dir * sc.v / 30;
+    if (sc.x > 1.35 || sc.x < -.35) { SEA.schools[k] = newSchool(); continue; }
+    sx.fillStyle = rgb(mix(sc.c, [20, 60, 90], d * .6), sc.a * (1 - d * .4));
+    for (const f of sc.fish) drawSeaFish(sc.x * W + f.dx + Math.sin(tt + f.ph) * 4, sc.y * H + f.dy + Math.sin(tt * 1.3 + f.ph) * 5, sc.s, sc.dir, Math.sin(tt * 8 + f.ph));
+  }
+  // kelp, then the reef in front of it
+  const floor = H - H * .34 * (1 - d * .5);
+  for (const kp of SEA.kelp) {
+    sx.strokeStyle = rgb(mix(kp.c, [10, 50, 60], d), .75); sx.lineWidth = kp.w; sx.lineCap = 'round';
+    sx.beginPath(); const x0 = kp.x, y0 = H; sx.moveTo(x0, y0);
+    const n = 6; let x = x0, y = y0;
+    for (let s = 1; s <= n; s++) { const sway = Math.sin(tt * .9 + kp.ph + s * .45) * s * 3.2; x = x0 + sway; y = y0 - kp.h * s / n; sx.lineTo(x, y); }
+    sx.stroke();
+    sx.fillStyle = rgb(mix(kp.c, [10, 50, 60], d), .6);
+    for (let s = 2; s <= n; s++) { const sway = Math.sin(tt * .9 + kp.ph + s * .45) * s * 3.2, yy = y0 - kp.h * s / n; sx.beginPath(); sx.ellipse(x0 + sway + (s % 2 ? 7 : -7), yy, 8, 3.2, (s % 2 ? .5 : -.5), 0, 7); sx.fill(); }
+  }
+  if (SEA.reef) { sx.globalAlpha = 1 - d * .55; sx.drawImage(SEA.reef, 0, floor, W, H * .34); sx.globalAlpha = 1; }
+  // a soft dark edge so the cards in the middle stand out
+  const vg = sx.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .35, W / 2, H * .45, Math.max(W, H) * .8);
+  vg.addColorStop(0, 'rgba(0,10,30,0)'); vg.addColorStop(1, `rgba(0,10,30,${.18 + d * .3})`); sx.fillStyle = vg; sx.fillRect(0, 0, W, H);
+}
+addEventListener('resize', seaResize); seaResize();
 const bubbles = [], parts = [];
 for (let i = 0; i < 28; i++) bubbles.push({ x: R(), y: R(), r: rnd(2, 9), v: rnd(.02, .06), w: rnd(0, 6) });
 function confetti(x, y, n, spread) { for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), v = rnd(2, spread || 9); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, g: .25, life: rnd(60, 110), c: pick(COLORS.concat(HAT)), s: rnd(4, 9), rot: rnd(0, 6), vr: rnd(-.3, .3), kind: 'c' }); } }
@@ -848,7 +1053,9 @@ function rainConfetti() { for (let i = 0; i < 140; i++) parts.push({ x: rnd(0, W
 function drawFx() {
   cx.clearRect(0, 0, W, H);
   cx.strokeStyle = 'rgba(255,255,255,.45)'; cx.lineWidth = 1.5;
-  for (const b of bubbles) { b.y -= b.v / 60 * 1.5; if (b.y < .3) { b.y = 1.05; b.x = R(); } const x = b.x * W + Math.sin(now() / 900 + b.w) * 8, y = b.y * H; cx.globalAlpha = Math.min(1, (b.y - .3) * 3); cx.beginPath(); cx.arc(x, y, b.r, 0, 7); cx.stroke(); }
+  for (const b of bubbles) { if (!REDUCED) b.y -= b.v / 60 * 1.5; if (b.y < .12) { b.y = 1.05; b.x = R(); } const x = b.x * W + Math.sin(now() / 900 + b.w) * 8, y = b.y * H; cx.globalAlpha = Math.min(1, (b.y - .12) * 3);
+    cx.fillStyle = 'rgba(255,255,255,.08)'; cx.beginPath(); cx.arc(x, y, b.r, 0, 7); cx.fill(); cx.stroke();
+    cx.fillStyle = 'rgba(255,255,255,.7)'; cx.beginPath(); cx.arc(x - b.r * .35, y - b.r * .35, b.r * .28, 0, 7); cx.fill(); }
   cx.globalAlpha = 1;
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.vx *= .98; p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr || 0; if (--p.life <= 0 || p.y > H + 30) { parts.splice(i, 1); continue; }
     cx.globalAlpha = Math.min(1, p.life / 30);
@@ -890,7 +1097,8 @@ function daysAgo(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d
 function prettyDay(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
 function shuffled(arr, rng) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rng() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const BIG_DAY = '2026-12-16'; // first Daily Catch drawn from every category
-function dailyCats(date) { const n = date < BIG_DAY ? BASE_N : CAT.length; return shuffled(Array.from({ length: n }, (_, i) => i), seeded('oddfish:' + date)).slice(0, ROUNDS); }
+const NEW_DAY = '2026-12-20'; // first Daily Catch that also uses the categories in oddfish-more.js
+function dailyCats(date) { const n = date < BIG_DAY ? BASE_N : date < NEW_DAY ? DATA_N : CAT.length; return shuffled(Array.from({ length: n }, (_, i) => i), seeded('oddfish:' + date)).slice(0, ROUNDS); }
 
 // ---------------- themed packs ----------------
 const PACKS = [
@@ -950,7 +1158,7 @@ function soloSubmit(text) {
   const inp = $('sIn');
   if (now() < S.t0) { feedback($('sFb'), 'Wait for it… the clock starts in a moment!'); return; }
   const i = match(cat, t), k = norm(t);
-  if (i >= 0 && match.close && cat.ans[i].t >= 2) {
+  if (i >= 0 && match.close && !match.sure && tierOf(cat, i) >= 2) {
     // a rare answer has to be spelled right, so a near miss on one isn't a free pass
     S.close++; SFX.dup(); feedback($('sFb'), 'So close! Rare answers need the right spelling.', $('sForm')); inp.select(); return; }
   if (i < 0) {
@@ -986,6 +1194,7 @@ function finishSoloRound(i, close) {
   html += `Most people say: ${pop.join(', ')}` + (deepCuts.length ? `<br>Deep cuts: ${deepCuts.join(', ')}` : '') +
     `<div class="cnt">${total.toLocaleString()} answers on our list · ${[0, 1, 2, 3].map(t => `<span style="color:${TIERS[t].c}">${TIERS[t].sq} ${fmtN(cnt[t])}</span>`).join(' ')}</div></div>`;
   $('rvBody').innerHTML = html; $('sReveal').classList.remove('hidden');
+  { const tc = i < 0 ? 'transparent' : TIERS[tierOf(cat, i)].c; $('sReveal').style.setProperty('--tc', tc); $('sReveal').style.setProperty('--tg', i < 0 ? 'transparent' : tc + '99'); }
   $('rvNext').textContent = (S.deep ? S.tanks <= 0 : S.round + 1 >= S.n) ? 'See my score ▶' : 'Next ▶';
   $('sScore').textContent = S.score + ' pts';
   if (S.deep) $('sRound').innerHTML = `${tanksTxt()} · ${S.round + 1}`;
@@ -1408,6 +1617,9 @@ function loop() {
     if (t - P.lastTick > gap) { P.lastTick = t; SFX.tick(k); if (k > .5 && R() < .3) SFX.squeak(k); }
     if (AUTH()) authStep(t);
   }
+  SEA.want = S && !$('scrSolo').classList.contains('hidden') ? Math.min(.95, S.score / (Math.max(S.n, S.round + 1, ROUNDS) * 100) * 1.5)
+    : P && !$('scrParty').classList.contains('hidden') ? .3 : 0;
+  drawSea(t);
   drawFx();
   requestAnimationFrame(loop);
 }
@@ -1457,11 +1669,16 @@ $('bSndP').addEventListener('click', () => { setSound(!SOUND); SFX.click(); });
 $('howTiers').innerHTML = TIERS.map(t => `<div style="background:${t.c}">${t.sq} ${t.n} · ${t.p} pts<small>${t.d}</small></div>`).join('');
 $('mascot').innerHTML = puffSVG(COLORS[0], HAT[0]);
 setInflate($('mascot'), .55);
-{ let n = 0; for (const c of CAT) n += c.ans.length; $('menuStats').textContent = `${CAT.length} categories · ${(Math.floor(n / 1000) * 1000).toLocaleString()}+ answers · ${PACKS.length} themed packs`; }
+{ const stats = n => { $('menuStats').textContent = `${CAT.length} categories · ${n ? (Math.floor(n / 1000) * 1000).toLocaleString() + '+ answers · ' : ''}${PACKS.length} themed packs`; };
+  stats(0);
+  // build every list once the page is idle, so typo checks and the answer count are ready before anyone needs them
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 2000 }) : f => setTimeout(() => { const t = now(); f({ timeRemaining: () => 12 - (now() - t) }); }, 50);
+  const step = dl => { if (knownStep(() => dl.timeRemaining() > 3)) { let n = 0; for (const c of CAT) n += c.ans.length; stats(n); } else idle(step); };
+  idle(step); }
 setSound(SOUND); refreshMenu(); show('scrMenu');
 { const q = new URLSearchParams(location.search).get('room'); if (q) openOnline(q.toUpperCase().slice(0, 4)); }
 requestAnimationFrame(loop);
-window.__odd = { CAT, PACKS, match, tierOf, dives, dailyCats, get P() { return P; }, get S() { return S; }, get NET() { return NET; } };
+window.__odd = { CAT, PACKS, match, norm, phon, knownStep, tierOf, dives, dailyCats, get P() { return P; }, get S() { return S; }, get NET() { return NET; } };
 })();
 </script>
 <script src="lb.js?v=21" defer></script>
