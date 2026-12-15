@@ -59,35 +59,51 @@
   #touch.on { display: block; }
   .tb { position: absolute; pointer-events: auto; width: 64px; height: 64px; border-radius: 14px; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.35); color: #fff; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
   #tL { left: 14px; bottom: 84px; } #tR { left: 90px; bottom: 84px; } #tJ { right: 14px; bottom: 84px; } #tMode { right: 90px; bottom: 84px; font-size: 26px; } #tInv { right: 14px; top: 64px; width: 52px; height: 52px; font-size: 22px; }
-  @media (max-width: 640px) { .slot { width: 36px; height: 36px; } .slot img { width: 26px; height: 26px; } .igrid { grid-template-columns: repeat(9, 36px); } .slot .k { display: none; } }
+  #food { position: absolute; left: 14px; top: 38px; display: flex; gap: 3px; font-size: 16px; filter: drop-shadow(0 2px 0 #000); }
+  #info { top: 62px; }
+  #goal { position: absolute; left: 14px; top: 104px; max-width: 300px; font-size: 13px; font-weight: 700; background: rgba(0,0,0,.45); border-left: 3px solid #ffd23a; border-radius: 6px; padding: 5px 9px; color: #f4ecd0; }
+  #goal small { display: block; color: #bbb; font-weight: 600; font-size: 11px; }
+  #mode { position: absolute; left: 50%; bottom: 98px; transform: translateX(-50%); font-size: 12px; font-weight: 800; color: #9adfff; text-shadow: 0 1px 0 #000; }
+  #boss { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: min(420px, 70vw); display: none; text-align: center; font-weight: 900; font-size: 14px; color: #ffb86a; text-shadow: 0 2px 0 #000; }
+  #boss.on { display: block; } #boss .bar { margin-top: 4px; height: 12px; background: rgba(0,0,0,.6); border: 2px solid #ff8a2a; border-radius: 7px; overflow: hidden; } #boss .bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff3a1a, #ffb21a); }
+  .ctabs { display: flex; gap: 4px; margin-bottom: 8px; } .ctabs button { flex: 1; background: #3a3028; color: #bbb; border: 0; border-radius: 7px; padding: 5px 4px; font-size: 12px; font-weight: 800; cursor: pointer; } .ctabs button.on { background: #ffd23a; color: #2a1800; }
+  #chestP { display: none; } #chestP.on { display: block; }
+  #tD { right: 14px; bottom: 156px; width: 52px; height: 52px; font-size: 20px; }
+  select.btn2 { appearance: none; }
+  @media (max-width: 640px) { .slot { width: 36px; height: 36px; } .slot img { width: 26px; height: 26px; } .igrid { grid-template-columns: repeat(9, 36px); } .slot .k { display: none; } #goal { top: 96px; max-width: 200px; font-size: 11px; } }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud">
   <div id="hearts"></div>
+  <div id="food"></div>
   <div id="info"></div>
+  <div id="goal"></div>
+  <div id="boss"><span>🔥 Ember Wraith</span><div class="bar"><i></i></div></div>
   <div id="iname"></div>
+  <div id="mode"></div>
   <div id="hotbar"></div>
   <div id="toast"></div>
   <div id="dmg"></div>
 </div>
-<div id="touch"><div class="tb" id="tL">◀</div><div class="tb" id="tR">▶</div><div class="tb" id="tJ">▲</div><div class="tb" id="tMode">⛏️</div><div class="tb" id="tInv">🎒</div></div>
+<div id="touch"><div class="tb" id="tL">◀</div><div class="tb" id="tR">▶</div><div class="tb" id="tJ">▲</div><div class="tb" id="tMode">⛏️</div><div class="tb" id="tInv">🎒</div><div class="tb" id="tD">▼</div></div>
 <div id="cursor"><img><span class="n"></span></div>
 
 <div class="ov on" id="menu">
   <a class="back" href="index.html">← Games</a>
   <h1>BLOCK<br>FRONTIER</h1>
   <div class="panel">
-    <p>A whole world made of blocks. Chop trees, dig deep into caves, find coal, iron, gold and diamonds, craft better tools, build a base, and survive the monsters that come out at night.</p>
+    <p>A whole world made of blocks. Chop trees, swim across lakes, dig deep into caves and old ruins, farm wheat, craft better gear, build a home with a bed and chests, survive the night, and face the Ember Wraith.</p>
     <div class="keys" id="keys">
-      <span><b>A / D</b> walk</span><span><b>W / Space</b> jump</span>
-      <span><b>Left click</b> mine / attack</span><span><b>Right click</b> place / eat</span>
+      <span><b>A / D</b> walk · <b>Shift</b> run</span><span><b>W / Space</b> jump / swim</span>
+      <span><b>Left click</b> mine / attack</span><span><b>Right click</b> place / use / eat</span>
       <span><b>1-9 / wheel</b> pick item</span><span><b>E</b> inventory & crafting</span>
-      <span><b>Esc</b> pause & save</span><span><b>Q</b> drop item</span>
+      <span><b>R</b> wall mode (build backgrounds)</span><span><b>S</b> drop through platforms</span>
+      <span><b>Middle click</b> pick that block</span><span><b>Q</b> drop · <b>Esc</b> pause & save</span>
     </div>
   </div>
-  <div class="row"><button class="btn" id="play">PLAY</button><button class="btn2" id="newW">🌍 New World</button></div>
+  <div class="row"><button class="btn" id="play">PLAY</button><button class="btn2" id="newW">🌍 New World</button><select class="btn2" id="wsize" title="World size"><option value="480">Small world</option><option value="800" selected>Medium world</option><option value="1200">Large world</option></select></div>
   <div class="panel" style="padding:10px 14px"><b style="color:#ffd23a">Achievements <span id="achN"></span></b><div id="ach"></div></div>
 </div>
 <div class="ov" id="pause" style="background:rgba(0,0,0,.65)">
@@ -99,12 +115,13 @@
 <div class="ov" id="inv">
   <div class="invbox">
     <div class="ipanel"><h3>🎒 Inventory <small style="color:#aaa;font-weight:500">(click to move items · right click to split)</small></h3><div class="igrid" id="bag"></div><div class="igrid hb" id="bagHb"></div><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn2" id="invX">Close (E)</button></div></div>
-    <div class="ipanel" id="craft"><h3>🔨 Crafting <small id="stations" style="color:#aaa;font-weight:500"></small></h3><div id="recipes"></div></div>
+    <div class="ipanel" id="chestP"><h3>📦 Chest <small style="color:#aaa;font-weight:500">(shift click to move fast)</small></h3><div class="igrid" id="chestG"></div></div>
+    <div class="ipanel" id="craft"><h3>🔨 Crafting <small id="stations" style="color:#aaa;font-weight:500"></small></h3><div class="ctabs" id="ctabs"><button data-c="all" class="on">All</button><button data-c="tool">Tools</button><button data-c="block">Blocks</button><button data-c="item">Items</button></div><div id="recipes"></div></div>
   </div>
 </div>
 <div class="ov" id="dead" style="background:rgba(80,0,0,.6)">
   <h1 style="font-size:54px;font-weight:900;text-shadow:0 4px 0 #000">You died!</h1>
-  <p>You keep your stuff. Respawning at the world spawn.</p>
+  <p id="deadMsg">You keep your stuff. Respawning at the world spawn.</p>
   <button class="btn" id="respawn">RESPAWN</button>
 </div>
 
@@ -159,10 +176,34 @@ tdef(CLAY, 'Clay', { hard: .6, snd: 500 });
 tdef(GOLDB, 'Gold Block', { hard: 3, tier: 2, pick: true, light: 4, snd: 1400 });
 tdef(DIAMB, 'Diamond Block', { hard: 3.5, tier: 3, pick: true, light: 6, snd: 1400 });
 tdef(WOOL, 'Slime Block', { hard: .4, snd: 300 });
+const OBSID = 29, CHEST = 30, DOOR = 31, DOORT = 32, DOORO = 33, DOOROT = 34, PLAT = 35, BED = 36, SBRICK = 37, LANTERN = 38, FLOWR = 39, FLOWY = 40, TGRASS = 41, CROP0 = 42, CROP3 = 45, CRYSTAL = 46, MOSSY = 47, SAPLING = 48;
+tdef(OBSID, 'Obsidian', { hard: 6, tier: 3, pick: true, snd: 1200 });
+tdef(CHEST, 'Chest', { hard: 1, solid: false, opaque: false, snd: 700 });
+tdef(DOOR, 'Door', { hard: 1, opaque: false, snd: 700 });
+tdef(DOORT, 'Door', { hard: 1, opaque: false, drop: 0, snd: 700 });
+tdef(DOORO, 'Door', { hard: 1, solid: false, opaque: false, drop: DOOR, snd: 700 });
+tdef(DOOROT, 'Door', { hard: 1, solid: false, opaque: false, drop: 0, snd: 700 });
+tdef(PLAT, 'Wood Platform', { hard: .4, solid: false, opaque: false, snd: 700 });
+tdef(BED, 'Bed', { hard: .6, solid: false, opaque: false, snd: 600 });
+tdef(SBRICK, 'Stone Bricks', { hard: 1.8, tier: 1, pick: true, snd: 1400 });
+tdef(LANTERN, 'Lantern', { hard: .3, solid: false, opaque: false, light: 15, snd: 2400 });
+tdef(FLOWR, 'Red Flower', { hard: .02, solid: false, opaque: false, snd: 2400 });
+tdef(FLOWY, 'Yellow Flower', { hard: .02, solid: false, opaque: false, snd: 2400 });
+tdef(TGRASS, 'Tall Grass', { hard: .02, solid: false, opaque: false, drop: 0, snd: 2400 });
+for (let s = 0; s < 4; s++) tdef(CROP0 + s, 'Wheat', { hard: .02, solid: false, opaque: false, drop: 0, snd: 2400 });
+tdef(CRYSTAL, 'Glow Crystal', { hard: .5, solid: false, opaque: false, light: 11, drop: 155, snd: 3200 });
+tdef(MOSSY, 'Mossy Bricks', { hard: 1.8, tier: 1, pick: true, snd: 1400 });
+tdef(SAPLING, 'Sapling', { hard: .02, solid: false, opaque: false, snd: 2400 });
+const PLANT = new Set([FLOWR, FLOWY, TGRASS, CROP0, CROP0 + 1, CROP0 + 2, CROP3, SAPLING]);
 const ITEM = {};
-TILE.forEach(t => { if (t.id) ITEM[t.id] = { n: t.n, block: t.id, max: 99 }; });
+const NOITEM = new Set([DOORT, DOORO, DOOROT, CROP0, CROP0 + 1, CROP0 + 2, CROP3, LAVA]);
+TILE.forEach(t => { if (t.id && !NOITEM.has(t.id)) ITEM[t.id] = { n: t.n, block: t.id, max: 99 }; });
 function idef(id, n, o) { ITEM[id] = Object.assign({ n, max: 99 }, o); }
-idef(100, 'Stick'); idef(101, 'Coal'); idef(102, 'Iron Ingot'); idef(103, 'Gold Ingot'); idef(104, 'Diamond'); idef(105, 'Apple', { food: 20 }); idef(106, 'Slime Gel'); idef(107, 'Cooked Meat', { food: 40 }); idef(108, 'Raw Meat', { food: 8 });
+idef(100, 'Stick'); idef(101, 'Coal'); idef(102, 'Iron Ingot'); idef(103, 'Gold Ingot'); idef(104, 'Diamond'); idef(105, 'Apple', { food: 15 }); idef(106, 'Slime Gel'); idef(107, 'Cooked Meat', { food: 35 }); idef(108, 'Raw Meat', { food: 10 });
+idef(150, 'Bucket', { max: 1 }); idef(151, 'Water Bucket', { max: 1 }); idef(152, 'Seeds', { plant: CROP0 }); idef(153, 'Wheat'); idef(154, 'Bread', { food: 30 }); idef(155, 'Crystal Shard'); idef(156, 'Ember Totem', { max: 1 }); idef(157, 'Ember Heart');
+idef(158, 'Ember Blade', { tool: 'sword', dmg: 34, col: '#ff7a2a', dur: 1500, max: 1 });
+// what a wall (background) looks like when built from a block
+const WALLOK = new Set([DIRT, STONE, COBBLE, PLANK, SAND, SBRICK, BRICK, MOSSY, CLAY, OBSID, LOG, GLASS, SNOW, GOLDB, DIAMB]);
 const TOOLS = [['Wooden', '#a8783a', 2, 60], ['Stone', '#8a8a8a', 3, 130], ['Iron', '#e8e8e8', 4.5, 260], ['Gold', '#ffd23a', 6, 180], ['Diamond', '#5ef0e0', 7, 900]];
 TOOLS.forEach((t, i) => { idef(110 + i, t[0] + ' Pickaxe', { tool: 'pick', tier: [1, 2, 3, 3, 4][i], pow: t[2], col: t[1], dur: t[3], max: 1 }); idef(120 + i, t[0] + ' Sword', { tool: 'sword', dmg: [7, 10, 14, 16, 22][i], col: t[1], dur: t[3], max: 1 }); idef(140 + i, t[0] + ' Axe', { tool: 'axe', pow: t[2] * 1.3, col: t[1], dur: t[3], max: 1 }); });
 idef(130, 'Iron Armor', { armor: .35, max: 1, wear: true, col: '#d8d8d8' }); idef(131, 'Diamond Armor', { armor: .6, max: 1, wear: true, col: '#5ef0e0' }); idef(132, 'Gold Armor', { armor: .25, max: 1, wear: true, col: '#ffd23a', regen: 1 });
@@ -178,7 +219,12 @@ const RECIPES = [
   [113, 1, [[103, 3], [100, 2]], 'table'], [123, 1, [[103, 2], [100, 1]], 'table'], [132, 1, [[103, 10]], 'table'], [GOLDB, 1, [[103, 4]], 'table'],
   [114, 1, [[104, 3], [100, 2]], 'table'], [124, 1, [[104, 2], [100, 1]], 'table'], [144, 1, [[104, 3], [100, 2]], 'table'], [131, 1, [[104, 10]], 'table'], [DIAMB, 1, [[104, 4]], 'table'],
   [WOOL, 1, [[106, 4]]],
+  [PLAT, 2, [[PLANK, 1]]], [154, 1, [[153, 3]]],
+  [CHEST, 1, [[PLANK, 8]], 'table'], [DOOR, 1, [[PLANK, 6]], 'table'], [BED, 1, [[PLANK, 4], [153, 3]], 'table'], [SBRICK, 4, [[STONE, 4]], 'table'],
+  [150, 1, [[102, 3]], 'table'], [LANTERN, 1, [[102, 1], [TORCH, 1]], 'table'], [LANTERN, 2, [[155, 2], [GLASS, 1]], 'table'],
+  [156, 1, [[155, 6], [103, 4], [104, 1]], 'table'], [158, 1, [[157, 1], [104, 3], [100, 2]], 'table'],
 ];
+const RCAT = r => { const it = ITEM[r[0]]; return it.tool || it.wear ? 'tool' : it.block ? 'block' : 'item'; };
 
 // ---------------- textures ----------------
 function mk(draw) { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); draw(g); return c; }
@@ -214,9 +260,26 @@ TEX[CLAY] = mk(g => speck(g, '#a0a8b8', ['#8a92a2', '#b0b8c8'], 40));
 TEX[GOLDB] = mk(g => { g.fillStyle = '#ffd23a'; g.fillRect(0, 0, 16, 16); g.fillStyle = '#fff6a0'; g.fillRect(1, 1, 14, 2); g.fillRect(1, 1, 2, 14); g.fillStyle = '#c89a10'; g.fillRect(1, 14, 14, 1); g.fillRect(14, 1, 1, 14); });
 TEX[DIAMB] = mk(g => { g.fillStyle = '#4ae8e0'; g.fillRect(0, 0, 16, 16); g.fillStyle = '#c8fff8'; g.fillRect(1, 1, 14, 2); g.fillRect(1, 1, 2, 14); g.fillStyle = '#1aa8a0'; g.fillRect(1, 14, 14, 1); g.fillRect(14, 1, 1, 14); g.fillRect(6, 6, 4, 4); });
 TEX[WOOL] = mk(g => { g.fillStyle = '#5ad85a'; g.fillRect(0, 0, 16, 16); g.fillStyle = '#8af08a'; g.fillRect(2, 2, 12, 12); g.fillStyle = '#c8ffc8'; g.fillRect(4, 4, 3, 3); });
+TEX[OBSID] = mk(g => { speck(g, '#1c1428', ['#2a1e3e', '#140e1e', '#3a2a5a'], 70); g.fillStyle = '#5a3a8a'; g.fillRect(4, 3, 2, 1); g.fillRect(11, 10, 2, 1); });
+TEX[CHEST] = mk(g => { g.fillStyle = '#8a5a2a'; g.fillRect(1, 4, 14, 12); g.fillStyle = '#a8743a'; g.fillRect(1, 4, 14, 4); g.fillStyle = '#5a3a1a'; g.fillRect(1, 8, 14, 1); g.fillRect(1, 15, 14, 1); g.fillRect(1, 4, 1, 12); g.fillRect(14, 4, 1, 12); g.fillStyle = '#e8c050'; g.fillRect(7, 7, 2, 3); });
+TEX[DOOR] = mk(g => { g.fillStyle = '#9a6a36'; g.fillRect(2, 0, 12, 16); g.fillStyle = '#7a5026'; g.fillRect(2, 0, 12, 1); g.fillRect(2, 0, 1, 16); g.fillRect(13, 0, 1, 16); g.fillRect(4, 8, 8, 1); g.fillStyle = '#e8c050'; g.fillRect(10, 3, 2, 2); });
+TEX[DOORT] = mk(g => { g.fillStyle = '#9a6a36'; g.fillRect(2, 0, 12, 16); g.fillStyle = '#7a5026'; g.fillRect(2, 0, 12, 1); g.fillRect(2, 0, 1, 16); g.fillRect(13, 0, 1, 16); g.fillStyle = '#bfe4ff'; g.fillRect(5, 3, 6, 5); g.fillStyle = '#7a5026'; g.fillRect(7, 3, 1, 5); g.fillRect(5, 5, 6, 1); });
+TEX[DOORO] = mk(g => { g.fillStyle = '#7a5026'; g.fillRect(1, 0, 3, 16); g.fillStyle = '#9a6a36'; g.fillRect(2, 0, 1, 16); });
+TEX[DOOROT] = TEX[DOORO];
+TEX[PLAT] = mk(g => { g.fillStyle = '#b8884a'; g.fillRect(0, 0, 16, 4); g.fillStyle = '#8a6030'; g.fillRect(0, 3, 16, 1); g.fillRect(3, 0, 1, 3); g.fillRect(11, 0, 1, 3); g.fillRect(2, 4, 2, 3); g.fillRect(12, 4, 2, 3); });
+TEX[BED] = mk(g => { g.fillStyle = '#6a4a2a'; g.fillRect(0, 10, 16, 3); g.fillRect(0, 6, 2, 10); g.fillRect(14, 8, 2, 8); g.fillStyle = '#d84a4a'; g.fillRect(2, 8, 12, 3); g.fillStyle = '#f0f0f0'; g.fillRect(2, 7, 4, 2); g.fillStyle = '#b83a3a'; g.fillRect(6, 8, 8, 1); });
+TEX[SBRICK] = mk(g => { speck(g, '#8a8a8a', ['#7a7a7a', '#999'], 30); g.fillStyle = '#5a5a5a'; g.fillRect(0, 7, 16, 1); g.fillRect(0, 15, 16, 1); g.fillRect(7, 0, 1, 7); g.fillRect(3, 8, 1, 7); g.fillRect(12, 8, 1, 7); });
+TEX[MOSSY] = mk(g => { g.drawImage(TEX[SBRICK], 0, 0); for (let i = 0; i < 40; i++) { g.fillStyle = rr() < .5 ? '#4a8a3a' : '#3a6a2a'; g.fillRect(rr() * 16 | 0, rr() < .6 ? rr() * 6 | 0 : rr() * 16 | 0, 1 + (rr() < .4), 1); } });
+TEX[LANTERN] = mk(g => { g.fillStyle = '#333'; g.fillRect(7, 0, 2, 3); g.fillRect(4, 3, 8, 2); g.fillRect(4, 13, 8, 2); g.fillRect(4, 5, 1, 8); g.fillRect(11, 5, 1, 8); g.fillStyle = '#ffd86a'; g.fillRect(5, 5, 6, 8); g.fillStyle = '#fff8d0'; g.fillRect(7, 7, 2, 4); });
+TEX[FLOWR] = mk(g => { g.fillStyle = '#3a8a2a'; g.fillRect(7, 8, 2, 8); g.fillRect(4, 11, 3, 1); g.fillStyle = '#e83a4a'; g.fillRect(6, 4, 4, 4); g.fillRect(5, 5, 6, 2); g.fillStyle = '#ffd23a'; g.fillRect(7, 5, 2, 2); });
+TEX[FLOWY] = mk(g => { g.fillStyle = '#3a8a2a'; g.fillRect(7, 8, 2, 8); g.fillRect(9, 12, 3, 1); g.fillStyle = '#ffd23a'; g.fillRect(6, 4, 4, 4); g.fillRect(5, 5, 6, 2); g.fillStyle = '#c86a1a'; g.fillRect(7, 5, 2, 2); });
+TEX[TGRASS] = mk(g => { for (let i = 0; i < 7; i++) { const x = 1 + i * 2 + (rr() * 2 | 0), h = 5 + (rr() * 8 | 0); g.fillStyle = rr() < .5 ? '#4f9a2e' : '#72c44a'; g.fillRect(x, 16 - h, 1, h); } });
+for (let s = 0; s < 4; s++) TEX[CROP0 + s] = mk(g => { const h = 4 + s * 3; for (let i = 0; i < 5; i++) { const x = 2 + i * 3; g.fillStyle = s === 3 ? '#c8a03a' : '#5aa83a'; g.fillRect(x, 16 - h, 1, h); if (s >= 2) { g.fillStyle = s === 3 ? '#e8c85a' : '#8ac85a'; g.fillRect(x - 1, 16 - h, 3, 3); } } g.fillStyle = '#5a3a1a'; g.fillRect(0, 15, 16, 1); });
+TEX[CRYSTAL] = mk(g => { g.fillStyle = '#7a3ad8'; g.fillRect(6, 4, 4, 12); g.fillRect(2, 9, 3, 7); g.fillRect(11, 7, 3, 9); g.fillStyle = '#c89aff'; g.fillRect(7, 5, 1, 9); g.fillRect(3, 10, 1, 5); g.fillRect(12, 8, 1, 6); g.fillStyle = '#f0e0ff'; g.fillRect(7, 4, 2, 1); });
+TEX[SAPLING] = mk(g => { g.fillStyle = '#6a4a2a'; g.fillRect(7, 9, 2, 7); g.fillStyle = '#3f9a32'; g.fillRect(4, 4, 8, 5); g.fillRect(6, 2, 4, 2); g.fillStyle = '#56b444'; g.fillRect(5, 5, 3, 2); });
 // background walls (dark copies)
 const BG = {};
-[DIRT, STONE, PLANK, SAND].forEach(id => { const c = mk(g => { g.drawImage(TEX[id], 0, 0); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 16, 16); }); BG[id] = c; });
+WALLOK.forEach(id => { const c = mk(g => { g.drawImage(TEX[id], 0, 0); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 16, 16); }); BG[id] = c; });
 // item icons
 function toolIcon(kind, col) {
   return mk(g => {
@@ -233,7 +296,8 @@ const ICON = {};
 function icon(id) {
   if (ICON[id]) return ICON[id];
   const it = ITEM[id]; let c;
-  if (it.block) { c = mk(g => g.drawImage(TEX[it.block], 0, 0)); if (it.block === LEAF || it.block === SNOWLEAF) { } }
+  if (it.block === DOOR) c = mk(g => { g.drawImage(TEX[DOORT], 0, 0, 16, 16, 3, 0, 10, 8); g.drawImage(TEX[DOOR], 0, 0, 16, 16, 3, 8, 10, 8); });
+  else if (it.block) c = mk(g => g.drawImage(TEX[it.block], 0, 0));
   else if (it.tool) c = toolIcon(it.tool, it.col);
   else if (it.wear) c = toolIcon('armor', it.col);
   else c = mk(g => {
@@ -244,6 +308,13 @@ function icon(id) {
     if (id === 105) { g.fillStyle = '#e8343a'; g.fillRect(3, 5, 10, 9); g.fillRect(4, 4, 8, 11); g.fillStyle = '#ff8a8a'; g.fillRect(5, 6, 2, 2); g.fillStyle = '#5a3a1a'; g.fillRect(8, 1, 1, 4); g.fillStyle = '#4ab83a'; g.fillRect(9, 2, 3, 2); }
     if (id === 106) { g.fillStyle = '#5ad85a'; g.fillRect(4, 6, 8, 7); g.fillRect(5, 5, 6, 9); g.fillStyle = '#c8ffc8'; g.fillRect(6, 7, 2, 2); }
     if (id === 107 || id === 108) { g.fillStyle = id === 107 ? '#9a4a20' : '#e87a7a'; g.fillRect(3, 4, 9, 8); g.fillRect(4, 3, 7, 10); g.fillStyle = '#f0e0d0'; g.fillRect(11, 10, 3, 3); }
+    if (id === 150 || id === 151) { g.fillStyle = '#9a9aa8'; g.fillRect(3, 5, 10, 9); g.fillRect(4, 14, 8, 1); g.fillStyle = '#c8c8d4'; g.fillRect(3, 5, 10, 2); g.fillStyle = '#555'; g.fillRect(2, 2, 1, 4); g.fillRect(13, 2, 1, 4); g.fillRect(3, 1, 10, 1); if (id === 151) { g.fillStyle = '#3a7aff'; g.fillRect(4, 5, 8, 2); } }
+    if (id === 152) { g.fillStyle = '#c8a050'; [[4, 6], [8, 4], [10, 8], [6, 10], [9, 12], [5, 13]].forEach(([x, y]) => g.fillRect(x, y, 2, 2)); }
+    if (id === 153) { g.fillStyle = '#c8a03a'; for (let i = 0; i < 4; i++) g.fillRect(4 + i * 2, 4, 1, 11); g.fillStyle = '#e8c85a'; for (let i = 0; i < 4; i++) g.fillRect(3 + i * 2, 2, 3, 4); g.fillStyle = '#8a6a2a'; g.fillRect(3, 10, 9, 1); }
+    if (id === 154) { g.fillStyle = '#b8742a'; g.fillRect(2, 6, 12, 7); g.fillRect(3, 5, 10, 9); g.fillStyle = '#d8a050'; g.fillRect(4, 6, 2, 1); g.fillRect(8, 6, 2, 1); g.fillRect(12, 7, 1, 1); }
+    if (id === 155) { g.fillStyle = '#7a3ad8'; g.fillRect(6, 2, 4, 12); g.fillRect(5, 4, 6, 8); g.fillStyle = '#e0c8ff'; g.fillRect(7, 3, 1, 8); }
+    if (id === 156) { g.fillStyle = '#5a3a1a'; g.fillRect(6, 8, 4, 8); g.fillStyle = '#ffd23a'; g.fillRect(4, 6, 8, 3); g.fillStyle = '#ff6a1a'; g.fillRect(5, 1, 6, 5); g.fillStyle = '#ffe08a'; g.fillRect(7, 2, 2, 3); g.fillStyle = '#7a3ad8'; g.fillRect(7, 10, 2, 2); }
+    if (id === 157) { g.fillStyle = '#c82a0a'; g.fillRect(3, 4, 4, 4); g.fillRect(9, 4, 4, 4); g.fillRect(3, 6, 10, 4); g.fillRect(5, 10, 6, 2); g.fillRect(7, 12, 2, 2); g.fillStyle = '#ffb21a'; g.fillRect(5, 6, 2, 2); g.fillRect(9, 7, 1, 1); }
   });
   ICON[id] = c; c.url = c.toDataURL(); return c;
 }
@@ -255,20 +326,46 @@ function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - x
 function fbm(x, y, o) { let s = 0, a = 1, f = 1, n = 0; for (let i = 0; i < o; i++) { s += vnoise(x * f, y * f) * a; n += a; a *= .5; f *= 2; } return s / n; }
 
 // ---------------- world ----------------
-const W = 480, H = 200;
-let tiles = new Uint8Array(W * H), surf = new Int16Array(W), topY = new Int16Array(W), bgw = new Uint8Array(W * H);
+let W = 800, H = 240;
+let tiles = new Uint8Array(W * H), surf = new Int16Array(W), topY = new Int16Array(W), bgw = new Uint8Array(W * H), wat = new Uint8Array(W * H);
+let chests = {}, plants = new Set(), biomeOf = new Uint8Array(W);
 const at = (x, y) => (x < 0 || x >= W || y < 0 || y >= H) ? (y >= H ? BEDROCK : AIR) : tiles[y * W + x];
-function setT(x, y, t) { if (x < 0 || x >= W || y < 0 || y >= H) return; tiles[y * W + x] = t; calcTop(x); lightDirty = true; }
+function setT(x, y, t) {
+  if (x < 0 || x >= W || y < 0 || y >= H) return; const i = y * W + x, old = tiles[i];
+  tiles[i] = t; if (t !== AIR) wat[i] = 0;
+  if (PLANT.has(old)) plants.delete(i); if (t === SAPLING || (t >= CROP0 && t < CROP3)) plants.add(i);
+  calcTop(x); lightDirty = true; wakeWater(x, y);
+}
 function calcTop(x) { let y = 0; while (y < H && !TILE[tiles[y * W + x]].opaque) y++; topY[x] = y; }
 function solid(x, y) { if (x < 0 || x >= W) return true; if (y < 0) return false; if (y >= H) return true; return TILE[tiles[y * W + x]].solid; }
-function generate(seed) {
-  SEED = seed; tiles = new Uint8Array(W * H); bgw = new Uint8Array(W * H);
-  const biome = new Uint8Array(W);
+function carveTree(x, h, kind) {
+  // kind 0 oak-ish, 1 pine, 2 big round
+  if (kind === 1) { const th = 5 + (hash(x, 5) * 5 | 0); for (let i = 1; i <= th; i++) tiles[(h - i) * W + x] = PINE; for (let k = 0; k < th - 1; k++) { let w = Math.min(3, Math.floor((k + 1) / 2)); if (k % 3 === 2) w = Math.max(0, w - 1); const yy = h - th - 1 + k; for (let dx = -w; dx <= w; dx++) if (tiles[yy * W + x + dx] === AIR) tiles[yy * W + x + dx] = SNOWLEAF; } tiles[(h - th - 2) * W + x] = SNOWLEAF; return; }
+  const th = kind === 2 ? 7 + (hash(x, 5) * 4 | 0) : 4 + (hash(x, 5) * 4 | 0), r = kind === 2 ? 3 : 2;
+  for (let i = 1; i <= th; i++) tiles[(h - i) * W + x] = LOG;
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r - 1; dx <= r + 1; dx++) { if (dx * dx * .7 + dy * dy > r * r + 1 + hash(x + dx, dy) * 1.5) continue; const yy = h - th - 1 + dy, xx = x + dx; if (yy > 0 && tiles[yy * W + xx] === AIR) tiles[yy * W + xx] = LEAF; }
+  if (kind === 2) for (const sx of [-1, 1]) { const by = h - th + 3; tiles[by * W + x + sx] = LOG; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 0; dy++) { const i = (by - 1 + dy) * W + x + sx * 2 + dx; if (tiles[i] === AIR) tiles[i] = LEAF; } }
+}
+function generate(seed, width) {
+  SEED = seed; W = width || W; H = W >= 1000 ? 260 : 240;
+  tiles = new Uint8Array(W * H); bgw = new Uint8Array(W * H); wat = new Uint8Array(W * H); surf = new Int16Array(W); topY = new Int16Array(W); biomeOf = new Uint8Array(W); chests = {}; plants = new Set();
+  const biome = biomeOf, BASE = 70, mid = W / 2 | 0;
   for (let x = 0; x < W; x++) {
-    const b = fbm(x / 140, 7.7, 2); biome[x] = b < .4 ? 1 : b > .62 ? 2 : 0; // 0 forest, 1 desert, 2 snow
-    let h = 62 + (fbm(x / 70, 1.3, 4) - .5) * 40 + (biome[x] === 2 ? -(fbm(x / 30, 9.1, 2) - .3) * 26 : 0);
-    if (Math.abs(x - W / 2) < 6) h = h * .5 + 62 * .5;
+    const tmp = fbm(x / 150, 7.7, 2), wet = fbm(x / 90, 3.3, 2);
+    biome[x] = tmp < .38 ? 1 : tmp > .63 ? 2 : wet > .52 ? 0 : 3; // 0 forest, 1 desert, 2 snow, 3 plains
+    let h = BASE + (fbm(x / 70, 1.3, 4) - .5) * 40;
+    if (biome[x] === 2) h -= Math.max(0, fbm(x / 34, 9.1, 3) - .32) * 60; // snowy mountains
+    if (biome[x] === 3) h = BASE + (h - BASE) * .45; // plains are flatter
+    if (Math.abs(x - mid) < 8) h = h * .4 + BASE * .6;
     surf[x] = Math.round(h);
+  }
+  // lakes: flatten the banks and carve a bowl, filled with water later
+  const lakes = [];
+  for (let x = 30; x < W - 30; x++) {
+    if (Math.abs(x - mid) < 30 || biome[x] === 1 || biome[x] === 2 || hash(x, 909) > .018) continue;
+    const w = 9 + (hash(x, 910) * 12 | 0), d = 3 + (hash(x, 911) * 4 | 0), lvl = surf[x + (w >> 1)];
+    for (let k = -3; k < w + 3; k++) { const xx = x + k; if (xx < 0 || xx >= W) continue; const inside = k >= 0 && k < w; const t = (k + .5) / w; surf[xx] = inside ? lvl + Math.max(1, Math.round(Math.sin(t * Math.PI) * d)) : lvl; }
+    lakes.push([x, w, lvl]); x += w + 25;
   }
   for (let x = 0; x < W; x++) {
     const h = surf[x], b = biome[x], dd = 4 + (hash(x, 3) * 3 | 0);
@@ -288,7 +385,7 @@ function generate(seed) {
           if (fbm(x / 3.5, y / 3.5 + 100, 2) > .76 && depth > 4) t = COAL;
           else if (depth > 16 && fbm(x / 3.2, y / 3.2 + 200, 2) > .78) t = IRON;
           else if (depth > 55 && fbm(x / 3, y / 3 + 400, 2) > .8) t = GOLD;
-          else if (y > H - 55 && fbm(x / 2.6, y / 2.6 + 600, 2) > .82) t = DIAM;
+          else if (y > H - 60 && fbm(x / 2.6, y / 2.6 + 600, 2) > .82) t = DIAM;
         }
         if (t === AIR && y > H - 22) t = LAVA;
       } else if (y === h) t = b === 1 ? SAND : b === 2 ? SNOW : GRASS;
@@ -296,20 +393,101 @@ function generate(seed) {
       if (y > h + 1) bgw[y * W + x] = y <= h + dd ? (b === 1 ? SAND : DIRT) : STONE;
     }
   }
-  // surface caves open up sometimes: keep the top layer mostly intact
-  // trees, cacti
+  // lake beds and water
+  for (const [lx, w, lvl] of lakes) for (let xx = lx; xx < lx + w; xx++) {
+    for (let y = lvl; y < surf[xx]; y++) { tiles[y * W + xx] = AIR; wat[y * W + xx] = 8; }
+    const bed = surf[xx]; tiles[bed * W + xx] = hash(xx, 912) < .6 ? SAND : CLAY; if (tiles[(bed + 1) * W + xx] === AIR) tiles[(bed + 1) * W + xx] = DIRT;
+  }
+  const isLake = x => lakes.some(([lx, w]) => x >= lx - 2 && x < lx + w + 2);
+  // trees, cacti, flowers, grass
   for (let x = 4; x < W - 4; x++) {
-    const h = surf[x]; if (tiles[h * W + x] === AIR) continue;
-    const r = hash(x, 77), b = biome[x];
-    if (Math.abs(x - W / 2) < 3) continue;
-    if (b === 0 && r < .16) { const th = 4 + (hash(x, 5) * 4 | 0); for (let i = 1; i <= th; i++) tiles[(h - i) * W + x] = LOG; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { if (Math.abs(dx) + Math.abs(dy) > 3) continue; const yy = h - th - 1 + dy, xx = x + dx; if (tiles[yy * W + xx] === AIR) tiles[yy * W + xx] = LEAF; } x += 3; }
-    else if (b === 2 && r < .14) { const th = 5 + (hash(x, 5) * 4 | 0); for (let i = 1; i <= th; i++) tiles[(h - i) * W + x] = PINE; for (let k = 0; k < th - 1; k++) { const w = Math.max(0, 2 - Math.floor(k / 2) % 3 + (k < 2 ? 0 : 0)); const yy = h - th - 1 + k; for (let dx = -w; dx <= w; dx++) if (tiles[yy * W + x + dx] === AIR) tiles[yy * W + x + dx] = SNOWLEAF; } tiles[(h - th - 2) * W + x] = SNOWLEAF; x += 3; }
+    const h = surf[x]; if (tiles[h * W + x] === AIR || isLake(x) || Math.abs(x - mid) < 3) continue;
+    const r = hash(x, 77), b = biome[x], top = tiles[h * W + x];
+    if (b === 0 && r < .2) { carveTree(x, h, hash(x, 78) < .25 ? 2 : 0); x += 3; }
+    else if (b === 3 && r < .035) { carveTree(x, h, 0); x += 3; }
+    else if (b === 2 && r < .14) { carveTree(x, h, 1); x += 3; }
     else if (b === 1 && r < .07) { const th = 2 + (hash(x, 5) * 2 | 0); for (let i = 1; i <= th; i++) tiles[(h - i) * W + x] = CACTUS; x += 2; }
+    else if (top === GRASS && tiles[(h - 1) * W + x] === AIR) { const q = hash(x, 79); if (q < (b === 3 ? .45 : .25)) tiles[(h - 1) * W + x] = q < .07 ? FLOWR : q < .13 ? FLOWY : TGRASS; }
+  }
+  // underground: glow crystals deep down, ruins with treasure, still water pools
+  for (let y = 0; y < H - 2; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x; if (tiles[i] !== AIR || y - surf[x] < 60) continue;
+    const below = tiles[i + W], above = tiles[i - W];
+    if ((below === STONE || above === STONE) && hash(x, y + 5000) < .035) tiles[i] = CRYSTAL;
+  }
+  const nR = Math.max(3, W / 160 | 0);
+  for (let k = 0; k < nR * 6 && Object.keys(chests).length < nR; k++) {
+    const rx = 20 + (hash(k, 7001) * (W - 60) | 0), rw = 9 + (hash(k, 7002) * 8 | 0), rh = 5 + (hash(k, 7003) * 2 | 0);
+    const ry = Math.min(H - 30, surf[rx] + 28 + (hash(k, 7004) * (H - surf[rx] - 60) | 0));
+    if (Math.abs(rx - mid) < 20 || ry + rh >= H - 24) continue;
+    let lavaNear = false; for (let y = ry - 1; y <= ry + rh; y++) for (let x = rx - 1; x <= rx + rw; x++) if (tiles[y * W + x] === LAVA) lavaNear = true; if (lavaNear) continue;
+    for (let y = ry; y < ry + rh; y++) for (let x = rx; x < rx + rw; x++) {
+      const edge = y === ry || y === ry + rh - 1 || x === rx || x === rx + rw - 1, i = y * W + x;
+      tiles[i] = edge ? (hash(x, y + 7100) < .45 ? MOSSY : hash(x, y + 7101) < .1 ? AIR : SBRICK) : AIR; bgw[i] = SBRICK;
+    }
+    // doorways on both sides
+    for (const dx of [rx, rx + rw - 1]) { tiles[(ry + rh - 2) * W + dx] = AIR; tiles[(ry + rh - 3) * W + dx] = AIR; }
+    const cxp = rx + (rw >> 1), cyp = ry + rh - 2; tiles[cyp * W + cxp] = CHEST; chests[cxp + ',' + cyp] = lootChest(k);
+    tiles[(ry + 1) * W + rx + 2] = LANTERN; tiles[(ry + 1) * W + rx + rw - 3] = LANTERN;
+  }
+  // a few cave pools: fill flat cave floors with water
+  for (let k = 0; k < W / 25; k++) {
+    const x = 5 + (hash(k, 8001) * (W - 10) | 0), y0 = surf[x] + 12 + (hash(k, 8002) * 60 | 0);
+    for (let y = y0; y < Math.min(H - 25, y0 + 40); y++) {
+      const i = y * W + x; if (tiles[i] !== AIR || !TILE[tiles[i + W]].solid) continue;
+      let L = x, R = x; while (L > 1 && tiles[y * W + L - 1] === AIR && TILE[tiles[(y + 1) * W + L - 1]].solid) L--; while (R < W - 2 && tiles[y * W + R + 1] === AIR && TILE[tiles[(y + 1) * W + R + 1]].solid) R++;
+      if (TILE[tiles[y * W + L - 1]].solid && TILE[tiles[y * W + R + 1]].solid && R - L >= 3 && R - L < 30) for (let xx = L; xx <= R; xx++) wat[y * W + xx] = 8;
+      break;
+    }
   }
   for (let x = 0; x < W; x++) calcTop(x);
+  for (let i = 0; i < W * H; i++) if (wat[i]) wq.add(i);
+  for (let n = 0; n < 400 && wq.size; n++) stepWater(20000); // let the water settle before you arrive
 }
-// RLE save
-function rle(a) { const o = []; let p = a[0], n = 1; for (let i = 1; i < a.length; i++) { if (a[i] === p && n < 65535) n++; else { o.push(p, n); p = a[i]; n = 1; } } o.push(p, n); return o; }
+function lootChest(k) {
+  const L = [], add = (id, n) => { const it = ITEM[id]; L.push(it.dur ? { id, n: 1, d: it.dur } : { id, n }); }, r = j => hash(k, 7200 + j);
+  add(TORCH, 6 + (r(1) * 10 | 0)); add(102, 2 + (r(2) * 5 | 0)); if (r(3) < .7) add(103, 1 + (r(4) * 4 | 0)); if (r(5) < .35) add(104, 1 + (r(6) * 2 | 0));
+  add(154, 2 + (r(7) * 3 | 0)); add(152, 3 + (r(8) * 5 | 0)); if (r(9) < .5) add(155, 2 + (r(10) * 4 | 0)); if (r(11) < .3) add(150, 1); if (r(12) < .25) add(BED, 1); if (r(13) < .2) add(112, 1);
+  const out = Array.from({ length: 18 }, () => null);
+  L.forEach((s, j) => { let k2 = (j * 7 + (r(14) * 18 | 0)) % 18; while (out[k2]) k2 = (k2 + 1) % 18; out[k2] = s; }); return out;
+}
+// ---------------- water ----------------
+// each open cell holds 0-8 parts of water; it falls, then spreads sideways to level out
+let wq = new Set(), wFlip = false;
+const canWet = i => tiles[i] === AIR;
+function wakeWater(x, y) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && xx < W && yy >= 0 && yy < H && wat[yy * W + xx]) wq.add(yy * W + xx); } }
+function stepWater(max) {
+  if (!wq.size) return; const list = Array.from(wq); wq.clear(); wFlip = !wFlip;
+  list.sort((a, b) => b - a); // bottom rows first
+  let n = 0;
+  for (const i of list) {
+    if (++n > max) { wq.add(i); continue; }
+    let a = wat[i]; if (!a) continue; if (tiles[i] !== AIR) { wat[i] = 0; continue; }
+    const x = i % W, y = (i / W) | 0;
+    // water meets lava: the lava cools into obsidian
+    for (const j of [i + 1, i - 1, i + W, i - W]) if (j >= 0 && j < W * H && tiles[j] === LAVA) { tiles[j] = OBSID; calcTop(j % W); lightDirty = true; a--; if (typeof SFX !== 'undefined' && state === 'play') noise(.25, .08, 2500); }
+    if (a <= 0) { wat[i] = 0; continue; }
+    let moved = false;
+    const d = i + W;
+    if (y + 1 < H && canWet(d) && wat[d] < 8) { const m = Math.min(a, 8 - wat[d]); wat[d] += m; a -= m; wq.add(d); moved = true; }
+    if (a > 0) {
+      const sides = wFlip ? [i - 1, i + 1] : [i + 1, i - 1];
+      for (const j of sides) {
+        const jx = j % W; if (Math.abs(jx - x) !== 1 || !canWet(j)) continue;
+        const diff = a - wat[j];
+        if (diff >= 2) { const m = diff >> 1; wat[j] += m; a -= m; wq.add(j); moved = true; }
+        else if (a === 1 && wat[j] === 0 && j + W < W * H && canWet(j + W) && wat[j + W] < 8) { wat[j] += 1; a = 0; wq.add(j); moved = true; break; }
+      }
+    }
+    wat[i] = a;
+    if (moved) { wq.add(i); if (i - W >= 0 && wat[i - W]) wq.add(i - W); if (a) { if (wat[i - 1]) wq.add(i - 1); if (wat[i + 1]) wq.add(i + 1); } }
+  }
+}
+// ---------------- saves ----------------
+// v2: run-length bytes packed into a short text string
+function pack(a) { let s = ''; let p = a[0], n = 1; const put = (v, c) => { s += String.fromCharCode(v); while (c >= 128) { s += String.fromCharCode((c & 127) | 128); c >>>= 7; } s += String.fromCharCode(c); }; for (let i = 1; i < a.length; i++) { if (a[i] === p) n++; else { put(p, n); p = a[i]; n = 1; } } put(p, n); return btoa(s); }
+function unpack(str, len) { const s = atob(str), a = new Uint8Array(len); let k = 0, i = 0; while (i < s.length && k < len) { const v = s.charCodeAt(i++); let c = 0, sh = 0, b; do { b = s.charCodeAt(i++); c |= (b & 127) << sh; sh += 7; } while (b & 128); a.fill(v, k, Math.min(len, k + c)); k += c; } return a; }
+// v1 (old saves)
 function unrle(o, len) { const a = new Uint8Array(len); let k = 0; for (let i = 0; i < o.length; i += 2) { a.fill(o[i], k, k + o[i + 1]); k += o[i + 1]; } return a; }
 
 // ---------------- lighting ----------------
@@ -317,6 +495,7 @@ let light = new Uint8Array(W * H), lightDirty = true, lightBox = [0, 0, 0, 0];
 const lc = document.createElement('canvas'), lg = lc.getContext('2d');
 let sky = 15;
 function computeLight(x0, y0, x1, y1) {
+  if (light.length !== W * H) light = new Uint8Array(W * H);
   x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(W - 1, x1); y1 = Math.min(H - 1, y1);
   const q = [];
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -326,14 +505,14 @@ function computeLight(x0, y0, x1, y1) {
     if (t.light > l) l = t.light;
     light[i] = l; if (l > 1) q.push(i);
   }
-  if (P && P.hp > 0) { const px = Math.floor(P.x + P.w / 2), py = Math.floor(P.y + .8), hl = held() && held().id === TORCH ? 13 : 7; if (px >= x0 && px <= x1 && py >= y0 && py <= y1) { const i = py * W + px; if (light[i] < hl) { light[i] = hl; q.push(i); } } }
+  if (P && P.hp > 0) { const px = Math.floor(P.x + P.w / 2), py = Math.floor(P.y + .8), hl = held() && (held().id === TORCH || held().id === LANTERN) ? 13 : held() && held().id === 155 ? 10 : 7; if (px >= x0 && px <= x1 && py >= y0 && py <= y1) { const i = py * W + px; if (light[i] < hl) { light[i] = hl; q.push(i); } } }
   let h = 0;
   while (h < q.length) {
     const i = q[h++], l = light[i], x = i % W, y = (i / W) | 0;
     for (let k = 0; k < 4; k++) {
       const nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0), ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
       if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue;
-      const j = ny * W + nx, nl = l - (TILE[tiles[j]].opaque ? 3 : 1);
+      const j = ny * W + nx, nl = l - (TILE[tiles[j]].opaque ? 2 : wat[j] > 4 ? 2 : 1);
       if (nl > light[j]) { light[j] = nl; if (nl > 1) q.push(j); }
     }
   }
@@ -342,38 +521,56 @@ function computeLight(x0, y0, x1, y1) {
 
 // ---------------- state ----------------
 let state = 'menu', P = null, inv = null, mobs = [], drops = [], parts = [], world = null;
-let sel = 0, cursorItem = null, time = .3, stats = null, ach = null, spawnPt = null, saveT = 0;
+let sel = 0, cursorItem = null, time = .3, stats = null, ach = null, spawnPt = null, bedPt = null, saveT = 0, openChest = null, wallMode = false, ctab = 'all';
 const keys = {}, mouse = { x: 0, y: 0, l: false, r: false };
-let mineT = 0, mineX = -1, mineY = -1, swing = 0, placeCD = 0, touchMode = 'mine';
+let mineT = 0, mineX = -1, mineY = -1, swing = 0, placeCD = 0, touchMode = 'mine', jumpBuf = 0;
 const ACH = [
-  ['wood', '🪵 Getting Wood', 'Chop a tree'], ['table', '🔨 Workbench', 'Craft a crafting table'], ['spick', '⛏️ Stone Age', 'Craft a stone pickaxe'], ['torch', '🔥 Light It Up', 'Place a torch'],
-  ['iron', '⚙️ Iron Age', 'Smelt an iron ingot'], ['gold', '🪙 Gold Rush', 'Smelt a gold ingot'], ['diam', '💎 Diamonds!', 'Mine a diamond'], ['deep', '🕳️ Deep Diver', 'Reach the lava layer'],
-  ['kill10', '⚔️ Monster Hunter', 'Defeat 10 monsters'], ['night', '🌙 Survivor', 'Survive a whole night'], ['build', '🏠 Builder', 'Place 200 blocks'], ['dsword', '🗡️ Legendary', 'Craft a diamond sword'],
+  ['wood', '🪵 First Timber', 'Chop down a tree'], ['table', '🔨 Handy Work', 'Make a crafting table'], ['spick', '⛏️ Rock Solid', 'Make a stone pickaxe'], ['torch', '🔥 Night Light', 'Place a torch'],
+  ['bed', '🛏️ Home Base', 'Sleep in a bed'], ['farm', '🌾 Green Thumb', 'Harvest ripe wheat'], ['iron', '⚙️ Smelter', 'Smelt an iron ingot'], ['ruin', '🏺 Treasure Hunter', 'Open a chest in old ruins'],
+  ['gold', '🪙 Shiny!', 'Smelt a gold ingot'], ['crystal', '🔮 Glow Up', 'Collect a crystal shard'], ['diam', '💎 Gem Hunter', 'Mine a diamond'], ['deep', '🕳️ Way Down', 'Reach the lava layer'],
+  ['kill10', '⚔️ Night Guard', 'Defeat 10 monsters'], ['night', '🌙 Dawn Patrol', 'Survive a whole night'], ['build', '🏠 Architect', 'Place 200 blocks'], ['dsword', '🗡️ Sharp Edge', 'Make a diamond sword'],
+  ['boss', '🔥 Ember Slayer', 'Defeat the Ember Wraith'], ['eblade', '⚡ Frontier Legend', 'Make the Ember Blade'],
 ];
-function grant(k) { if (ach[k]) return; ach[k] = 1; const a = ACH.find(x => x[0] === k); const d = document.createElement('div'); d.innerHTML = 'Achievement! ' + a[1] + '<small>' + a[2] + '</small>'; $('toast').appendChild(d); setTimeout(() => d.remove(), 4000); SFX.ach(); ls.set('bf_ach', ach); }
-function newPlayer() { return { x: spawnPt.x, y: spawnPt.y, w: .7, h: 1.75, vx: 0, vy: 0, hp: 100, face: 1, ground: false, hurtT: 0, inv: 0, walk: 0, fallV: 0 }; }
+// the goal shown on screen: the first of these not done yet
+const GOALS = [
+  ['wood', 'Chop down a tree', 'Hold left click on a trunk'], ['table', 'Make a crafting table', 'E opens crafting: logs → planks → table'], ['spick', 'Make a stone pickaxe', 'Dig down to stone, craft near your table'],
+  ['torch', 'Place a torch', 'Coal + stick make torches'], ['bed', 'Sleep in a bed', 'Plant seeds from tall grass, grow wheat, craft a bed'], ['iron', 'Smelt an iron ingot', 'Make a furnace from 8 cobblestone'],
+  ['ruin', 'Find old ruins', 'Mossy brick rooms hide deep underground'], ['diam', 'Mine a diamond', 'Diamonds hide near the bottom'], ['crystal', 'Collect a crystal shard', 'Purple crystals glow in deep caves'],
+  ['boss', 'Defeat the Ember Wraith', 'Craft an Ember Totem and use it at night'], ['eblade', 'Make the Ember Blade', 'Ember Heart + 3 diamonds + 2 sticks'],
+];
+function grant(k) { if (ach[k]) return; ach[k] = 1; const a = ACH.find(x => x[0] === k); const d = document.createElement('div'); d.innerHTML = 'Achievement! ' + a[1] + '<small>' + a[2] + '</small>'; $('toast').appendChild(d); setTimeout(() => d.remove(), 4000); SFX.ach(); ls.set('bf_ach', ach); goalDirty = true; }
+function newPlayer() { const sp = bedPt && at(bedPt.x, bedPt.y) === BED ? { x: bedPt.x + .15, y: bedPt.y - .8 } : spawnPt; return { x: sp.x, y: sp.y, w: .7, h: 1.75, vx: 0, vy: 0, hp: 100, food: 100, face: 1, ground: false, hurtT: 0, inv: 0, walk: 0, fallV: 0, coyote: 0, stepOff: 0 }; }
 function findSpawn() { const x = W / 2 | 0; let y = 0; while (y < H && !solid(x, y)) y++; return { x: x + .15, y: y - 1.8 }; }
-function newWorld(seed) {
-  generate(seed);
-  spawnPt = findSpawn(); P = newPlayer();
+function newWorld(seed, width) {
+  generate(seed, width);
+  bedPt = null; spawnPt = findSpawn(); P = newPlayer();
   inv = Array.from({ length: 36 }, () => null);
   inv[0] = { id: 140, n: 1, d: ITEM[140].dur }; inv[1] = { id: TORCH, n: 6 }; inv[2] = { id: 105, n: 3 };
-  time = .28; stats = { placed: 0, kills: 0, nights: 0 }; mobs = []; drops = []; lightDirty = true;
+  time = .28; stats = { placed: 0, kills: 0, nights: 0 }; mobs = []; drops = []; shots.length = 0; lightDirty = true; camSnap = true;
   world = { seed };
 }
 function save() {
-  if (!world) return;
-  const s = { v: 1, seed: world.seed, t: Array.from(rle(tiles)), b: Array.from(rle(bgw)), surf: Array.from(surf), inv, p: { x: P.x, y: P.y, hp: P.hp }, sp: spawnPt, time, stats, sel };
-  if (!ls.set('bf_world', s)) { /* storage full: drop bg */ }
+  if (!world) return true;
+  const s = { v: 2, W, H, seed: world.seed, t: pack(tiles), b: pack(bgw), w: pack(wat), surf: Array.from(surf), inv, chests, p: { x: P.x, y: P.y, hp: P.hp, food: P.food }, sp: spawnPt, bed: bedPt, time, stats, sel };
+  const ok = ls.set('bf_world', s);
+  if (!ok && !save.warned) { save.warned = true; toastMsg('⚠️ Could not save: this browser\'s storage is full'); }
+  return ok;
 }
 function load() {
-  const s = ls.get('bf_world', null); if (!s || s.v !== 1) return false;
+  const s = ls.get('bf_world', null); if (!s || (s.v !== 1 && s.v !== 2)) return false;
   try {
-    SEED = s.seed; tiles = unrle(s.t, W * H); bgw = unrle(s.b, W * H); surf = Int16Array.from(s.surf);
-    for (let x = 0; x < W; x++) calcTop(x);
-    spawnPt = s.sp; P = newPlayer(); P.x = s.p.x; P.y = s.p.y; P.hp = s.p.hp || 100; inv = s.inv; time = s.time; stats = s.stats; sel = s.sel || 0; mobs = []; drops = []; world = { seed: s.seed }; lightDirty = true;
+    SEED = s.seed;
+    if (s.v === 1) { W = 480; H = 200; tiles = unrle(s.t, W * H); bgw = unrle(s.b, W * H); wat = new Uint8Array(W * H); chests = {}; }
+    else { W = s.W; H = s.H; tiles = unpack(s.t, W * H); bgw = unpack(s.b, W * H); wat = s.w ? unpack(s.w, W * H) : new Uint8Array(W * H); chests = s.chests || {}; }
+    surf = Int16Array.from(s.surf); topY = new Int16Array(W); biomeOf = new Uint8Array(W);
+    for (let x = 0; x < W; x++) { calcTop(x); const top = tiles[surf[x] * W + x]; biomeOf[x] = top === SAND ? 1 : top === SNOW ? 2 : 0; }
+    plants = new Set(); wq = new Set();
+    for (let i = 0; i < W * H; i++) { const t = tiles[i]; if (t === SAPLING || (t >= CROP0 && t < CROP3)) plants.add(i); if (wat[i]) wq.add(i); }
+    spawnPt = s.sp; bedPt = s.bed || null; P = newPlayer(); P.x = s.p.x; P.y = s.p.y; P.hp = s.p.hp || 100; P.food = s.p.food == null ? 100 : s.p.food;
+    inv = s.inv.map(x => x && ITEM[x.id] ? x : null); while (inv.length < 36) inv.push(null);
+    time = s.time; stats = s.stats || { placed: 0, kills: 0, nights: 0 }; sel = s.sel || 0; mobs = []; drops = []; shots.length = 0; world = { seed: s.seed }; lightDirty = true; camSnap = true;
     return true;
-  } catch (e) { return false; }
+  } catch (e) { console.warn('load failed', e); return false; }
 }
 
 // ---------------- inventory ----------------
@@ -394,11 +591,16 @@ function near(id, r) { const px = Math.floor(P.x + P.w / 2), py = Math.floor(P.y
 
 // ---------------- physics ----------------
 function hits(x, y, w, h) { for (let ty = Math.floor(y); ty <= Math.floor(y + h - 1e-6); ty++) for (let tx = Math.floor(x); tx <= Math.floor(x + w - 1e-6); tx++) if (solid(tx, ty)) return true; return false; }
-function onLadder(e) { for (let ty = Math.floor(e.y); ty <= Math.floor(e.y + e.h - 1e-6); ty++) for (let tx = Math.floor(e.x); tx <= Math.floor(e.x + e.w - 1e-6); tx++) if (at(tx, ty) === LADDER) return true; return false; }
-function inLava(e) { for (let ty = Math.floor(e.y); ty <= Math.floor(e.y + e.h - 1e-6); ty++) for (let tx = Math.floor(e.x); tx <= Math.floor(e.x + e.w - 1e-6); tx++) if (at(tx, ty) === LAVA) return true; return false; }
+function touching(e, test) { for (let ty = Math.floor(e.y); ty <= Math.floor(e.y + e.h - 1e-6); ty++) for (let tx = Math.floor(e.x); tx <= Math.floor(e.x + e.w - 1e-6); tx++) if (test(tx, ty)) return true; return false; }
+const onLadder = e => touching(e, (x, y) => at(x, y) === LADDER);
+const inLava = e => touching(e, (x, y) => at(x, y) === LAVA);
+// how deep in water: 0 dry, 1 feet, 2 waist or more
+function wetness(e) { const x0 = Math.floor(e.x + .1), x1 = Math.floor(e.x + e.w - .1); let best = 0; for (let x = x0; x <= x1; x++) { if (x < 0 || x >= W) continue; const ym = Math.floor(e.y + e.h * .45), yf = Math.floor(e.y + e.h - .05); if (ym >= 0 && ym < H && wat[ym * W + x] >= 3) return 2; if (yf >= 0 && yf < H && wat[yf * W + x] >= 2) best = 1; } return best; }
 function move(e, dt, step) {
-  const lad = e === P && onLadder(e);
-  if (lad) { e.vy = (keys.KeyW || keys.Space || keys.ArrowUp || tJump) ? -5 : (keys.KeyS || keys.ArrowDown) ? 5 : Math.min(e.vy + 30 * dt, 2); }
+  const lad = e === P && onLadder(e), wet = e.wet || 0;
+  const up = e === P && (keys.KeyW || keys.Space || keys.ArrowUp || tJump), down = e === P && (keys.KeyS || keys.ArrowDown || tDown);
+  if (lad) { e.vy = up ? -5 : down ? 5 : Math.min(e.vy + 30 * dt, 2); }
+  else if (wet === 2) { e.vy += (e.float ? -14 : 9) * dt; e.vy *= Math.pow(.2, dt); e.vy = clamp(e.vy, -5, 3.5); }
   else e.vy = Math.min(e.vy + 32 * dt, 24);
   if (e.lava) { e.vy = Math.min(e.vy, 3); }
   const n = Math.ceil(Math.max(Math.abs(e.vx), Math.abs(e.vy)) * dt / .4) || 1, sdt = dt / n;
@@ -406,13 +608,17 @@ function move(e, dt, step) {
   for (let s = 0; s < n; s++) {
     const dx = e.vx * sdt; e.x += dx;
     if (hits(e.x, e.y, e.w, e.h)) {
-      if (step && e.groundPrev && !hits(e.x, e.y - 1.05, e.w, e.h)) { e.y -= 1.05; }
+      if (step && (e.groundPrev || wet) && !hits(e.x, e.y - 1.05, e.w, e.h)) { e.y -= 1.05; e.stepOff = (e.stepOff || 0) + 1.05; }
       else { if (dx > 0) e.x = Math.floor(e.x + e.w) - e.w - 1e-4; else e.x = Math.floor(e.x) + 1 + 1e-4; blocked = true; e.vx = 0; }
     }
-    const dy = e.vy * sdt; e.y += dy;
+    const prevBot = e.y + e.h, dy = e.vy * sdt; e.y += dy;
     if (hits(e.x, e.y, e.w, e.h)) {
       if (dy > 0) { e.y = Math.floor(e.y + e.h) - e.h - 1e-4; e.ground = true; e.landV = e.vy; } else e.y = Math.floor(e.y) + 1 + 1e-4;
       e.vy = 0;
+    } else if (dy > 0 && !(e === P && down)) {
+      // one-way wooden platforms: land on them only when falling from above
+      const ty = Math.floor(e.y + e.h);
+      if (prevBot <= ty + 1e-3 && touching({ x: e.x, y: ty, w: e.w, h: 1 }, (x, y) => at(x, y) === PLAT)) { e.y = ty - e.h - 1e-4; e.ground = true; e.landV = e.vy; e.vy = 0; }
     }
   }
   e.groundPrev = e.ground;
@@ -421,73 +627,149 @@ function move(e, dt, step) {
 
 // ---------------- mining / placing ----------------
 function reachOK(tx, ty) { const cx = P.x + P.w / 2, cy = P.y + .6; return Math.hypot(tx + .5 - cx, ty + .5 - cy) < 5.2; }
+const WOODY = new Set([LOG, PINE, PLANK, TABLE, CACTUS, LADDER, CHEST, DOOR, DOORT, DOORO, DOOROT, PLAT, BED, SAPLING]);
 function mineTime(t, h) {
   const it = h && ITEM[h.id], T = TILE[t];
   let pow = 1;
   if (T.pick) pow = it && it.tool === 'pick' ? it.pow : .35;
-  else if ([LOG, PINE, PLANK, TABLE, CACTUS, LADDER].includes(t)) pow = it && it.tool === 'axe' ? it.pow : 1;
+  else if (WOODY.has(t)) pow = it && it.tool === 'axe' ? it.pow : 1;
   else pow = it && it.tool ? 1.6 : 1;
   return T.hard / pow;
 }
 function canHarvest(t, h) { const T = TILE[t]; if (!T.tier) return true; const it = h && ITEM[h.id]; return !!(it && it.tool === 'pick' && it.tier >= T.tier); }
 function breakTile(x, y, byPlayer) {
   const t = at(x, y), T = TILE[t];
+  // a door is two blocks tall: take both halves
+  if (t === DOOR || t === DOORO) { const top = at(x, y - 1); if (top === DOORT || top === DOOROT) setT(x, y - 1, AIR); }
+  if (t === DOORT || t === DOOROT) { const bot = at(x, y + 1); if (bot === DOOR || bot === DOORO) { breakTile(x, y + 1, byPlayer); return; } }
+  if (t === CHEST) { const k = x + ',' + y, c = chests[k]; if (c) { c.forEach(s => s && spawnDrop(x + .5, y + .4, s.id, s.n, s.d)); delete chests[k]; } }
+  if (t === BED && bedPt && bedPt.x === x && bedPt.y === y) { bedPt = null; toastMsg('Your bed is gone: you will respawn at the world spawn'); }
   setT(x, y, AIR);
   burstTile(x, y, t);
   SFX.brk(T.snd);
   if (!byPlayer || canHarvest(t, held())) { if (T.drop) spawnDrop(x + .5, y + .4, T.drop, 1); }
   if (t === LEAF && Math.random() < .07) spawnDrop(x + .5, y + .4, 105, 1);
+  if ((t === LEAF || t === SNOWLEAF) && Math.random() < .06) spawnDrop(x + .5, y + .4, SAPLING, 1);
   if (t === GRASS && Math.random() < .02) spawnDrop(x + .5, y + .4, 105, 1);
+  if (t === TGRASS && Math.random() < .4) spawnDrop(x + .5, y + .4, 152, 1);
+  if (t >= CROP0 && t <= CROP3) { if (t === CROP3) { spawnDrop(x + .5, y + .4, 153, 1 + (Math.random() < .5)); spawnDrop(x + .5, y + .4, 152, 1 + (Math.random() < .6)); if (byPlayer) grant('farm'); } else spawnDrop(x + .5, y + .4, 152, 1); }
+  if (t === CRYSTAL && byPlayer) grant('crystal');
   if (t === DIAM && byPlayer && canHarvest(t, held())) grant('diam');
   if ((t === LOG || t === PINE) && byPlayer) {
     grant('wood');
-    // timber! fall the rest of the trunk and decay loose leaves
+    // timber! the rest of the trunk falls and loose leaves drop
     let yy = y - 1; while (at(x, yy) === t) { setT(x, yy, AIR); burstTile(x, yy, t); spawnDrop(x + .5, yy + .4, LOG, 1); yy--; }
-    for (let dy = -9; dy <= 2; dy++) for (let dx = -4; dx <= 4; dx++) { const lx = x + dx, ly = y + dy, lt = at(lx, ly); if (lt !== LEAF && lt !== SNOWLEAF) continue; let sup = false; for (let a = -3; a <= 3 && !sup; a++) for (let b = -3; b <= 3; b++) { const st = at(lx + a, ly + b); if (st === LOG || st === PINE) { sup = true; break; } } if (!sup) { setT(lx, ly, AIR); if (Math.random() < .3) burstTile(lx, ly, lt); if (lt === LEAF && Math.random() < .06) spawnDrop(lx + .5, ly + .4, 105, 1); } }
+    for (const sx of [-1, 1]) for (let k = 1; k < 13; k++) if (at(x + sx, y - k) === LOG && !solid(x + sx, y - k + 1) && at(x + sx, y - k + 1) !== LOG) { setT(x + sx, y - k, AIR); spawnDrop(x + sx + .5, y - k + .4, LOG, 1); }
+    for (let dy = -12; dy <= 2; dy++) for (let dx = -5; dx <= 5; dx++) { const lx = x + dx, ly = y + dy, lt = at(lx, ly); if (lt !== LEAF && lt !== SNOWLEAF) continue; let sup = false; for (let a = -3; a <= 3 && !sup; a++) for (let b = -3; b <= 3; b++) { const st = at(lx + a, ly + b); if (st === LOG || st === PINE) { sup = true; break; } } if (!sup) { setT(lx, ly, AIR); if (Math.random() < .3) burstTile(lx, ly, lt); if (lt === LEAF && Math.random() < .06) spawnDrop(lx + .5, ly + .4, 105, 1); if (Math.random() < .05) spawnDrop(lx + .5, ly + .4, SAPLING, 1); } }
   }
   if (t === CACTUS) { let yy = y - 1; while (at(x, yy) === CACTUS) { setT(x, yy, AIR); spawnDrop(x + .5, yy + .4, CACTUS, 1); yy--; } }
-  // things that need support fall: torches / tables on top
-  const above = at(x, y - 1); if ((above === TORCH || above === TABLE) && !solid(x, y)) { if (!(above === TORCH && (solid(x - 1, y - 1) || solid(x + 1, y - 1) || bgw[(y - 1) * W + x]))) breakTile(x, y - 1, false); }
+  // things that need a floor fall: torches, tables, plants, beds, chests on top
+  const above = at(x, y - 1);
+  if ((above === TORCH || above === TABLE || above === BED || above === CHEST || above === DOOR || above === DOORO || PLANT.has(above)) && !solid(x, y)) {
+    const wallHeld = (above === TORCH || above === LANTERN) && (solid(x - 1, y - 1) || solid(x + 1, y - 1) || bgw[(y - 1) * W + x]);
+    if (!wallHeld) breakTile(x, y - 1, false);
+  }
   // sand falls
   let sy = y - 1; while (at(x, sy) === SAND && at(x, sy + 1) === AIR) { setT(x, sy, AIR); let fy = sy; while (at(x, fy + 1) === AIR) fy++; setT(x, fy, SAND); sy--; }
-  wearTool();
+  if (byPlayer) wearTool();
 }
 function wearTool() { const h = held(); if (h && ITEM[h.id].dur) { h.d--; if (h.d <= 0) { inv[sel] = null; SFX.brk(300); toastMsg('Your ' + ITEM[h.id].n + ' broke!'); } invDirty = true; } }
+const FLOORED = new Set([TORCH, TABLE, FURN, BED, CHEST, DOOR, FLOWR, FLOWY, TGRASS, SAPLING]);
 function canPlace(x, y, id) {
   if (x < 0 || x >= W || y < 1 || y >= H - 1) return false;
-  const cur = at(x, y); if (cur !== AIR && cur !== LEAF && cur !== SNOWLEAF) return false;
+  const cur = at(x, y); if (cur !== AIR && cur !== LEAF && cur !== SNOWLEAF && cur !== TGRASS) return false;
   const T = TILE[id];
-  if (T.solid) { const ents = [P].concat(mobs); for (const e of ents) if (x + 1 > e.x && x < e.x + e.w && y + 1 > e.y && y < e.y + e.h) return false; }
-  if (id === TORCH || id === TABLE || id === FURN) { if (!solid(x, y + 1) && !(id === TORCH && (solid(x - 1, y) || solid(x + 1, y) || bgw[y * W + x]))) return false; }
+  const blocks = (xx, yy, hh) => { const ents = [P].concat(mobs); for (const e of ents) if (xx + 1 > e.x && xx < e.x + e.w && yy + hh > e.y && yy < e.y + e.h) return true; return false; };
+  if ((T.solid || id === DOOR) && blocks(x, id === DOOR ? y - 1 : y, id === DOOR ? 2 : 1)) return false;
+  if (id === DOOR) { const up = at(x, y - 1); if (up !== AIR && up !== LEAF && up !== TGRASS) return false; return solid(x, y + 1); }
+  if (id === SAPLING || id === FLOWR || id === FLOWY) { const b = at(x, y + 1); return b === GRASS || b === DIRT || b === SNOW; }
+  if (id === LANTERN) return solid(x, y - 1) || solid(x, y + 1) || solid(x - 1, y) || solid(x + 1, y) || !!bgw[y * W + x] || at(x, y - 1) === PLAT;
+  if (FLOORED.has(id)) { const floor = solid(x, y + 1) || at(x, y + 1) === PLAT; if (!floor && !(id === TORCH && (solid(x - 1, y) || solid(x + 1, y) || bgw[y * W + x]))) return false; }
   if (bgw[y * W + x]) return true;
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + dx, y + dy); if (n !== AIR && n !== LAVA) return true; }
+  return wat[y * W + x] > 0 || id === PLAT;
+}
+function useHeld(h, it) { h.n--; if (!h.n) inv[sel] = null; invDirty = true; }
+// right click on something you can use: chests, doors, beds
+function interact(x, y) {
+  if (!reachOK(x, y)) return false;
+  const t = at(x, y);
+  if (t === CHEST) { openChest = x + ',' + y; if (!chests[openChest]) chests[openChest] = Array.from({ length: 18 }, () => null); else if (y - surf[x] > 20 && !ach.ruin && chests[openChest].some(Boolean)) grant('ruin'); openInv(); SFX.place(); return true; }
+  if (t === DOOR || t === DOORT || t === DOORO || t === DOOROT) {
+    const by = (t === DOORT || t === DOOROT) ? y + 1 : y, open = at(x, by) === DOORO;
+    if (open && [P].concat(mobs).some(e => x + 1 > e.x && x < e.x + e.w && by + 1 > e.y && by - 1 < e.y + e.h)) return true; // something is standing in the doorway
+    tiles[by * W + x] = open ? DOOR : DOORO; tiles[(by - 1) * W + x] = open ? DOORT : DOOROT; calcTop(x); lightDirty = true; tone(open ? 300 : 380, .08, 'triangle', .07, open ? 200 : 260); return true;
+  }
+  if (t === BED) {
+    bedPt = { x, y }; grant('bed');
+    if (isNight()) {
+      if (mobs.some(m => Math.hypot(m.x - P.x, m.y - P.y) < 14 && m.k !== 'wraith')) { toastMsg('😬 You can\'t sleep, monsters are nearby'); return true; }
+      if (boss) { toastMsg('🔥 You can\'t sleep while the Ember Wraith is out'); return true; }
+      time = .0; stats.nights++; grant('night'); sleepFade = 1.2; P.food = Math.max(0, P.food - 12); mobs = mobs.filter(m => m.y > surf[clamp(Math.floor(m.x), 0, W - 1)] + 6); toastMsg('☀️ Good morning! Your spawn point is set here'); save();
+    } else toastMsg('🛏️ Spawn point set. Sleep here at night to skip to morning');
+    return true;
+  }
   return false;
 }
 function place(x, y) {
+  if (interact(x, y)) { placeCD = .3; mouse.r = false; return true; }
   const h = held(); if (!h) return false; const it = ITEM[h.id];
-  if (it.food) { if (P.hp >= 100) return false; P.hp = Math.min(100, P.hp + it.food); h.n--; if (!h.n) inv[sel] = null; SFX.eat(); invDirty = true; placeCD = .4; return true; }
-  if (!it.block || !reachOK(x, y) || !canPlace(x, y, it.block)) return false;
+  if (it.food) {
+    if (P.food >= 99 && P.hp >= 100) return false;
+    P.food = Math.min(100, P.food + it.food); P.hp = Math.min(100, P.hp + it.food * .25); useHeld(h, it); SFX.eat(); placeCD = .45; return true;
+  }
+  if (h.id === 156) { // Ember Totem
+    if (boss) return false;
+    const depth = P.y - surf[clamp(Math.floor(P.x), 0, W - 1)];
+    if (!isNight() && depth < 30) { if (!place.tw) { place.tw = 1; toastMsg('🔥 The totem stays cold. Use it at night, or deep underground'); setTimeout(() => place.tw = 0, 3000); } placeCD = .5; return false; }
+    useHeld(h, it); spawnBoss(); placeCD = 1; return true;
+  }
+  if (!reachOK(x, y)) return false;
+  if (h.id === 150) { // empty bucket: scoop water
+    const i = y * W + x; if (wat[i] < 3) return false;
+    let need = 8; for (const j of [i, i - 1, i + 1, i + W, i - W]) { if (j < 0 || j >= W * H) continue; const m = Math.min(need, wat[j]); wat[j] -= m; need -= m; wakeWater(j % W, (j / W) | 0); }
+    inv[sel] = { id: 151, n: 1 }; invDirty = true; noise(.2, .1, 1200); placeCD = .3; return true;
+  }
+  if (h.id === 151) { // water bucket: pour
+    const i = y * W + x; if (at(x, y) !== AIR) return false;
+    wat[i] = 8; wq.add(i); inv[sel] = { id: 150, n: 1 }; invDirty = true; noise(.25, .1, 900); placeCD = .3; return true;
+  }
+  if (it.plant) { const b = at(x, y + 1); if (at(x, y) !== AIR || (b !== DIRT && b !== GRASS)) return false; if (b === GRASS) setT(x, y + 1, DIRT); setT(x, y, it.plant); useHeld(h, it); SFX.place(); placeCD = .16; return true; }
+  if (!it.block || !canPlace(x, y, it.block)) return false;
   let b = it.block; if (b === SAND && at(x, y + 1) === AIR) { let fy = y; while (at(x, fy + 1) === AIR) fy++; y = fy; }
-  setT(x, y, b); h.n--; if (!h.n) inv[sel] = null; invDirty = true; SFX.place(); placeCD = .16;
+  if (b === DOOR) { setT(x, y - 1, DOORT); }
+  setT(x, y, b); useHeld(h, it); SFX.place(); placeCD = .16;
   stats.placed++; if (stats.placed >= 200) grant('build'); if (b === TORCH) grant('torch');
   return true;
 }
+// wall mode: build and remove background walls
+function placeWall(x, y) {
+  const h = held(); if (!h || !reachOK(x, y) || x < 0 || x >= W || y < 1 || y >= H - 1) return false;
+  const id = h.id === GRASS ? DIRT : h.id; if (!WALLOK.has(id) || bgw[y * W + x] || TILE[at(x, y)].opaque) return false;
+  bgw[y * W + x] = id; useHeld(h, ITEM[h.id]); SFX.place(); placeCD = .1; lightDirty = true; stats.placed++; if (stats.placed >= 200) grant('build'); return true;
+}
+function breakWall(x, y) { const i = y * W + x, b = bgw[i]; bgw[i] = 0; spawnDrop(x + .5, y + .4, b === STONE ? COBBLE : b, 1); SFX.brk(TILE[b].snd); burstTile(x, y, b); lightDirty = true; wearTool(); }
 
 // ---------------- drops / particles ----------------
-function spawnDrop(x, y, id, n, d) { drops.push({ x, y, vx: (Math.random() - .5) * 3, vy: -4, id, n, d, t: 0, w: .4, h: .4 }); }
-function burstTile(x, y, t) { const tx = TEX[t]; if (!tx) return; const g = tx.getContext('2d'); for (let i = 0; i < 6; i++) { const px = Math.random() * 16 | 0, py = Math.random() * 16 | 0, d = g.getImageData(px, py, 1, 1).data; parts.push({ x: x + px / 16, y: y + py / 16, vx: (Math.random() - .5) * 5, vy: -Math.random() * 6, t: .6, c: `rgb(${d[0]},${d[1]},${d[2]})` }); } }
+function spawnDrop(x, y, id, n, d) { if (!ITEM[id]) return; drops.push({ x, y, vx: (Math.random() - .5) * 3, vy: -4, id, n, d, t: 0, w: .4, h: .4 }); }
+const PAL = {};
+function palette(t) { if (PAL[t]) return PAL[t]; const tx = TEX[t]; if (!tx) return null; const d = tx.getContext('2d').getImageData(0, 0, 16, 16).data, out = []; for (let k = 0; k < 12; k++) { const o = ((Math.random() * 256) | 0) * 4; if (d[o + 3] > 40) out.push(`rgb(${d[o]},${d[o + 1]},${d[o + 2]})`); } return PAL[t] = out.length ? out : ['#888']; }
+function burstTile(x, y, t) { const pl = palette(t); if (!pl) return; for (let i = 0; i < 6; i++) parts.push({ x: x + Math.random(), y: y + Math.random(), vx: (Math.random() - .5) * 5, vy: -Math.random() * 6, t: .6, c: pl[i % pl.length] }); }
 function blood(x, y, c) { for (let i = 0; i < 8; i++) parts.push({ x, y, vx: (Math.random() - .5) * 7, vy: -Math.random() * 7, t: .5, c }); }
 
 // ---------------- mobs ----------------
 const MOB = {
-  zombie: { w: .75, h: 1.8, hp: 40, dmg: 12, spd: 2.4, col: '#5a9a4a' },
-  slime: { w: .9, h: .7, hp: 22, dmg: 7, spd: 3.2, col: '#4ad84a' },
-  spider: { w: 1.2, h: .75, hp: 30, dmg: 9, spd: 4.2, col: '#3a2a2a' },
-  skeleton: { w: .7, h: 1.8, hp: 32, dmg: 8, spd: 2.2, col: '#e8e8d8' },
+  zombie: { w: .75, h: 1.8, hp: 40, dmg: 12, spd: 2.4 },
+  slime: { w: .9, h: .7, hp: 22, dmg: 7, spd: 3.2 },
+  spider: { w: 1.2, h: .75, hp: 30, dmg: 9, spd: 4.2 },
+  skeleton: { w: .7, h: 1.8, hp: 32, dmg: 8, spd: 2.2 },
+  wraith: { w: 2.2, h: 2.2, hp: 900, dmg: 18, spd: 5 },
 };
-const arrows = [];
+const shots = []; // arrows and fireballs
+let boss = null;
+const NATWALL = new Set([0, DIRT, STONE, SAND]);
 function spawnMobs(dt) {
-  if (mobs.length >= 10) return;
+  if (mobs.length - (boss ? 1 : 0) >= 10) return;
   if (Math.random() > dt * .6) return;
   const night = isNight(), px = Math.floor(P.x), py = Math.floor(P.y);
   const underground = py > surf[clamp(px, 0, W - 1)] + 6;
@@ -497,31 +779,64 @@ function spawnMobs(dt) {
     for (let tries = 0; tries < 20; tries++) {
       const x = clamp(px + Math.round((Math.random() - .5) * 60), 2, W - 3), y = clamp(py + Math.round((Math.random() - .5) * 30), 2, H - 4);
       if (Math.abs(x - px) < 14 && Math.abs(y - py) < 10) continue;
-      if (!solid(x, y) && !solid(x, y - 1) && solid(x, y + 1) && light[y * W + x] < 5 && at(x, y) !== LAVA) { const k = Math.random() < .55 ? 'spider' : Math.random() < .5 ? 'skeleton' : 'zombie'; addMob(k, x, y + 1 - MOB[k].h - .01); return; }
+      const i = y * W + x;
+      if (!solid(x, y) && !solid(x, y - 1) && solid(x, y + 1) && light[i] < 5 && at(x, y) === AIR && !wat[i] && NATWALL.has(bgw[i])) { const k = Math.random() < .55 ? 'spider' : Math.random() < .5 ? 'skeleton' : 'zombie'; addMob(k, x, y + 1 - MOB[k].h - .01); return; }
     }
   } else {
-    let y = 0; while (y < H && !solid(sx, y)) y++;
-    if (at(sx, y - 1) === LAVA) return;
+    let y = 0; while (y < H && !solid(sx, y) && at(sx, y) !== PLAT) y++;
+    const i = (y - 1) * W + sx;
+    if (y <= 1 || at(sx, y - 1) === LAVA || wat[i] || bgw[i] || at(sx, y - 1) === DOORO) return; // no spawning in water or inside your walls
     if (night) { const k = Math.random() < .2 ? 'skeleton' : Math.random() < .25 ? 'slime' : 'zombie'; addMob(k, sx, y - MOB[k].h - .01); }
     else if (Math.random() < .12) addMob('slime', sx, y - .71);
   }
 }
-function addMob(k, x, y) { const M = MOB[k]; mobs.push({ k, M, x, y, w: M.w, h: M.h, vx: 0, vy: 0, hp: M.hp, face: 1, atk: 0, hurtT: 0, hop: 1, walk: 0, shoot: 2 }); }
+function addMob(k, x, y) { const M = MOB[k]; const m = { k, M, x, y, w: M.w, h: M.h, vx: 0, vy: 0, hp: M.hp, face: 1, atk: 0, hurtT: 0, hop: 1, walk: 0, shoot: 2 }; mobs.push(m); return m; }
+function spawnBoss() {
+  const m = addMob('wraith', P.x - 1, P.y - 8); m.phase = 0; m.t = 0; m.dash = 0; m.shoot = 2.5; boss = m;
+  $('boss').classList.add('on'); toastMsg('🔥 The Ember Wraith rises!'); [196, 165, 131].forEach((f, i) => tone(f, .5, 'sawtooth', .1, f / 2, i * .25));
+}
+function fire(x, y, tx, ty, sp, big) { const d = Math.hypot(tx - x, ty - y) || 1; shots.push({ x, y, vx: (tx - x) / d * sp, vy: (ty - y) / d * sp, t: 0, fire: true, big }); }
+function updateBoss(m, dt) {
+  const cx = m.x + m.w / 2, cy = m.y + m.h / 2, px = P.x + P.w / 2, py = P.y + .8;
+  m.t += dt; m.hurtT = Math.max(0, m.hurtT - dt); m.atk = Math.max(0, m.atk - dt);
+  const angry = m.hp < m.M.hp / 2;
+  if (m.dash > 0) { m.dash -= dt; }
+  else {
+    // hover above and to the side of the player, then swoop
+    const tx = px + Math.sin(m.t * .9) * 7, ty = py - 5 + Math.sin(m.t * 1.7) * 1.5;
+    m.vx += ((tx - cx) * 2.2 - m.vx) * Math.min(1, dt * 2); m.vy += ((ty - cy) * 2.2 - m.vy) * Math.min(1, dt * 2);
+    m.shoot -= dt;
+    if (m.shoot <= 0) {
+      m.shoot = angry ? 1.6 : 2.4; const n = angry ? 5 : 3;
+      for (let k = 0; k < n; k++) { const a = (k - (n - 1) / 2) * .22, d = Math.hypot(px - cx, py - cy), ux = (px - cx) / d, uy = (py - cy) / d; fire(cx, cy, cx + ux * Math.cos(a) - uy * Math.sin(a), cy + ux * Math.sin(a) + uy * Math.cos(a), angry ? 11 : 9, true); }
+      tone(160, .25, 'sawtooth', .07, 80);
+    }
+    if (m.t > (angry ? 4 : 6)) { m.t = 0; m.dash = .9; const d = Math.hypot(px - cx, py - cy) || 1; m.vx = (px - cx) / d * (angry ? 17 : 14); m.vy = (py - cy) / d * (angry ? 17 : 14); tone(110, .4, 'sawtooth', .09, 220); }
+  }
+  m.face = px < cx ? -1 : 1; m.x += m.vx * dt; m.y += m.vy * dt; m.y = Math.max(1, Math.min(H - 6, m.y));
+  if (Math.random() < dt * 30) parts.push({ x: cx + (Math.random() - .5) * 1.6, y: cy + (Math.random() - .3) * 1.4, vx: (Math.random() - .5) * 2, vy: -2 - Math.random() * 3, t: .5, c: Math.random() < .5 ? '#ff8a1a' : '#ffd23a' });
+  if (m.atk <= 0 && P.hp > 0 && m.x < P.x + P.w && m.x + m.w > P.x && m.y < P.y + P.h && m.y + m.h > P.y) { m.atk = 1; hurtPlayer(m.M.dmg, Math.sign(px - cx) || 1); }
+}
 function updateMobs(dt) {
   for (let i = mobs.length - 1; i >= 0; i--) {
     const m = mobs[i], M = m.M;
     const dx = P.x + P.w / 2 - (m.x + m.w / 2), dy = P.y - m.y, dist = Math.hypot(dx, dy);
-    if (dist > 70 || (!isNight() && m.k === 'zombie' && m.y < surf[clamp(Math.floor(m.x), 0, W - 1)] + 2 && light[Math.floor(m.y) * W + Math.floor(m.x)] > 12 && Math.random() < dt * .2)) { if (m.k === 'zombie' && dist < 40) { blood(m.x + .4, m.y + .5, '#ffa040'); } mobs.splice(i, 1); continue; }
+    if (m.k === 'wraith') {
+      if (P.hp <= 0 || dist > 90) { mobs.splice(i, 1); boss = null; $('boss').classList.remove('on'); toastMsg('🔥 The Ember Wraith fades away'); continue; }
+      updateBoss(m, dt); if (m.hp <= 0) killMob(i); continue;
+    }
+    if (dist > 70 || (!isNight() && m.k === 'zombie' && m.y < surf[clamp(Math.floor(m.x), 0, W - 1)] + 2 && light[clamp(Math.floor(m.y), 0, H - 1) * W + clamp(Math.floor(m.x), 0, W - 1)] > 12 && Math.random() < dt * .2)) { if (m.k === 'zombie' && dist < 40) { blood(m.x + .4, m.y + .5, '#ffa040'); } mobs.splice(i, 1); continue; }
     m.hurtT = Math.max(0, m.hurtT - dt); m.atk = Math.max(0, m.atk - dt);
+    m.wet = wetness(m); m.float = m.wet === 2;
     const chase = dist < 28 && P.hp > 0;
     const dir = chase ? Math.sign(dx) : m.face;
     if (m.hurtT > .25) { /* knocked back */ }
     else if (m.k === 'slime') { m.hop -= dt; if (m.ground) { m.vx *= .8; if (m.hop <= 0) { m.vy = -9 - Math.random() * 3; m.vx = dir * M.spd; m.hop = .8 + Math.random() * 1.2; m.face = dir; } } }
-    else if (m.k === 'skeleton' && chase && dist < 14 && dist > 4) { m.vx = 0; m.face = Math.sign(dx) || 1; m.shoot -= dt; if (m.shoot <= 0) { m.shoot = 2.2; const ax = m.x + m.w / 2, ay = m.y + .5, tx = P.x + P.w / 2, ty = P.y + .6, d = Math.hypot(tx - ax, ty - ay), sp = 16; arrows.push({ x: ax, y: ay, vx: (tx - ax) / d * sp, vy: (ty - ay) / d * sp - d * .9, t: 0 }); tone(900, .08, 'triangle', .05, 400); } }
-    else { if (!chase) { if (Math.random() < dt * .3) m.face = -m.face; } else m.face = dir; m.vx = m.face * M.spd * (chase ? 1 : .4); }
+    else if (m.k === 'skeleton' && chase && dist < 14 && dist > 4) { m.vx = 0; m.face = Math.sign(dx) || 1; m.shoot -= dt; if (m.shoot <= 0) { m.shoot = 2.2; const ax = m.x + m.w / 2, ay = m.y + .5, tx = P.x + P.w / 2, ty = P.y + .6, d = Math.hypot(tx - ax, ty - ay), sp = 16; shots.push({ x: ax, y: ay, vx: (tx - ax) / d * sp, vy: (ty - ay) / d * sp - d * .9, t: 0 }); tone(900, .08, 'triangle', .05, 400); } }
+    else { if (!chase) { if (Math.random() < dt * .3) m.face = -m.face; } else m.face = dir; m.vx = m.face * M.spd * (chase ? 1 : .4) * (m.wet ? .6 : 1); }
     const prevX = m.x;
     const blocked = move(m, dt, false);
-    if (blocked && m.ground && m.k !== 'slime') m.vy = m.k === 'spider' ? -11 : -9.5;
+    if (blocked && (m.ground || m.wet) && m.k !== 'slime') m.vy = m.k === 'spider' ? -11 : -9.5;
     if (m.k === 'spider' && blocked) m.vy = -7; // spiders climb walls
     m.walk += Math.abs(m.x - prevX) * 3;
     if (inLava(m)) { m.hp -= dt * 40; }
@@ -529,18 +844,21 @@ function updateMobs(dt) {
     // touch damage
     if (m.atk <= 0 && P.hp > 0 && m.x < P.x + P.w && m.x + m.w > P.x && m.y < P.y + P.h && m.y + m.h > P.y) { m.atk = .9; hurtPlayer(M.dmg, Math.sign(dx) || 1); }
   }
-  for (let i = arrows.length - 1; i >= 0; i--) {
-    const a = arrows[i]; a.t += dt; a.vy += 14 * dt; a.x += a.vx * dt; a.y += a.vy * dt;
-    if (a.x > P.x && a.x < P.x + P.w && a.y > P.y && a.y < P.y + P.h) { hurtPlayer(7, Math.sign(a.vx)); arrows.splice(i, 1); continue; }
-    if (solid(Math.floor(a.x), Math.floor(a.y)) || a.t > 4) arrows.splice(i, 1);
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const a = shots[i]; a.t += dt; if (!a.fire) a.vy += 14 * dt; a.x += a.vx * dt; a.y += a.vy * dt;
+    if (a.fire && Math.random() < dt * 25) parts.push({ x: a.x, y: a.y, vx: 0, vy: -1, t: .3, c: '#ff8a1a' });
+    const r = a.big ? .35 : 0;
+    if (a.x > P.x - r && a.x < P.x + P.w + r && a.y > P.y - r && a.y < P.y + P.h + r) { hurtPlayer(a.fire ? 11 : 7, Math.sign(a.vx)); shots.splice(i, 1); continue; }
+    if (solid(Math.floor(a.x), Math.floor(a.y)) || a.t > 4) { if (a.fire) blood(a.x, a.y, '#ff8a1a'); shots.splice(i, 1); }
   }
 }
 function killMob(i) {
-  const m = mobs[i]; mobs.splice(i, 1); blood(m.x + m.w / 2, m.y + m.h / 2, m.k === 'slime' ? '#4ad84a' : m.k === 'skeleton' ? '#e8e8d8' : '#8a1a1a'); SFX.pop();
+  const m = mobs[i]; mobs.splice(i, 1); blood(m.x + m.w / 2, m.y + m.h / 2, m.k === 'slime' ? '#4ad84a' : m.k === 'skeleton' ? '#e8e8d8' : m.k === 'wraith' ? '#ff8a1a' : '#8a1a1a'); SFX.pop();
   stats.kills++; if (stats.kills >= 10) grant('kill10');
   const cx = m.x + m.w / 2, cy = m.y + m.h / 2;
+  if (m.k === 'wraith') { boss = null; $('boss').classList.remove('on'); grant('boss'); spawnDrop(cx, cy, 157, 1); spawnDrop(cx, cy, 104, 3); spawnDrop(cx, cy, 103, 6); for (let k = 0; k < 40; k++) blood(cx, cy, k % 2 ? '#ffd23a' : '#ff5a1a'); SFX.ach(); toastMsg('🏆 You defeated the Ember Wraith! Grab its Ember Heart'); return; }
   if (m.k === 'slime') spawnDrop(cx, cy, 106, 1 + (Math.random() < .5));
-  if (m.k === 'zombie') { spawnDrop(cx, cy, 108, 1); if (Math.random() < .08) spawnDrop(cx, cy, 102, 1); }
+  if (m.k === 'zombie') { spawnDrop(cx, cy, 108, 1); if (Math.random() < .08) spawnDrop(cx, cy, 102, 1); if (Math.random() < .1) spawnDrop(cx, cy, 152, 2); }
   if (m.k === 'spider') { if (Math.random() < .5) spawnDrop(cx, cy, 100, 2); if (Math.random() < .15) spawnDrop(cx, cy, 101, 2); }
   if (m.k === 'skeleton') { spawnDrop(cx, cy, 100, 2); if (Math.random() < .2) spawnDrop(cx, cy, 101, 3); if (Math.random() < .05) spawnDrop(cx, cy, 104, 1); }
 }
@@ -548,9 +866,9 @@ function attack() {
   const h = held(), it = h && ITEM[h.id], dmg = it && it.tool === 'sword' ? it.dmg : it && it.tool ? 4 : 3;
   const wx = mouse.wx, wy = mouse.wy, cx = P.x + P.w / 2, cy = P.y + .6;
   let best = null, bd = 9;
-  for (const m of mobs) { const mx = m.x + m.w / 2, my = m.y + m.h / 2; const dm = Math.hypot(mx - cx, my - cy); if (dm > 3.2) continue; const dc = Math.hypot(mx - wx, my - wy); if (dc < m.w / 2 + 1 && dc < bd) { best = m; bd = dc; } }
+  for (const m of mobs) { const mx = m.x + m.w / 2, my = m.y + m.h / 2; const dm = Math.hypot(mx - cx, my - cy); if (dm > 3.2 + m.w / 3) continue; const dc = Math.hypot(mx - wx, my - wy); if (dc < m.w / 2 + 1 && dc < bd) { best = m; bd = dc; } }
   if (!best) return false;
-  best.hp -= dmg; best.hurtT = .35; best.vx = Math.sign(best.x - P.x) * 7; best.vy = -5; SFX.hit(); blood(best.x + best.w / 2, best.y + best.h / 2, best.k === 'slime' ? '#4ad84a' : '#aa2a2a');
+  best.hp -= dmg; best.hurtT = .35; if (best.k !== 'wraith') { best.vx = Math.sign(best.x - P.x) * 7; best.vy = -5; } SFX.hit(); blood(best.x + best.w / 2, best.y + best.h / 2, best.k === 'slime' ? '#4ad84a' : best.k === 'wraith' ? '#ffb21a' : '#aa2a2a');
   if (it && it.tool === 'sword') wearTool();
   return true;
 }
@@ -560,8 +878,8 @@ function hurtPlayer(d, dir) {
   P.hp -= d; P.hurtT = .5; P.vx = dir * 8; P.vy = -6; SFX.hurt(); $('dmg').style.opacity = 1; setTimeout(() => $('dmg').style.opacity = 0, 150);
   if (P.hp <= 0) die();
 }
-function die() { P.hp = 0; state = 'dead'; $('dead').classList.add('on'); }
-$('respawn').onclick = () => { P = newPlayer(); P.hp = 100; $('dead').classList.remove('on'); state = 'play'; };
+function die() { P.hp = 0; state = 'dead'; $('deadMsg').textContent = 'You keep your stuff. Respawning ' + (bedPt && at(bedPt.x, bedPt.y) === BED ? 'at your bed.' : 'at the world spawn.'); $('dead').classList.add('on'); }
+$('respawn').onclick = () => { const food = P.food; P = newPlayer(); P.hp = 100; P.food = Math.max(40, food); camSnap = true; $('dead').classList.remove('on'); state = 'play'; };
 
 // ---------------- time ----------------
 const DAY = 480; // seconds per full day
@@ -570,12 +888,16 @@ function skyLevel() { const t = time; let k; if (t < .55) k = 1; else if (t < .6
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
 // ---------------- input ----------------
-let tJump = false, tL = false, tR = false;
+let tJump = false, tL = false, tR = false, tDown = false;
+const JUMPKEYS = new Set(['KeyW', 'Space', 'ArrowUp']);
+function setMode(m) { wallMode = m; $('mode').textContent = wallMode ? '🧱 Wall mode: right click builds a wall, left click removes it (R to leave)' : ''; }
 addEventListener('keydown', e => {
+  if (state === 'play' && JUMPKEYS.has(e.code) && !keys[e.code]) jumpBuf = .14;
   keys[e.code] = true;
   if (state === 'play') {
     if (/^Digit[1-9]$/.test(e.code)) { sel = +e.code.slice(5) - 1; invDirty = true; }
     if (e.code === 'KeyE') openInv();
+    if (e.code === 'KeyR') setMode(!wallMode);
     if (e.code === 'Escape') pause();
     if (e.code === 'KeyQ' && held()) { const h = held(); spawnDrop(P.x + P.w / 2 + P.face * 1.2, P.y + .4, h.id, 1, h.d); drops[drops.length - 1].vx = P.face * 5; drops[drops.length - 1].t = -1.5; h.n--; if (!h.n) inv[sel] = null; invDirty = true; }
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
@@ -585,28 +907,35 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.l = mouse.r = false; if (state === 'play') pause(); });
 cv.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-cv.addEventListener('mousedown', e => { au(); if (e.button === 0) mouse.l = true; if (e.button === 2) mouse.r = true; });
+cv.addEventListener('mousedown', e => { au(); if (e.button === 0) mouse.l = true; if (e.button === 2) mouse.r = true; if (e.button === 1) { e.preventDefault(); pickBlock(); } });
 addEventListener('mouseup', e => { if (e.button === 0) mouse.l = false; if (e.button === 2) mouse.r = false; });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { if (state !== 'play') return; sel = (sel + (e.deltaY > 0 ? 1 : 8)) % 9; invDirty = true; }, { passive: true });
 document.addEventListener('mousemove', e => { if (cursorItem) { $('cursor').style.left = e.clientX - 18 + 'px'; $('cursor').style.top = e.clientY - 18 + 'px'; } });
+// middle click: put the block you point at into your hand, if you carry it
+function pickBlock() {
+  if (state !== 'play') return; const t = at(Math.floor(mouse.wx), Math.floor(mouse.wy)), want = TILE[t].drop || t; if (!want) return;
+  const k = inv.findIndex(s => s && s.id === want); if (k < 0) return;
+  if (k < 9) sel = k; else { const tmp = inv[sel]; inv[sel] = inv[k]; inv[k] = tmp; } invDirty = true;
+}
 if (TOUCH) {
-  $('keys').innerHTML = '<span><b>◀ ▶</b> walk</span><span><b>▲</b> jump</span><span><b>Tap / hold the world</b> mine or place</span><span><b>⛏️/🧱</b> switch mode</span><span><b>🎒</b> inventory & crafting</span>';
+  $('keys').innerHTML = '<span><b>◀ ▶</b> walk</span><span><b>▲</b> jump / swim</span><span><b>▼</b> drop down</span><span><b>Tap / hold the world</b> mine or place</span><span><b>⛏️ / 🧱 / 🖼️</b> mine, build, walls</span><span><b>🎒</b> inventory & crafting</span>';
   const tb = (id, dn, up) => { $(id).addEventListener('touchstart', e => { e.preventDefault(); au(); dn(); }, { passive: false }); $(id).addEventListener('touchend', e => { e.preventDefault(); up && up(); }, { passive: false }); };
-  tb('tL', () => tL = true, () => tL = false); tb('tR', () => tR = true, () => tR = false); tb('tJ', () => tJump = true, () => tJump = false);
-  tb('tMode', () => { touchMode = touchMode === 'mine' ? 'place' : 'mine'; $('tMode').textContent = touchMode === 'mine' ? '⛏️' : '🧱'; });
+  tb('tL', () => tL = true, () => tL = false); tb('tR', () => tR = true, () => tR = false); tb('tJ', () => { tJump = true; jumpBuf = .14; }, () => tJump = false); tb('tD', () => tDown = true, () => tDown = false);
+  tb('tMode', () => { touchMode = touchMode === 'mine' ? 'place' : touchMode === 'place' ? 'wall' : 'mine'; setMode(touchMode === 'wall'); $('tMode').textContent = touchMode === 'mine' ? '⛏️' : touchMode === 'place' ? '🧱' : '🖼️'; });
   tb('tInv', () => state === 'play' ? openInv() : state === 'inv' && closeInv());
-  cv.addEventListener('touchstart', e => { e.preventDefault(); au(); const t = e.changedTouches[0]; mouse.x = t.clientX; mouse.y = t.clientY; if (touchMode === 'mine') mouse.l = true; else mouse.r = true; }, { passive: false });
+  cv.addEventListener('touchstart', e => { e.preventDefault(); au(); const t = e.changedTouches[0]; mouse.x = t.clientX; mouse.y = t.clientY; mouse.wx = (mouse.x + camX) / TS; mouse.wy = (mouse.y + camY) / TS; const tx = Math.floor(mouse.wx), ty = Math.floor(mouse.wy); if (state === 'play' && touchMode !== 'place' && [CHEST, DOOR, DOORT, DOORO, DOOROT, BED].includes(at(tx, ty)) && interact(tx, ty)) return; if (touchMode === 'mine') mouse.l = true; else if (touchMode === 'place') mouse.r = true; else { mouse.r = true; } }, { passive: false });
   cv.addEventListener('touchmove', e => { const t = e.changedTouches[0]; mouse.x = t.clientX; mouse.y = t.clientY; }, { passive: true });
   cv.addEventListener('touchend', () => { mouse.l = mouse.r = false; });
 }
 
 // ---------------- UI ----------------
-let invDirty = true;
-function slotHTML(s, i, extra) {
-  if (!s) return `<div class="slot${extra || ''}" data-i="${i}">${i < 9 ? `<span class="k">${i + 1}</span>` : ''}</div>`;
+let invDirty = true, goalDirty = true;
+function slotHTML(s, i, extra, attr) {
+  attr = attr || 'data-i';
+  if (!s) return `<div class="slot${extra || ''}" ${attr}="${i}">${attr === 'data-i' && i < 9 ? `<span class="k">${i + 1}</span>` : ''}</div>`;
   const it = ITEM[s.id];
-  return `<div class="slot${extra || ''}" data-i="${i}" title="${it.n}">${i < 9 ? `<span class="k">${i + 1}</span>` : ''}<img src="${icon(s.id).url}">${s.n > 1 ? `<span class="n">${s.n}</span>` : ''}${it.dur ? `<span class="dur"><i style="width:${s.d / it.dur * 100}%;background:${s.d / it.dur < .25 ? '#f55' : '#6f6'}"></i></span>` : ''}</div>`;
+  return `<div class="slot${extra || ''}" ${attr}="${i}" title="${it.n}">${attr === 'data-i' && i < 9 ? `<span class="k">${i + 1}</span>` : ''}<img src="${icon(s.id).url}">${s.n > 1 ? `<span class="n">${s.n}</span>` : ''}${it.dur ? `<span class="dur"><i style="width:${s.d / it.dur * 100}%;background:${s.d / it.dur < .25 ? '#f55' : '#6f6'}"></i></span>` : ''}</div>`;
 }
 let lastName = '', nameT = 0;
 function renderHotbar() {
@@ -615,55 +944,77 @@ function renderHotbar() {
   if (nm !== lastName) { lastName = nm; $('iname').textContent = nm; $('iname').style.opacity = 1; nameT = 2; }
 }
 $('hotbar').addEventListener('click', e => { const s = e.target.closest('.slot'); if (s) { sel = +s.dataset.i; invDirty = true; } });
-let lastHp = -1;
-function renderHearts() { if (Math.ceil(P.hp) === lastHp) return; lastHp = Math.ceil(P.hp); let h = ''; const n = Math.ceil(P.hp / 10); for (let i = 0; i < 10; i++) h += `<span style="opacity:${i < n ? 1 : .25}">${i < n ? '❤️' : '🖤'}</span>`; $('hearts').innerHTML = h; }
-function openInv() { state = 'inv'; $('inv').classList.add('on'); mouse.l = mouse.r = false; renderInv(); }
-function closeInv() { if (cursorItem) { const left = addItem(cursorItem.id, cursorItem.n, cursorItem.d); if (left) spawnDrop(P.x + .3, P.y, cursorItem.id, left, cursorItem.d); cursorItem = null; $('cursor').style.display = 'none'; } $('inv').classList.remove('on'); state = 'play'; invDirty = true; }
+let lastHp = -1, lastFood = -1;
+function renderHearts() {
+  if (Math.ceil(P.hp) !== lastHp) { lastHp = Math.ceil(P.hp); let h = ''; const n = Math.ceil(P.hp / 10); for (let i = 0; i < 10; i++) h += `<span style="opacity:${i < n ? 1 : .25}">${i < n ? '❤️' : '🖤'}</span>`; $('hearts').innerHTML = h; }
+  const f = Math.ceil(P.food / 10); if (f !== lastFood) { lastFood = f; let h = ''; for (let i = 0; i < 10; i++) h += `<span style="opacity:${i < f ? 1 : .2}">🍗</span>`; $('food').innerHTML = h; $('food').title = 'Food: eat to keep it up'; }
+}
+function renderGoal() {
+  goalDirty = false; const g = GOALS.find(x => !ach[x[0]]);
+  $('goal').innerHTML = g ? `🎯 ${g[1]}<small>${g[2]}</small>` : `🏆 You finished every goal!<small>Keep building your frontier</small>`;
+}
+function openInv() { state = 'inv'; $('inv').classList.add('on'); mouse.l = mouse.r = false; $('chestP').classList.toggle('on', !!openChest); renderInv(); }
+function closeInv() { if (cursorItem) { const left = addItem(cursorItem.id, cursorItem.n, cursorItem.d); if (left) spawnDrop(P.x + .3, P.y, cursorItem.id, left, cursorItem.d); cursorItem = null; $('cursor').style.display = 'none'; } openChest = null; $('chestP').classList.remove('on'); $('inv').classList.remove('on'); state = 'play'; invDirty = true; }
 $('invX').onclick = closeInv;
 function stationsHave() { return { table: near(TABLE, 4), furnace: near(FURN, 4) }; }
 function renderInv() {
   $('bag').innerHTML = inv.slice(9).map((s, i) => slotHTML(s, i + 9)).join('');
   $('bagHb').innerHTML = inv.slice(0, 9).map((s, i) => slotHTML(s, i, i === sel ? ' sel' : '')).join('');
+  if (openChest && chests[openChest]) $('chestG').innerHTML = chests[openChest].map((s, i) => slotHTML(s, i, '', 'data-c')).join('');
   const st = stationsHave();
   $('stations').textContent = (st.table ? '· 🔨 table ' : '') + (st.furnace ? '· 🔥 furnace' : '') || '';
   if (!st.table && !st.furnace) $('stations').textContent = '· stand near a table or furnace for more';
   $('recipes').innerHTML = RECIPES.map((r, k) => {
+    if (ctab !== 'all' && RCAT(r) !== ctab) return '';
     const [out, n, need, sta] = r; const stOK = !sta || st[sta]; const have = need.every(([id, c]) => count(id) >= c); const ok = stOK && have;
     return `<div class="rc ${ok ? 'ok' : ''}" data-r="${k}"><img src="${icon(out).url}"><div><b>${ITEM[out].n}${n > 1 ? ' ×' + n : ''}</b><div class="need">${need.map(([id, c]) => `<span class="${count(id) >= c ? '' : 'no'}"><img src="${icon(id).url}">${c}</span>`).join('')}${sta ? `<span class="${stOK ? '' : 'no'}">${sta === 'table' ? '🔨' : '🔥'} ${sta}</span>` : ''}</div></div></div>`;
-  }).sort((a, b) => (b.indexOf('rc ok') >= 0) - (a.indexOf('rc ok') >= 0)).join('');
+  }).filter(Boolean).sort((a, b) => (b.indexOf('rc ok') >= 0) - (a.indexOf('rc ok') >= 0)).join('');
 }
+$('ctabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ctab = b.dataset.c; for (const x of $('ctabs').querySelectorAll('button')) x.classList.toggle('on', x === b); renderInv(); });
 $('recipes').addEventListener('click', e => {
   const el = e.target.closest('.rc.ok'); if (!el) return; const [out, n, need] = RECIPES[+el.dataset.r];
   const times = e.shiftKey ? 5 : 1;
   for (let t = 0; t < times; t++) {
     const st = stationsHave(), r = RECIPES[+el.dataset.r]; if ((r[3] && !st[r[3]]) || !need.every(([id, c]) => count(id) >= c)) break;
     need.forEach(([id, c]) => take(id, c)); const left = addItem(out, n); if (left) spawnDrop(P.x + .3, P.y, out, left);
-    if (out === TABLE) grant('table'); if (out === 111) grant('spick'); if (out === 102) grant('iron'); if (out === 103) grant('gold'); if (out === 124) grant('dsword');
+    if (out === TABLE) grant('table'); if (out === 111) grant('spick'); if (out === 102) grant('iron'); if (out === 103) grant('gold'); if (out === 124) grant('dsword'); if (out === 158) grant('eblade');
   }
   SFX.craft(); renderInv();
 });
+// move a whole stack into another list of slots (shift click)
+function moveTo(st, list, from, to) {
+  const it = ITEM[st.id];
+  for (let i = from; i < to && st.n > 0; i++) { const s = list[i]; if (s && s.id === st.id && s.n < it.max) { const k = Math.min(st.n, it.max - s.n); s.n += k; st.n -= k; } }
+  for (let i = from; i < to && st.n > 0; i++) if (!list[i]) { list[i] = Object.assign({}, st); st.n = 0; }
+}
 function slotClick(e, right) {
-  const s = e.target.closest('.slot'); if (!s) return; e.preventDefault(); const i = +s.dataset.i, cur = inv[i];
-  if (right) {
+  const s = e.target.closest('.slot'); if (!s) return; e.preventDefault();
+  const isChest = s.dataset.c != null, list = isChest ? chests[openChest] : inv, i = +(isChest ? s.dataset.c : s.dataset.i), cur = list[i];
+  if (!list) return;
+  if (e.shiftKey && !right && cur && !cursorItem) {
+    if (openChest && chests[openChest]) { if (isChest) moveTo(cur, inv, 0, 36); else moveTo(cur, chests[openChest], 0, 18); }
+    else if (i < 9) moveTo(cur, inv, 9, 36); else moveTo(cur, inv, 0, 9);
+    if (!cur.n) list[i] = null;
+  } else if (right) {
     if (!cursorItem && cur && cur.n > 1) { const h = Math.ceil(cur.n / 2); cursorItem = { id: cur.id, n: h, d: cur.d }; cur.n -= h; }
-    else if (cursorItem && (!cur || (cur.id === cursorItem.id && cur.n < ITEM[cur.id].max))) { if (!cur) inv[i] = { id: cursorItem.id, n: 1, d: cursorItem.d }; else cur.n++; cursorItem.n--; if (!cursorItem.n) cursorItem = null; }
+    else if (cursorItem && (!cur || (cur.id === cursorItem.id && cur.n < ITEM[cur.id].max))) { if (!cur) list[i] = { id: cursorItem.id, n: 1, d: cursorItem.d }; else cur.n++; cursorItem.n--; if (!cursorItem.n) cursorItem = null; }
   } else {
     if (cursorItem && cur && cur.id === cursorItem.id && ITEM[cur.id].max > 1) { const k = Math.min(cursorItem.n, ITEM[cur.id].max - cur.n); cur.n += k; cursorItem.n -= k; if (!cursorItem.n) cursorItem = null; }
-    else { inv[i] = cursorItem; cursorItem = cur; }
+    else { list[i] = cursorItem; cursorItem = cur; }
   }
   const c = $('cursor'); if (cursorItem) { c.style.display = 'block'; c.querySelector('img').src = icon(cursorItem.id).url; c.querySelector('.n').textContent = cursorItem.n > 1 ? cursorItem.n : ''; c.style.left = e.clientX - 18 + 'px'; c.style.top = e.clientY - 18 + 'px'; } else c.style.display = 'none';
   renderInv(); invDirty = true;
 }
-['bag', 'bagHb'].forEach(id => { $(id).addEventListener('click', e => slotClick(e, false)); $(id).addEventListener('contextmenu', e => slotClick(e, true)); });
+['bag', 'bagHb', 'chestG'].forEach(id => { $(id).addEventListener('click', e => slotClick(e, false)); $(id).addEventListener('contextmenu', e => slotClick(e, true)); });
 function toastMsg(t) { const d = document.createElement('div'); d.textContent = t; d.style.borderColor = '#ffd23a'; $('toast').appendChild(d); setTimeout(() => d.remove(), 4000); }
-function renderAch() { const a = ls.get('bf_ach', {}); $('ach').innerHTML = ACH.map(x => `<div class="${a[x[0]] ? 'got' : ''}">${a[x[0]] ? '✔' : '·'} ${x[1]}</div>`).join(''); $('achN').textContent = Object.keys(a).length + ' / ' + ACH.length; }
+function renderAch() { const a = ls.get('bf_ach', {}); $('ach').innerHTML = ACH.map(x => `<div class="${a[x[0]] ? 'got' : ''}">${a[x[0]] ? '✔' : '·'} ${x[1]}</div>`).join(''); $('achN').textContent = ACH.filter(x => a[x[0]]).length + ' / ' + ACH.length; }
 
 // ---------------- flow ----------------
 function start(fresh) {
   au(); ach = ls.get('bf_ach', {});
-  if (fresh || !load()) { newWorld((Math.random() * 1e9) | 0); setTimeout(() => toastMsg(TOUCH ? '🪵 Tip: chop a tree with your axe, then tap 🎒 to craft planks and a crafting table' : '🪵 Tip: chop a tree with your axe, then press E to craft planks and a crafting table'), 800); }
+  if (fresh || !load()) { newWorld((Math.random() * 1e9) | 0, +$('wsize').value || 800); setTimeout(() => toastMsg(TOUCH ? '🪵 Tip: chop a tree with your axe, then tap 🎒 to craft planks and a crafting table' : '🪵 Tip: chop a tree with your axe, then press E to craft planks and a crafting table'), 800); }
   $('menu').classList.remove('on'); $('hud').classList.add('on'); if (TOUCH) $('touch').classList.add('on');
-  state = 'play'; invDirty = true; save();
+  state = 'play'; invDirty = true; goalDirty = true; lastHp = lastFood = -1; setMode(false); save();
 }
 $('play').onclick = () => start(false);
 $('newW').onclick = () => { if (ls.get('bf_world', null) && !confirm('Start a brand new world? Your current world will be replaced.')) return; start(true); };
@@ -676,40 +1027,61 @@ if (ls.get('bf_world', null)) $('play').textContent = 'CONTINUE';
 renderAch();
 
 // ---------------- update ----------------
-let camX = 0, camY = 0;
+let camX = 0, camY = 0, camSnap = true, sleepFade = 0, waterT = 0, plantT = 0, ambT = 0;
 function update(dt) {
   time = (time + dt / DAY) % 1;
   const wasNight = update.night; update.night = isNight(); if (wasNight && !update.night) { stats.nights++; grant('night'); }
   // player
-  const left = keys.KeyA || keys.ArrowLeft || tL, right = keys.KeyD || keys.ArrowRight || tR;
+  const left = keys.KeyA || keys.ArrowLeft || tL, right = keys.KeyD || keys.ArrowRight || tR, jumpHeld = keys.KeyW || keys.Space || keys.ArrowUp || tJump;
+  const run = (keys.ShiftLeft || keys.ShiftRight) && P.food > 15;
   const target = (right ? 1 : 0) - (left ? 1 : 0);
-  P.lava = inLava(P);
-  const spd = P.lava ? 2.5 : 5.2;
+  P.lava = inLava(P); P.wet = wetness(P); P.float = P.wet === 2 && jumpHeld;
+  const spd = (P.lava ? 2.5 : P.wet === 2 ? 3.4 : 5.2) * (run && !P.wet ? 1.45 : 1);
   if (P.hurtT > .3) { } else P.vx += (target * spd - P.vx) * Math.min(1, dt * (P.ground ? 18 : 8));
   if (target) P.face = target;
-  if ((keys.KeyW || keys.Space || keys.ArrowUp || tJump) && P.ground) { P.vy = -10.2; }
+  // forgiving jumps: a short grace after leaving a ledge, and a jump pressed just before landing still counts
+  P.coyote = P.ground ? .1 : Math.max(0, P.coyote - dt); jumpBuf = Math.max(0, jumpBuf - dt);
+  if ((jumpBuf > 0 || (jumpHeld && P.ground)) && P.coyote > 0 && P.wet < 2) { P.vy = -10.2; P.coyote = 0; jumpBuf = 0; P.jumping = true; }
+  if (P.wet === 2 && jumpHeld && touching({ x: P.x - .1, y: P.y, w: P.w + .2, h: P.h }, (x, y) => solid(x, y)) && wetness({ x: P.x, y: P.y - .6, w: P.w, h: P.h }) < 2) P.vy = -8; // climb out onto the bank
+  if (P.jumping && !jumpHeld && P.vy < -3) P.vy += 60 * dt; // let go early for a short hop
+  if (P.vy >= 0) P.jumping = false;
   move(P, dt, true);
+  P.stepOff = Math.max(0, (P.stepOff || 0) - dt * 9);
+  if (P.wet) P.landV = 0;
   if (P.ground && P.landV > 17) { const d = (P.landV - 17) * 5; P.hurtT = 0; hurtPlayer(d, 0); P.vx = 0; P.vy = 0; }
   P.landV = 0;
   if (P.lava) { P.lavaT = (P.lavaT || 0) + dt; if (P.lavaT > .4) { P.lavaT = 0; P.hurtT = 0; hurtPlayer(15, 0); } }
   P.hurtT = Math.max(0, P.hurtT - dt);
-  if (P.ground && Math.abs(P.vx) > .5) P.walk += dt * Math.abs(P.vx) * 2.2; else P.walk = 0;
+  if (P.ground && Math.abs(P.vx) > .5) P.walk += dt * Math.abs(P.vx) * 2.2; else if (P.wet === 2) P.walk += dt * 3; else P.walk = 0;
   if (P.y > H - 24) grant('deep');
-  // regen: gold armor or slow natural regen
-  const a = armor(); P.regen = (P.regen || 0) + dt; if (P.regen > (a && a.regen ? 1.5 : 4) && P.hp < 100 && P.hp > 0) { P.regen = 0; P.hp = Math.min(100, P.hp + 1); }
+  // food goes down slowly (faster when running); full food heals you, an empty belly hurts
+  P.food = Math.max(0, P.food - dt * (run && Math.abs(P.vx) > 1 ? .22 : .1));
+  const a = armor(); P.regen = (P.regen || 0) + dt;
+  const regenEvery = P.food >= 90 ? 1 : P.food >= 50 ? 2.5 : P.food > 15 ? 5 : 1e9;
+  if (P.regen > (a && a.regen ? Math.min(1.5, regenEvery) : regenEvery) && P.hp < 100 && P.hp > 0) { P.regen = 0; P.hp = Math.min(100, P.hp + 1); P.food = Math.max(0, P.food - .15); }
+  if (P.food <= 0) { P.starve = (P.starve || 0) + dt; if (P.starve > 4) { P.starve = 0; if (P.hp > 10) { P.hp -= 5; P.hurtT = 0; SFX.hurt(); if (!P.starveMsg) { P.starveMsg = 1; toastMsg('🍗 You\'re starving! Eat something (right click with food)'); } } } } else P.starveMsg = 0;
   if (P.y > H + 5) die();
-  // camera
-  camX += ((P.x + P.w / 2) * TS - VW / 2 - camX) * Math.min(1, dt * 8);
-  camY += ((P.y + 1) * TS - VH / 2 - camY) * Math.min(1, dt * 8);
-  camX = clamp(camX, 0, W * TS - VW); camY = clamp(camY, 0, H * TS - VH);
+  // camera: looks a little ahead of where you're heading
+  P.look = (P.look || 0) + ((P.vx * .45) - (P.look || 0)) * Math.min(1, dt * 2);
+  const ctx2 = (P.x + P.w / 2 + P.look) * TS - VW / 2, cty = (P.y + 1 - P.stepOff) * TS - VH / 2;
+  if (camSnap) { camX = ctx2; camY = cty; camSnap = false; }
+  camX += (ctx2 - camX) * Math.min(1, dt * 7); camY += (cty - camY) * Math.min(1, dt * 7);
+  camX = clamp(camX, 0, Math.max(0, W * TS - VW)); camY = clamp(camY, 0, Math.max(0, H * TS - VH));
   // mouse world
   mouse.wx = (mouse.x + camX) / TS; mouse.wy = (mouse.y + camY) / TS;
   const tx = Math.floor(mouse.wx), ty = Math.floor(mouse.wy);
   swing = Math.max(0, swing - dt * 4);
+  // touch wall mode: hold on a wall to take it down
+  const wallDig = wallMode && TOUCH && mouse.r && tx >= 0 && tx < W && ty >= 0 && ty < H && bgw[ty * W + tx] && !placeWall.ok;
   // mining / attacking
-  if (mouse.l) {
-    if (swing <= 0 && attack()) { swing = 1; mineT = 0; }
-    else if (reachOK(tx, ty) && at(tx, ty) !== AIR && TILE[at(tx, ty)].hard !== Infinity) {
+  if (mouse.l || wallDig) {
+    if (!wallDig && swing <= 0 && attack()) { swing = 1; mineT = 0; }
+    else if (wallMode && reachOK(tx, ty) && tx >= 0 && tx < W && ty >= 0 && ty < H && bgw[ty * W + tx] && !TILE[at(tx, ty)].opaque) {
+      if (tx !== mineX || ty !== mineY) { mineX = tx; mineY = ty; mineT = 0; }
+      const b = bgw[ty * W + tx]; mineT += dt; if (swing <= 0) swing = 1; if (Math.random() < dt * 8) SFX.dig(TILE[b].snd);
+      if (mineT >= mineTime(b, held()) * .6) { breakWall(tx, ty); mineT = 0; }
+    }
+    else if (!wallMode && reachOK(tx, ty) && at(tx, ty) !== AIR && TILE[at(tx, ty)].hard !== Infinity) {
       if (tx !== mineX || ty !== mineY) { mineX = tx; mineY = ty; mineT = 0; }
       mineT += dt; if (swing <= 0) swing = 1;
       if (Math.random() < dt * 8) SFX.dig(TILE[at(tx, ty)].snd);
@@ -717,127 +1089,237 @@ function update(dt) {
     } else mineT = 0;
   } else { mineT = 0; mineX = -1; }
   placeCD -= dt;
-  if (mouse.r && placeCD <= 0) { if (!place(tx, ty)) placeCD = .1; else swing = 1; }
+  if (mouse.r && placeCD <= 0 && !wallDig) {
+    let ok;
+    if (wallMode) { ok = interact(tx, ty) || placeWall(tx, ty); placeWall.ok = ok || placeWall.ok; if (ok) placeCD = .3; }
+    else ok = place(tx, ty);
+    if (!ok) placeCD = .1; else swing = 1;
+  }
+  if (!mouse.r) placeWall.ok = false;
   // drops
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i]; d.t += dt; d.vx *= .95;
     const dx = P.x + P.w / 2 - d.x, dy = P.y + .8 - d.y, dist = Math.hypot(dx, dy);
-    if (d.t > .4 && dist < 2.6) { d.x += dx / dist * dt * 12; d.y += dy / dist * dt * 12; if (dist < .6) { const left = addItem(d.id, d.n, d.d); if (left < d.n) SFX.pop(); if (!left) { drops.splice(i, 1); continue; } d.n = left; } }
-    else { const e = { x: d.x - .2, y: d.y - .2, w: .4, h: .4, vx: d.vx, vy: d.vy }; move(e, dt, false); d.x = e.x + .2; d.y = e.y + .2; d.vx = e.vx; d.vy = e.vy; }
+    if (d.t > .4 && dist < 2.6 && P.hp > 0) { d.x += dx / dist * dt * 12; d.y += dy / dist * dt * 12; if (dist < .6) { const left = addItem(d.id, d.n, d.d); if (left < d.n) SFX.pop(); if (left < d.n && d.id === 155) grant('crystal'); if (!left) { drops.splice(i, 1); continue; } d.n = left; } }
+    else { const e = { x: d.x - .2, y: d.y - .2, w: .4, h: .4, vx: d.vx, vy: d.vy, wet: wetness({ x: d.x - .2, y: d.y - .2, w: .4, h: .4 }), float: true }; move(e, dt, false); d.x = e.x + .2; d.y = e.y + .2; d.vx = e.vx; d.vy = e.vy; }
     if (d.t > 300) drops.splice(i, 1);
   }
-  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t -= dt; p.vy += 25 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t <= 0) parts.splice(i, 1); }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t -= dt; p.vy += (p.g == null ? 25 : p.g) * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t <= 0) parts.splice(i, 1); }
+  // water flows a few times a second
+  waterT += dt; if (waterT > 1 / 12) { waterT = 0; stepWater(3000); }
+  // plants grow over time when they get light
+  plantT += dt;
+  if (plantT > 1) {
+    plantT = 0;
+    for (const i of Array.from(plants)) {
+      const x = i % W, y = (i / W) | 0, t = tiles[i], lit = y < topY[x] + 1 || light[i] >= 9;
+      if (!lit || Math.random() > (t === SAPLING ? .012 : .035)) continue;
+      if (t === SAPLING) { let room = true; for (let k = 1; k < 9 && room; k++) if (at(x, y - k) !== AIR || at(x - 2, y - k) !== AIR && k > 3 || at(x + 2, y - k) !== AIR && k > 3) room = false; if (room) { tiles[i] = AIR; plants.delete(i); carveTree(x, y + 1, biomeOf[x] === 2 ? 1 : 0); calcTop(x - 3); calcTop(x - 2); calcTop(x - 1); calcTop(x); calcTop(x + 1); calcTop(x + 2); calcTop(x + 3); lightDirty = true; } }
+      else if (t >= CROP0 && t < CROP3) { tiles[i] = t + 1; if (t + 1 === CROP3) plants.delete(i); }
+    }
+  }
+  ambient(dt);
+  sleepFade = Math.max(0, sleepFade - dt);
+  if (boss) { $('boss').querySelector('.bar i').style.width = Math.max(0, boss.hp / boss.M.hp * 100) + '%'; }
   spawnMobs(dt); updateMobs(dt);
   saveT += dt; if (saveT > 30) { saveT = 0; save(); }
+}
+// little touches: falling leaves, fireflies at night, snowflakes, drips
+function ambient(dt) {
+  ambT += dt; if (ambT < .05 || parts.length > 400) return; ambT = 0;
+  const x0 = Math.floor(camX / TS), y0 = Math.floor(camY / TS), cols = Math.ceil(VW / TS), rows = Math.ceil(VH / TS);
+  for (let k = 0; k < 3; k++) {
+    const x = x0 + (Math.random() * cols | 0), y = y0 + (Math.random() * rows | 0), t = at(x, y);
+    if ((t === LEAF || t === SNOWLEAF) && at(x, y + 1) === AIR && Math.random() < .5) parts.push({ x: x + Math.random(), y: y + 1, vx: (Math.random() - .5) * .8, vy: .6, g: 0, t: 3, c: t === LEAF ? '#3f9a32' : '#2a6a48', sway: Math.random() * 6, s: 3 });
+    if (isNight() && (t === TGRASS || t === FLOWR || t === FLOWY) && Math.random() < .5) parts.push({ x: x + Math.random(), y: y - Math.random() * 2, vx: (Math.random() - .5) * .6, vy: (Math.random() - .5) * .4, g: 0, t: 2.5, c: '#d8ff6a', glow: 1, s: 3 });
+  }
+  const bx = clamp(Math.floor(P.x), 0, W - 1);
+  if (biomeOf[bx] === 2 && P.y < surf[bx] + 4 && Math.random() < .7) parts.push({ x: camX / TS + Math.random() * cols, y: camY / TS, vx: -.4 + Math.random() * .3, vy: 1.6, g: 0, t: rows / 1.6, c: '#ffffff', s: 3 });
 }
 
 // ---------------- render ----------------
 function skyColor() {
   const k = (skyLevel() - 4) / 11, dusk = Math.max(0, 1 - Math.abs(time - .6) / .05) + Math.max(0, 1 - Math.abs(time - .94) / .04);
-  const top = [Math.round(10 + 80 * k), Math.round(14 + 166 * k), Math.round(40 + 215 * k)], bot = [Math.round(20 + 150 * k + dusk * 90), Math.round(24 + 196 * k + dusk * 20), Math.round(60 + 195 * k - dusk * 40)];
+  const top = [Math.round(10 + 70 * k), Math.round(14 + 150 * k), Math.round(40 + 205 * k)], bot = [Math.round(24 + 150 * k + dusk * 100), Math.round(28 + 196 * k + dusk * 30), Math.round(64 + 191 * k - dusk * 40)];
   return [top, bot];
 }
-const STARS = Array.from({ length: 90 }, () => [Math.random(), Math.random() * .6, Math.random()]);
+const STARS = Array.from({ length: 110 }, () => [Math.random(), Math.random() * .6, Math.random()]);
+const CLOUDS = Array.from({ length: 14 }, (_, i) => ({ x: Math.random() * 3000, y: .05 + Math.random() * .28, s: .6 + Math.random() * .9, p: .08 + Math.random() * .12 }));
+let glowSpr = null;
+function glow() { if (glowSpr) return glowSpr; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,90,.55)'); gr.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return glowSpr = c; }
+let lightImg = null;
+const shadeT = new Uint8Array(64); for (let l = 0; l < 64; l++) shadeT[l] = l >= 15 ? 0 : Math.pow(1 - l / 15, 1.4) * 248 | 0;
 function render(t) {
   const [st, sb] = skyColor();
   const g = cx.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, `rgb(${st})`); g.addColorStop(1, `rgb(${sb})`); cx.fillStyle = g; cx.fillRect(0, 0, VW, VH);
   const k = (skyLevel() - 4) / 11;
-  if (k < .6) { cx.fillStyle = `rgba(255,255,255,${(1 - k / .6) * .9})`; STARS.forEach(s => cx.fillRect(s[0] * VW, s[1] * VH, 2, 2)); }
-  // sun & moon
-  const ang = time * Math.PI * 2 - Math.PI / 2, ox = VW / 2, oy = VH * .9, rx = VW * .45, ry = VH * .75;
-  const sx = ox + Math.cos(ang - Math.PI / 2 + Math.PI / 2 - Math.PI) * rx;
-  { const a = (time / .62) * Math.PI; if (time < .62) { const x = ox - Math.cos(a) * rx, y = oy - Math.sin(a) * ry; cx.fillStyle = '#fff3a0'; cx.fillRect(x - 22, y - 22, 44, 44); cx.fillStyle = 'rgba(255,240,160,.25)'; cx.fillRect(x - 34, y - 34, 68, 68); } else { const b = ((time - .62) / .38) * Math.PI, x = ox - Math.cos(b) * rx, y = oy - Math.sin(b) * ry; cx.fillStyle = '#e8ecf4'; cx.fillRect(x - 18, y - 18, 36, 36); cx.fillStyle = '#c8ccd8'; cx.fillRect(x - 8, y - 6, 8, 8); cx.fillRect(x + 4, y + 4, 6, 6); } }
-  // parallax hills
-  const hillY = (62 - 6) * TS - camY;
+  if (k < .6) STARS.forEach(s => { cx.fillStyle = `rgba(255,255,255,${(1 - k / .6) * (.5 + .5 * Math.sin(t / 700 + s[2] * 20))})`; cx.fillRect(s[0] * VW, s[1] * VH, 2, 2); });
+  // sun and moon travel across the sky
+  const ox = VW / 2, oy = VH * .9, rx = VW * .45, ry = VH * .75;
+  if (time < .62) { const a = (time / .62) * Math.PI, x = ox - Math.cos(a) * rx, y = oy - Math.sin(a) * ry; const gr = cx.createRadialGradient(x, y, 10, x, y, 90); gr.addColorStop(0, 'rgba(255,240,170,.55)'); gr.addColorStop(1, 'rgba(255,220,140,0)'); cx.fillStyle = gr; cx.fillRect(x - 90, y - 90, 180, 180); cx.fillStyle = '#fff6c8'; cx.beginPath(); cx.arc(x, y, 24, 0, 7); cx.fill(); }
+  else { const b = ((time - .62) / .38) * Math.PI, x = ox - Math.cos(b) * rx, y = oy - Math.sin(b) * ry; cx.fillStyle = 'rgba(220,230,255,.12)'; cx.beginPath(); cx.arc(x, y, 40, 0, 7); cx.fill(); cx.fillStyle = '#e8ecf4'; cx.beginPath(); cx.arc(x, y, 19, 0, 7); cx.fill(); cx.fillStyle = '#c8ccd8'; cx.beginPath(); cx.arc(x - 6, y - 4, 4, 0, 7); cx.arc(x + 6, y + 6, 3, 0, 7); cx.fill(); }
+  // clouds
+  cx.fillStyle = `rgba(${200 + 55 * k | 0},${205 + 50 * k | 0},${215 + 40 * k | 0},${.35 + .45 * k})`;
+  for (const c of CLOUDS) { const w = 3000, x = ((c.x + t * .004 - camX * c.p) % w + w) % w - 300, y = c.y * VH - camY * .02; if (x > VW + 50) continue; const r = 26 * c.s; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.arc(x + r * 1.1, y - r * .4, r * 1.2, 0, 7); cx.arc(x + r * 2.3, y, r * .9, 0, 7); cx.rect(x, y, r * 2.3, r * .7); cx.fill(); }
+  // far mountains and near hills
+  const horizon = (70 - 4) * TS - camY;
   for (let L = 0; L < 2; L++) {
-    const par = L ? .5 : .25, col = L ? `rgba(${30 + 40 * k | 0},${60 + 80 * k | 0},${50 + 40 * k | 0},1)` : `rgba(${40 + 60 * k | 0},${60 + 90 * k | 0},${80 + 90 * k | 0},1)`;
-    cx.fillStyle = col; cx.beginPath(); cx.moveTo(0, VH);
-    for (let x = 0; x <= VW; x += 8) { const wx = (x + camX * par) / 60; cx.lineTo(x, hillY + (L ? 40 : 0) - (Math.sin(wx * .7 + L) * 22 + Math.sin(wx * .23 + L * 3) * 40 + 50)); }
+    const par = L ? .35 : .15, base = VH * .55 + (horizon - VH * .55) * (L ? .55 : .3);
+    cx.fillStyle = L ? `rgb(${26 + 40 * k | 0},${54 + 70 * k | 0},${48 + 40 * k | 0})` : `rgb(${50 + 70 * k | 0},${64 + 90 * k | 0},${92 + 100 * k | 0})`;
+    cx.beginPath(); cx.moveTo(0, VH);
+    for (let x = 0; x <= VW; x += 8) { const wx = (x + camX * par) / 60; const hgt = L ? Math.sin(wx * .7 + 1) * 18 + Math.sin(wx * .23 + 3) * 30 + 40 : Math.abs(Math.sin(wx * .31)) * 90 + Math.sin(wx * 1.3) * 12 + 40; cx.lineTo(x, base - hgt); }
     cx.lineTo(VW, VH); cx.fill();
   }
-  const x0 = Math.floor(camX / TS), y0 = Math.floor(camY / TS), x1 = Math.min(W - 1, x0 + Math.ceil(VW / TS) + 1), y1 = Math.min(H - 1, y0 + Math.ceil(VH / TS) + 1);
+  const x0 = Math.max(0, Math.floor(camX / TS)), y0 = Math.max(0, Math.floor(camY / TS)), x1 = Math.min(W - 1, x0 + Math.ceil(VW / TS) + 1), y1 = Math.min(H - 1, y0 + Math.ceil(VH / TS) + 1);
   // light
   sky = skyLevel();
   computeLight(x0 - 16, y0 - 16, x1 + 16, y1 + 16);
   // background walls + tiles
+  const lights = [];
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const i = y * W + x, tt = tiles[i], px = x * TS - camX, py = y * TS - camY;
+    const i = y * W + x, tt = tiles[i], px = Math.round(x * TS - camX), py = Math.round(y * TS - camY);
     if ((tt === AIR || !TILE[tt].opaque) && bgw[i]) cx.drawImage(BG[bgw[i]] || BG[STONE], px, py, TS, TS);
-    if (tt) { if (tt === LAVA) { cx.drawImage(TEX[LAVA], (t / 200 + x * 3) % 8 | 0, 0, 8, 16, px, py, TS, TS); } else cx.drawImage(TEX[tt], px, py, TS, TS); }
+    if (!tt) continue;
+    if (tt === LAVA) { cx.drawImage(TEX[LAVA], (t / 200 + x * 3) % 8 | 0, 0, 8, 16, px, py, TS, TS); continue; }
+    if (tt === TGRASS || tt === FLOWR || tt === FLOWY || (tt >= CROP0 && tt <= CROP3) || tt === SAPLING) { // plants sway in the breeze
+      const sw = Math.sin(t / 700 + x * .9) * TS * .06; cx.save(); cx.translate(px + TS / 2, py + TS); cx.transform(1, 0, sw / TS * 2, 1, 0, 0); cx.drawImage(TEX[tt], -TS / 2, -TS, TS, TS); cx.restore(); continue;
+    }
+    cx.drawImage(TEX[tt], px, py, TS, TS);
+    const T = TILE[tt];
+    if (T.light >= 9 && light[i] > 6) lights.push(px, py, tt);
+    if (T.opaque) { // soft edges where a block meets open air
+      if (!TILE[at(x, y - 1)].opaque) { cx.fillStyle = 'rgba(255,255,255,.10)'; cx.fillRect(px, py, TS, 2); }
+      if (!TILE[at(x, y + 1)].opaque) { cx.fillStyle = 'rgba(0,0,0,.22)'; cx.fillRect(px, py + TS - 3, TS, 3); }
+      if (!TILE[at(x - 1, y)].opaque) { cx.fillStyle = 'rgba(0,0,0,.10)'; cx.fillRect(px, py, 2, TS); }
+      if (!TILE[at(x + 1, y)].opaque) { cx.fillStyle = 'rgba(0,0,0,.14)'; cx.fillRect(px + TS - 2, py, 2, TS); }
+    }
   }
   // mining cracks
-  if (mineT > 0 && mineX >= 0) { const p = Math.min(1, mineT / mineTime(at(mineX, mineY), held())), px = mineX * TS - camX, py = mineY * TS - camY; cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.lineWidth = 2; cx.beginPath(); const n = Math.ceil(p * 6); const seg = [[.5, .5, .1, .2], [.5, .5, .85, .3], [.5, .5, .3, .9], [.5, .5, .9, .8], [.1, .2, .2, .55], [.85, .3, .7, .05]]; for (let s = 0; s < n; s++) { const q = seg[s]; cx.moveTo(px + q[0] * TS, py + q[1] * TS); cx.lineTo(px + q[2] * TS, py + q[3] * TS); } cx.stroke(); }
+  if (mineT > 0 && mineX >= 0) { const bt = wallMode ? bgw[mineY * W + mineX] : at(mineX, mineY), p = Math.min(1, mineT / (mineTime(bt, held()) * (wallMode ? .6 : 1))), px = mineX * TS - camX, py = mineY * TS - camY; cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.lineWidth = 2; cx.beginPath(); const n = Math.ceil(p * 6); const seg = [[.5, .5, .1, .2], [.5, .5, .85, .3], [.5, .5, .3, .9], [.5, .5, .9, .8], [.1, .2, .2, .55], [.85, .3, .7, .05]]; for (let s = 0; s < n; s++) { const q = seg[s]; cx.moveTo(px + q[0] * TS, py + q[1] * TS); cx.lineTo(px + q[2] * TS, py + q[3] * TS); } cx.stroke(); }
   // drops
   for (const d of drops) { const ic = icon(d.id), s = TS * .5, bob = Math.sin(t / 300 + d.x) * 3; cx.drawImage(ic, d.x * TS - camX - s / 2, d.y * TS - camY - s / 2 + bob, s, s); }
   // mobs
   for (const m of mobs) drawMob(m, t);
-  for (const a of arrows) { cx.save(); cx.translate(a.x * TS - camX, a.y * TS - camY); cx.rotate(Math.atan2(a.vy, a.vx)); cx.fillStyle = '#8a6030'; cx.fillRect(-12, -1, 20, 2); cx.fillStyle = '#ccc'; cx.fillRect(8, -2, 4, 4); cx.restore(); }
+  for (const a of shots) {
+    if (a.fire) { const r = a.big ? TS * .32 : TS * .22, x = a.x * TS - camX, y = a.y * TS - camY; cx.drawImage(glow(), x - r * 3, y - r * 3, r * 6, r * 6); cx.fillStyle = '#ff6a1a'; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.fillStyle = '#ffe08a'; cx.beginPath(); cx.arc(x, y, r * .5, 0, 7); cx.fill(); continue; }
+    cx.save(); cx.translate(a.x * TS - camX, a.y * TS - camY); cx.rotate(Math.atan2(a.vy, a.vx)); cx.fillStyle = '#8a6030'; cx.fillRect(-12, -1, 20, 2); cx.fillStyle = '#ccc'; cx.fillRect(8, -2, 4, 4); cx.restore();
+  }
   // player
   if (P.hp > 0) drawPlayer(t);
-  for (const p of parts) { cx.fillStyle = p.c; cx.fillRect(p.x * TS - camX - 2, p.y * TS - camY - 2, 4, 4); }
+  // water, drawn over things so they look submerged
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const i = y * W + x, a = wat[i]; if (!a) continue;
+    const px = Math.round(x * TS - camX), py = Math.round(y * TS - camY), hh = Math.round(a / 8 * TS), surfTop = y === 0 || !wat[i - W];
+    const top = surfTop ? py + TS - hh : py;
+    cx.fillStyle = 'rgba(40,110,220,.55)'; cx.fillRect(px, top, TS, surfTop ? hh : TS);
+    if (surfTop) { cx.fillStyle = 'rgba(190,225,255,.55)'; cx.fillRect(px, top + Math.round(Math.sin(t / 400 + x * .8)), TS, 2); }
+  }
+  for (const p of parts) { const s = p.s || 4; let x = p.x * TS - camX, y = p.y * TS - camY; if (p.sway != null) x += Math.sin(t / 300 + p.sway) * 6; if (p.glow) { cx.globalAlpha = .5 + .5 * Math.sin(t / 200 + p.x * 9); } cx.fillStyle = p.c; cx.fillRect(x - s / 2, y - s / 2, s, s); cx.globalAlpha = 1; }
   // lighting overlay (smooth)
   const lw = x1 - x0 + 3, lh = y1 - y0 + 3;
-  if (lc.width !== lw || lc.height !== lh) { lc.width = lw; lc.height = lh; }
-  const img = lg.createImageData(lw, lh), D = img.data;
-  for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) { const wx = x0 - 1 + x, wy = y0 - 1 + y; let l = (wx < 0 || wx >= W || wy < 0 || wy >= H) ? 15 : light[wy * W + wx]; const a = l >= 15 ? 0 : Math.pow(1 - l / 15, 1.4) * 248; const o = (y * lw + x) * 4; D[o + 3] = a; }
-  lg.putImageData(img, 0, 0);
+  if (lc.width !== lw || lc.height !== lh || !lightImg) { lc.width = lw; lc.height = lh; lightImg = lg.createImageData(lw, lh); }
+  const D = lightImg.data;
+  for (let y = 0; y < lh; y++) { const wy = y0 - 1 + y; for (let x = 0; x < lw; x++) { const wx = x0 - 1 + x; const l = (wx < 0 || wx >= W || wy < 0 || wy >= H) ? 15 : light[wy * W + wx]; D[(y * lw + x) * 4 + 3] = shadeT[l]; } }
+  lg.putImageData(lightImg, 0, 0);
   cx.imageSmoothingEnabled = true; cx.drawImage(lc, (x0 - 1) * TS - camX, (y0 - 1) * TS - camY, lw * TS, lh * TS); cx.imageSmoothingEnabled = false;
-  // hovered block outline
-  if (state === 'play' && !TOUCH) { const tx = Math.floor(mouse.wx), ty = Math.floor(mouse.wy); if (reachOK(tx, ty)) { cx.strokeStyle = 'rgba(255,255,255,.7)'; cx.lineWidth = 2; cx.strokeRect(tx * TS - camX + 1, ty * TS - camY + 1, TS - 2, TS - 2); } }
+  // warm glow around torches, lanterns, crystals and lava
+  cx.globalCompositeOperation = 'lighter';
+  for (let n = 0; n < lights.length; n += 3) { const fl = 1 + Math.sin(t / 90 + lights[n] * .3) * .06, r = TS * 2.6 * fl, tt = lights[n + 2]; if (tt === CRYSTAL) cx.globalAlpha = .5; cx.drawImage(glow(), lights[n] + TS / 2 - r, lights[n + 1] + TS / 2 - r, r * 2, r * 2); cx.globalAlpha = 1; }
+  if (boss) { const r = TS * 4; cx.drawImage(glow(), (boss.x + boss.w / 2) * TS - camX - r, (boss.y + boss.h / 2) * TS - camY - r, r * 2, r * 2); }
+  cx.globalCompositeOperation = 'source-over';
+  if (boss) drawMob(boss, t); // the wraith glows through the dark
+  // hovered block outline and a see-through preview of what you'd place
+  if (state === 'play' && !TOUCH) {
+    const tx = Math.floor(mouse.wx), ty = Math.floor(mouse.wy);
+    if (reachOK(tx, ty)) {
+      const h = held(), it = h && ITEM[h.id];
+      if (wallMode) { cx.strokeStyle = 'rgba(140,210,255,.8)'; cx.setLineDash([4, 3]); cx.lineWidth = 2; cx.strokeRect(tx * TS - camX + 1, ty * TS - camY + 1, TS - 2, TS - 2); cx.setLineDash([]); if (it && WALLOK.has(h.id) && tx >= 0 && tx < W && ty >= 0 && ty < H && !bgw[ty * W + tx]) { cx.globalAlpha = .45; cx.drawImage(BG[h.id], tx * TS - camX, ty * TS - camY, TS, TS); cx.globalAlpha = 1; } }
+      else {
+        if (it && it.block && at(tx, ty) === AIR && canPlace(tx, ty, it.block)) { cx.globalAlpha = .4; cx.drawImage(TEX[it.block], tx * TS - camX, ty * TS - camY, TS, TS); if (it.block === DOOR) cx.drawImage(TEX[DOORT], tx * TS - camX, (ty - 1) * TS - camY, TS, TS); cx.globalAlpha = 1; }
+        cx.strokeStyle = 'rgba(255,255,255,.7)'; cx.lineWidth = 2; cx.strokeRect(tx * TS - camX + 1, ty * TS - camY + 1, TS - 2, TS - 2);
+      }
+    }
+  }
+  if (sleepFade > 0) { cx.fillStyle = `rgba(0,0,10,${Math.min(1, sleepFade)})`; cx.fillRect(0, 0, VW, VH); }
+  if (P.wet === 2 && wetness({ x: P.x, y: P.y - .2, w: P.w, h: .5 }) === 2) { cx.fillStyle = 'rgba(20,70,160,.18)'; cx.fillRect(0, 0, VW, VH); }
 }
 function drawPlayer(t) {
-  const px = P.x * TS - camX, py = P.y * TS - camY, s = TS / 16, w = P.w * TS;
+  const px = P.x * TS - camX, py = (P.y + (P.stepOff || 0)) * TS - camY, s = TS / 16, w = P.w * TS;
   cx.save(); cx.translate(px + w / 2, py); if (P.face < 0) cx.scale(-1, 1);
   const flash = P.hurtT > 0 && (t / 60 | 0) % 2;
   const leg = Math.sin(P.walk * 3) * 5 * s;
   const a = armor();
-  // legs
-  cx.fillStyle = '#2a3a8a'; cx.save(); cx.translate(-2 * s, 18 * s); cx.rotate(leg / 20); cx.fillRect(-2 * s, 0, 4 * s, 10 * s); cx.restore(); cx.save(); cx.translate(2 * s, 18 * s); cx.rotate(-leg / 20); cx.fillRect(-2 * s, 0, 4 * s, 10 * s); cx.restore();
-  // body
-  cx.fillStyle = a ? a.col : '#3aa0c8'; cx.fillRect(-5 * s, 8 * s, 10 * s, 11 * s);
-  if (a) { cx.fillStyle = 'rgba(0,0,0,.2)'; cx.fillRect(-5 * s, 16 * s, 10 * s, 2 * s); }
-  // head
-  cx.fillStyle = '#e8b888'; cx.fillRect(-4.5 * s, 0, 9 * s, 8.5 * s); cx.fillStyle = '#5a3a1a'; cx.fillRect(-4.5 * s, 0, 9 * s, 2.5 * s); cx.fillRect(-4.5 * s, 0, 2 * s, 5 * s);
-  cx.fillStyle = '#fff'; cx.fillRect(1 * s, 3.5 * s, 2.5 * s, 2 * s); cx.fillStyle = '#2a4aa0'; cx.fillRect(2.2 * s, 3.5 * s, 1.3 * s, 2 * s);
+  // legs and boots
+  for (const [lx, r] of [[-2, 1], [2, -1]]) { cx.save(); cx.translate(lx * s, 18 * s); cx.rotate(r * leg / 20); cx.fillStyle = '#6a4a2e'; cx.fillRect(-2 * s, 0, 4 * s, 8 * s); cx.fillStyle = '#3a2618'; cx.fillRect(-2 * s, 7 * s, 4.5 * s, 3 * s); cx.restore(); }
+  // jacket (or armor)
+  cx.fillStyle = a ? a.col : '#6a7a3a'; cx.fillRect(-5 * s, 8 * s, 10 * s, 11 * s);
+  cx.fillStyle = a ? 'rgba(0,0,0,.2)' : '#4a5a2a'; cx.fillRect(-5 * s, 16 * s, 10 * s, 2 * s); if (!a) { cx.fillStyle = '#c8a050'; cx.fillRect(-1 * s, 16 * s, 2 * s, 2 * s); }
+  // head with a wide-brim hat and a red scarf
+  cx.fillStyle = '#d8a078'; cx.fillRect(-4 * s, 1 * s, 8 * s, 7.5 * s);
+  cx.fillStyle = '#2a1a10'; cx.fillRect(1.5 * s, 4 * s, 1.6 * s, 1.8 * s); cx.fillStyle = '#a86a4a'; cx.fillRect(2.5 * s, 6.5 * s, 1.5 * s, .8 * s);
+  cx.fillStyle = '#8a5a2a'; cx.fillRect(-6 * s, 1 * s, 12 * s, 1.6 * s); cx.fillRect(-3.5 * s, -2 * s, 7 * s, 3.2 * s); cx.fillStyle = '#5a3a1a'; cx.fillRect(-3.5 * s, .4 * s, 7 * s, .8 * s);
+  cx.fillStyle = '#c83a3a'; cx.fillRect(-4.5 * s, 8 * s, 9 * s, 2 * s); cx.fillRect(-5.5 * s - Math.abs(P.vx) * .3 * s, 9 * s, 2 * s, 3.5 * s);
   // arm + held item
   const sw = swing > 0 ? Math.sin(swing * Math.PI) * 1.6 : 0;
   cx.save(); cx.translate(1 * s, 10 * s); cx.rotate(-.3 - sw + (Math.sin(P.walk * 3) * .3));
-  cx.fillStyle = '#e8b888'; cx.fillRect(-1.5 * s, 0, 3 * s, 8 * s);
+  cx.fillStyle = a ? a.col : '#5a6a2a'; cx.fillRect(-1.5 * s, 0, 3 * s, 6 * s); cx.fillStyle = '#d8a078'; cx.fillRect(-1.5 * s, 6 * s, 3 * s, 2 * s);
   const h = held(); if (h) { const ic = icon(h.id); cx.save(); cx.translate(0, 8 * s); cx.rotate(ITEM[h.id].tool ? -.8 : 0); cx.drawImage(ic, -2 * s, -12 * s, 12 * s, 12 * s); cx.restore(); }
   cx.restore();
-  if (flash) { cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = 'rgba(255,0,0,.4)'; cx.fillRect(-8 * s, 0, 16 * s, 28 * s); }
+  if (flash) { cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = 'rgba(255,0,0,.4)'; cx.fillRect(-8 * s, -3 * s, 16 * s, 31 * s); }
   cx.restore();
 }
 function drawMob(m, t) {
   const px = m.x * TS - camX, py = m.y * TS - camY, s = TS / 16, w = m.w * TS, h = m.h * TS;
-  if (px < -60 || px > VW + 60 || py < -60 || py > VH + 60) return;
+  if (px < -80 || px > VW + 80 || py < -80 || py > VH + 80) return;
+  if (m.k === 'wraith') {
+    if (!m.drawn) { m.drawn = 1; return; } // drawn once in the dark pass, then over the light
+    m.drawn = 0;
+    const ccx = px + w / 2, ccy = py + h / 2, bob = Math.sin(t / 250) * 3 * s, R = w * .42;
+    cx.save(); if (m.hurtT > 0) cx.filter = 'brightness(1.8)';
+    for (let k = 0; k < 6; k++) { const a = t / 300 + k; cx.fillStyle = k % 2 ? 'rgba(255,120,30,.7)' : 'rgba(255,200,60,.6)'; cx.beginPath(); cx.arc(ccx + Math.cos(a) * R * .5, ccy + bob - R * .6 + Math.sin(a * 1.3) * R * .2, R * .45, 0, 7); cx.fill(); }
+    cx.fillStyle = '#2a1410'; cx.beginPath(); cx.arc(ccx, ccy + bob, R, 0, 7); cx.fill();
+    cx.fillStyle = '#4a2418'; cx.fillRect(ccx - R * .7, ccy + bob + R * .3, R * 1.4, R * .5);
+    for (let k = -2; k <= 2; k++) { cx.fillStyle = '#e8d0a8'; cx.fillRect(ccx + k * R * .25 - R * .08, ccy + bob + R * .35, R * .16, R * .25); }
+    const angry = m.hp < m.M.hp / 2; cx.fillStyle = angry ? '#ff3a1a' : '#ffd23a';
+    cx.beginPath(); cx.arc(ccx - R * .38, ccy + bob - R * .1, R * .2, 0, 7); cx.arc(ccx + R * .38, ccy + bob - R * .1, R * .2, 0, 7); cx.fill();
+    cx.restore(); return;
+  }
   cx.save(); cx.translate(px + w / 2, py); if (m.face < 0) cx.scale(-1, 1);
   if (m.hurtT > 0) cx.filter = 'brightness(2)';
   const leg = Math.sin(m.walk) * 4 * s;
-  if (m.k === 'zombie' || m.k === 'skeleton') {
-    const sk = m.k === 'zombie' ? '#5a9a4a' : '#e8e8d8', cl = m.k === 'zombie' ? '#3a6aa0' : '#d8d8c8', pl = m.k === 'zombie' ? '#3a2a6a' : '#c8c8b8';
-    cx.fillStyle = pl; cx.fillRect(-4 * s, 18 * s + Math.max(0, leg), 3.5 * s, 10 * s - Math.max(0, leg)); cx.fillRect(.5 * s, 18 * s + Math.max(0, -leg), 3.5 * s, 10 * s - Math.max(0, -leg));
-    cx.fillStyle = cl; cx.fillRect(-4.5 * s, 8 * s, 9 * s, 11 * s);
-    if (m.k === 'skeleton') { cx.fillStyle = '#9a9a8a'; for (let r = 0; r < 4; r++) cx.fillRect(-3 * s, (9.5 + r * 2.3) * s, 6 * s, 1 * s); }
-    cx.fillStyle = sk; cx.fillRect(-4.5 * s, 0, 9 * s, 8.5 * s);
-    cx.fillStyle = m.k === 'zombie' ? '#1a1a1a' : '#2a2a2a'; cx.fillRect(1 * s, 3 * s, 2 * s, 2 * s); cx.fillRect(-2.5 * s, 3 * s, 2 * s, 2 * s); cx.fillRect(-1.5 * s, 6 * s, 4 * s, 1 * s);
-    cx.fillStyle = sk; cx.fillRect(0, 9 * s, 12 * s, 3 * s);
-    if (m.k === 'skeleton') { cx.strokeStyle = '#8a6030'; cx.lineWidth = 2 * s; cx.beginPath(); cx.arc(12 * s, 10.5 * s, 6 * s, -1.2, 1.2); cx.stroke(); }
+  if (m.k === 'zombie') {
+    // a ragged, grey-skinned shambler with glowing eyes
+    cx.fillStyle = '#4a3a30'; cx.fillRect(-4 * s, 18 * s + Math.max(0, leg), 3.5 * s, 10 * s - Math.max(0, leg)); cx.fillRect(.5 * s, 18 * s + Math.max(0, -leg), 3.5 * s, 10 * s - Math.max(0, -leg));
+    cx.fillStyle = '#7a5a3a'; cx.fillRect(-4.5 * s, 8 * s, 9 * s, 11 * s); cx.fillStyle = '#5a4028'; cx.fillRect(-4.5 * s, 17 * s, 3 * s, 3 * s); cx.fillRect(1 * s, 18 * s, 3.5 * s, 2 * s);
+    cx.fillStyle = '#8a9a9a'; cx.fillRect(-4.5 * s, 0, 9 * s, 8.5 * s); cx.fillStyle = '#6a7a7a'; cx.fillRect(-4.5 * s, 0, 9 * s, 1.5 * s);
+    cx.fillStyle = '#d8ff4a'; cx.fillRect(1 * s, 3 * s, 2 * s, 1.5 * s); cx.fillRect(-2.5 * s, 3 * s, 2 * s, 1.5 * s); cx.fillStyle = '#2a2a2a'; cx.fillRect(-1.5 * s, 6 * s, 4 * s, 1 * s);
+    cx.fillStyle = '#8a9a9a'; cx.fillRect(0, 9 * s, 12 * s, 3 * s); cx.fillStyle = '#7a5a3a'; cx.fillRect(0, 9 * s, 4 * s, 3 * s);
+  } else if (m.k === 'skeleton') {
+    // a hooded bone archer
+    cx.fillStyle = '#d8d4c0'; cx.fillRect(-3.5 * s, 18 * s + Math.max(0, leg), 2 * s, 10 * s - Math.max(0, leg)); cx.fillRect(1.5 * s, 18 * s + Math.max(0, -leg), 2 * s, 10 * s - Math.max(0, -leg));
+    cx.fillStyle = '#3a3448'; cx.fillRect(-4.5 * s, 8 * s, 9 * s, 11 * s); cx.fillStyle = '#d8d4c0'; for (let r = 0; r < 3; r++) cx.fillRect(-2.5 * s, (10 + r * 2.5) * s, 5 * s, 1 * s);
+    cx.fillStyle = '#e8e4d0'; cx.fillRect(-4 * s, 1 * s, 8 * s, 7.5 * s); cx.fillStyle = '#3a3448'; cx.fillRect(-5 * s, -1 * s, 10 * s, 3 * s); cx.fillRect(-5 * s, -1 * s, 2.5 * s, 9 * s);
+    cx.fillStyle = '#1a1a2a'; cx.fillRect(1 * s, 3.5 * s, 2 * s, 2 * s); cx.fillRect(-1.8 * s, 3.5 * s, 2 * s, 2 * s); cx.fillRect(-1 * s, 6.5 * s, 3 * s, .8 * s);
+    cx.fillStyle = '#d8d4c0'; cx.fillRect(0, 9 * s, 12 * s, 2.2 * s);
+    cx.strokeStyle = '#8a6030'; cx.lineWidth = 2 * s; cx.beginPath(); cx.arc(12 * s, 10.5 * s, 6 * s, -1.2, 1.2); cx.stroke(); cx.strokeStyle = '#ddd'; cx.lineWidth = .7 * s; cx.beginPath(); cx.moveTo(14.2 * s, 4.9 * s); cx.lineTo(14.2 * s, 16.1 * s); cx.stroke();
   } else if (m.k === 'slime') {
     const sq = m.ground ? 1 : .85, ww = w * (2 - sq) / 2, hh = h * sq;
-    cx.fillStyle = 'rgba(74,216,74,.8)'; cx.fillRect(-ww, h - hh, ww * 2, hh); cx.fillStyle = 'rgba(200,255,200,.6)'; cx.fillRect(-ww + 3 * s, h - hh + 2 * s, 3 * s, 3 * s);
+    cx.fillStyle = 'rgba(74,216,74,.8)'; cx.beginPath(); cx.moveTo(-ww, h); cx.lineTo(-ww, h - hh * .6); cx.quadraticCurveTo(-ww, h - hh, 0, h - hh); cx.quadraticCurveTo(ww, h - hh, ww, h - hh * .6); cx.lineTo(ww, h); cx.fill();
+    cx.fillStyle = 'rgba(200,255,200,.6)'; cx.fillRect(-ww + 3 * s, h - hh + 2 * s, 3 * s, 3 * s);
     cx.fillStyle = '#0a3a0a'; cx.fillRect(1 * s, h - hh + 4 * s, 2 * s, 3 * s); cx.fillRect(5 * s, h - hh + 4 * s, 2 * s, 3 * s);
   } else if (m.k === 'spider') {
-    cx.fillStyle = '#2a1a1a'; cx.fillRect(-w / 2, 3 * s, w * .6, 7 * s); cx.fillStyle = '#3a2424'; cx.fillRect(w * .05, 4 * s, w * .4, 6 * s);
-    cx.fillStyle = '#ff2020'; cx.fillRect(w * .3, 5 * s, 2 * s, 2 * s); cx.fillRect(w * .38, 7 * s, 2 * s, 2 * s);
-    cx.strokeStyle = '#1a0a0a'; cx.lineWidth = 1.5 * s; for (let k = 0; k < 4; k++) { const lx = -w * .35 + k * w * .2, ph = Math.sin(m.walk + k) * 2 * s; cx.beginPath(); cx.moveTo(lx, 6 * s); cx.lineTo(lx - 3 * s + ph, 2 * s); cx.lineTo(lx - 5 * s + ph, 12 * s); cx.stroke(); }
+    // a cave crawler: dark purple shell, three glowing eyes
+    cx.strokeStyle = '#1a0a1a'; cx.lineWidth = 1.5 * s; for (let k = 0; k < 4; k++) { const lx = -w * .35 + k * w * .2, ph = Math.sin(m.walk + k) * 2 * s; cx.beginPath(); cx.moveTo(lx, 6 * s); cx.lineTo(lx - 3 * s + ph, 1 * s); cx.lineTo(lx - 5 * s + ph, 12 * s); cx.stroke(); }
+    cx.fillStyle = '#3a1a4a'; cx.beginPath(); cx.ellipse(-w * .15, 6.5 * s, w * .32, 4 * s, 0, 0, 7); cx.fill(); cx.fillStyle = '#5a2a6a'; cx.fillRect(-w * .3, 4 * s, w * .2, 1.2 * s);
+    cx.fillStyle = '#2a1030'; cx.beginPath(); cx.ellipse(w * .25, 7 * s, w * .2, 3.2 * s, 0, 0, 7); cx.fill();
+    cx.fillStyle = '#ffd23a'; cx.fillRect(w * .3, 5.5 * s, 1.6 * s, 1.6 * s); cx.fillRect(w * .38, 7.5 * s, 1.6 * s, 1.6 * s); cx.fillRect(w * .26, 8.2 * s, 1.4 * s, 1.4 * s);
   }
   cx.restore();
   if (m.hp < m.M.hp) { cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(px, py - 8, w, 4); cx.fillStyle = '#f44'; cx.fillRect(px, py - 8, w * Math.max(0, m.hp / m.M.hp), 4); }
 }
 function hud() {
   if (invDirty) { renderHotbar(); invDirty = false; }
-  renderHearts();
+  renderHearts(); if (goalDirty) renderGoal();
   const depth = Math.floor(P.y + 1.75) - surf[clamp(Math.floor(P.x), 0, W - 1)];
   const hh = Math.floor((time * 24 + 6) % 24), mm = Math.floor((time * 24 * 60) % 60);
   $('info').innerHTML = `${isNight() ? '🌙' : '☀️'} ${('0' + hh).slice(-2)}:${('0' + Math.floor(mm / 10) * 10).slice(-2)} &nbsp; ${depth > 0 ? '⬇ ' + depth + ' deep' : '⬆ surface'}`;

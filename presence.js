@@ -813,6 +813,7 @@
   // extra trolls from trolls-new.js: it hands them over through GR.addTrolls (never replaces a troll that already exists)
   function addTrolls(o) { for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k) && /^[a-z0-9]+$/i.test(k) && typeof o[k] === 'function' && !TROLLS[k]) TROLLS[k] = o[k]; }
   if (window.GR_EXTRA_TROLLS) addTrolls(window.GR_EXTRA_TROLLS);
+  if (window.GR_DIAB_TROLLS) addTrolls(window.GR_DIAB_TROLLS); // the diabolical batch from trolls-diabolical.js
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var active = {};
   function stopAll() {
@@ -837,6 +838,7 @@
 
   window.GR = { name: name, setName: function (n) { if (!nameAllowed(n)) return false; set('gr_name', String(n).slice(0, 20)); if (FB) beat(); else send(); return true; }, okName: function (n) { return nameAllowed(n); }, clean: cleanName, hasName: function () { var h = get('gr_name'); return !!h && nameAllowed(h); }, id: id, FB: FB, addTrolls: addTrolls, test: { scare: scare, troll: troll, msg: showMsg, img: showImage, list: function () { return { scares: Object.keys(SCARES), trolls: Object.keys(TROLLS) }; } } };
   if (!window.__grtNew) { var grt = document.createElement('script'); grt.src = POP_SRC.replace('monkeypop.jpg', 'trolls-new.js?v=1'); (document.head || document.documentElement).appendChild(grt); }
+  if (!window.__grtDiab) { var grd = document.createElement('script'); grd.src = POP_SRC.replace('monkeypop.jpg', 'trolls-diabolical.js?v=1'); (document.head || document.documentElement).appendChild(grd); }
   if (!isAdmin && file !== 'banned.html') setTimeout(function () { if (FB) startFB(); else startPeer(); }, 800);
   // accounts + saved progress
   try { if (!window.TTACC && !/admin\.html/.test(location.pathname)) { var as = document.createElement('script'); as.src = 'account.js?v=5'; (document.head || document.documentElement).appendChild(as); } } catch (e) {}

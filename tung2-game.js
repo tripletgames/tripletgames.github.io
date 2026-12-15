@@ -391,7 +391,8 @@ function step(dt) {
     }
     if (o.type === 'train' && o.moving && !o.honked && o.z > -60 && o.lane === lane) { o.honked = true; SFX.horn(); }
     if (o.type === 'sleepy') { const ph = (T * .8 + o.ph) % 1; o.zz.position.y = 2.2 + ph * .6; o.zz.material.opacity = 1 - ph; o.blob.scale.y = .9 + Math.sin(T * 2.5 + o.ph) * .04; }
-    const sameLane = Math.abs(o.lane * LANE - laneX) < 1.25;
+    // hitboxes match what's drawn: trains are 2.1 wide, small obstacles about 1.6, Tung about 0.6
+    const sameLane = Math.abs(o.lane * LANE - laneX) < (o.type === 'train' ? 1.25 : 1.1);
     if (!sameLane) continue;
     if (swinging && (o.type === 'sleepy' || o.type === 'crate') && o.z > -4.4 && o.z < 1 && Math.abs(o.mesh.position.y - py) < 1.6) { bonk(o); continue; }
     if (o.type === 'train') {
@@ -399,7 +400,7 @@ function step(dt) {
       if (onBody && py < o.top - .5) hit(o);
       continue;
     }
-    const oy = o.mesh.position.y; if (Math.abs(o.z) > (o.len || 1) / 2 + (o.type === 'crate' ? .15 : .35)) continue;
+    const oy = o.mesh.position.y; if (Math.abs(o.z) > (o.len || 1) / 2 + (o.type === 'sleepy' ? .05 : o.type === 'beam' ? .2 : .15)) continue;
     if (o.type === 'crate') { if (py < oy + o.h - .3) hit(o); }
     else if (o.type === 'beam') { if (!rolling || py > oy + .9) hit(o); }
     else if (o.type === 'sleepy') { if (vy < -2 && py > oy + .55) { bonk(o); vy = 11; } else if (py < oy + o.h - .2) hit(o); }
@@ -407,7 +408,7 @@ function step(dt) {
   for (let i = objs.length - 1; i >= 0; i--) if (objs[i].dead) objs.splice(i, 1);
   updateParts(dt);
 }
-function update(dt) { const n = dt > .025 ? 2 : 1; for (let i = 0; i < n; i++) step(dt / n); }
+function update(dt) { const n = Math.max(1, Math.ceil(dt / .012)); for (let i = 0; i < n; i++) step(dt / n); } // small steps so hits feel the same on slow computers
 
 // ================= animation =================
 const camPos = new THREE.Vector3(0, 5, 9), camLook = new THREE.Vector3(); let deathA = 0, drumBeat = 0, drumHitAt = 0;

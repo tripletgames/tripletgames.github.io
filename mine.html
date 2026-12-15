@@ -21,7 +21,8 @@
   .cash { font-size: 30px; font-weight: 900; color: #7aff9a; line-height: 1.1; }
   .sub { font-size: 13px; color: #b8a890; }
   .tabs { display: flex; gap: 4px; }
-  .tabs button { flex: 1; background: #2e241a; color: #b8a890; border: 0; border-radius: 8px; padding: 7px; font-weight: 800; cursor: pointer; font-size: 13px; }
+  .tabs button { flex: 1 1 auto; background: #2e241a; color: #b8a890; border: 0; border-radius: 8px; padding: 7px 4px; font-weight: 800; cursor: pointer; font-size: 12px; white-space: nowrap; position: relative; }
+  .tabs button .dot { position: absolute; top: -4px; right: -3px; background: #7aff9a; color: #102a10; border-radius: 999px; font-size: 10px; padding: 1px 5px; line-height: 14px; }
   .tabs button.on { background: #ffc23a; color: #2a1800; }
   .list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 470px; padding-right: 2px; }
   .item { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; background: #2a2118; border-radius: 10px; padding: 7px 8px; cursor: pointer; border: 2px solid transparent; }
@@ -61,7 +62,7 @@
     <div class="panel">
       <div class="stats"><div class="cash" id="cash">$0</div><div class="sub" id="rate"></div><div class="sub" id="depth"></div></div>
       <div class="abil"><button id="tnt">🧨 Dynamite</button><button id="pFever">✨ Gold Fever</button><button id="pOver">⚡ Overdrive</button><button id="pQuake">🌋 Quake</button></div><div class="abil"><button id="presBtn">🏔️ New Mine</button></div>
-      <div class="tabs"><button id="tW" class="on">Workers</button><button id="tP">Pickaxe</button><button id="tR">Relics</button><button id="tM">🏺 Museum</button><button id="tT">🏆</button></div>
+      <div class="tabs"><button id="tW" class="on">Workers</button><button id="tU">Upgrades</button><button id="tP">Pickaxe</button><button id="tR">Relics</button><button id="tM">🏺 Museum</button><button id="tT">🏆</button></div>
       <div class="buyx" id="buyx"><button data-x="1" class="on">x1</button><button data-x="10">x10</button><button data-x="max">MAX</button></div>
       <div class="list" id="list"></div>
     </div>
@@ -97,7 +98,11 @@ const TIERS = [
   { id: 'hammer', n: 'Gravity Hammer', ic: '🔨', c: 2.2e16, dps: 1.3e11, d: 'Hits like a falling moon' },
   { id: 'time', n: 'Time Drill', ic: '⏳', c: 9e17, dps: 1.3e12, d: 'Digs tomorrow\'s holes today' },
   { id: 'star', n: 'Star Forge', ic: '⭐', c: 4e19, dps: 1.3e13, d: 'Melts the planet from the inside' },
-  { id: 'eater', n: 'Reality Eater', ic: '👾', c: 2e21, dps: 1.35e14, d: 'Something is eating the world' }];
+  { id: 'eater', n: 'Reality Eater', ic: '👾', c: 2e21, dps: 1.35e14, d: 'Something is eating the world' },
+  { id: 'comet', n: 'Comet Crasher', ic: '☄️', c: 1e23, dps: 1.4e15, d: 'Drops comets right on the dig site' },
+  { id: 'galaxy', n: 'Galaxy Grinder', ic: '🌌', c: 6e24, dps: 1.45e16, d: 'Spins a whole galaxy into a drill bit' },
+  { id: 'dragon', n: 'Rock Dragon', ic: '🐉', c: 3.5e26, dps: 1.5e17, d: 'Chews through bedrock for breakfast' },
+  { id: 'omni', n: 'Omni Digger', ic: '♾️', c: 2.5e28, dps: 1.6e18, d: 'Digs everywhere at once' }];
 const MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400];
 const tierMult = n => Math.pow(2, MILESTONES.filter(m => n >= m).length);
 const nextMile = n => MILESTONES.find(m => m > n);
@@ -139,7 +144,7 @@ const ARTS = [['🦴', 'Old Bone', '🪱', 'Fossil Worm'], ['🏺', 'Clay Pot', 
 const TROPHIES = [
   ['d50', '⛏️', 'Reach 50m', () => S.allMax >= 50], ['d100', '⛏️', 'Reach 100m', () => S.allMax >= 100], ['d250', '⛏️', 'Reach 250m', () => S.allMax >= 250], ['d520', '🌌', 'Reach the Void', () => S.allMax >= 520], ['d1000', '🦑', 'Reach the Abyss', () => S.allMax >= 1000], ['d2000', '♾️', 'Reach Beyond', () => S.allMax >= 2000],
   ['w100', '👷', 'Own 100 workers', () => totalOwn() >= 100], ['w500', '👷', 'Own 500 workers', () => totalOwn() >= 500], ['w1500', '👷', 'Own 1,500 workers', () => totalOwn() >= 1500],
-  ['t8', '🪐', 'Hire a Planet Cracker', () => (S.own.god || 0) > 0], ['t16', '👾', 'Hire a Reality Eater', () => (S.own.eater || 0) > 0], ['m100', '🔁', 'Own 100 of one worker', () => TIERS.some(t => (S.own[t.id] || 0) >= 100)],
+  ['t8', '🪐', 'Hire a Planet Cracker', () => (S.own.god || 0) > 0], ['t16', '👾', 'Hire a Reality Eater', () => (S.own.eater || 0) > 0], ['t20', '♾️', 'Hire an Omni Digger', () => (S.own.omni || 0) > 0], ['u25', '⬆️', 'Buy 25 upgrades', () => Object.keys(S.up || {}).length >= 25], ['m100', '🔁', 'Own 100 of one worker', () => TIERS.some(t => (S.own[t.id] || 0) >= 100)],
   ['c1k', '👆', 'Click 1,000 times', () => S.clicks >= 1000], ['c10k', '👆', 'Click 10,000 times', () => S.clicks >= 10000],
   ['n10', '✨', 'Catch 10 golden nuggets', () => (S.nugs || 0) >= 10], ['n50', '✨', 'Catch 50 golden nuggets', () => (S.nugs || 0) >= 50],
   ['b1', '💀', 'Break a boss block', () => (S.bosses || 0) >= 1], ['b10', '💀', 'Break 10 boss blocks', () => (S.bosses || 0) >= 10], ['b40', '💀', 'Break 40 boss blocks', () => (S.bosses || 0) >= 40],
@@ -163,18 +168,43 @@ const RELICS = [
   { id: 'seed', n: 'Seed Money', ic: '💵', d: l => 'New mines start with $' + fmt(seedCash(l)), c: l => 4 + l * 4, max: 5 },
   { id: 'power', n: 'Power Battery', ic: '🔋', d: l => 'Powers recharge ' + l * 15 + '% faster', c: l => 4 + l * 4, max: 4 }];
 const seedCash = l => l ? Math.round(val(l * 40) * 60) : 0;
+// ---------- upgrades: one-time boosts bought with cash (reset when you open a new mine) ----------
+// k: 'click' = click power, 'all' = every worker, 'ore' = ore value, 'tier' = one kind of worker. x = multiplier.
+const UPS = [
+  { id: 'c1', ic: '🧤', n: 'Work Gloves', k: 'click', x: 1.5, c: 500, need: () => S.clicks >= 100, nt: 'Click 100 times' },
+  { id: 'c2', ic: '💪', n: 'Strong Arms', k: 'click', x: 2, c: 2e4, need: () => S.clicks >= 500 && S.allMax >= 50, nt: 'Click 500 times and reach 50m' },
+  { id: 'c3', ic: '🦾', n: 'Robot Arm', k: 'click', x: 2, c: 1e7, need: () => S.clicks >= 2000 && S.allMax >= 150, nt: 'Click 2,000 times and reach 150m' },
+  { id: 'c4', ic: '⚡', n: 'Thunder Punch', k: 'click', x: 3, c: 2e11, need: () => S.clicks >= 5000 && S.allMax >= 300, nt: 'Click 5,000 times and reach 300m' },
+  { id: 'c5', ic: '🌠', n: 'Meteor Fist', k: 'click', x: 3, c: 5e19, need: () => S.clicks >= 12000 && S.allMax >= 600, nt: 'Click 12,000 times and reach 600m' },
+  { id: 'a1', ic: '☕', n: 'Coffee Break', k: 'all', x: 1.1, c: 2000, need: () => totalOwn() >= 25, nt: 'Own 25 workers' },
+  { id: 'a2', ic: '⛑️', n: 'Hard Hats', k: 'all', x: 1.25, c: 1e5, need: () => totalOwn() >= 100 && S.allMax >= 80, nt: 'Own 100 workers and reach 80m' },
+  { id: 'a3', ic: '🍕', n: 'Pizza Friday', k: 'all', x: 1.5, c: 3e8, need: () => totalOwn() >= 250 && S.allMax >= 200, nt: 'Own 250 workers and reach 200m' },
+  { id: 'a4', ic: '📋', n: 'Robot Foremen', k: 'all', x: 2, c: 2e14, need: () => totalOwn() >= 600 && S.allMax >= 400, nt: 'Own 600 workers and reach 400m' },
+  { id: 'a5', ic: '🏗️', n: 'Mega Crane', k: 'all', x: 2, c: 5e25, need: () => totalOwn() >= 1200 && S.allMax >= 800, nt: 'Own 1,200 workers and reach 800m' },
+  { id: 'o1', ic: '🧽', n: 'Ore Polish', k: 'ore', x: 1.25, c: 3e4, need: () => S.allMax >= 60, nt: 'Reach 60m' },
+  { id: 'o2', ic: '💎', n: 'Gem Cutter', k: 'ore', x: 1.5, c: 3e8, need: () => S.allMax >= 200, nt: 'Reach 200m' },
+  { id: 'o3', ic: '🏦', n: 'Rich Buyers', k: 'ore', x: 2, c: 1e17, need: () => S.allMax >= 500, nt: 'Reach 500m' },
+  { id: 'o4', ic: '👑', n: 'Royal Jeweler', k: 'ore', x: 2, c: 1e30, need: () => S.allMax >= 1000, nt: 'Reach 1,000m' }];
+TIERS.forEach(t => {
+  UPS.push({ id: 'w' + t.id + '1', ic: t.ic, n: t.n + ' Tune-up', k: 'tier', t: t.id, x: 2, c: t.c * 60, need: () => (S.own[t.id] || 0) >= 15, nt: 'Own 15 ' + t.n });
+  UPS.push({ id: 'w' + t.id + '2', ic: t.ic, n: t.n + ' Overhaul', k: 'tier', t: t.id, x: 2, c: t.c * 2e5, need: () => (S.own[t.id] || 0) >= 75, nt: 'Own 75 ' + t.n });
+});
+const upDesc = u => u.k === 'click' ? 'Clicks ' + (u.x < 2 ? '+' + Math.round((u.x - 1) * 100) + '%' : 'x' + u.x) : u.k === 'all' ? 'All workers ' + (u.x < 2 ? '+' + Math.round((u.x - 1) * 100) + '%' : 'x' + u.x) : u.k === 'ore' ? 'Ore is worth ' + (u.x < 2 ? '+' + Math.round((u.x - 1) * 100) + '%' : 'x' + u.x) : TIERS.find(t => t.id === u.t).n + ' digs x' + u.x;
+let UM = { click: 1, all: 1, ore: 1, tier: {} };
+function calcUps() { UM = { click: 1, all: 1, ore: 1, tier: {} }; for (const u of UPS) if (S.up && S.up[u.id]) { if (u.k === 'tier') UM.tier[u.t] = (UM.tier[u.t] || 1) * u.x; else UM[u.k] *= u.x; } }
+const upReady = () => UPS.filter(u => !S.up[u.id] && u.need());
 const fmt = n => { if (!isFinite(n)) return '∞'; if (n >= 1e36) { const e = Math.floor(Math.log10(n)); return (n / Math.pow(10, e)).toFixed(2) + 'e' + e; } if (n < 1000) return (Math.round(n * 10) / 10).toLocaleString(); const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)) + u[i]; };
 // ---------- save ----------
 const DEF = { cash: 0, d: 0, dmg: 0, own: {}, pick: 0, relics: 0, rl: {}, maxD: 0, allMax: 0, mines: 1, t: Date.now(), clicks: 0 };
-let S = Object.assign({}, DEF, ls.get('dd_save', {})); S.own = S.own || {}; S.rl = S.rl || {}; S.arts = S.arts || {}; S.troph = S.troph || {}; S.used = S.used || {};
-let postedMax = -1;
+let S = Object.assign({}, DEF, ls.get('dd_save', {})); S.own = S.own || {}; S.rl = S.rl || {}; S.arts = S.arts || {}; S.troph = S.troph || {}; S.used = S.used || {}; S.up = S.up || {};
+let postedMax = -1; calcUps();
 const save = function () { S.t = Date.now(); ls.set('dd_save', S); if (S.allMax > 0 && (postedMax < 0 || S.allMax >= postedMax + 10 || S.allMax !== postedMax && arguments[0] === 'final')) { postedMax = S.allMax; try { localStorage.setItem('mineBest', String(S.allMax)); } catch (e) {} } };
 const rl = id => S.rl[id] || 0;
-const mulVal = () => (1 + rl('rich') * .25) * (1 + S.relics * .05) * metaMul() * (fever > 0 ? 2 : 1);
-const mulDps = () => (1 + rl('strong') * .25) * (1 + S.relics * .05) * metaMul() * (frenzy > 0 ? 5 : 1) * (over > 0 ? 3 : 1);
-const baseDps = () => TIERS.reduce((s, t) => s + (S.own[t.id] || 0) * t.dps * tierMult(S.own[t.id] || 0), 0);
+const mulVal = () => UM.ore * (1 + rl('rich') * .25) * (1 + S.relics * .05) * metaMul() * (fever > 0 ? 2 : 1);
+const mulDps = () => UM.all * (1 + rl('strong') * .25) * (1 + S.relics * .05) * metaMul() * (frenzy > 0 ? 5 : 1) * (over > 0 ? 3 : 1);
+const baseDps = () => TIERS.reduce((s, t) => s + (S.own[t.id] || 0) * t.dps * tierMult(S.own[t.id] || 0) * (UM.tier[t.id] || 1), 0);
 const dps = () => baseDps() * mulDps();
-const clickDmg = () => (1 + S.pick) * Math.pow(2, Math.floor(S.pick / 5)) * Math.max(1, baseDps() * mulDps() * .03) * (frenzy > 0 ? 5 : 1);
+const clickDmg = () => UM.click * (1 + S.pick) * Math.pow(2, Math.floor(S.pick / 5)) * Math.max(1, baseDps() * mulDps() * .03) * (frenzy > 0 ? 5 : 1);
 const pickCost = () => Math.round(25 * Math.pow(2.2, S.pick));
 const tierCost = (t, n) => { n = n || 1; const o = S.own[t.id] || 0; return t.c * Math.pow(1.15, o) * (Math.pow(1.15, n) - 1) / .15; };
 const unlocked = (t, i) => i === 0 || (S.own[TIERS[i - 1].id] || 0) > 0 || S.cash >= t.c * .5;
@@ -214,8 +244,8 @@ $('pFever').onclick = () => { if (cdF > 0 || S.allMax < 150) return; au(); fever
 $('pOver').onclick = () => { if (cdO > 0 || S.allMax < 300) return; au(); over = 20; cdO = pwr(150); S.used.over = 1; SFX.layer(); txts.push({ x: W / 2, y: 200, t: '⚡ OVERDRIVE! Workers x3 for 20s', c: '#7ad8ff', l: 2, big: 1 }); };
 $('pQuake').onclick = () => { if (cdQ > 0 || S.allMax < 600) return; au(); cdQ = pwr(300); S.used.quake = 1; SFX.boom(); shake = 30; let h = 0; for (let i = 0; i < 10; i++) h += hp(S.d + i); dig(h - S.dmg + 1, true); txts.push({ x: W / 2, y: 260, t: '🌋 EARTHQUAKE! 10 blocks', c: '#ff7a2a', l: 2, big: 1 }); };
 // ---------- shop ----------
-function setTab(t) { tab = t; ['W', 'P', 'R', 'M', 'T'].forEach(k => $('t' + k).classList.toggle('on', tab === k.toLowerCase())); $('buyx').style.display = tab === 'w' ? '' : 'none'; render(true); }
-$('tW').onclick = () => setTab('w'); $('tP').onclick = () => setTab('p'); $('tR').onclick = () => setTab('r'); $('tM').onclick = () => setTab('m'); $('tT').onclick = () => setTab('t');
+function setTab(t) { tab = t; ['W', 'U', 'P', 'R', 'M', 'T'].forEach(k => $('t' + k).classList.toggle('on', tab === k.toLowerCase())); $('buyx').style.display = tab === 'w' ? '' : 'none'; render(true); }
+$('tW').onclick = () => setTab('w'); $('tU').onclick = () => setTab('u'); $('tP').onclick = () => setTab('p'); $('tR').onclick = () => setTab('r'); $('tM').onclick = () => setTab('m'); $('tT').onclick = () => setTab('t');
 $('buyx').querySelectorAll('button').forEach(b => b.onclick = () => { buyX = b.dataset.x; $('buyx').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); render(true); });
 function maxBuy(t) { let n = 0; while (n < 1000 && tierCost(t, n + 1) <= S.cash) n++; return n; }
 let lastSig = '';
@@ -226,11 +256,18 @@ function render(force) {
   const pb = (id, need, cd, act, lbl) => { const b = $(id), lock = S.allMax < need; b.disabled = lock || cd > 0; b.textContent = lock ? '🔒 ' + need + 'm' : act > 0 ? lbl + ' ' + Math.ceil(act) + 's' : cd > 0 ? lbl.split(' ')[0] + ' ' + Math.ceil(cd) + 's' : lbl; };
   pb('pFever', 150, cdF, fever, '✨ Gold Fever'); pb('pOver', 300, cdO, over, '⚡ Overdrive'); pb('pQuake', 600, cdQ, 0, '🌋 Quake');
   const nr = relicsFor(); $('presBtn').disabled = nr < 1; $('presBtn').textContent = nr < 1 ? '🏔️ New Mine (reach ' + (S.maxD < 121 ? 121 : S.maxD + 1) + 'm)' : '🏔️ New Mine · +' + nr + ' 🏺';
-  const sig = tab + buyX + Math.floor(Math.log10(S.cash + 1) * 20) + JSON.stringify(S.own) + S.pick + JSON.stringify(S.rl) + S.relics;
+  const ready = upReady(), canBuy = ready.filter(u => S.cash >= u.c).length; $('tU').innerHTML = 'Upgrades' + (canBuy ? '<span class="dot">' + canBuy + '</span>' : '');
+  const sig = tab + buyX + Math.floor(Math.log10(S.cash + 1) * 20) + JSON.stringify(S.own) + S.pick + JSON.stringify(S.rl) + S.relics + (tab === 'u' ? ready.length + JSON.stringify(S.up) : '');
   if (!force && sig === lastSig) { return; } lastSig = sig;
   let h = '';
   if (tab === 'w') TIERS.forEach((t, i) => { const lock = !unlocked(t, i), n = buyX === 'max' ? Math.max(1, maxBuy(t)) : +buyX, c = tierCost(t, n), ok = !lock && S.cash >= c;
     h += '<div class="item' + (lock ? ' lock' : ok ? '' : ' no') + '" data-t="' + t.id + '" data-n="' + n + '"><div class="ic">' + (lock ? '❓' : t.ic) + '</div><div><b>' + (lock ? '???' : t.n) + (n > 1 ? ' x' + n : '') + '</b><div class="d">' + (lock ? 'Keep digging to unlock' : t.d + ' · ' + fmt(t.dps * tierMult(S.own[t.id] || 0) * mulDps()) + '/s each' + (tierMult(S.own[t.id] || 0) > 1 ? ' · x' + tierMult(S.own[t.id] || 0) : '') + (nextMile(S.own[t.id] || 0) ? ' · x2 at ' + nextMile(S.own[t.id] || 0) : '')) + '</div><div class="c">$' + fmt(c) + '</div></div><div class="own">' + (S.own[t.id] || 0) + '</div></div>'; });
+  else if (tab === 'u') { const bought = Object.keys(S.up).length;
+    h += '<div class="item no" style="cursor:default;opacity:1"><div class="ic">⬆️</div><div><b>Upgrades · ' + bought + ' bought</b><div class="d">One-time boosts. New ones unlock as you click, hire and dig deeper. They reset when you open a new mine.</div></div><div></div></div>';
+    ready.slice().sort((a, b) => a.c - b.c).forEach(u => { const ok = S.cash >= u.c; h += '<div class="item' + (ok ? '' : ' no') + '" data-u="' + u.id + '"><div class="ic">' + u.ic + '</div><div><b>' + u.n + '</b><div class="d">' + upDesc(u) + '</div><div class="c">$' + fmt(u.c) + '</div></div><div class="own"></div></div>'; });
+    if (!ready.length) h += '<div class="sub" style="text-align:center;padding:6px">Nothing to buy right now. Here\'s what unlocks next:</div>';
+    UPS.filter(u => !S.up[u.id] && !u.need()).sort((a, b) => a.c - b.c).slice(0, 3).forEach(u => { h += '<div class="item lock" style="cursor:default"><div class="ic">🔒</div><div><b>' + u.n + '</b><div class="d">' + upDesc(u) + ' · ' + u.nt + '</div></div><div></div></div>'; });
+    const mine = UPS.filter(u => S.up[u.id]); if (mine.length) h += '<div class="sub" style="text-align:center;padding:6px">Bought: ' + mine.map(u => u.ic).join(' ') + '</div>'; }
   else if (tab === 'p') { const c = pickCost(), ok = S.cash >= c, nm = ['Wooden', 'Stone', 'Copper', 'Iron', 'Steel', 'Silver', 'Gold', 'Crystal', 'Diamond', 'Obsidian', 'Plasma', 'Void'][Math.min(11, Math.floor(S.pick / 3))];
     h += '<div class="item' + (ok ? '' : ' no') + '" data-p="1"><div class="ic">⛏️</div><div><b>Upgrade Pickaxe (lvl ' + (S.pick + 1) + ')</b><div class="d">' + nm + ' pickaxe. Clicks also scale with your workers. Every 5 levels doubles click power.</div><div class="c">$' + fmt(c) + '</div></div><div class="own">' + S.pick + '</div></div>';
     h += '<div class="item no" style="cursor:default"><div class="ic">📊</div><div><b>Stats</b><div class="d">Clicks: ' + S.clicks.toLocaleString() + ' · Mines opened: ' + S.mines + ' · Deepest ever: ' + S.allMax + 'm<br>Next block: ' + fmt(hp(S.d)) + ' HP · worth $' + fmt(val(S.d) * mulVal()) + '</div></div><div></div></div>'; }
@@ -245,15 +282,16 @@ function render(force) {
     h += '<div class="sub" style="text-align:center">🏺 ' + free + ' to spend</div>'; }
   const L = $('list'), st = L.scrollTop; L.innerHTML = h; L.scrollTop = st;
   L.querySelectorAll('[data-t]').forEach(el => el.onclick = () => { const t = TIERS.find(x => x.id === el.dataset.t), n = +el.dataset.n, c = tierCost(t, n); if (S.cash < c || !unlocked(t, TIERS.indexOf(t))) return; S.cash -= c; S.own[t.id] = (S.own[t.id] || 0) + n; SFX.buy(); save(); render(true); });
+  L.querySelectorAll('[data-u]').forEach(el => el.onclick = () => { const u = UPS.find(x => x.id === el.dataset.u); if (!u || S.up[u.id] || !u.need() || S.cash < u.c) return; S.cash -= u.c; S.up[u.id] = 1; calcUps(); SFX.buy(); txts.push({ x: W / 2, y: 220, t: u.ic + ' ' + u.n.toUpperCase() + '!', c: '#7aff9a', l: 1.6, big: 1 }); save(); render(true); });
   L.querySelectorAll('[data-p]').forEach(el => el.onclick = () => { const c = pickCost(); if (S.cash < c) return; S.cash -= c; S.pick++; SFX.buy(); save(); render(true); });
   L.querySelectorAll('[data-r]').forEach(el => el.onclick = () => { const r = RELICS.find(x => x.id === el.dataset.r), l = rl(r.id); if (r.max && l >= r.max) return; const spent = Object.keys(S.rl).reduce((s, k) => { let t = 0; for (let i = 0; i < S.rl[k]; i++) t += RELICS.find(z => z.id === k).c(i); return s + t; }, 0); if (S.relics - spent < r.c(l)) return; S.rl[r.id] = l + 1; SFX.gold(); save(); render(true); });
 }
-$('presBtn').onclick = () => { const n = relicsFor(); if (n < 1) return; $('presT').innerHTML = 'You\'ll start over at the surface with $0 and no workers, but earn <b>🏺 ' + n + ' relics</b>. Relics give +5% to everything forever and buy permanent upgrades.<br><br>Your pickaxe level is kept.'; $('pres').classList.add('on'); };
+$('presBtn').onclick = () => { const n = relicsFor(); if (n < 1) return; $('presT').innerHTML = 'You\'ll start over at the surface with $0, no workers and no upgrades, but earn <b>🏺 ' + n + ' relics</b>. Relics give +5% to everything forever and buy permanent upgrades.<br><br>Your pickaxe level is kept.'; $('pres').classList.add('on'); };
 $('presNo').onclick = () => $('pres').classList.remove('on');
-$('presYes').onclick = () => { const n = relicsFor(); if (n < 1) return; S.relics += n; S.cash = seedCash(rl('seed')); S.d = 0; S.dmg = 0; S.own = {}; S.maxD = 0; S.mines++; curLayer = 0; save(); $('pres').classList.remove('on'); SFX.layer(); txts.push({ x: W / 2, y: 200, t: '🏔️ MINE #' + S.mines + '  · +' + n + ' 🏺', c: '#ffc23a', l: 2.5, big: 1 }); render(true); };
+$('presYes').onclick = () => { const n = relicsFor(); if (n < 1) return; S.relics += n; S.cash = seedCash(rl('seed')); S.d = 0; S.dmg = 0; S.own = {}; S.up = {}; calcUps(); S.maxD = 0; S.mines++; curLayer = 0; save(); $('pres').classList.remove('on'); SFX.layer(); txts.push({ x: W / 2, y: 200, t: '🏔️ MINE #' + S.mines + '  · +' + n + ' 🏺', c: '#ffc23a', l: 2.5, big: 1 }); render(true); };
 // ---------- offline earnings ----------
 function away(since) { const gone = (Date.now() - (since || S.t || Date.now())) / 1000; if (gone < 60 || baseDps() <= 0) return; const cap = (8 + rl('away') * 4) * 3600, eff = .5 + rl('away') * .1, secs = Math.min(gone, cap);
-  const before = S.cash, d0 = S.d; dig(baseDps() * (1 + rl('strong') * .25) * (1 + S.relics * .05) * secs * eff); txts = []; parts = []; curLayer = layerAt(S.d);
+  const before = S.cash, d0 = S.d; dig(baseDps() * UM.all * (1 + rl('strong') * .25) * (1 + S.relics * .05) * secs * eff); txts = []; parts = []; curLayer = layerAt(S.d);
   const hrs = Math.floor(gone / 3600), mins = Math.floor(gone % 3600 / 60);
   $('awayT').innerHTML = 'You were gone ' + (hrs ? hrs + 'h ' : '') + mins + 'm. Your crew kept digging!<br><br><b style="font-size:22px;color:#7aff9a">+$' + fmt(S.cash - before) + '</b><br>' + (S.d > d0 ? '⛏️ ' + (S.d - d0) + 'm deeper (now ' + S.d + 'm)' : '') + (gone > cap ? '<br><small>(capped at ' + (cap / 3600) + 'h · upgrade Night Shift for more)</small>' : '');
   $('away').classList.add('on'); save(); }
