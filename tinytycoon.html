@@ -78,7 +78,7 @@
     <h1>TINY <span>TYCOON</span></h1>
     <p>Build roads, homes, shops and factories. Keep your people happy, grow skyscrapers, and turn a tiny town into a <b>MEGA CITY!</b></p>
     <div id="tCont"></div>
-    <button class="btn" id="bNew">🏗️ Start a new city</button><button class="btn o" id="bChal">🎯 Challenges</button>
+    <button class="btn" id="bNew">🏗️ Start a new city</button><button class="btn o" id="bChal">🎯 Challenges</button><div id="tChal"></div>
     <div class="steps"><b>How to play</b><br>1️⃣ Draw a <b>road</b> 🛣️ from the highway (drag)<br>2️⃣ Zone <b>homes</b> 🏠 next to the road<br>3️⃣ Build a <b>power plant</b> ⚡ nearby<br>4️⃣ Add <b>shops</b> 🏪 and <b>factories</b> 🏭 so people have jobs<br>5️⃣ Unlock 57 buildings, beat traffic, collect 🏆 trophies<br>🏙️ Build the <b>Tycoon Tower</b> to WIN!</div>
   </div>
 </div>
@@ -100,6 +100,7 @@ const $ = id => document.getElementById(id);
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const R = Math.random, rnd = (a, b) => a + R() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v, pick = a => a[R() * a.length | 0], lerp = (a, b, k) => a + (b - a) * k;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
+const HOOKS = {}, HOOK = (k, a) => { for (const f of HOOKS[k] || []) try { f(a); } catch (e) { console.error(e); } }; // add-on hooks (tinytycoon-plus.js)
 const fmt = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString();
 const fmtK = n => Math.abs(n) >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : Math.abs(n) >= 1e4 ? (n / 1e3).toFixed(1) + 'k' : Math.round(n).toLocaleString();
 
@@ -284,8 +285,8 @@ function cityChanged() { S.dirty = 1; }
 function special(q) { return q.k === 'b' ? TM[q.b] : null; }
 function anchorOf(i, j) { const q = T(i, j); if (!q || q.k !== 'b') return null; return [q.ax, q.ay]; }
 function forFoot(i, j, s, fn) { for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) fn(i + x, j + y); }
-function unlocked(tool) { if (banned(tool)) return false; const C = chalOf(); if (C && C.free && C.free.includes(tool.id)) return true; return !tool.u || S.best >= tool.u; }
-function zoneMax() { return S.best >= 1500 ? 4 : S.best >= 300 ? 3 : S.best >= 50 ? 2 : 1; }
+function unlocked(tool) { if (banned(tool)) return false; const C = chalOf(); if (S.sandbox || (C && C.free && C.free.includes(tool.id))) return true; return !tool.u || S.best >= tool.u; }
+function zoneMax() { return S.sandbox ? 4 : S.best >= 1500 ? 4 : S.best >= 300 ? 3 : S.best >= 50 ? 2 : 1; }
 
 // ---------------- placing ----------------
 function costAt(tool, i, j) {
@@ -425,6 +426,7 @@ function simDay() {
   const CH = chalOf(), cd = CH && CH.dis;
   if ((S.dis || cd) && !S.demo && (S.best >= 80 || (cd && S.day > 20)) && --S.nextDis <= 0) { S.nextDis = (cd ? rnd(cd[0], cd[1]) : rnd(110, 200)) | 0; disaster(); }
   if (S.money < 0 && S.day % 10 === 0 && !S.demo) toast('⚠️ You are in debt! Build fewer things or grow your city to earn more.');
+  HOOK('day');
 }
 function roadBeside(i, j, s) { s = s || 1; for (let y = -1; y <= s; y++) for (let x = -1; x <= s; x++) { if ((x === -1 || x === s) === (y === -1 || y === s)) continue; if (isRoad(i + x, j + y)) return [i + x, j + y]; } return null; }
 function sendFireTruck(i, j) { const to = roadBeside(i, j, 1); if (!to) return; let best = null, bd = 1e9; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const q = S.t[y * N + x]; if (q.k === 'b' && q.b === 'fire' && q.ax === x && q.ay === y && !q.bt) { const d = Math.abs(x - i) + Math.abs(y - j); if (d < bd) { bd = d; best = [x, y]; } } } if (!best) return; const from = roadBeside(best[0], best[1], 1); if (from) spawnCar('fire', from, to); }
@@ -1230,7 +1232,7 @@ function drawPack(q, cx, cy, t, seed) {
 const CHAL = [
   { id: 'island', ic: '🏝️', n: 'Tiny Island', d: 'Grow a town of 250 people before day 90.', days: 90, money: 2000, pr: () => [S.pop, 250], txt: () => `👥 ${S.pop.toLocaleString()} / 250 people` },
   { id: 'green', ic: '🌱', n: 'Green Dream', d: 'No smoky power plants and no factories allowed! Wind farms are ready from day one. Reach 600 people by day 220.', days: 220, money: 5000, ban: ['power', 'I'], free: ['wind'], pr: () => [S.pop, 600], txt: () => `👥 ${S.pop.toLocaleString()} / 600 people` },
-  { id: 'penny', ic: '🪙', n: 'Penny Town', d: 'Start with only $400. Save up $25,000 by day 220.', days: 220, money: 400, pr: () => [Math.max(0, S.money), 25000], txt: () => `💰 ${fmt(S.money)} / $25,000` },
+  { id: 'penny', ic: '🪙', n: 'Penny Town', d: 'Start with only $400. Save up $25,000 by day 220.', days: 220, money: 400, pr: () => [Math.max(0, S.money - (S.loan || 0)), 25000], txt: () => `💰 ${fmt(S.money - (S.loan || 0))} / $25,000` + (S.loan ? ' (loans don\'t count)' : '') },
   { id: 'storm', ic: '☄️', n: 'Disaster Alley', d: 'Meteors, UFOs, fires and monkeys every few weeks! Reach 1,000 people by day 280.', days: 280, money: 3000, dis: [16, 28], pr: () => [S.pop, 1000], txt: () => `👥 ${S.pop.toLocaleString()} / 1,000 people` },
   { id: 'harvest', ic: '🌽', n: 'Farm Fresh', d: 'Earn $6,000 from harvests by day 270. Harvest comes in the middle of fall, and markets double it.', days: 270, money: 3000, pack: 'farm', pr: () => [S.stats.harvest || 0, 6000], txt: () => `🌾 ${fmt(S.stats.harvest || 0)} / $6,000 harvested` },
   { id: 'resort', ic: '🏖️', n: 'Resort Island', d: 'Open a Marina, a Beach Hotel and a Water Park by day 330.', days: 330, money: 5000, pack: 'beach', pr: () => [['marina', 'hotel', 'waterpark'].filter(id => S.has && S.has[id]).length, 3], txt: () => `⛵🏨🌊 ${['marina', 'hotel', 'waterpark'].filter(id => S.has && S.has[id]).length} / 3 built` },
@@ -1295,15 +1297,18 @@ function startPlaying() {
   refreshRoads(); computeMaps(); buildBar(); selTool('look'); setSpeed(1); CARS = []; FX = []; DIS = null; updTop();
   if (S.day < 3 && S.tut === 0) centerOn(16, N / 2 | 0);
   packIntro();
+  HOOK('start');
 }
 function titleScreen() {
-  playing = false; save(); for (const id of ['top', 'bar', 'goal', 'info', 'hint']) $(id).classList.add('hidden'); document.body.classList.remove('playing');
+  save(); playing = false; for (const id of ['top', 'bar', 'goal', 'info', 'hint']) $(id).classList.add('hidden'); document.body.classList.remove('playing');
   const has = ls.get('tyc_save', null);
   $('tCont').innerHTML = has ? `<button class="btn b" id="bCont">▶ Continue “${(has.name || 'My City').replace(/[<>&"]/g, '')}” <small style="display:block;font-size:12px">👥 ${(has.pop || 0).toLocaleString()} people · Day ${has.day}</small></button>` : '';
   if (has) $('bCont').onclick = () => { SFX.click(); if (!S || S.name !== has.name || S.demo || S.ch) load(); S.demo = 0; offline(); startPlaying(); };
+  $('tChal').innerHTML = '';
   const hc = ls.get('tyc_save_ch', null), C = hc && hc.ch && CHAL.find(c => c.id === hc.ch.id);
-  if (C) { const b = document.createElement('button'); b.className = 'btn o'; b.id = 'bContCh'; b.innerHTML = `▶ Continue challenge: ${C.ic} ${C.n} <small style="display:block;font-size:12px">Day ${hc.day} of ${C.days}${hc.ch.done ? ' · done ' + '⭐'.repeat(hc.ch.stars || 1) : ''}</small>`; b.onclick = () => { SFX.click(); if (!S || !S.ch || S.name !== hc.name) load('tyc_save_ch'); S.demo = 0; startPlaying(); }; $('tCont').appendChild(b); }
+  if (C) { const b = document.createElement('button'); b.className = 'btn o'; b.id = 'bContCh'; b.innerHTML = `▶ Continue challenge: ${C.ic} ${C.n} <small style="display:block;font-size:12px">Day ${hc.day} of ${C.days}${hc.ch.done ? ' · done ' + '⭐'.repeat(hc.ch.stars || 1) : ''}</small>`; b.onclick = () => { SFX.click(); if (!S || !S.ch || S.name !== hc.name) load('tyc_save_ch'); S.demo = 0; startPlaying(); }; $('tChal').appendChild(b); }
   $('mTitle').classList.remove('hidden');
+  HOOK('title');
 }
 $('bNew').onclick = () => { SFX.click(); $('mTitle').classList.add('hidden'); $('mNew').classList.remove('hidden'); $('cityName').value = randName(); };
 $('bRandName').onclick = () => { SFX.click(); $('cityName').value = randName(); };
@@ -1339,6 +1344,9 @@ function loop(ts) {
   }
   updFX(dt); render(tt, dt);
 }
+// API for the add-on (tinytycoon-plus.js); the game runs fine without it
+window.TT = { hooks: HOOKS, get S() { return S; }, set S(v) { S = v; }, get N() { return N; }, get playing() { return playing; }, get speed() { return speed; }, get CARS() { return CARS; }, get cov() { return cov; }, get tool() { return tool; }, get SOUND() { return SOUND; }, set SOUND(v) { SOUND = v; }, get master() { return master; }, get AC() { return AC; },
+  TM, TOOLS, TABS, TROPHIES, MILES, TAX, ZONE, SEASONS, cam, T, HW, HH, TOUCH, newCity, startPlaying, titleScreen, save, load, simDay, setSpeed, selTool, buildBar, updTop, toast, showMsg, confetti, SFX, tone, au, centerOn, flyTo, isoX, isoY, fmt, fmtK, season, offline, demoTown, disaster, refreshRoads, computeMaps, inspect };
 // boot: show a demo town or the saved city behind the title
 if (!load()) { newCity('Demo'); S.demo = 1; demoTown(); }
 function demoTown() {
@@ -1354,6 +1362,7 @@ titleScreen();
 requestAnimationFrame(loop);
 })();
 </script>
+<script src="tinytycoon-plus.js?v=1"></script>
 <script src="lb.js?v=17" defer></script>
 <script src="presence.js?v=21" defer></script>
 </body>
