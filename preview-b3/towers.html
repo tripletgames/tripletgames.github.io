@@ -28,6 +28,7 @@
   #info b { color: #fff; } #info .sp { flex: 1; min-width: 140px; }
   .ov { position: absolute; inset: 0; background: rgba(8,14,11,.88); border-radius: 12px; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 14px; overflow-y: auto; }
   .ov.on { display: flex; }
+  #menu { background: rgba(8,14,11,.7); }
   .ov h2 { font-size: clamp(24px, 5vw, 40px); font-weight: 900; color: #facc15; letter-spacing: 2px; }
   .ov p { color: #c8d3cc; font-weight: 600; max-width: 560px; }
   .maps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 620px; }
@@ -97,11 +98,15 @@
 
   // ---------- state ----------
   let paidW = 0, map, diff, path, segs, pathLen, blocked, bgc, state = 'menu', gold = 0, lives = 20, wave = 0, towers = [], en = [], shots, fx, queue, waveT, waveOn, pick = null, sel = null, hover = null, speed = 1, autoStart = false, endless = false, T = 0, quiet = false, autoT = 0;
-  function setup(mi, di) {
-    map = MAPS[mi]; diff = DIFFS[di]; path = map.pts.map(p => [p[0] * CS + CS / 2, p[1] * CS + CS / 2]);
+  function prepMap(mi) {
+    map = MAPS[mi]; path = map.pts.map(p => [p[0] * CS + CS / 2, p[1] * CS + CS / 2]);
     segs = []; pathLen = 0; blocked = new Set();
     for (let i = 0; i < path.length - 1; i++) { const a = path[i], b = path[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push({ a, b, l, s: pathLen }); pathLen += l;
       const A = map.pts[i], B = map.pts[i + 1], dx = Math.sign(B[0] - A[0]), dy = Math.sign(B[1] - A[1]); let x = A[0], y = A[1]; for (;;) { blocked.add(x + ',' + y); if (x === B[0] && y === B[1]) break; x += dx; y += dy; } }
+    bgc = null; towers = []; en = []; shots = []; fx = [];
+  }
+  function setup(mi, di) {
+    prepMap(mi); diff = DIFFS[di];
     gold = diff.gold; lives = diff.lives; wave = 0; towers = []; en = []; shots = []; fx = []; queue = []; waveT = 0; waveOn = false; pick = null; sel = null; endless = false; T = 0;
     bgc = null; shake = 0; castleHit = 0; paidW = 0; state = 'play'; $('menu').classList.remove('on'); $('end').classList.remove('on'); hud(); info();
   }
@@ -239,7 +244,7 @@
   $('speedBtn').onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 3 : 1; $('speedBtn').textContent = '▶'.repeat(speed) + ' ' + speed + 'x'; };
   $('autoBtn').onclick = () => { autoStart = !autoStart; autoT = 1; $('autoBtn').textContent = 'Auto-start: ' + (autoStart ? 'on' : 'off'); $('autoBtn').classList.toggle('on', autoStart); };
   function menu() {
-    state = 'menu'; $('end').classList.remove('on'); $('menu').classList.add('on');
+    state = 'menu'; $('end').classList.remove('on'); $('menu').classList.add('on'); prepMap(save.map); pick = null; sel = null;
     const mb = $('maps'); mb.innerHTML = '';
     MAPS.forEach((m, i) => { const st = save.stars[i + '_' + save.diff] || 0, open = i === 0 || DIFFS.some((d, di) => save.stars[(i - 1) + '_' + di]); const b = document.createElement('button'); b.className = 'map' + (save.map === i ? ' sel' : ''); b.disabled = !open; b.innerHTML = '<b>' + m.n + '</b><span>' + (open ? '⭐'.repeat(st) + '☆'.repeat(3 - st) : '🔒') + '</span><small>' + (open ? ['Long winding road', 'Twisty middle', 'Short road. Hard!'][i] : 'Beat ' + MAPS[i - 1].n) + '</small>'; b.onclick = () => { save.map = i; sv('tdSave', save); menu(); }; mb.appendChild(b); });
     const db = $('diffs'); db.innerHTML = '';
