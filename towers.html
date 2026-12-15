@@ -263,7 +263,7 @@
     { id: 'gold', n: 'Golden Citadel', c: 900, wall: '#f2d27a', dark: '#c99a2e', roof: '#7c1d2a', flag: '#fff4c2', trim: '#fff1b8' }
   ];
   let castleId = 'stone', shake = 0, castleHit = 0, decor = [];
-  if (window.ARC) { ARC.init('towers', { title: 'Castle Styles', pay: w => w * 3, items: CASTLES.map(c => ({ id: c.id, n: c.n, c: c.c, sw: [c.wall, c.roof] })), onChange: it => { castleId = it.id; } }); const it = ARC.item(); if (it) castleId = it.id; const b = document.getElementById('arcB'); if (b) { const sp = document.querySelector('.hud .sp'); sp.parentNode.insertBefore(b, sp.nextSibling); } }
+  if (window.ARC) { ARC.init('towers', { title: 'Castle Styles', pay: w => w * 3, items: CASTLES.map(c => ({ id: c.id, n: c.n, c: c.c, sw: [c.wall, c.roof] })), onChange: it => { castleId = it.id; } }); const it = ARC.item(); if (it) castleId = it.id; const mv = () => { const b = document.getElementById('arcB'); if (b) { const sp = document.querySelector('.hud .sp'); sp.parentNode.insertBefore(b, sp.nextSibling); } }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mv); else mv(); }
   const castleStyle = () => CASTLES.find(c => c.id === castleId) || CASTLES[0];
   function shade(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = (n >> 8) & 255, b = n & 255; const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return '#' + ((1 << 24) + (f(r) << 16) + (f(gg) << 8) + f(b)).toString(16).slice(1); }
   function buildBg() {
