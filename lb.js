@@ -51,6 +51,7 @@
     tinytactics: { key: 'tinytacStars', t: 'Tiny Tactics', u: 'stars' },
     powderrun: { key: 'powderBest', t: 'Powder Run', u: 'pts' },
     oddfish: { key: 'odd_best', t: 'Odd Fish', u: 'pts' },
+    keyboardkaiju: { key: 'kkBest', t: 'Keyboard Kaiju', u: 'pts' },
     lifestory: { key: 'ls_best', t: 'Life Story', u: 'pts' },
     survivors: { t: 'Survivors', u: 's', fmt: function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } }
   };
