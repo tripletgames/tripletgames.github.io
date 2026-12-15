@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">
 <title>Odd Fish · Triple T Games</title>
-<meta name="claude:search" content="Odd Fish is a colorful word party game where players name things in a category and rarer answers score more. Pass the Puffer mode has players take turns on one device while a party-hat pufferfish inflates until it pops. Daily Catch and Free Play are solo rounds of six categories. It is a trivia, word association and hot potato style game.">
+<meta name="claude:search" content="Odd Fish is a colorful word party game where players name things in a category and rarer answers score more. Pass the Puffer mode has players take turns on one device while a party-hat pufferfish inflates until it pops. Daily Catch and Free Play are solo rounds of seven categories, with themed packs, past days and online party rooms. It is a trivia, word association and hot potato style game.">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root { --ink: #16324a; --coral: #ff6b6b; --sun: #ffc93c; --sea: #0e7c86; --deep: #0a4a68; }
@@ -125,6 +125,41 @@
   .results div .a { text-transform: capitalize; font-weight: 900; }
   .big { font-size: 52px; font-weight: 900; line-height: 1; color: var(--coral); }
   .rank { font-size: 20px; font-weight: 900; margin-top: 4px; }
+  .mb.online { background: linear-gradient(90deg, #a8f0ff, #6ab8ff); }
+  .menuGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .menuGrid .mb { padding: 12px 14px; gap: 10px; }
+  .menuGrid .mb .ic { font-size: 28px; width: 34px; }
+  .menuGrid .mb b { font-size: 17px; }
+  .menuGrid .mb .tag { position: absolute; right: 8px; top: -8px; }
+  .menuGrid .mb { position: relative; }
+  .depth { position: absolute; right: 6px; top: 6px; bottom: 6px; width: 34px; border-radius: 17px; background: linear-gradient(#bff3f0, #1793a0 55%, #06304a); overflow: hidden; box-shadow: inset 0 0 0 3px rgba(255,255,255,.7); }
+  .depth i { position: absolute; left: 0; right: 0; top: 0; background: rgba(255,255,255,.55); transition: height .6s; height: 0; }
+  .depthTxt { position: absolute; right: 44px; top: 8px; font-weight: 900; font-size: 14px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.4); }
+  .results .qq small { display: block; font-size: 11px; font-weight: 800; color: #b08600; text-transform: capitalize; }
+  .depthLine { font-weight: 900; color: var(--sea); margin-top: 4px; }
+  .streak { font-weight: 900; color: #e8701a; margin-top: 2px; }
+  .stars { font-size: 30px; color: #e8b400; letter-spacing: 4px; }
+  .pack { background: #f4f8fb; border-radius: 14px; padding: 10px; margin: 8px 0; text-align: left; }
+  .pack .ph { display: flex; align-items: center; gap: 10px; }
+  .pack .pe { font-size: 30px; }
+  .pack small { display: block; font-size: 12px; font-weight: 600; color: #5a7286; }
+  .pack .ps { margin-left: auto; font-weight: 900; color: #b08600; white-space: nowrap; }
+  .pack .dv { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .pack .dv button, .past button { border: 2px solid #c8d8e8; background: #fff; border-radius: 10px; padding: 6px 10px; font-family: inherit; font-weight: 900; font-size: 14px; cursor: pointer; color: var(--ink); }
+  .pack .dv button small { color: #e8b400; font-size: 13px; letter-spacing: 1px; }
+  .pack .dv button:disabled { opacity: .5; cursor: default; }
+  .past { display: grid; gap: 6px; margin: 10px 0; text-align: left; }
+  .past button { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .past button span { font-size: 13px; color: #5a7286; }
+  .past button.done { background: #f2fbf6; border-color: #b8e6c8; }
+  .codeBig { font-size: 46px; font-weight: 900; letter-spacing: 8px; color: var(--coral); margin: 4px 0; }
+  .onIn { width: 100%; font-family: inherit; font-size: 18px; font-weight: 800; padding: 10px 12px; border-radius: 12px; border: 2px solid #c8d8e8; margin: 6px 0; }
+  #onCode { text-transform: uppercase; letter-spacing: 4px; text-align: center; }
+  .sp .nm { flex: 1; font-weight: 900; text-align: left; }
+  .err { color: #e8505a; font-weight: 800; min-height: 18px; font-size: 14px; }
+  .pl .mt { width: 34px; height: 6px; border-radius: 3px; background: #e2e8ee; overflow: hidden; display: inline-block; }
+  .pl .mt i { display: block; height: 100%; background: linear-gradient(90deg, #ff7bd5, #e8b400); }
+  .pl.me { box-shadow: 0 0 0 2px #6ab8ff; }
   @media (max-height: 640px) { .bigPuff { width: 26dvh; height: 26dvh; } .cat { padding: 8px 12px; } .cat .em { font-size: 24px; } .mascot { width: 100px; height: 100px; } }
 </style>
 </head>
@@ -142,9 +177,14 @@
       <p>The party game where the weird answers win.</p>
     </div>
     <div class="menuBtns">
-      <button class="mb party" id="bParty"><span class="ic">🎈</span><span><b>Pass the Puffer</b><small>Party mode, 2 to 8 players on one device, or play against bot fish. Answer before your puffer pops!</small></span></button>
-      <button class="mb" id="bDaily"><span class="ic">📅</span><span><b>Daily Catch</b><small>Six categories, the same for everyone today. One try. Rare answers score big.</small></span><span class="tag hidden" id="dailyTag"></span></button>
-      <button class="mb" id="bFree"><span class="ic">🎣</span><span><b>Free Play</b><small>Six random categories, as many times as you like.</small></span><span class="tag hidden" id="freeTag"></span></button>
+      <button class="mb party" id="bParty"><span class="ic">🎈</span><span><b>Pass the Puffer</b><small>Party mode for 2 to 10 on one device, or against bot fish. Answer before your puffer pops!</small></span></button>
+      <button class="mb online" id="bOnline"><span class="ic">🌐</span><span><b>Online Puffer Party</b><small>Play friends on their own devices with a room code, or jump into a public room. Up to 11 fish.</small></span><span class="tag hidden" id="onTag"></span></button>
+      <button class="mb" id="bDaily"><span class="ic">📅</span><span><b>Daily Catch</b><small>Seven categories, the same for everyone today. One try, 25 seconds each. Keep your streak going!</small></span><span class="tag hidden" id="dailyTag"></span></button>
+      <div class="menuGrid">
+        <button class="mb" id="bFree"><span class="ic">🎣</span><span><b>Free Play</b><small>7 random categories</small></span><span class="tag hidden" id="freeTag"></span></button>
+        <button class="mb" id="bPacks"><span class="ic">🎒</span><span><b>Themed Packs</b><small>Dives, stars, unlocks</small></span><span class="tag hidden" id="packTag"></span></button>
+      </div>
+      <button class="mb" id="bPast"><span class="ic">🗓️</span><span><b>Past Catches</b><small>Play any Daily Catch from the last 30 days that you missed.</small></span></button>
     </div>
     <div class="menuRow"><button class="sm" id="bHow">❓ How to play</button><button class="sm" id="bSnd">🔊 Sound on</button></div>
     <div class="credit" id="menuStats"></div>
@@ -154,11 +194,12 @@
 
 <!-- SOLO -->
 <div class="scr hidden" id="scrSolo">
-  <div class="bar"><button class="iconBtn" id="sPause" title="Pause">⏸</button><div class="pill" id="sRound">Round 1 / 6</div><div class="grow"></div><div class="pill" id="sScore">0 pts</div></div>
+  <div class="bar"><button class="iconBtn" id="sPause" title="Pause">⏸</button><div class="pill" id="sRound">1 / 7</div><div class="grow"></div><div class="pill" id="sScore">0 pts</div></div>
   <div class="cat" id="sCat"><div class="em"></div><div class="q"></div></div>
   <div class="timer"><i id="sTimer"></i></div>
   <div class="dots" id="sDots"></div>
   <div class="stage">
+    <div class="depth"><i id="sDepthFill"></i></div><div class="depthTxt" id="sDepthTxt">0 m</div>
     <div class="bigPuff" id="sPuff"></div>
     <div class="fb" id="sFb">Think of something nobody else would say!</div>
     <div class="reveal hidden" id="sReveal"><div class="card"><div id="rvBody"></div><button class="btn" id="rvNext">Next ▶</button></div></div>
@@ -185,15 +226,18 @@
   <h2>How to play</h2>
   <p>Every round gives you a category, like <b>Name a fruit</b>. Type any answer that fits. The fewer people who would think of it, the more it's worth.</p>
   <div class="tiers" id="howTiers"></div>
-  <div class="steps"><b>🎈 Pass the Puffer</b><br>Players take turns answering the same category. While it's your turn your puffer fish inflates. Answer before it pops! No repeats allowed. A pop costs a heart, and the last fish floating wins. A <b>Legendary</b> answer wins a heart back.</div>
-  <div class="steps"><b>📅 Daily Catch &amp; 🎣 Free Play</b><br>Six categories, 20 seconds each, one answer per round. If your answer isn't on the list it's a <b>No</b>, and you try again next round. Aim for the oddest answer you can think of.</div>
+  <div class="steps"><b>⭐ Golden Puffer</b><br>Every category hides one golden answer worth 100 points. You'll see it after each round.</div>
+  <div class="steps"><b>📅 Daily Catch &amp; 🎣 Free Play</b><br>Seven categories, 25 seconds each, one answer per round. If your answer isn't on the list it's a <b>No</b>, and you try again next round. Every point takes you 10 m deeper: the perfect dive is 7,000 m. Play the Daily Catch every day to build a streak.</div>
+  <div class="steps"><b>🎒 Themed Packs</b><br>Each pack is split into dives of about 5 categories. Earn up to 3 stars per dive, and finish a dive to unlock the next one.</div>
+  <div class="steps"><b>🎈 Pass the Puffer</b><br>Players take turns on the same category. While it's your turn your puffer fish inflates. Answer before it pops! No repeats. A pop costs a heart, and the last fish floating wins. Rare answers fill your bubble meter: fill it to win an extra heart.</div>
+  <div class="steps"><b>🌐 Online</b><br>Make a room and share its 4-letter code or link, or tap Quick Play to join a public room. The host can add bot fish and picks the hearts and speed.</div>
   <p style="font-size:13px;color:#5a7286">No hints while you type. Close spellings are corrected for you, so a small typo still counts. Rarity is based on our own answer lists, so not every real answer is on them yet.</p>
   <button class="btn" data-close>Got it!</button>
 </div></div>
 
 <div class="modal hidden" id="mSetup"><div class="card">
   <h2>🎈 Pass the Puffer</h2>
-  <p style="margin-top:0">Add friends to pass the device around, or add bot fish to play solo.</p>
+  <p style="margin-top:0">Add up to 10 players to pass the device around, or add bot fish to play solo.</p>
   <div class="setupList" id="setupList"></div>
   <div class="row"><button class="btn g" id="addHuman" style="font-size:15px">+ Player</button><button class="btn g" id="addBot" style="font-size:15px">+ Bot fish</button></div>
   <div class="opt"><span>❤️ Hearts</span><div class="seg" id="segLives"></div></div>
@@ -212,7 +256,10 @@
 
 <div class="modal hidden" id="mSoloEnd"><div class="card">
   <h2 id="seTitle">Catch of the day</h2>
-  <div class="big" id="seScore">0</div><div style="font-weight:800;color:#5a7286">points out of 600</div>
+  <div class="big" id="seScore">0</div><div style="font-weight:800;color:#5a7286" id="seMax">points out of 700</div>
+  <div class="stars hidden" id="seStars"></div>
+  <div class="depthLine" id="seDepth"></div>
+  <div class="streak hidden" id="seStreak"></div>
   <div class="rank" id="seRank"></div>
   <div class="results" id="seList"></div>
   <button class="btn b" id="seShare">📋 Copy my result</button>
@@ -228,6 +275,45 @@
   <button class="btn g" id="winMenu">🏠 Menu</button>
 </div></div>
 
+<div class="modal hidden" id="mPacks"><div class="card">
+  <h2>🎒 Themed Packs</h2>
+  <div id="packList"></div>
+  <button class="btn g" data-close>Back</button>
+</div></div>
+<div class="modal hidden" id="mPast"><div class="card">
+  <h2>🗓️ Past Catches</h2>
+  <p style="margin-top:0">Missed a day? Play it here. Past Catches don't change your streak.</p>
+  <div class="past" id="pastList"></div>
+  <button class="btn g" data-close>Back</button>
+</div></div>
+<div class="modal hidden" id="mOnline"><div class="card">
+  <h2>🌐 Online Puffer Party</h2>
+  <div id="onChoose">
+    <input class="onIn" id="onName" placeholder="Your name" maxlength="14" autocomplete="off">
+    <button class="btn o" id="onQuick">⚡ Quick Play</button>
+    <button class="btn" id="onCreate">➕ Make a private room</button>
+    <div class="row"><input class="onIn" id="onCode" placeholder="CODE" maxlength="4" autocomplete="off" style="flex:1"><button class="btn b" id="onJoin" style="flex:1">Join</button></div>
+    <div class="err" id="onErr"></div>
+    <button class="btn g" id="onBack">Back</button>
+  </div>
+  <div id="onBusy" class="hidden"><p id="onBusyT">Connecting…</p></div>
+  <div id="onLobby" class="hidden">
+    <div style="font-weight:800;color:#5a7286">Room code</div>
+    <div class="codeBig" id="onCodeBig">----</div>
+    <div style="font-size:13px;font-weight:700;color:#5a7286" id="onKind"></div>
+    <button class="btn b" id="onShare" style="font-size:16px">🔗 Copy invite link</button>
+    <div style="font-weight:900;margin-top:6px" id="onCount"></div>
+    <div class="setupList" id="onPlayers"></div>
+    <div id="onHostBox">
+      <button class="btn g" id="onAddBot" style="font-size:15px">+ Bot fish</button>
+      <div class="opt"><span>❤️ Hearts</span><div class="seg" id="onLives"></div></div>
+      <div class="opt"><span>⏱️ Puffer speed</span><div class="seg" id="onSpeed"></div></div>
+      <button class="btn o" id="onStart">Waiting for players…</button>
+    </div>
+    <div id="onGuestBox"><p id="onGuestInfo"></p></div>
+    <button class="btn g" id="onLeave">🚪 Leave room</button>
+  </div>
+</div></div>
 <div class="modal hidden" id="mMsg"><div class="card"><h2 id="msgT"></h2><p id="msgD"></p><button class="btn" data-close>OK</button></div></div>
 <script>
 // Categories: [prompt, emoji, "tier1 | tier2 | tier3 | tier4"]
@@ -613,11 +699,13 @@ const TIERS = [
   { n: 'Guppy', c: '#3d9bff', p: 10, d: 'Lots of people say it', sq: '🟦' },
   { n: 'Good Catch', c: '#2fbf6c', p: 30, d: 'A solid pick', sq: '🟩' },
   { n: 'Odd Fish', c: '#f5a30f', p: 60, d: 'Few people think of it', sq: '🟨' },
-  { n: 'Legendary', c: '#a650f5', p: 100, d: 'Almost nobody says it', sq: '🟪' },
+  { n: 'Deep Sea', c: '#a650f5', p: 85, d: 'Almost nobody says it', sq: '🟪' },
+  { n: 'Golden Puffer', c: '#e8b400', p: 100, d: 'The one hidden answer in each category', sq: '⭐' },
 ];
 const tag = t => `<span class="tierTag" style="background:${TIERS[t].c}">${TIERS[t].n}</span>`;
 
 // ---------------- answers ----------------
+function seeded(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
 function norm(s) {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/['’`.*!?]/g, '')
     .replace(/[^a-z0-9+#]+/g, ' ').trim().replace(/^(the|a|an) /, '');
@@ -630,8 +718,11 @@ const CAT = CATS.map(([q, em, raw]) => {
     const i = ans.length; ans.push({ name: forms[0], t });
     for (const f of forms) { const k = norm(f); if (!k) continue; if (!keys.has(k)) keys.set(k, i); const k2 = k.replace(/ /g, ''); if (!keys.has(k2)) keys.set(k2, i); }
   }));
-  return { q, em, ans, keys, keyList: [...keys.keys()] };
+  const deep = ans.map((a, i) => i).filter(i => ans[i].t === 3), gr = seeded('gold:' + q);
+  const gold = deep.length ? deep[gr() * deep.length | 0] : -1;
+  return { q, em, ans, keys, keyList: [...keys.keys()], gold };
 });
+const tierOf = (cat, i) => i === cat.gold ? 4 : cat.ans[i].t;
 function lev(a, b, max) {
   // edit distance where swapping two neighbouring letters counts as one typo
   if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -679,7 +770,7 @@ const SFX = {
   click: () => tone(880, .04, 'square', .03),
   tick: k => tone(520 + k * 500, .05, 'triangle', .05 + k * .05),
   squeak: k => tone(300 + k * 600, .12, 'sine', .04, 420 + k * 700),
-  good: t => { const notes = [[659, 880], [659, 880, 1046], [659, 880, 1046, 1318], [523, 659, 784, 1046, 1318, 1568]][t]; notes.forEach((f, i) => tone(f, .18 + (t === 3 ? .1 : 0), t === 3 ? 'square' : 'triangle', t === 3 ? .05 : .08, null, i * .07)); },
+  good: t => { const notes = [[659, 880], [659, 880, 1046], [659, 880, 1046, 1318], [523, 659, 784, 1046, 1318, 1568], [523, 659, 784, 1046, 1318, 1568, 2093, 1568, 2093]][t]; notes.forEach((f, i) => tone(f, .18 + (t >= 3 ? .1 : 0), t >= 3 ? 'square' : 'triangle', t >= 3 ? .05 : .08, null, i * .07)); },
   bad: () => { tone(220, .14, 'square', .05, 160); },
   dup: () => { tone(330, .08, 'square', .05); tone(330, .08, 'square', .05, null, .1); },
   pop: () => { noise(.35, .5, 2200); noise(.6, .35, 500, .02); tone(140, .35, 'sine', .3, 40); },
@@ -692,8 +783,8 @@ const SFX = {
 function setSound(on) { SOUND = on; ls.set('odd_snd', on); const t = on ? '🔊 Sound on' : '🔇 Sound off'; $('bSnd').textContent = t; $('bSndP').textContent = t; }
 
 // ---------------- puffer art ----------------
-const COLORS = ['#ffc93c', '#ff6b8b', '#4fd1c5', '#9b7bff', '#ff9a3c', '#5ec8ff', '#7ee07a', '#ff7bd5'];
-const HAT = ['#ff4d6d', '#3d9bff', '#ffc93c', '#2fbf6c', '#a650f5', '#ff9a3c', '#ff4d6d', '#3d9bff'];
+const COLORS = ['#ffc93c', '#ff6b8b', '#4fd1c5', '#9b7bff', '#ff9a3c', '#5ec8ff', '#7ee07a', '#ff7bd5', '#c8a27a', '#e0e4ea', '#ff5a3a'];
+const HAT = ['#ff4d6d', '#3d9bff', '#ffc93c', '#2fbf6c', '#a650f5', '#ff9a3c', '#ff4d6d', '#3d9bff', '#2fbf6c', '#a650f5', '#ffc93c'];
 function shade(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; r = Math.round(r * k); g = Math.round(g * k); b = Math.round(b * k); const c = v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0'); return '#' + c(r) + c(g) + c(b); }
 function puffSVG(col, hatCol, opts) {
   opts = opts || {};
@@ -761,7 +852,8 @@ function drawGarland() { const g = $('garland'), w = Math.max(320, innerWidth), 
 drawGarland(); addEventListener('resize', drawGarland);
 
 // ---------------- screens & modals ----------------
-function show(id) { for (const s of ['scrMenu', 'scrSolo', 'scrParty']) $(s).classList.toggle('hidden', s !== id); document.body.classList.toggle('playing', id !== 'scrMenu'); }
+const SCREENS = ['scrMenu', 'scrSolo', 'scrParty'];
+function show(id) { for (const s of SCREENS) $(s).classList.toggle('hidden', s !== id); document.body.classList.toggle('playing', id !== 'scrMenu'); }
 function openM(id) { $(id).classList.remove('hidden'); }
 function closeM(id) { $(id).classList.add('hidden'); }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { SFX.click(); b.closest('.modal').classList.add('hidden'); }));
@@ -770,144 +862,231 @@ function centerOf(el) { const r = el.getBoundingClientRect(); return [r.left + r
 function feedback(el, html, shakeEl) { el.innerHTML = html; if (shakeEl) { shakeEl.classList.remove('shake'); void shakeEl.offsetWidth; shakeEl.classList.add('shake'); } }
 function showCat(el, cat) { el.querySelector('.em').textContent = cat.em; el.querySelector('.q').textContent = cat.q; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function banner(parent, text, color) { const b = document.createElement('div'); b.className = 'banner'; b.innerHTML = text; if (color) b.style.textShadow = `0 4px 0 ${color}, 0 8px 18px rgba(0,0,0,.3)`; parent.appendChild(b); setTimeout(() => b.remove(), 1500); }
+const short = q => q.replace(/^Name (a|an|something|a word that)\s*/i, '');
+const fmtM = n => n.toLocaleString() + ' m';
 
-// ---------------- seeded rng for daily ----------------
-function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-function seeded(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+// ---------------- dates ----------------
+function dayKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function todayKey() { return dayKey(new Date()); }
+function daysAgo(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return dayKey(d); }
+function prettyDay(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
 function shuffled(arr, rng) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rng() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function dailyCats(date) { return shuffled(CAT.map((_, i) => i), seeded('oddfish:' + date)).slice(0, ROUNDS); }
+
+// ---------------- themed packs ----------------
+const PACKS = [
+  { id: 'food', n: 'Snack Attack', em: '🍕', d: 'Food, drinks and treats', cats: [0, 1, 10, 11, 18, 22, 29, 36, 48, 49, 50, 61, 62, 63, 76, 87, 90] },
+  { id: 'wild', n: 'Wild Things', em: '🐾', d: 'Animals, plants and nature', cats: [2, 3, 13, 14, 23, 24, 37, 38, 39, 54, 59, 68, 71] },
+  { id: 'world', n: 'World Tour', em: '🌍', d: 'Countries, cities and places', cats: [4, 5, 6, 15, 26, 27, 42, 43, 73, 77, 78, 79] },
+  { id: 'brain', n: 'Brain Box', em: '🧠', d: 'Science, myths and great minds', cats: [12, 19, 20, 21, 31, 34, 40, 53, 67, 72, 80, 81, 83] },
+  { id: 'fun', n: 'Fun & Games', em: '🎉', d: 'Sports, music, games and holidays', cats: [8, 9, 28, 55, 56, 57, 64, 69, 74, 82, 84] },
+  { id: 'home', n: 'Everyday Stuff', em: '🏠', d: 'Things around the house and beyond', cats: [16, 17, 32, 41, 44, 45, 46, 47, 51, 52, 65, 66, 70, 85, 86, 89] },
+  { id: 'words', n: 'Word Play', em: '🔤', d: 'Colors, shapes, rhymes and feelings', cats: [7, 25, 30, 33, 35, 58, 60, 75, 88] },
+];
+function dives(pack) { const c = pack.cats, out = []; for (let i = 0; i < c.length; i += 5) out.push(c.slice(i, i + 5)); if (out.length > 1 && out[out.length - 1].length < 3) out[out.length - 2].push(...out.pop()); return out; }
+function starsFor(score, n) { const f = score / (n * 100); return f >= .65 ? 3 : f >= .45 ? 2 : f >= .25 ? 1 : 0; }
+const packSave = () => ls.get('odd_packs', {});
 
 // =============== SOLO ===============
-const ROUNDS = 6, ROUND_TIME = 20000;
-const RANKS = [[0, 'Fish Stick 🐟'], [100, 'Guppy Gang 🐠'], [220, 'Reef Regular 🪸'], [340, 'Odd Fish 🐡'], [450, 'Deep Thinker 🦑'], [540, 'Legend of the Lagoon 👑']];
+const ROUNDS = 7, ROUND_TIME = 25000;
+const RANKS = [[0, 'Fish Stick 🐟'], [.15, 'Guppy Gang 🐠'], [.33, 'Reef Regular 🪸'], [.5, 'Odd Fish 🐡'], [.66, 'Deep Diver 🦑'], [.8, 'Legend of the Lagoon 👑']];
 let S = null;
-function startSolo(mode) {
-  au(); SFX.start();
-  const rng = mode === 'daily' ? seeded('oddfish:' + todayKey()) : R;
-  const cats = shuffled(CAT.map((_, i) => i), rng).slice(0, ROUNDS);
-  S = { mode, cats, round: -1, score: 0, res: [], t0: 0, paused: false, active: false };
+function startSolo(mode, opt) {
+  au(); SFX.start(); opt = opt || {};
+  let cats;
+  if (mode === 'daily' || mode === 'past') cats = dailyCats(opt.date);
+  else if (mode === 'pack') cats = dives(PACKS[opt.pack])[opt.dive].slice();
+  else cats = shuffled(CAT.map((_, i) => i), R).slice(0, ROUNDS);
+  S = { mode, date: opt.date, pack: opt.pack, dive: opt.dive, cats, n: cats.length, round: -1, score: 0, res: [], t0: 0, paused: false, active: false };
   $('sPuff').innerHTML = puffSVG(COLORS[0], HAT[0]);
-  $('sDots').innerHTML = Array.from({ length: ROUNDS }, () => '<i></i>').join('');
+  $('sDots').innerHTML = Array.from({ length: S.n }, () => '<i></i>').join('');
+  $('sDepthFill').style.height = '0%'; $('sDepthTxt').textContent = '0 m';
   show('scrSolo'); nextSoloRound();
 }
 function nextSoloRound() {
   closeReveal(); S.round++;
-  if (S.round >= ROUNDS) return endSolo();
+  if (S.round >= S.n) return endSolo();
   const cat = CAT[S.cats[S.round]];
-  showCat($('sCat'), cat); $('sRound').textContent = `Round ${S.round + 1} / ${ROUNDS}`; $('sScore').textContent = S.score + ' pts';
+  showCat($('sCat'), cat); $('sRound').textContent = `${S.round + 1} / ${S.n}`; $('sScore').textContent = S.score + ' pts';
   [...$('sDots').children].forEach((d, i) => { d.classList.toggle('cur', i === S.round); if (i < S.round) { const r = S.res[i]; d.style.background = r.t < 0 ? 'rgba(0,0,0,.25)' : TIERS[r.t].c; } });
   feedback($('sFb'), 'Think of something nobody else would say!');
   const inp = $('sIn'); inp.value = ''; inp.readOnly = false; inp.focus();
-  S.t0 = now(); S.active = true; S.tried = [];
+  S.t0 = now(); S.active = true; S.lastSec = 99;
 }
 function soloSubmit(text) {
   if (!S || !S.active || S.paused) return;
   const cat = CAT[S.cats[S.round]], t = text.trim(); if (!t) return;
   const i = match(cat, t);
- 
-  if (i < 0) { SFX.bad(); S.tried.push(t); $('sForm').classList.remove('shake'); void $('sForm').offsetWidth; $('sForm').classList.add('shake'); return finishSoloRound(-1, t); }
+  if (i < 0) { SFX.bad(); $('sForm').classList.remove('shake'); void $('sForm').offsetWidth; $('sForm').classList.add('shake'); return finishSoloRound(-1, t); }
   if (match.close) $('sIn').value = cat.ans[i].name; // close spelling: fill in the real answer
   finishSoloRound(i, null, match.close);
 }
+function setDepth() { const max = S.n * 100, m = S.score * 10; $('sDepthFill').style.height = (S.score / max * 100).toFixed(1) + '%'; $('sDepthTxt').textContent = fmtM(m); }
 function finishSoloRound(i, wrong, close) {
   S.active = false; $('sIn').readOnly = true; $('sIn').blur();
-  const cat = CAT[S.cats[S.round]];
+  const cat = CAT[S.cats[S.round]], gold = cat.gold >= 0 ? cat.ans[cat.gold].name : '';
   let html;
-  if (i < 0 && wrong) { S.res.push({ q: cat.q, em: cat.em, t: -1, a: '' }); html = `<div class="burst" style="color:#e8505a">No!</div><div class="ans">“${esc(wrong)}” isn't on our list</div><div style="font-weight:900;font-size:20px">0 points · try next time</div>`; }
-  else if (i < 0) { SFX.timeup(); S.res.push({ q: cat.q, em: cat.em, t: -1, a: '' }); html = `<div class="burst">⏰</div><div class="ans">Time's up!</div>`; }
-  else { const a = cat.ans[i], tr = TIERS[a.t]; S.score += tr.p; S.res.push({ q: cat.q, em: cat.em, t: a.t, a: a.name }); SFX.good(a.t);
-    html = (close ? `<div style="font-weight:900;opacity:.8">Close enough!</div>` : '') + `<div class="ans">${esc(a.name)}</div><div class="burst" style="color:${tr.c}">${tr.n}!</div><div style="font-weight:900;font-size:20px">+${tr.p} points</div>`;
-    const [x, y] = centerOf($('sPuff')); confetti(x, y, 12 + a.t * 22, 6 + a.t * 2); if (a.t === 3) rainConfetti(); }
-  const rare = shuffled(cat.ans.filter((a, k) => a.t === 3 && k !== i), R).slice(0, 3).map(a => `<b>${esc(a.name)}</b>`);
-  html += `<div class="tips">Legendary answers you could try next time: ${rare.join(', ')}</div>`;
+  if (i < 0 && wrong) { S.res.push({ c: S.cats[S.round], t: -1, a: wrong, miss: 'no' }); html = `<div class="burst" style="color:#e8505a">No!</div><div class="ans">“${esc(wrong)}” isn't on our list</div><div style="font-weight:900;font-size:20px">0 points · try next time</div>`; }
+  else if (i < 0) { SFX.timeup(); S.res.push({ c: S.cats[S.round], t: -1, a: '', miss: 'time' }); html = `<div class="burst">⏰</div><div class="ans">Time's up!</div>`; }
+  else { const a = cat.ans[i], t = tierOf(cat, i), tr = TIERS[t]; S.score += tr.p; S.res.push({ c: S.cats[S.round], t, a: a.name }); SFX.good(t);
+    html = (close ? `<div style="font-weight:900;opacity:.8">Close enough!</div>` : '') + `<div class="ans">${esc(a.name)}</div><div class="burst" style="color:${tr.c}">${t === 4 ? '⭐ ' : ''}${tr.n}!</div><div style="font-weight:900;font-size:20px">+${tr.p} points · ${tr.p * 10} m deeper</div>`;
+    const [x, y] = centerOf($('sPuff')); confetti(x, y, 12 + t * 20, 6 + t * 2); if (t >= 3) rainConfetti(); setDepth(); }
+  const pop = cat.ans.filter(a => a.t === 0).slice(0, 3).map(a => `<b>${esc(a.name)}</b>`);
+  if (i !== cat.gold && gold) html += `<div class="tips">⭐ Golden Puffer: <b>${esc(gold)}</b><br>Most people say: ${pop.join(', ')}</div>`;
   $('rvBody').innerHTML = html; $('sReveal').classList.remove('hidden');
-  $('rvNext').textContent = S.round + 1 >= ROUNDS ? 'See my score ▶' : 'Next round ▶';
+  $('rvNext').textContent = S.round + 1 >= S.n ? 'See my score ▶' : 'Next ▶';
   $('sScore').textContent = S.score + ' pts';
   setTimeout(() => $('rvNext').focus(), 50);
 }
 function closeReveal() { $('sReveal').classList.add('hidden'); }
-function rankOf(score) { let r = RANKS[0][1]; for (const [p, n] of RANKS) if (score >= p) r = n; return r; }
-function endSolo() {
-  const daily = S.mode === 'daily';
-  if (daily) ls.set('odd_daily', { date: todayKey(), score: S.score, res: S.res });
-  { const best = ls.get('odd_best', 0); if (S.score > best) ls.set('odd_best', S.score); }
-  showSoloEnd(S.score, S.res, daily);
-  if (S.score >= 340) rainConfetti(); SFX.win();
+function rankOf(score, n) { const f = score / ((n || ROUNDS) * 100); let r = RANKS[0][1]; for (const [p, nm] of RANKS) if (f >= p) r = nm; return r; }
+function bumpStreak(date) {
+  const st = ls.get('odd_streak', { last: '', cur: 0, best: 0 });
+  if (st.last === date) return st;
+  st.cur = st.last === daysAgo(1) ? st.cur + 1 : 1; st.last = date; st.best = Math.max(st.best, st.cur);
+  ls.set('odd_streak', st); return st;
 }
-function showSoloEnd(score, res, daily) {
-  $('seTitle').textContent = daily ? `Daily Catch · ${todayKey()}` : 'Free Play results';
-  $('seScore').textContent = score; $('seRank').textContent = rankOf(score);
-  $('seList').innerHTML = res.map(r => `<div><span>${r.em}</span><span>${esc(r.q.replace(/^Name (a|an|something|a word that)\s*/i, ''))}</span><span class="a">${r.t < 0 ? '–' : esc(r.a)}</span><span class="r">${r.t < 0 ? '<span class="tierTag" style="background:#9aaab8">Missed</span>' : tag(r.t)}</span></div>`).join('');
-  $('seShare').classList.toggle('hidden', !daily);
-  $('seShare').dataset.text = `🐡 Odd Fish Daily Catch ${todayKey()}\n${res.map(r => r.t < 0 ? '⬛' : TIERS[r.t].sq).join('')}  ${score}/600\n${rankOf(score)}`;
+function liveStreak() { const st = ls.get('odd_streak', { last: '', cur: 0, best: 0 }); return (st.last === todayKey() || st.last === daysAgo(1)) ? st.cur : 0; }
+function endSolo() {
+  const rec = { score: S.score, res: S.res, n: S.n };
+  if (S.mode === 'daily' || S.mode === 'past') { const h = ls.get('odd_hist', {}); h[S.date] = rec; const keys = Object.keys(h).sort(); while (keys.length > 60) delete h[keys.shift()]; ls.set('odd_hist', h); }
+  if (S.mode === 'daily') { ls.set('odd_daily', { date: S.date, score: S.score, res: S.res }); bumpStreak(S.date); }
+  if (S.mode === 'pack') { const ps = packSave(), p = PACKS[S.pack].id; ps[p] = ps[p] || {}; const old = ps[p][S.dive] || { s: 0, st: 0 }; const st = starsFor(S.score, S.n); ps[p][S.dive] = { s: Math.max(old.s, S.score), st: Math.max(old.st, st) }; ls.set('odd_packs', ps); }
+  if (S.n === ROUNDS) { const best = ls.get('odd_best', 0); if (S.score > best) ls.set('odd_best', S.score); }
+  showSoloEnd(S.mode, rec, S);
+  if (S.score >= S.n * 50) rainConfetti(); SFX.win();
+}
+function shareText(mode, date, rec) {
+  const max = rec.n * 100;
+  return `🐡 Odd Fish ${mode === 'past' ? 'Past Catch' : 'Daily Catch'} ${date}\n${rec.res.map(r => r.t < 0 ? '⬛' : TIERS[r.t].sq).join('')}  ${rec.score}/${max}\n🌊 ${fmtM(rec.score * 10)} deep · ${rankOf(rec.score, rec.n)}` + (mode === 'daily' && liveStreak() > 1 ? `\n🔥 ${liveStreak()} day streak` : '');
+}
+function showSoloEnd(mode, rec, ctx) {
+  ctx = ctx || {};
+  const n = rec.n || rec.res.length || ROUNDS, max = n * 100;
+  $('seTitle').textContent = mode === 'daily' ? `Daily Catch · ${prettyDay(ctx.date)}` : mode === 'past' ? `Past Catch · ${prettyDay(ctx.date)}` : mode === 'pack' ? `${PACKS[ctx.pack].em} ${PACKS[ctx.pack].n} · Dive ${ctx.dive + 1}` : 'Free Play';
+  $('seScore').textContent = rec.score; $('seMax').textContent = `points out of ${max}`;
+  $('seRank').textContent = rankOf(rec.score, n);
+  $('seDepth').textContent = `🌊 You dove ${fmtM(rec.score * 10)} deep`;
+  const sk = mode === 'daily' ? liveStreak() : 0, best = ls.get('odd_streak', { best: 0 }).best;
+  $('seStreak').classList.toggle('hidden', !sk); $('seStreak').textContent = `🔥 ${sk} day streak · best ${best}`;
+  const stars = mode === 'pack' ? starsFor(rec.score, n) : -1;
+  $('seStars').classList.toggle('hidden', stars < 0); $('seStars').textContent = stars >= 0 ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
+  $('seList').innerHTML = rec.res.map(r => { const c = CAT[r.c] || { em: r.em || '', q: r.q || '', ans: [], gold: -1 }, g = c.gold >= 0 && r.t !== 4 ? c.ans[c.gold].name : '';
+    return `<div><span>${c.em}</span><span class="qq">${esc(short(c.q))}${g ? `<small>⭐ ${esc(g)}</small>` : ''}</span><span class="a">${r.t < 0 ? (r.miss === 'no' ? '<s>' + esc(r.a) + '</s>' : '–') : esc(r.a)}</span><span class="r">${r.t < 0 ? `<span class="tierTag" style="background:#9aaab8">${r.miss === 'no' ? 'No' : 'Missed'}</span>` : tag(r.t)}</span></div>`; }).join('');
+  const share = mode === 'daily' || mode === 'past';
+  $('seShare').classList.toggle('hidden', !share);
+  if (share) $('seShare').dataset.text = shareText(mode, ctx.date, rec);
   $('seShare').textContent = '📋 Copy my result';
+  const pk = mode === 'pack' ? dives(PACKS[ctx.pack]) : null;
+  $('seAgain').textContent = mode === 'pack' ? (ctx.dive + 1 < pk.length ? `▶ Next dive (${ctx.dive + 2}/${pk.length})` : '🔁 Dive again') : mode === 'free' ? '🎣 Play again' : '🎣 Play Free Play';
+  $('seAgain').dataset.mode = mode; $('seAgain').dataset.pack = ctx.pack ?? ''; $('seAgain').dataset.dive = ctx.dive ?? '';
   openM('mSoloEnd'); refreshMenu();
 }
 $('sForm').addEventListener('submit', e => { e.preventDefault(); soloSubmit($('sIn').value); });
 $('rvNext').addEventListener('click', () => { SFX.click(); nextSoloRound(); });
 $('seShare').addEventListener('click', async () => { const t = $('seShare').dataset.text; try { await navigator.clipboard.writeText(t); $('seShare').textContent = '✅ Copied!'; } catch (e) { msg('Your result', t); } });
-$('seAgain').addEventListener('click', () => { closeM('mSoloEnd'); startSolo('free'); });
+$('seAgain').addEventListener('click', () => { closeM('mSoloEnd'); const d = $('seAgain').dataset;
+  if (d.mode === 'pack') { const pk = +d.pack, dv = +d.dive, n = dives(PACKS[pk]).length; startSolo('pack', { pack: pk, dive: dv + 1 < n ? dv + 1 : dv }); }
+  else startSolo('free'); });
 $('seMenu').addEventListener('click', () => { closeM('mSoloEnd'); goMenu(); });
 
-// =============== PARTY ===============
+// ---------- packs & past catches menus ----------
+function renderPacks() {
+  const ps = packSave();
+  $('packList').innerHTML = PACKS.map((p, k) => { const dv = dives(p), sv = ps[p.id] || {}; const got = dv.reduce((a, _, i) => a + ((sv[i] || {}).st || 0), 0);
+    return `<div class="pack"><div class="ph"><span class="pe">${p.em}</span><span><b>${esc(p.n)}</b><small>${esc(p.d)} · ${p.cats.length} categories</small></span><span class="ps">★ ${got}/${dv.length * 3}</span></div><div class="dv">${dv.map((_, i) => { const open = i === 0 || sv[i - 1]; const st = (sv[i] || {}).st || 0;
+      return `<button type="button" data-p="${k}" data-d="${i}" ${open ? '' : 'disabled'}>${open ? `Dive ${i + 1}<small>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</small>` : `🔒<small>Dive ${i + 1}</small>`}</button>`; }).join('')}</div></div>`; }).join('');
+}
+$('packList').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; SFX.click(); closeM('mPacks'); startSolo('pack', { pack: +b.dataset.p, dive: +b.dataset.d }); });
+function renderPast() {
+  const h = ls.get('odd_hist', {});
+  let out = '';
+  for (let k = 1; k <= 30; k++) { const d = daysAgo(k), r = h[d];
+    out += `<button type="button" data-d="${d}" class="${r ? 'done' : ''}"><b>${prettyDay(d)}</b><span>${r ? r.res.map(x => x.t < 0 ? '⬛' : TIERS[x.t].sq).join('') + ' ' + r.score : 'Not played'}</span></button>`; }
+  $('pastList').innerHTML = out;
+}
+$('pastList').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; SFX.click(); closeM('mPast'); const d = b.dataset.d, r = ls.get('odd_hist', {})[d];
+  if (r) showSoloEnd('past', r, { date: d }); else startSolo('past', { date: d }); });
+
+// =============== PARTY (local, and online through events) ===============
 const SPEEDS = [{ n: 'Chill', a: 12000, b: 18000 }, { n: 'Normal', a: 8000, b: 13000 }, { n: 'Frantic', a: 5000, b: 8500 }];
 const SMARTS = [{ n: 'Easy', fail: .16, w: [.7, .25, .05, 0], think: [2, 6] }, { n: 'Normal', fail: .08, w: [.45, .32, .17, .06], think: [1.5, 5] }, { n: 'Hard', fail: .035, w: [.25, .3, .28, .17], think: [1, 3.8] }];
-const BOT_NAMES = ['Bubbles', 'Spike', 'Captain Puff', 'Sir Bloat', 'Pebble', 'Noodle', 'Gills', 'Sprinkles', 'Wobble', 'Doodle'];
+const BOT_NAMES = ['Bubbles', 'Spike', 'Captain Puff', 'Sir Bloat', 'Pebble', 'Noodle', 'Gills', 'Sprinkles', 'Wobble', 'Doodle', 'Biscuit'];
+const MAXP = 10, METER = 12, GAIN = [0, 1, 2, 4, 6];
 let setup = ls.get('odd_setup', null);
 if (!setup || !Array.isArray(setup.players)) setup = { players: [{ name: 'You', bot: false }, { name: 'Bubbles', bot: true }, { name: 'Spike', bot: true }], lives: 3, speed: 1, smart: 1 };
 function seg(id, opts, val, set) { const el = $(id); el.innerHTML = opts.map((o, i) => `<button type="button" class="${i === val ? 'on' : ''}" data-i="${i}">${o}</button>`).join(''); el.onclick = e => { const b = e.target.closest('button'); if (!b) return; SFX.click(); set(+b.dataset.i); seg(id, opts, +b.dataset.i, set); }; }
 function renderSetup() {
-  $('setupList').innerHTML = setup.players.map((p, i) => `<div class="sp">${puffSVG(COLORS[i % 8], HAT[i % 8])}<input data-i="${i}" value="${esc(p.name)}" maxlength="14" ${p.bot ? 'readonly' : ''}><button type="button" class="${p.bot ? 'bot' : ''}" data-t="${i}">${p.bot ? '🤖 Bot' : '🙂 Player'}</button>${setup.players.length > 2 ? `<button type="button" data-x="${i}">✕</button>` : ''}</div>`).join('');
-  $('addHuman').disabled = $('addBot').disabled = setup.players.length >= 8;
+  $('setupList').innerHTML = setup.players.map((p, i) => `<div class="sp">${puffSVG(COLORS[i % 11], HAT[i % 11])}<input data-i="${i}" value="${esc(p.name)}" maxlength="14" ${p.bot ? 'readonly' : ''}><button type="button" class="${p.bot ? 'bot' : ''}" data-t="${i}">${p.bot ? '🤖 Bot' : '🙂 Player'}</button>${setup.players.length > 2 ? `<button type="button" data-x="${i}">✕</button>` : ''}</div>`).join('');
+  $('addHuman').disabled = $('addBot').disabled = setup.players.length >= MAXP;
   seg('segLives', ['1', '2', '3', '4', '5'], setup.lives - 1, v => setup.lives = v + 1);
   seg('segSpeed', SPEEDS.map(s => s.n), setup.speed, v => setup.speed = v);
   seg('segBot', SMARTS.map(s => s.n), setup.smart, v => setup.smart = v);
 }
-function freeBotName() { const used = new Set(setup.players.map(p => p.name)); return BOT_NAMES.find(n => !used.has(n)) || 'Fishy ' + (setup.players.length + 1); }
+function freeBotName(list) { const used = new Set(list.map(p => p.name)); return BOT_NAMES.find(n => !used.has(n)) || 'Fishy ' + (list.length + 1); }
 $('setupList').addEventListener('input', e => { const i = e.target.dataset.i; if (i != null) setup.players[i].name = e.target.value; });
 $('setupList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SFX.click();
-  if (b.dataset.t != null) { const p = setup.players[b.dataset.t]; p.bot = !p.bot; p.name = p.bot ? freeBotName() : 'Player ' + (+b.dataset.t + 1); }
+  if (b.dataset.t != null) { const p = setup.players[b.dataset.t]; p.bot = !p.bot; p.name = p.bot ? freeBotName(setup.players) : 'Player ' + (+b.dataset.t + 1); }
   if (b.dataset.x != null) setup.players.splice(+b.dataset.x, 1);
   renderSetup(); });
-$('addHuman').addEventListener('click', () => { SFX.click(); setup.players.push({ name: 'Player ' + (setup.players.filter(p => !p.bot).length + 1), bot: false }); renderSetup(); });
-$('addBot').addEventListener('click', () => { SFX.click(); setup.players.push({ name: freeBotName(), bot: true }); renderSetup(); });
+$('addHuman').addEventListener('click', () => { if (setup.players.length >= MAXP) return; SFX.click(); setup.players.push({ name: 'Player ' + (setup.players.filter(p => !p.bot).length + 1), bot: false }); renderSetup(); });
+$('addBot').addEventListener('click', () => { if (setup.players.length >= MAXP) return; SFX.click(); setup.players.push({ name: freeBotName(setup.players), bot: true }); renderSetup(); });
 $('goParty').addEventListener('click', () => {
-  setup.players.forEach((p, i) => { p.name = (p.name || '').trim() || (p.bot ? freeBotName() : 'Player ' + (i + 1)); });
-  ls.set('odd_setup', setup); closeM('mSetup'); startParty();
+  setup.players.forEach((p, i) => { p.name = (p.name || '').trim() || (p.bot ? freeBotName(setup.players) : 'Player ' + (i + 1)); });
+  ls.set('odd_setup', setup); closeM('mSetup');
+  au(); emit({ k: 'start', players: setup.players.map((p, i) => ({ id: 'L' + i, name: p.name, bot: p.bot })), lives: setup.lives, speed: setup.speed, smart: setup.smart });
 });
 
+// Everything that changes a party goes through emit(): it runs here, and when hosting online it is also sent to everyone.
+// Only the authority (a local game, or the online host) decides timing, bots and the next category.
 let P = null;
-function startParty() {
-  au(); SFX.start();
-  P = { players: setup.players.map((p, i) => ({ name: p.name, bot: p.bot, col: COLORS[i % 8], hat: HAT[i % 8], lives: setup.lives, out: false, said: 0, best: null })),
-    max: setup.lives, speed: SPEEDS[setup.speed], smart: SMARTS[setup.smart], cur: R() * setup.players.length | 0, round: 0, used: new Set(), catIdx: -1, recentCats: [],
-    phase: 'wait', t0: 0, fuse: 0, paused: false, pauseAt: 0, botTimer: null, lastTick: 0, total: 0, turns: 0 };
-  show('scrParty'); renderRoster(); $('feed').innerHTML = '';
-  newPartyCat(); setTimeout(() => startTurn(), 900);
+const AUTH = () => !NET || NET.host;
+const mine = p => NET ? p.id === NET.me : !p.bot;
+function emit(e) { applyEv(e); if (NET && NET.host) netSend(e); }
+function applyEv(e) {
+  if (e.k === 'start') return evStart(e);
+  if (!P) return;
+  if (e.k === 'cat') evCat(e);
+  else if (e.k === 'turn') evTurn(e);
+  else if (e.k === 'acc') evAcc(e);
+  else if (e.k === 'rej') evRej(e);
+  else if (e.k === 'pop') evPop(e);
+  else if (e.k === 'left') evLeft(e);
+  else if (e.k === 'over') evOver(e);
 }
-function newPartyCat() {
-  let i; do { i = R() * CAT.length | 0; } while (P.recentCats.includes(i));
-  P.recentCats.push(i); if (P.recentCats.length > Math.min(12, CAT.length - 2)) P.recentCats.shift();
-  P.catIdx = i; P.used = new Set(); P.round++; P.turns = 0;
-  showCat($('pCat'), CAT[i]); $('pInfo').textContent = 'Round ' + P.round; $('pUsed').textContent = '0 said'; $('feed').innerHTML = '';
+function evStart(e) {
+  SFX.start(); ['mWin', 'mOnline', 'mSetup'].forEach(closeM);
+  P = { players: e.players.map((p, i) => ({ id: p.id, name: p.name, bot: !!p.bot, col: COLORS[i % 11], hat: HAT[i % 11], lives: e.lives, out: false, said: 0, best: null, meter: 0 })),
+    max: e.lives, speed: SPEEDS[e.speed], smart: SMARTS[e.smart ?? 1], cur: 0, round: 0, used: new Set(), catIdx: -1, recentCats: [],
+    phase: 'wait', t0: 0, fuse: 0, paused: false, pauseAt: 0, bot: null, lastTick: 0, total: 0, turns: 0, online: !!NET };
+  $('pPause').textContent = NET ? '✕' : '⏸'; $('pPause').title = NET ? 'Leave' : 'Pause';
+  show('scrParty'); renderRoster(); $('feed').innerHTML = ''; feedback($('pFb'), ''); $('pTurn').textContent = 'Get ready…'; $('pPuff').innerHTML = '';
+  if (AUTH()) { const first = R() * P.players.length | 0; setTimeout(() => { if (!P) return; emit({ k: 'cat', idx: pickCat() }); setTimeout(() => P && emit({ k: 'turn', cur: first, fuse: makeFuse() }), 900); }, 600); }
+}
+function pickCat() { let i; do { i = R() * CAT.length | 0; } while (P.recentCats.includes(i)); return i; }
+function makeFuse() { const shrink = Math.min(.45, P.turns * .045); return Math.round(rnd(P.speed.a, P.speed.b) * (1 - shrink)); }
+function evCat(e) {
+  P.recentCats.push(e.idx); if (P.recentCats.length > Math.min(12, CAT.length - 2)) P.recentCats.shift();
+  P.catIdx = e.idx; P.used = new Set(); P.round++; P.turns = 0;
+  showCat($('pCat'), CAT[e.idx]); $('pInfo').textContent = 'Round ' + P.round; $('pUsed').textContent = '0 said'; $('feed').innerHTML = '';
 }
 function renderRoster() {
-  $('roster').innerHTML = P.players.map((p, i) => `<div class="pl ${i === P.cur && P.phase !== 'over' ? 'cur' : ''} ${p.out ? 'out' : ''}">${puffSVG(p.col, p.hat)}<span>${esc(p.name)}</span><span class="h">${p.out ? '💀' : '❤️'.repeat(p.lives)}</span></div>`).join('');
+  $('roster').innerHTML = P.players.map((p, i) => `<div class="pl ${i === P.cur && P.phase !== 'over' && P.phase !== 'wait' ? 'cur' : ''} ${p.out ? 'out' : ''} ${NET && p.id === NET.me ? 'me' : ''}">${puffSVG(p.col, p.hat)}<span>${esc(p.name)}</span><span class="h">${p.out ? '💀' : '❤️'.repeat(Math.max(0, p.lives))}</span>${p.out ? '' : `<span class="mt" title="Rare answers fill this. Full = an extra heart"><i style="width:${(p.meter / METER * 100).toFixed(0)}%"></i></span>`}</div>`).join('');
 }
 function alive() { return P.players.filter(p => !p.out); }
 function nextAlive(from) { const n = P.players.length; for (let k = 1; k <= n; k++) { const j = (from + k) % n; if (!P.players[j].out) return j; } return from; }
-function startTurn() {
-  if (!P || P.phase === 'over') return;
-  const p = P.players[P.cur];
-  P.phase = 'turn'; P.turns++;
-  const shrink = Math.min(.45, (P.turns - 1) * .045); // fuse gets a little shorter the longer a category lasts
-  P.fuse = rnd(P.speed.a, P.speed.b) * (1 - shrink); P.t0 = now(); P.lastTick = 0;
+function evTurn(e) {
+  P.cur = e.cur; const p = P.players[P.cur];
+  P.phase = 'turn'; P.turns++; P.fuse = e.fuse; P.t0 = now(); P.lastTick = 0; P.bot = null;
   $('pPuff').innerHTML = puffSVG(p.col, p.hat); setInflate($('pPuff'), 0);
-  $('pTurn').textContent = p.bot ? `${p.name} is thinking…` : (alive().filter(q => !q.bot).length > 1 ? `${p.name}, your turn!` : 'Your turn!');
+  const me = mine(p), humans = P.players.filter(q => !q.out && !q.bot).length;
+  $('pTurn').textContent = p.bot ? `${p.name} is thinking…` : me ? (NET || humans > 1 ? `${p.name}, your turn!` : 'Your turn!') : `${p.name}'s turn…`;
   feedback($('pFb'), '');
   renderRoster();
   const inp = $('pIn'); inp.value = '';
-  if (p.bot) { inp.readOnly = true; inp.placeholder = `${p.name} is typing…`; scheduleBot(); }
-  else { inp.readOnly = false; inp.placeholder = 'Type an answer…'; inp.focus(); }
+  if (me) { inp.readOnly = false; inp.placeholder = 'Type an answer…'; inp.focus(); }
+  else { inp.readOnly = true; inp.placeholder = p.bot ? `${p.name} is typing…` : `Waiting for ${p.name}…`; }
+  if (p.bot && AUTH()) scheduleBot();
 }
 function scheduleBot() {
   const cat = CAT[P.catIdx], sm = P.smart;
@@ -924,75 +1103,243 @@ function botStep(t) {
   const b = P.bot; if (!b) return;
   if (t >= b.typeAt) { const k = Math.min(1, (t - b.typeAt) / 650); $('pIn').value = b.name.slice(0, Math.ceil(b.name.length * k)); }
   if (b.fail && t > b.typeAt + 900) { $('pIn').value = ''; b.typeAt = t + rnd(600, 1500); b.name = pick(['umm', 'uhh', 'hmm', 'wait', 'oh no']); }
-  if (!b.fail && t >= b.at) { P.bot = null; accept(b.ans); }
+  if (!b.fail && t >= b.at) { P.bot = null; emit({ k: 'acc', i: b.ans }); }
+}
+// judge an answer typed by the player whose turn it is (local, the host, or a guest's message on the host)
+function judge(text, from) {
+  if (!P || P.phase !== 'turn' || P.paused) return;
+  const p = P.players[P.cur]; if (from != null && p.id !== from) return;
+  const t = String(text).trim().slice(0, 40); if (!t) return;
+  const cat = CAT[P.catIdx], i = match(cat, t);
+  if (i < 0) return emit({ k: 'rej', why: 'no', txt: t, who: P.cur });
+  if (P.used.has(i)) return emit({ k: 'rej', why: 'dup', i, who: P.cur });
+  emit({ k: 'acc', i, close: match.close });
 }
 function partySubmit(text) {
   if (!P || P.phase !== 'turn' || P.paused) return;
-  const p = P.players[P.cur]; if (p.bot) return;
-  const t = text.trim(); if (!t) return;
-  const cat = CAT[P.catIdx], i = match(cat, t);
-  if (i < 0) { SFX.bad(); feedback($('pFb'), `No! “${esc(t)}” isn't on the list. Quick, try another!`, $('pForm')); $('pIn').select(); return; }
-  if (P.used.has(i)) { SFX.dup(); feedback($('pFb'), `${esc(cat.ans[i].name)} was already said!`, $('pForm')); $('pIn').select(); return; }
-  if (match.close) $('pIn').value = cat.ans[i].name;
-  accept(i);
+  const p = P.players[P.cur]; if (!mine(p) || !text.trim()) return;
+  if (NET && !NET.host) { netAnswer(text.trim()); $('pIn').select(); return; }
+  judge(text);
 }
-function accept(i) {
-  const cat = CAT[P.catIdx], a = cat.ans[i], p = P.players[P.cur];
-  P.used.add(i); p.said++; P.total++;
-  if (!p.best || a.t > p.best.t) p.best = { name: a.name, t: a.t };
-  SFX.good(a.t); SFX.deflate();
-  const sp = document.createElement('span'); sp.innerHTML = `<i style="background:${p.col}"></i>${esc(a.name)}`; sp.style.boxShadow = `inset 0 -3px 0 ${TIERS[a.t].c}`; sp.title = `${p.name} · ${TIERS[a.t].n}`;
+function evRej(e) {
+  const cat = CAT[P.catIdx], me = mine(P.players[e.who] || {});
+  if (e.why === 'dup') { SFX.dup(); feedback($('pFb'), `${esc(cat.ans[e.i].name)} was already said!`, me ? $('pForm') : null); }
+  else { SFX.bad(); feedback($('pFb'), me ? `No! “${esc(e.txt)}” isn't on the list. Quick, try another!` : `No! “${esc(e.txt)}” isn't on the list.`, me ? $('pForm') : null); }
+  if (me) $('pIn').select();
+}
+function evAcc(e) {
+  const cat = CAT[P.catIdx], a = cat.ans[e.i], t = tierOf(cat, e.i), p = P.players[P.cur];
+  P.used.add(e.i); p.said++; P.total++; P.bot = null;
+  if (!p.best || t > p.best.t) p.best = { name: a.name, t };
+  SFX.good(t); SFX.deflate();
+  const sp = document.createElement('span'); sp.innerHTML = `<i style="background:${p.col}"></i>${esc(a.name)}`; sp.style.boxShadow = `inset 0 -3px 0 ${TIERS[t].c}`; sp.title = `${p.name} · ${TIERS[t].n}`;
   const feed = $('feed'); feed.prepend(sp); while (feed.children.length > 10) feed.lastChild.remove();
   $('pUsed').textContent = P.used.size + ' said';
-  let line = `${esc(p.name)}: ${tag(a.t)}`;
-  if (a.t === 3 && p.lives < P.max) { p.lives++; line += ' ❤️ +1 heart!'; setTimeout(SFX.heart, 350); }
-  feedback($('pFb'), line);
-  const [x, y] = centerOf($('pPuff')); confetti(x, y, 8 + a.t * 16, 5 + a.t * 2);
-  if (a.t >= 2) banner($('scrParty').querySelector('.stage'), TIERS[a.t].n + '!', shade(TIERS[a.t].c, .6));
-  P.phase = 'pass'; $('pIn').readOnly = !P.players[nextAlive(P.cur)].bot ? false : true; $('pIn').value = '';
-  setTimeout(() => { if (!P || P.phase !== 'pass') return; P.cur = nextAlive(P.cur); startTurn(); }, a.t >= 2 ? 900 : 550);
+  let line = `${e.close ? 'Close enough! ' : ''}${esc(p.name)}: <span style="text-transform:capitalize">${esc(a.name)}</span> ${tag(t)}`;
+  p.meter += GAIN[t];
+  if (p.meter >= METER) { p.meter -= METER; if (p.lives < P.max + 2) { p.lives++; line += ' ❤️ +1 heart!'; setTimeout(SFX.heart, 350); } else p.meter = METER - 1; }
+  feedback($('pFb'), line); renderRoster();
+  const [x, y] = centerOf($('pPuff')); confetti(x, y, 8 + t * 16, 5 + t * 2);
+  if (t >= 2) banner($('scrParty').querySelector('.stage'), (t === 4 ? '⭐ ' : '') + TIERS[t].n + '!', shade(TIERS[t].c, .6));
+  P.phase = 'pass'; $('pIn').readOnly = true; $('pIn').value = '';
+  if (AUTH()) setTimeout(() => { if (!P || P.phase !== 'pass') return; emit({ k: 'turn', cur: nextAlive(P.cur), fuse: makeFuse() }); }, t >= 2 ? 900 : 550);
 }
-function popCurrent() {
+function evPop(e) {
   const p = P.players[P.cur]; P.phase = 'pop'; P.bot = null;
   const [x, y] = centerOf($('pPuff')); popBurst(x, y, p.col); SFX.pop();
-  $('pPuff').innerHTML = ''; $('pIn').value = '';
+  $('pPuff').innerHTML = ''; $('pIn').value = ''; $('pIn').readOnly = true;
   p.lives--; const stage = $('scrParty').querySelector('.stage');
-  if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {}
+  if (navigator.vibrate && mine(p)) try { navigator.vibrate(120); } catch (er) {}
   if (p.lives <= 0) { p.out = true; banner(stage, `💥 ${esc(p.name)} is out!`); }
   else banner(stage, '💥 POP!');
   $('pTurn').textContent = p.lives > 0 ? `${p.name} lost a heart` : `${p.name} popped for good`;
-  const left = CAT[P.catIdx].ans.filter((a, i) => !P.used.has(i) && a.t >= 2);
-  feedback($('pFb'), left.length ? `Nobody said: <b style="text-transform:capitalize">${esc(pick(left).name)}</b>` : '');
+  const cat = CAT[P.catIdx], left = cat.ans.map((a, i) => i).filter(i => !P.used.has(i) && cat.ans[i].t >= 2);
+  const show1 = left.includes(cat.gold) ? cat.gold : left[0];
+  feedback($('pFb'), show1 != null ? `Nobody said: <b style="text-transform:capitalize">${esc(cat.ans[show1].name)}</b> ${tag(tierOf(cat, show1))}` : '');
   renderRoster();
-  setTimeout(() => {
-    if (!P) return;
-    if (alive().length <= 1) return endParty();
-    P.cur = nextAlive(P.cur); newPartyCat(); setTimeout(startTurn, 700);
-  }, 1700);
+  if (AUTH()) setTimeout(() => { if (!P) return; afterPop(); }, 1700);
 }
-function endParty() {
-  P.phase = 'over'; renderRoster();
+function afterPop() {
+  if (alive().length <= 1) return emit({ k: 'over' });
+  const nx = nextAlive(P.cur); emit({ k: 'cat', idx: pickCat() }); setTimeout(() => P && P.phase !== 'over' && emit({ k: 'turn', cur: nx, fuse: makeFuse() }), 700);
+}
+function evLeft(e) {
+  const p = P.players.find(q => q.id === e.id); if (!p || p.out) return;
+  p.out = true; p.lives = 0; banner($('scrParty').querySelector('.stage'), `👋 ${esc(p.name)} left`); renderRoster();
+  if (AUTH() && P.phase !== 'over') { if (alive().length <= 1) return emit({ k: 'over' }); if (P.players[P.cur] === p && P.phase === 'turn') { P.phase = 'pass'; emit({ k: 'turn', cur: nextAlive(P.cur), fuse: makeFuse() }); } }
+}
+function evOver() {
+  P.phase = 'over'; P.bot = null; renderRoster();
   const w = alive()[0] || P.players[P.cur];
   $('winPuff').innerHTML = puffSVG(w.col, w.hat, { spikes: .2 });
-  $('winTitle').textContent = w.bot ? `${w.name} wins! 🤖` : `${w.name} wins! 🎉`;
+  $('winTitle').textContent = w.bot ? `${w.name} wins! 🤖` : NET && w.id === NET.me ? 'You win! 🎉' : `${w.name} wins! 🎉`;
   const rarest = P.players.filter(p => p.best).sort((a, b) => b.best.t - a.best.t)[0];
   const most = P.players.slice().sort((a, b) => b.said - a.said)[0];
   $('winStats').innerHTML = (rarest ? `<div>🦄 Rarest answer<span class="a" style="margin-left:6px">${esc(rarest.best.name)}</span><span class="r">${esc(rarest.name)} ${tag(rarest.best.t)}</span></div>` : '') +
     `<div>💬 Most answers<span class="r">${esc(most.name)} · ${most.said}</span></div><div>🎈 Rounds played<span class="r">${P.round}</span></div><div>📝 Total answers<span class="r">${P.total}</span></div>`;
+  if (NET && w.id === NET.me) ls.set('odd_wins', ls.get('odd_wins', 0) + 1);
+  $('winAgain').textContent = NET ? (NET.host ? '🎈 Back to the room' : '🎈 Back to the room') : '🎈 Play again';
   SFX.win(); rainConfetti(); $('pIn').blur();
   setTimeout(() => openM('mWin'), 600);
 }
 $('pForm').addEventListener('submit', e => { e.preventDefault(); partySubmit($('pIn').value); });
-$('winAgain').addEventListener('click', () => { closeM('mWin'); startParty(); });
+$('winAgain').addEventListener('click', () => { closeM('mWin'); if (NET) { P = null; netBackToRoom(); } else { emit({ k: 'start', players: setup.players.map((p, i) => ({ id: 'L' + i, name: p.name, bot: p.bot })), lives: setup.lives, speed: setup.speed, smart: setup.smart }); } });
 $('winMenu').addEventListener('click', () => { closeM('mWin'); goMenu(); });
 
+// =============== ONLINE ROOMS ===============
+// Rooms live on the site's game server like the other online games: /rooms/oddfish/CODE.
+// The host runs the game and sends every event; guests send only their typed answers.
+const FBU = () => (window.GR && GR.FB) || 'https://game-site-2a81e-default-rtdb.firebaseio.com';
+const ROOT = '/rooms/oddfish';
+let NET = null;
+const ME = 'p' + Math.random().toString(36).slice(2, 10);
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const url = p => FBU() + ROOT + '/' + p + '.json';
+const api = (p, method, body, keep) => fetch(url(p), { method: method || 'GET', body: body === undefined ? undefined : JSON.stringify(body), keepalive: !!keep }).then(r => r.ok ? r.json() : Promise.reject(new Error('http ' + r.status)));
+const TS = { '.sv': 'timestamp' };
+function myName() { return ($('onName').value || '').trim().slice(0, 14) || 'Fish ' + ME.slice(1, 4).toUpperCase(); }
+function onlineView(v) { ['onChoose', 'onLobby', 'onBusy'].forEach(id => $(id).classList.toggle('hidden', id !== v)); }
+function netFail(t) { $('onErr').textContent = t; onlineView('onChoose'); }
+function openOnline(code) {
+  au(); $('onErr').textContent = ''; $('onName').value = ls.get('odd_name', ''); if (code) $('onCode').value = code;
+  onlineView('onChoose'); openM('mOnline');
+}
+function saveName() { ls.set('odd_name', ($('onName').value || '').trim().slice(0, 14)); }
+async function createRoom(pub) {
+  saveName(); onlineView('onBusy'); $('onBusyT').textContent = 'Making your room…';
+  try {
+    let code = '';
+    for (let k = 0; k < 6 && !code; k++) { const c = Array.from({ length: 4 }, () => CODE_CH[R() * CODE_CH.length | 0]).join(''); const ex = await api(c); if (!ex) code = c; }
+    if (!code) throw new Error('no code');
+    const set = { lives: setup.lives, speed: setup.speed, smart: setup.smart };
+    await api(code, 'PUT', { host: ME, pub: !!pub, ph: 'lobby', ts: TS, set, pl: { [ME]: { n: myName(), j: TS } } });
+    if (pub) await api('_open/' + code, 'PUT', { ts: TS });
+    startNet(code, true, !!pub);
+  } catch (e) { netFail("Couldn't reach the online server. Check your internet and try again."); }
+}
+async function joinRoom(code, quiet) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (code.length !== 4) { netFail('Room codes are 4 letters.'); return false; }
+  saveName(); onlineView('onBusy'); $('onBusyT').textContent = 'Joining room ' + code + '…';
+  try {
+    const room = await api(code);
+    if (!room || !room.host) { if (!quiet) netFail('Room not found. Check the code, or ask your friend for a new one.'); return false; }
+    if (room.ph !== 'lobby') { if (!quiet) netFail('That game has already started. Ask the host to start a new one.'); return false; }
+    const n = Object.keys(room.pl || {}).length + Object.keys(room.bots || {}).length;
+    if (n >= MAXP + 1) { if (!quiet) netFail('That room is full (11 players).'); return false; }
+    await api(code + '/pl/' + ME, 'PUT', { n: myName(), j: TS });
+    startNet(code, false, !!room.pub); return true;
+  } catch (e) { netFail("Couldn't reach the online server. Check your internet and try again."); return false; }
+}
+async function quickPlay() {
+  saveName(); onlineView('onBusy'); $('onBusyT').textContent = 'Looking for a party…';
+  try {
+    const open = await api('_open') || {}, fresh = Date.now() - 60000;
+    const codes = Object.keys(open).filter(c => open[c] && open[c].ts > fresh).sort((a, b) => open[b].ts - open[a].ts);
+    for (const c of codes.slice(0, 5)) if (await joinRoom(c, true)) return;
+    await createRoom(true);
+  } catch (e) { netFail("Couldn't reach the online server. Check your internet and try again."); }
+}
+function startNet(code, host, pub) {
+  NET = { code, host, pub, me: ME, db: null, seen: new Set(), es: null, hb: null, sendQ: Promise.resolve(), ph: 'lobby', done: new Set() };
+  $('onCodeBig').textContent = code; onlineView('onLobby'); renderLobby();
+  const es = new EventSource(url(code)); NET.es = es; const net = NET;
+  const onEv = ev => { if (NET !== net) return; let m; try { m = JSON.parse(ev.data); } catch (er) { return; } if (!m) return; applyPath(m.path, m.data, ev.type === 'patch'); onRoom(); };
+  es.addEventListener('put', onEv); es.addEventListener('patch', onEv);
+  es.addEventListener('cancel', () => { if (NET === net) roomGone('The room closed.'); });
+  if (host) NET.hb = setInterval(() => { if (NET !== net) return; api(code + '/ts', 'PUT', TS).catch(() => {}); if (net.pub && net.ph === 'lobby') api('_open/' + code, 'PUT', { ts: TS }).catch(() => {}); }, 10000);
+}
+function applyPath(path, data, patch) {
+  const parts = path.split('/').filter(Boolean);
+  if (!parts.length) { if (patch) { NET.db = NET.db || {}; for (const k in data) NET.db[k] = data[k]; } else NET.db = data; return; }
+  NET.db = NET.db || {}; let o = NET.db;
+  for (let i = 0; i < parts.length - 1; i++) { if (o[parts[i]] == null || typeof o[parts[i]] !== 'object') o[parts[i]] = {}; o = o[parts[i]]; }
+  const last = parts[parts.length - 1];
+  if (patch) { o[last] = o[last] || {}; for (const k in data) { if (data[k] === null) delete o[last][k]; else o[last][k] = data[k]; } }
+  else if (data === null) delete o[last]; else o[last] = data;
+}
+function roomGone(t) { const was = NET; leaveNet(true); if (was) { goMenu(); msg('Room closed', t); } }
+function onRoom() {
+  const db = NET.db;
+  if (!db || !db.host) { if (!NET.host) roomGone('The host left, so the room closed.'); return; }
+  NET.ph = db.ph;
+  if (NET.host) {
+    // answers typed by guests
+    const inb = db.in || {};
+    for (const k of Object.keys(inb).sort()) { if (NET.done.has(k)) continue; NET.done.add(k); const m = inb[k]; api(NET.code + '/in/' + k, 'DELETE').catch(() => {}); if (m && P && m.s === P.turns + ':' + P.round) judge(m.a, m.f); }
+    // guests who left during a game
+    if (P && P.online && P.phase !== 'over') for (const p of P.players) if (!p.bot && !p.out && p.id !== NET.me && !(db.pl || {})[p.id]) emit({ k: 'left', id: p.id });
+  } else {
+    if (db.pl && !db.pl[NET.me]) { roomGone('You left the room.'); return; }
+    const evs = db.ev || {};
+    for (const k of Object.keys(evs).sort()) { if (NET.seen.has(k)) continue; NET.seen.add(k); applyEv(evs[k]); }
+    if (db.ph === 'lobby' && P && P.phase === 'over') { /* host went back to the room */ }
+    if (db.ph === 'lobby' && !P) { show('scrMenu'); onlineView('onLobby'); openM('mOnline'); }
+  }
+  if (!P || P.phase === 'over') renderLobby();
+}
+function lobbyPlayers() {
+  const db = NET.db || {}, pl = db.pl || {}, bots = db.bots || {};
+  const list = Object.keys(pl).map(id => ({ id, name: pl[id].n || 'Fish', j: pl[id].j || 0, bot: false }));
+  list.sort((a, b) => (a.id === db.host ? -1 : b.id === db.host ? 1 : a.j - b.j));
+  Object.keys(bots).sort().forEach(id => list.push({ id, name: bots[id].n, bot: true }));
+  return list;
+}
+function renderLobby() {
+  if (!NET) return;
+  const db = NET.db || {}, list = lobbyPlayers();
+  $('onPlayers').innerHTML = list.map((p, i) => `<div class="sp">${puffSVG(COLORS[i % 11], HAT[i % 11])}<span class="nm">${esc(p.name)}${p.id === db.host ? ' 👑' : ''}${p.id === NET.me ? ' (you)' : ''}${p.bot ? ' 🤖' : ''}</span>${NET.host && p.bot ? `<button type="button" data-kb="${p.id}">✕</button>` : ''}</div>`).join('');
+  $('onCount').textContent = `${list.length} / ${MAXP + 1} players`;
+  $('onKind').textContent = NET.pub ? '🌐 Public room · anyone can join' : '🔒 Private room · code only';
+  $('onHostBox').classList.toggle('hidden', !NET.host); $('onGuestBox').classList.toggle('hidden', NET.host);
+  if (NET.host) { const s = db.set || { lives: 3, speed: 1, smart: 1 };
+    seg('onLives', ['1', '2', '3', '4', '5'], s.lives - 1, v => api(NET.code + '/set/lives', 'PUT', v + 1).catch(() => {}));
+    seg('onSpeed', SPEEDS.map(x => x.n), s.speed, v => api(NET.code + '/set/speed', 'PUT', v).catch(() => {}));
+    $('onStart').disabled = list.length < 2; $('onStart').textContent = list.length < 2 ? 'Waiting for players…' : `Start with ${list.length} players! 🎉`;
+    $('onAddBot').disabled = list.length >= MAXP + 1; }
+  else { const s = db.set || {}; $('onGuestInfo').textContent = `${s.lives || 3} hearts · ${(SPEEDS[s.speed ?? 1] || SPEEDS[1]).n} puffer · waiting for the host to start…`; }
+}
+$('onPlayers').addEventListener('click', e => { const b = e.target.closest('button[data-kb]'); if (!b || !NET || !NET.host) return; SFX.click(); api(NET.code + '/bots/' + b.dataset.kb, 'DELETE').catch(() => {}); });
+$('onAddBot').addEventListener('click', () => { if (!NET || !NET.host) return; SFX.click(); const list = lobbyPlayers(); api(NET.code + '/bots/b' + Date.now().toString(36), 'PUT', { n: freeBotName(list) }).catch(() => {}); });
+$('onStart').addEventListener('click', async () => {
+  if (!NET || !NET.host) return; const list = lobbyPlayers(); if (list.length < 2) return; SFX.click();
+  const s = (NET.db && NET.db.set) || { lives: 3, speed: 1, smart: 1 };
+  NET.ph = 'game';
+  try { await api(NET.code, 'PATCH', { ph: 'game', ev: null }); if (NET.pub) api('_open/' + NET.code, 'DELETE').catch(() => {}); } catch (e) { msg('Connection problem', "Couldn't start the game. Try again."); return; }
+  emit({ k: 'start', players: list.map(p => ({ id: p.id, name: p.name, bot: p.bot })), lives: s.lives, speed: s.speed, smart: s.smart ?? 1 });
+});
+function netSend(e) { const net = NET; net.sendQ = net.sendQ.then(() => api(net.code + '/ev', 'POST', e)).catch(() => {}); }
+function netAnswer(text) { api(NET.code + '/in', 'POST', { f: NET.me, a: text, s: P.turns + ':' + P.round }).catch(() => feedback($('pFb'), 'Connection problem, try again!')); }
+async function netBackToRoom() {
+  show('scrMenu'); onlineView('onLobby'); openM('mOnline'); renderLobby();
+  if (NET && NET.host) { NET.ph = 'lobby'; NET.sendQ = NET.sendQ.then(() => api(NET.code, 'PATCH', { ph: 'lobby', ev: null, in: null })).catch(() => {}); if (NET.pub) api('_open/' + NET.code, 'PUT', { ts: TS }).catch(() => {}); }
+  else if (NET) NET.seen = new Set();
+}
+function leaveNet(quiet) {
+  const was = NET; if (!was) return; NET = null;
+  if (was.es) was.es.close(); if (was.hb) clearInterval(was.hb);
+  if (!quiet) { if (was.host) { api(was.code, 'DELETE', undefined, true).catch(() => {}); if (was.pub) api('_open/' + was.code, 'DELETE', undefined, true).catch(() => {}); } else api(was.code + '/pl/' + was.me, 'DELETE', undefined, true).catch(() => {}); }
+  closeM('mOnline');
+}
+addEventListener('pagehide', () => leaveNet());
+$('onQuick').addEventListener('click', () => { SFX.click(); quickPlay(); });
+$('onCreate').addEventListener('click', () => { SFX.click(); createRoom(false); });
+$('onJoin').addEventListener('click', () => { SFX.click(); joinRoom($('onCode').value); });
+$('onCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); joinRoom($('onCode').value); } });
+$('onLeave').addEventListener('click', () => { SFX.click(); leaveNet(); onlineView('onChoose'); });
+$('onBack').addEventListener('click', () => { SFX.click(); closeM('mOnline'); });
+$('onShare').addEventListener('click', async () => { const link = location.origin + location.pathname + '?room=' + NET.code; try { await navigator.clipboard.writeText(link); $('onShare').textContent = '✅ Link copied!'; setTimeout(() => $('onShare').textContent = '🔗 Copy invite link', 1800); } catch (e) { msg('Invite link', link); } });
+
 // =============== loop ===============
+function authStep(t) { if (!P || P.phase !== 'turn' || P.paused) return; if (P.bot) botStep(t); if (t - P.t0 >= P.fuse && P.phase === 'turn') emit({ k: 'pop' }); }
+// a host whose tab is in the background still keeps the online game moving
+setInterval(() => { if (document.hidden && NET && NET.host) authStep(now()); }, 400);
 function loop() {
   const t = now();
   if (S && S.active && !S.paused && !$('scrSolo').classList.contains('hidden')) {
     const k = Math.min(1, (t - S.t0) / ROUND_TIME);
     $('sTimer').style.transform = `scaleX(${1 - k})`;
-    setInflate($('sPuff'), Math.min(1, .15 + S.score / 600 * .85) * (1 - k * .15), false);
+    setInflate($('sPuff'), Math.min(1, .15 + S.score / (S.n * 100) * .85) * (1 - k * .15), false);
     const secLeft = Math.ceil((ROUND_TIME - (t - S.t0)) / 1000);
     if (secLeft <= 5 && secLeft !== S.lastSec) { S.lastSec = secLeft; if (secLeft > 0) SFX.tick(.3); }
     if (k >= 1) finishSoloRound(-1);
@@ -1002,8 +1349,7 @@ function loop() {
     setInflate($('pPuff'), k, k > .7);
     const gap = k < .5 ? 700 : k < .75 ? 420 : k < .9 ? 240 : 130;
     if (t - P.lastTick > gap) { P.lastTick = t; SFX.tick(k); if (k > .5 && R() < .3) SFX.squeak(k); }
-    if (P.bot) botStep(t);
-    if (k >= 1) popCurrent();
+    if (AUTH()) authStep(t);
   }
   drawFx();
   requestAnimationFrame(loop);
@@ -1012,43 +1358,53 @@ function loop() {
 // =============== pause / menu ===============
 function pause() {
   if (S && !$('scrSolo').classList.contains('hidden') && !S.paused) { S.paused = true; S.pauseAt = now(); }
-  if (P && !$('scrParty').classList.contains('hidden') && !P.paused && P.phase !== 'over') { P.paused = true; P.pauseAt = now(); }
+  if (P && !P.online && !$('scrParty').classList.contains('hidden') && !P.paused && P.phase !== 'over') { P.paused = true; P.pauseAt = now(); }
+  $('bResume').textContent = P && P.online ? '▶ Back to the game' : '▶ Keep playing';
+  $('bQuit').textContent = P && P.online ? '🚪 Leave the game' : '🏠 Quit to menu';
   openM('mPause');
 }
 function resume() {
   closeM('mPause');
   if (S && S.paused) { const d = now() - S.pauseAt; S.t0 += d; S.paused = false; if (S.active) $('sIn').focus(); }
-  if (P && P.paused) { const d = now() - P.pauseAt; P.t0 += d; P.lastTick += d; if (P.bot) { P.bot.at += d; P.bot.typeAt += d; } P.paused = false; if (P.phase === 'turn' && !P.players[P.cur].bot) $('pIn').focus(); }
+  if (P && P.paused) { const d = now() - P.pauseAt; P.t0 += d; P.lastTick += d; if (P.bot) { P.bot.at += d; P.bot.typeAt += d; } P.paused = false; if (P.phase === 'turn' && mine(P.players[P.cur])) $('pIn').focus(); }
 }
-function goMenu() { S = null; P = null; ['mPause', 'mWin', 'mSoloEnd'].forEach(closeM); show('scrMenu'); refreshMenu(); }
+function goMenu() { if (NET) leaveNet(); S = null; P = null; ['mPause', 'mWin', 'mSoloEnd', 'mOnline'].forEach(closeM); show('scrMenu'); refreshMenu(); }
 $('sPause').addEventListener('click', () => { SFX.click(); pause(); });
 $('pPause').addEventListener('click', () => { SFX.click(); pause(); });
 $('bResume').addEventListener('click', () => { SFX.click(); resume(); });
 $('bQuit').addEventListener('click', () => { SFX.click(); goMenu(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && ((S && S.active) || (P && P.phase !== 'over'))) pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && ((S && S.active) || (P && !P.online && P.phase !== 'over'))) pause(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('mPause').classList.contains('hidden')) resume(); else if ((S && !$('scrSolo').classList.contains('hidden')) || (P && !$('scrParty').classList.contains('hidden'))) pause(); } });
 
 function refreshMenu() {
-  const d = ls.get('odd_daily', null), dt = $('dailyTag');
-  if (d && d.date === todayKey()) { dt.textContent = `Done · ${d.score}`; dt.classList.remove('hidden'); } else dt.classList.add('hidden');
+  const d = ls.get('odd_daily', null), dt = $('dailyTag'), sk = liveStreak();
+  if (d && d.date === todayKey()) { dt.textContent = `Done · ${d.score}${sk > 1 ? ' · 🔥' + sk : ''}`; dt.classList.remove('hidden'); }
+  else if (sk) { dt.textContent = `🔥 ${sk} day streak`; dt.classList.remove('hidden'); } else dt.classList.add('hidden');
   const best = ls.get('odd_best', 0), ft = $('freeTag');
   if (best) { ft.textContent = `Best ${best}`; ft.classList.remove('hidden'); ft.style.background = '#fff4d6'; ft.style.color = '#8a5a00'; } else ft.classList.add('hidden');
+  const ps = packSave(); let stars = 0, all = 0; PACKS.forEach(p => { const dv = dives(p); all += dv.length * 3; dv.forEach((_, i) => stars += ((ps[p.id] || {})[i] || {}).st || 0); });
+  $('packTag').textContent = `★ ${stars}/${all}`; $('packTag').classList.toggle('hidden', !stars);
+  const w = ls.get('odd_wins', 0); $('onTag').textContent = `🏆 ${w}`; $('onTag').classList.toggle('hidden', !w);
 }
-$('bDaily').addEventListener('click', () => { SFX.click(); const d = ls.get('odd_daily', null); if (d && d.date === todayKey()) showSoloEnd(d.score, d.res, true); else startSolo('daily'); });
+$('bDaily').addEventListener('click', () => { SFX.click(); const d = ls.get('odd_daily', null), k = todayKey(); if (d && d.date === k) showSoloEnd('daily', { score: d.score, res: d.res, n: d.res.length }, { date: k }); else startSolo('daily', { date: k }); });
 $('bFree').addEventListener('click', () => { SFX.click(); startSolo('free'); });
+$('bPacks').addEventListener('click', () => { SFX.click(); renderPacks(); openM('mPacks'); });
+$('bPast').addEventListener('click', () => { SFX.click(); renderPast(); openM('mPast'); });
 $('bParty').addEventListener('click', () => { au(); SFX.click(); renderSetup(); openM('mSetup'); });
+$('bOnline').addEventListener('click', () => { SFX.click(); openOnline(); });
 $('bHow').addEventListener('click', () => { SFX.click(); openM('mHow'); });
 $('bSnd').addEventListener('click', () => { setSound(!SOUND); SFX.click(); });
 $('bSndP').addEventListener('click', () => { setSound(!SOUND); SFX.click(); });
-$('howTiers').innerHTML = TIERS.map(t => `<div style="background:${t.c}">${t.n} · ${t.p} pts<small>${t.d}</small></div>`).join('');
+$('howTiers').innerHTML = TIERS.map(t => `<div style="background:${t.c}">${t.sq} ${t.n} · ${t.p} pts<small>${t.d}</small></div>`).join('');
 $('mascot').innerHTML = puffSVG(COLORS[0], HAT[0]);
 setInflate($('mascot'), .55);
+{ let n = 0; for (const c of CAT) n += c.ans.length; $('menuStats').textContent = `${CAT.length} categories · ${(Math.floor(n / 1000) * 1000).toLocaleString()}+ answers · ${PACKS.length} themed packs`; }
 setSound(SOUND); refreshMenu(); show('scrMenu');
+{ const q = new URLSearchParams(location.search).get('room'); if (q) openOnline(q.toUpperCase().slice(0, 4)); }
 requestAnimationFrame(loop);
-window.__odd = { CAT, match, get P() { return P; }, get S() { return S; } };
+window.__odd = { CAT, PACKS, match, tierOf, dives, get P() { return P; }, get S() { return S; }, get NET() { return NET; } };
 })();
-;(function(){var el=document.getElementById('menuStats');if(!el)return;var n=0;for(var i=0;i<CATS.length;i++){var r=CATS[i][2].split('|');for(var j=0;j<r.length;j++)n+=r[j].split(',').filter(function(x){return x.trim()}).length}el.textContent=CATS.length+' categories · '+(Math.floor(n/1000)*1000).toLocaleString()+'+ answers';})();
 </script>
 <script src="lb.js?v=21" defer></script>
-<script src="presence.js?v=17" defer></script>
+<script src="presence.js?v=18" defer></script>
 </body></html>
