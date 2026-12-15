@@ -48,6 +48,7 @@
     pinpalace: { key: 'bowlBest', t: 'Pin Palace', u: 'pts' },
     poplagoon: { key: 'lagoonBest', t: 'Pop Lagoon', u: 'pts' },
     cratecrew: { key: 'crateStars', t: 'Crate Crew', u: 'stars' },
+    tinytactics: { key: 'tinytacStars', t: 'Tiny Tactics', u: 'stars' },
     powderrun: { key: 'powderBest', t: 'Powder Run', u: 'pts' },
     oddfish: { key: 'odd_best', t: 'Odd Fish', u: 'pts' },
     lifestory: { key: 'ls_best', t: 'Life Story', u: 'pts' },
