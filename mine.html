@@ -196,7 +196,7 @@ const upReady = () => UPS.filter(u => !S.up[u.id] && u.need());
 const fmt = n => { if (!isFinite(n)) return '∞'; if (n >= 1e36) { const e = Math.floor(Math.log10(n)); return (n / Math.pow(10, e)).toFixed(2) + 'e' + e; } if (n < 1000) return (Math.round(n * 10) / 10).toLocaleString(); const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)) + u[i]; };
 // ---------- save ----------
 const DEF = { cash: 0, d: 0, dmg: 0, own: {}, pick: 0, relics: 0, rl: {}, maxD: 0, allMax: 0, mines: 1, t: Date.now(), clicks: 0 };
-let S = Object.assign({}, DEF, ls.get('dd_save', {})); S.own = S.own || {}; S.rl = S.rl || {}; S.arts = S.arts || {}; S.troph = S.troph || {}; S.used = S.used || {}; S.up = S.up || {};
+let S = Object.assign({}, DEF, ls.get('dd_save', {})); S.own = S.own || {}; S.rl = S.rl || {}; S.arts = S.arts || {}; S.troph = S.troph || {}; S.used = S.used || {}; S.up = S.up || {}; if (!isFinite(S.dmg)) S.dmg = 0;
 let postedMax = -1; calcUps();
 const save = function () { S.t = Date.now(); ls.set('dd_save', S); if (S.allMax > 0 && !S.cheat && (postedMax < 0 || S.allMax >= postedMax + 10 || S.allMax !== postedMax && arguments[0] === 'final')) { postedMax = S.allMax; try { localStorage.setItem('mineBest', String(S.allMax)); } catch (e) {} } };
 const rl = id => S.rl[id] || 0;
@@ -211,7 +211,13 @@ const unlocked = (t, i) => i === 0 || (S.own[TIERS[i - 1].id] || 0) > 0 || S.cas
 const relicsFor = () => Math.max(0, Math.floor(Math.pow(Math.max(0, S.maxD - 100) / 20, 1.15)));
 // ---------- runtime ----------
 let fever = 0, over = 0, cdF = 0, cdO = 0, cdQ = 0;
-let T = 0, parts = [], txts = [], swing = 0, shake = 0, frenzy = 0, nug = null, nugT = 60 + R() * 60, tntCd = 0, buyX = '1', tab = 'w', curLayer = layerAt(S.d);
+// Cooldowns are kept as end times (in the save and in a backup key), so refreshing the page doesn't reset them.
+const CDMAX = { f: 120, o: 150, q: 300, x: 60 };
+const cdEnds = (() => { const a = S.cd || {}, b = ls.get('dd_cd', {}) || {}, o = {}; for (const k in CDMAX) o[k] = Math.max(+a[k] || 0, +b[k] || 0); return o; })();
+const cdLeft = k => Math.min(CDMAX[k], Math.max(0, (cdEnds[k] - Date.now()) / 1000));
+function startCd(k, secs) { cdEnds[k] = Date.now() + secs * 1000; S.cd = Object.assign({}, cdEnds); ls.set('dd_cd', S.cd); save(); return secs; }
+cdF = cdLeft('f'); cdO = cdLeft('o'); cdQ = cdLeft('q');
+let T = 0, parts = [], txts = [], swing = 0, shake = 0, frenzy = 0, nug = null, nugT = 60 + R() * 60, tntCd = cdLeft('x'), buyX = '1', tab = 'w', curLayer = layerAt(S.d);
 function gain(v) { S.cash += v; }
 function bossChest(v) { S.bosses = (S.bosses || 0) + 1; SFX.gold(); shake = 16; txts.push({ x: W / 2, y: 250, t: '💀 BOSS BLOCK SMASHED! 🎁 +$' + fmt(v), c: '#ffd23a', l: 2.4, big: 1 }); for (let i = 0; i < 40; i++) parts.push({ x: W / 2, y: 430, vx: (R() - .5) * 600, vy: -R() * 500, l: 1.2, L: 1.2, c: R() < .5 ? '#ffd23a' : '#fff', w: 5 + R() * 6 });
   const li = layerAt(S.d) % (ARTS.length / 2), miss = ARTS.filter(a => a.li === li && !S.arts[a.id]); if (miss.length && R() < .5) giveArt(miss[0]); }
@@ -221,8 +227,8 @@ function toastMsg(h) { let t = document.getElementById('ddToast'); if (!t) { t =
 function checkTrophies() { for (const [id, ic, n, f] of TROPHIES) if (!S.troph[id]) { let ok = false; try { ok = f(); } catch (e) {} if (ok) { S.troph[id] = 1; SFX.layer(); toastMsg('🏆 Trophy: <b>' + n + '</b> · +2% to everything'); } } }
 function dig(amount, fromClick) {
   S.dmg += amount; let broke = 0, got = 0;
-  while (S.dmg >= hp(S.d) && broke < 200) { S.dmg -= hp(S.d); const b = isBoss(S.d); let v = val(S.d) * mulVal() * (b ? 40 * (1 + rl('boss') * .5) : 1); got += v; if (b) bossChest(v); else maybeArt(S.d); S.d++; broke++; }
-  if (broke >= 200) S.dmg = 0;
+  while (S.dmg >= hp(S.d) && isFinite(hp(S.d)) && broke < 200) { S.dmg -= hp(S.d); const b = isBoss(S.d); let v = val(S.d) * mulVal() * (b ? 40 * (1 + rl('boss') * .5) : 1); got += v; if (b) bossChest(v); else maybeArt(S.d); S.d++; broke++; }
+  if (broke >= 200 || !isFinite(S.dmg)) S.dmg = 0;
   if (broke) { gain(got); if (S.d > S.maxD) S.maxD = S.d; if (S.d > S.allMax) S.allMax = S.d; const L = layerAt(S.d);
     if (fromClick || R() < .3) { SFX.brk(); }
     const col = LAYERS[L].ore || LAYERS[L].a; for (let i = 0; i < Math.min(12, 4 + broke); i++) parts.push({ x: W / 2 + (R() - .5) * 120, y: 430, vx: (R() - .5) * 320, vy: -150 - R() * 300, l: .9, L: .9, c: R() < .5 ? col : LAYERS[L].a, w: 4 + R() * 6 });
@@ -237,12 +243,12 @@ cv.addEventListener('pointerdown', e => {
   txts.push({ x: x + (R() - .5) * 20, y: y - 10, t: '-' + fmt(clickDmg()), c: '#fff', l: .6, small: 1 });
 });
 function catchNug() { S.nugs = (S.nugs || 0) + 1; const lucky = R(); SFX.gold(); if (lucky < .45) { frenzy = 20; txts.push({ x: W / 2, y: 160, t: '✨ GOLD RUSH! x5 for 20s', c: '#ffd23a', l: 2, big: 1 }); } else { const v = Math.max(50, dps() * 90 + val(S.d) * mulVal() * 10); gain(v); txts.push({ x: W / 2, y: 160, t: '✨ +$' + fmt(v), c: '#ffd23a', l: 2, big: 1 }); } for (let i = 0; i < 30; i++) parts.push({ x: nug.x, y: nug.y, vx: (R() - .5) * 400, vy: (R() - .5) * 400, l: .8, L: .8, c: R() < .5 ? '#ffd23a' : '#fff', w: 4 }); nug = null; nugT = (60 + R() * 80) / (1 + rl('nug') * .2); }
-$('tnt').onclick = () => { if (tntCd > 0) return; au(); S.tnts = (S.tnts || 0) + 1; tntCd = Math.max(20, 60 - rl('tnt') * 8); SFX.boom(); shake = 22; dig((clickDmg() * 60 + dps() * 15) * (1 + rl('tnt')), true); for (let i = 0; i < 50; i++) parts.push({ x: W / 2, y: 440, vx: (R() - .5) * 700, vy: -R() * 600, l: 1, L: 1, c: R() < .5 ? '#ff7a2a' : '#ffd23a', w: 6 + R() * 8 }); txts.push({ x: W / 2, y: 300, t: '💥 KABOOM!', c: '#ff7a2a', l: 1.4, big: 1 }); };
+$('tnt').onclick = () => { if (tntCd > 0) return; au(); S.tnts = (S.tnts || 0) + 1; tntCd = startCd('x', Math.max(20, 60 - rl('tnt') * 8)); SFX.boom(); shake = 22; dig((clickDmg() * 60 + dps() * 15) * (1 + rl('tnt')), true); for (let i = 0; i < 50; i++) parts.push({ x: W / 2, y: 440, vx: (R() - .5) * 700, vy: -R() * 600, l: 1, L: 1, c: R() < .5 ? '#ff7a2a' : '#ffd23a', w: 6 + R() * 8 }); txts.push({ x: W / 2, y: 300, t: '💥 KABOOM!', c: '#ff7a2a', l: 1.4, big: 1 }); };
 // ---------- powers ----------
 const pwr = c => c * (1 - rl('power') * .15);
-$('pFever').onclick = () => { if (cdF > 0 || S.allMax < 150) return; au(); fever = 30; cdF = pwr(120); S.used.fever = 1; SFX.gold(); txts.push({ x: W / 2, y: 200, t: '✨ GOLD FEVER! Ore x2 for 30s', c: '#ffd23a', l: 2, big: 1 }); };
-$('pOver').onclick = () => { if (cdO > 0 || S.allMax < 300) return; au(); over = 20; cdO = pwr(150); S.used.over = 1; SFX.layer(); txts.push({ x: W / 2, y: 200, t: '⚡ OVERDRIVE! Workers x3 for 20s', c: '#7ad8ff', l: 2, big: 1 }); };
-$('pQuake').onclick = () => { if (cdQ > 0 || S.allMax < 600) return; au(); cdQ = pwr(300); S.used.quake = 1; SFX.boom(); shake = 30; let h = 0; for (let i = 0; i < 10; i++) h += hp(S.d + i); dig(h - S.dmg + 1, true); txts.push({ x: W / 2, y: 260, t: '🌋 EARTHQUAKE! 10 blocks', c: '#ff7a2a', l: 2, big: 1 }); };
+$('pFever').onclick = () => { if (cdF > 0 || S.allMax < 150) return; au(); fever = 30; cdF = startCd('f', pwr(120)); S.used.fever = 1; SFX.gold(); txts.push({ x: W / 2, y: 200, t: '✨ GOLD FEVER! Ore x2 for 30s', c: '#ffd23a', l: 2, big: 1 }); };
+$('pOver').onclick = () => { if (cdO > 0 || S.allMax < 300) return; au(); over = 20; cdO = startCd('o', pwr(150)); S.used.over = 1; SFX.layer(); txts.push({ x: W / 2, y: 200, t: '⚡ OVERDRIVE! Workers x3 for 20s', c: '#7ad8ff', l: 2, big: 1 }); };
+$('pQuake').onclick = () => { if (cdQ > 0 || S.allMax < 600) return; au(); cdQ = startCd('q', pwr(300)); S.used.quake = 1; SFX.boom(); shake = 30; let h = 0; for (let i = 0; i < 10; i++) { const b = hp(S.d + i); if (!isFinite(b)) break; h += b; } dig(h * (1 + 1e-9) - S.dmg + 1, true); txts.push({ x: W / 2, y: 260, t: '🌋 EARTHQUAKE! 10 blocks', c: '#ff7a2a', l: 2, big: 1 }); };
 // ---------- shop ----------
 function setTab(t) { tab = t; ['W', 'U', 'P', 'R', 'M', 'T'].forEach(k => $('t' + k).classList.toggle('on', tab === k.toLowerCase())); $('buyx').style.display = tab === 'w' ? '' : 'none'; render(true); }
 $('tW').onclick = () => setTab('w'); $('tU').onclick = () => setTab('u'); $('tP').onclick = () => setTab('p'); $('tR').onclick = () => setTab('r'); $('tM').onclick = () => setTab('m'); $('tT').onclick = () => setTab('t');
@@ -375,7 +381,7 @@ setTab('w'); requestAnimationFrame(frame);
     ['⏬ +10m deeper', () => S.d += 10, '+10m'], ['⏬ +100m deeper', () => S.d += 100, '+100m'],
     ['👷 +10 every worker', () => TIERS.forEach(t => S.own[t.id] = (S.own[t.id] || 0) + 10), '+10 workers'], ['⛏️ +10 pickaxe', () => S.pick += 10, '+10 pickaxe'],
     ['💎 +10 relics', () => S.relics += 10, '+10 relics'], ['🔮 Max all relic upgrades', () => RELICS.forEach(r => S.rl[r.id] = r.max), 'Relic upgrades maxed'],
-    ['✨ Gold Rush 60s', () => frenzy = 60, 'Gold Rush!'], ['🧨 TNT ready', () => tntCd = 0, 'TNT ready'],
+    ['✨ Gold Rush 60s', () => frenzy = 60, 'Gold Rush!'], ['🧨 TNT ready', () => { tntCd = 0; startCd('x', 0); }, 'TNT ready'],
     ['🏺 All artifacts', () => ARTS.forEach(a => S.arts[a.id] = 1), 'All artifacts'], ['🎁 Boss chest now', () => bossChest(Math.max(1000, dps() * 120)), 'Boss chest']];
   P.innerHTML = '<h4>🛠️ Admin cheats</h4><div class="g">' + A.map((a, i) => '<button data-i="' + i + '">' + a[0] + '</button>').join('') + '<button class="w" id="chX">✕ Close</button></div>';
   P.querySelectorAll('[data-i]').forEach(b => b.onclick = e => { e.target.blur(); const a = A[+b.dataset.i]; go(a[1], a[2]); });
