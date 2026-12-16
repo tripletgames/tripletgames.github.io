@@ -198,7 +198,7 @@ const fmt = n => { if (!isFinite(n)) return '∞'; if (n >= 1e36) { const e = Ma
 const DEF = { cash: 0, d: 0, dmg: 0, own: {}, pick: 0, relics: 0, rl: {}, maxD: 0, allMax: 0, mines: 1, t: Date.now(), clicks: 0 };
 let S = Object.assign({}, DEF, ls.get('dd_save', {})); S.own = S.own || {}; S.rl = S.rl || {}; S.arts = S.arts || {}; S.troph = S.troph || {}; S.used = S.used || {}; S.up = S.up || {};
 let postedMax = -1; calcUps();
-const save = function () { S.t = Date.now(); ls.set('dd_save', S); if (S.allMax > 0 && (postedMax < 0 || S.allMax >= postedMax + 10 || S.allMax !== postedMax && arguments[0] === 'final')) { postedMax = S.allMax; try { localStorage.setItem('mineBest', String(S.allMax)); } catch (e) {} } };
+const save = function () { S.t = Date.now(); ls.set('dd_save', S); if (S.allMax > 0 && !S.cheat && (postedMax < 0 || S.allMax >= postedMax + 10 || S.allMax !== postedMax && arguments[0] === 'final')) { postedMax = S.allMax; try { localStorage.setItem('mineBest', String(S.allMax)); } catch (e) {} } };
 const rl = id => S.rl[id] || 0;
 const mulVal = () => UM.ore * (1 + rl('rich') * .25) * (1 + S.relics * .05) * metaMul() * (fever > 0 ? 2 : 1);
 const mulDps = () => UM.all * (1 + rl('strong') * .25) * (1 + S.relics * .05) * metaMul() * (frenzy > 0 ? 5 : 1) * (over > 0 ? 3 : 1);
@@ -359,17 +359,17 @@ function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; 
   draw(); requestAnimationFrame(frame); }
 addEventListener('beforeunload', () => save('final')); document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); save('final'); } else if (hiddenAt) { const h = hiddenAt; hiddenAt = 0; last = performance.now(); away(h); } });
 setTab('w'); requestAnimationFrame(frame);
-window.__dd = { S: () => S, dig, dps, clickDmg };
 </script>
-<script src="lb.js?v=6" defer></script>
+<script src="lb.js?v=22" defer></script>
 <script>
 // ---------- 🛠️ admin cheats (only on computers logged into the admin panel) ----------
+// Using any cheat marks this save (S.cheat), and a marked save never posts to the leaderboard.
 (async () => { try { const c0 = localStorage.getItem('gr_admin_code'); if (!c0) return; const c = String(c0).toLowerCase().replace(/[\s\-_.]/g, ''); const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chk:' + c)); if ([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') !== '67c178791bf71890fdb31592dab6aee513c1a41abe22ab30c6873b03fbf13d08') return; } catch (e) { return; }
   const st = document.createElement('style'); st.textContent = '#chBtn{position:fixed;left:12px;bottom:12px;z-index:9999;background:#ffd23a;color:#222;border:0;border-radius:12px;padding:10px 14px;font:800 15px system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}#chP{position:fixed;left:12px;bottom:60px;z-index:9999;background:#141a2b;border:2px solid #ffd23a;border-radius:14px;padding:12px;width:300px;display:none;color:#fff;font:600 13px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.6)}#chP.on{display:block}#chP h4{margin:0 0 8px;font-size:15px}#chP .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}#chP button{background:#243050;color:#fff;border:1px solid #3a4a75;border-radius:9px;padding:8px 6px;font:700 12px system-ui;cursor:pointer}#chP button:hover{background:#2f3f68}#chP .w{grid-column:span 2}';
   document.head.appendChild(st);
   const bt = document.createElement('button'); bt.id = 'chBtn'; bt.textContent = '🛠️ Cheats'; document.body.appendChild(bt);
   const P = document.createElement('div'); P.id = 'chP'; document.body.appendChild(P);
-  const go = (f, msg) => { try { f(); } catch (e) {} if (S.d > S.maxD) S.maxD = S.d; if (S.d > S.allMax) S.allMax = S.d; S.dmg = 0; curLayer = layerAt(S.d); save(); render(true); txts.push({ x: W / 2, y: 200, t: '🛠️ ' + msg, c: '#ffd23a', l: 1.6, big: 1 }); };
+  const go = (f, msg) => { S.cheat = 1; try { f(); } catch (e) {} if (S.d > S.maxD) S.maxD = S.d; if (S.d > S.allMax) S.allMax = S.d; S.dmg = 0; curLayer = layerAt(S.d); save(); render(true); txts.push({ x: W / 2, y: 200, t: '🛠️ ' + msg, c: '#ffd23a', l: 1.6, big: 1 }); };
   const A = [
     ['💰 +$1M', () => S.cash += 1e6, '+$1M'], ['💰 Cash ×1000', () => S.cash = Math.max(1000, S.cash * 1000), 'Cash ×1000'],
     ['⏬ +10m deeper', () => S.d += 10, '+10m'], ['⏬ +100m deeper', () => S.d += 100, '+100m'],
