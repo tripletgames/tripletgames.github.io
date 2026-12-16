@@ -497,9 +497,9 @@ async function backup() { try { const id = localStorage.getItem('gr_uid'); if (!
   const r = await fb('fcbak/' + id, 'PUT', { t: Date.now(), n: localStorage.getItem('tt_name') || '', a: ANS(), adm: IS_ADMIN ? 1 : 0, d: raw }); if (r !== null) lastBak = key; } catch (e) {} }
 setInterval(backup, 10000); setTimeout(backup, 2500);
 async function startProg() { if (PROG_ON) return; PROG_ON = true; await progPull(true); await progPush(); setInterval(progPush, 5000); setInterval(() => progPull(false), 20000); }
-async function syncDecks(list) { let added = 0;
+async function syncDecks(list, get) { let added = 0;
   for (const k of Object.keys(list || {})) { const ver = (list[k] && list[k].t) || 0; const ex = decks.find(d => d.src === k); if (ex && (ex.v || 0) >= ver) continue; if (ex && !ex.v && !list[k].upd) { ex.v = ver; added++; continue; }
-    const d = await fb('decks/' + k); if (!d || !d.cards) continue;
+    const d = await (get ? get(k) : fb('decks/' + k)); if (!d || !d.cards) continue;
     const cards = d.cards.map(c => Object.assign({ t: c[0], d: c[1], s: 0 }, Array.isArray(c[2]) ? { o: c[2], tl: c[3] || 0 } : {}));
     if (ex) { const old = {}; ex.cards.forEach(c => old[c.t] = c); cards.forEach(c => { const o = old[c.t]; if (o && o.d === c.d) { c.s = o.s || 0; if (o.star) c.star = o.star; } }); ex.title = String(d.title || ex.title); ex.cards = cards; ex.v = ver; ex.best = 0; }
     else decks.unshift({ id: uid(), src: k, v: ver, pub: list[k].pub ? 1 : 0, title: String(d.title || 'Deck'), cards, made: Date.now() }); added++; }
@@ -513,6 +513,13 @@ async function adminDecks() {
     if (added) { save(); if (!cur) home(); }
     if (IS_ADMIN) startProg();
   } catch (e) {} }
+// ---------- site decks: built-in public decks that ship with the site (decks/index.json) ----------
+const getJ = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+async function siteDecks() {
+  try { const list = await getJ('decks/index.json'); if (!list) return; let gone = []; try { gone = JSON.parse(localStorage.getItem('fc_pubgone') || '[]'); } catch (e) {} gone.forEach(k => delete list[k]); Object.values(list).forEach(x => { x.pub = 1; x.upd = 1; });
+    if (await syncDecks(list, k => getJ('decks/' + encodeURIComponent(k) + '.json'))) { save(); if (!cur) home(); }
+  } catch (e) {} }
+siteDecks();
 setTimeout(adminDecks, 700);
 const jm = location.hash.match(/join=([A-Z0-9]{5})/i); if (jm) { home(); setTimeout(() => joinLive(jm[1].toUpperCase()), 600); } else home();
 </script>
