@@ -128,7 +128,7 @@
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
   // ---- board ----
-  let grid, score, best = parseInt(load('best2048') || '0', 10), won = false, idc = 0, undos = 3, prev = null, paid = false, maxTile = 0;
+  let grid, score, best = parseInt(load('best2048') || '0', 10), bestAtStart = best, won = false, idc = 0, undos = 3, prev = null, paid = false, maxTile = 0;
   const bestEl = document.getElementById('best'), sb = document.getElementById('score'), undoB = document.getElementById('undo');
   bestEl.textContent = best;
   const pos = i => (2.5 + i * 23.75) + '%';
@@ -176,7 +176,7 @@
   function scoreUI() {
     if (score > shownScore) { const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + (score - shownScore); sb.parentNode.appendChild(p); setTimeout(() => p.remove(), 800); sb.classList.remove('bump'); void sb.offsetWidth; sb.classList.add('bump'); }
     shownScore = score; sb.textContent = score;
-    if (score > best) { const first = best > 0 && !scoreUI.newBest; best = score; save('best2048', best); bestEl.textContent = best; if (first) { scoreUI.newBest = true; banner('New best!'); tone(880, .12, .08, 'triangle'); setTimeout(() => tone(1320, .18, .08, 'triangle'), 110); } }
+    if (score > best) { const first = bestAtStart > 0 && !scoreUI.newBest; best = score; save('best2048', best); bestEl.textContent = best; if (first) { scoreUI.newBest = true; banner('New best!'); tone(880, .12, .08, 'triangle'); setTimeout(() => tone(1320, .18, .08, 'triangle'), 110); } }
     undoB.textContent = '↶ Undo (' + undos + ')'; undoB.disabled = !prev || undos <= 0;
   }
   function banner(txt) {
@@ -238,7 +238,7 @@
   function start(fresh) {
     if (fresh !== true && !paid && score > 0 && window.ARC && !board.querySelector('.over')) { paid = true; ARC.reward(score); }
     grid = [[null, null, null, null], [null, null, null, null], [null, null, null, null], [null, null, null, null]];
-    score = 0; shownScore = 0; won = false; undos = 3; prev = null; paid = false; maxTile = 0; scoreUI.newBest = false;
+    score = 0; shownScore = 0; won = false; undos = 3; prev = null; paid = false; maxTile = 0; scoreUI.newBest = false; bestAtStart = best;
     board.querySelectorAll('.over').forEach(o => o.remove());
     addRandom(); addRandom(); sync(); scoreUI(); store();
   }
@@ -264,7 +264,7 @@
   try {
     const st = JSON.parse(load('gr_2048_state') || 'null');
     if (st && st.cur && st.cur.g && st.cur.g.flat().some(Boolean)) {
-      fromSnap(st.cur); undos = typeof st.undos === 'number' ? st.undos : 3; shownScore = score; sync(); scoreUI(); resumed = true;
+      fromSnap(st.cur); undos = typeof st.undos === 'number' ? st.undos : 3; if (score >= best) scoreUI.newBest = true; shownScore = score; sync(); scoreUI(); resumed = true;
       if (!canMove()) start(true); else banner('Welcome back!');
     }
   } catch (e) {}
