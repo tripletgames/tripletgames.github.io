@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2048 tile themes</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&display=swap" rel="stylesheet">
+<style>body{background:#0c0b1f;color:#f2f3ff;font:16px Rubik,system-ui;max-width:720px;margin:0 auto;padding:20px}h2{margin:22px 0 8px;font-size:18px}.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px;padding:12px;border-radius:16px;background:linear-gradient(160deg,rgba(40,36,90,.9),rgba(20,18,50,.95))}
+.tile{position:relative;aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;text-shadow:0 2px 0 rgba(0,0,0,.22)}.tile::before{content:'';position:absolute;left:6%;right:6%;top:5%;height:38%;border-radius:10px 10px 40% 40%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0))}.tile.neon::before{display:none}</style></head><body>
+<p><a href="index.html" style="color:#ffb830">← Back to the preview</a></p><h1>2048 tile themes</h1><p>What each theme you can buy with site coins looks like.</p><div id="out"></div>
+<script>(function(){
+  const THEMES = {
+    sunset: { n: 'Sunset', c: 0, cols: ['#fff3e0', '#ffe7b0', '#ffb36b', '#ff8f5a', '#ff6e7a', '#ff4f9a', '#c77dff', '#8f7dff', '#5ab4ff', '#3ae0c8', '#ffe14a', '#ff5a5a', '#7a4dff'] },
+    ocean: { n: 'Ocean', c: 120, cols: ['#e6fbff', '#bff2ff', '#8fe3ff', '#5ccdf5', '#33b0e8', '#1f8fd6', '#2a6ae0', '#3a4fc8', '#5a3ad8', '#12c2a0', '#ffd84a', '#ff7a5a', '#ff4f9a'] },
+    candy: { n: 'Candy', c: 200, cols: ['#fff0f6', '#ffd6ea', '#ffb0d6', '#ff8cc2', '#ff66aa', '#e84a9a', '#c86bff', '#9a7bff', '#6fb8ff', '#58e0c2', '#ffe066', '#ff8a5c', '#ff4a6a'] },
+    forest: { n: 'Forest', c: 300, cols: ['#f3f7e6', '#e2efc4', '#c8e29a', '#a6d36e', '#7fbf4a', '#5aa63a', '#3f8a3a', '#2f7a5a', '#2a6a7a', '#c89a4a', '#ffd04a', '#e86a3a', '#a83a2a'] },
+    neon: { n: 'Neon', c: 450, neon: true, cols: ['#5af2ff', '#5affb0', '#b8ff5a', '#ffe95a', '#ffb05a', '#ff6a5a', '#ff5ab8', '#d05aff', '#8a6aff', '#5a8aff', '#ffffff', '#ff3a7a', '#3affd0'] },
+    gold: { n: 'Royal Gold', c: 700, metal: true, cols: ['#f2efe8', '#e8e0cc', '#e6d3a0', '#e2c27a', '#d9ad52', '#c9952e', '#b8862a', '#a8762a', '#d0b060', '#f0d070', '#ffe48a', '#fff0b0', '#ffffff'] }
+  };
+  function shade(hex, f) {
+    let n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const t = f < 0 ? 0 : 255, p = Math.abs(f);
+    r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  function lum(hex) { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; }
+  var theme = THEMES.sunset;
+  function look(v) {
+    const i = Math.min(theme.cols.length - 1, Math.round(Math.log2(v)) - 1), c = theme.cols[i];
+    if (theme.neon) return { bg: 'linear-gradient(160deg,#1a1440,#0c0a24)', edge: c, text: c, glow: c, neon: true };
+    if (theme.metal) return { bg: 'linear-gradient(160deg,' + shade(c, .35) + ' 0%,' + c + ' 45%,' + shade(c, -.25) + ' 55%,' + shade(c, .1) + ' 100%)', edge: shade(c, -.4), text: v >= 64 ? '#4a2a00' : '#6a5a3a', glow: v >= 128 ? '#ffd86a' : null };
+    return { bg: 'linear-gradient(160deg,' + c + ',' + shade(c, -.22) + ')', edge: shade(c, -.38), text: lum(c) > .72 ? '#5a3a1a' : '#fff', glow: v >= 128 ? c : null };
+  }
+
+  var out=document.getElementById('out');
+  Object.keys(THEMES).forEach(function(k){ theme=THEMES[k]; var h=document.createElement('h2'); h.textContent=theme.n+(theme.c?' · '+theme.c+' coins':' · free'); out.appendChild(h); var row=document.createElement('div'); row.className='row'; out.appendChild(row);
+    [2,4,8,16,32,64,128,256,512,1024,2048,4096].forEach(function(v){ var L=look(v), d=document.createElement('div'); d.className='tile'+(L.neon?' neon':''); d.style.background=L.bg; d.style.color=L.text; d.style.fontSize=(v>=1024?18:v>=128?21:26)+'px';
+      d.style.boxShadow=L.neon?('inset 0 0 0 3px '+L.edge+', 0 0 '+Math.min(30,6+Math.log2(v)*2)+'px '+L.glow+', inset 0 0 14px '+L.glow+'55'):('0 5px 0 '+L.edge+', 0 8px 14px rgba(0,0,0,.35)'+(L.glow?', 0 0 '+Math.min(34,v/32+8)+'px '+L.glow:''));
+      if(L.neon) d.style.textShadow='0 0 10px '+L.glow; d.textContent=v; row.appendChild(d); }); });
+})();</script></body></html>
