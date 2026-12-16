@@ -4,6 +4,7 @@
   'use strict';
   var page = (location.pathname.split('/').pop() || '').replace('.html', '');
   // key: localStorage key the game already saves its best into. low: lower is better. get: turn the saved value into a number.
+  // max: highest score the game can really reach; anything above it is never posted.
   var CFG = {
     '2048': { key: 'best2048', t: '2048', u: 'pts' },
     breakout: { key: 'breakoutBest', t: 'Brick Blitz', u: 'pts' },
@@ -25,7 +26,7 @@
     swing: { key: 'swingBest', t: 'Demetrius Swing', u: 'm' },
     strike: { key: 'strikeBest', t: 'Spin Strike', u: 'pts' },
     rocket: { key: 'rocketBest', t: 'Rocket Rise', u: 'm', fmt: function (m) { return m >= 10000 ? (m / 1000).toFixed(1) + ' km' : Math.floor(m).toLocaleString() + ' m'; } },
-    mine: { key: 'mineBest', t: 'Deep Dig', u: 'm deep', quiet: 1 },
+    mine: { key: 'mineBest', t: 'Deep Dig', u: 'm deep', quiet: 1, max: 9790 }, // blocks past 9,790m can't be broken in normal play
     zombies: { key: 'zombiesBest', t: 'Zombie Siege 3D', u: 'waves' },
     dungeon: { key: 'dungeonBest', t: 'Dungeon Delve', u: 'pts' },
     obby: { key: 'obbyBest', t: 'Obby Rush 3D', u: 'stages' },
@@ -61,6 +62,7 @@
   function GR() { return window.GR && window.GR.FB ? window.GR : null; }
   function fmt(s) { return C.fmt ? C.fmt(s) : (Math.round(s * 10) / 10).toLocaleString() + ' ' + C.u; }
   function esc(s) { return String(s).replace(/[<>&"]/g, ''); }
+  function possible(s) { return isFinite(s) && s > 0 && !(C.max && s > C.max); }
   function better(a, b) { return b == null || (C.low ? a < b : a > b); }
 
   // ---------- UI ----------
@@ -102,7 +104,7 @@
   // ---------- posting ----------
   var busy = null;
   function post(score) {
-    score = +score; if (!isFinite(score) || score <= 0) return;
+    score = +score; if (!possible(score)) return;
     var g = GR(); if (!g) { setTimeout(function () { post(score); }, 1500); return; }
     if (busy === score) return; busy = score;
     var url = g.FB + '/' + path + '/' + g.id + '.json';
@@ -125,7 +127,7 @@
       if (this === window.localStorage && k === C.key) { try { post(C.get ? C.get(v) : parseFloat(JSON.parse(v))); } catch (e) { post(parseFloat(v)); } }
     };
     // post an existing best once (so old records show up on the board)
-    setTimeout(function () { try { var v = localStorage.getItem(C.key); if (v != null) { var s = C.get ? C.get(v) : parseFloat(JSON.parse(v)); var g = GR(); if (g && s > 0) { var url = g.FB + '/' + path + '/' + g.id + '.json'; fetch(url).then(function (r) { return r.json(); }).then(function (cur) { if (!cur || better(s, +cur.s)) fetch(url, { method: 'PUT', body: JSON.stringify({ n: String(g.name()).slice(0, 20), s: s, t: { '.sv': 'timestamp' } }) }); }).catch(function () {}); } } } catch (e) {} }, 2500);
+    setTimeout(function () { try { var v = localStorage.getItem(C.key); if (v != null) { var s = C.get ? C.get(v) : parseFloat(JSON.parse(v)); var g = GR(); if (g && possible(s)) { var url = g.FB + '/' + path + '/' + g.id + '.json'; fetch(url).then(function (r) { return r.json(); }).then(function (cur) { if (!cur || better(s, +cur.s)) fetch(url, { method: 'PUT', body: JSON.stringify({ n: String(g.name()).slice(0, 20), s: s, t: { '.sv': 'timestamp' } }) }); }).catch(function () {}); } } } catch (e) {} }, 2500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
 })();
