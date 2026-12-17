@@ -21,15 +21,16 @@
   .hud { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); border: 1px solid rgba(160,255,230,.15); border-radius: 14px; padding: 8px 16px; margin-bottom: 12px; font-weight: 800; font-size: 18px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
   .hud .n { font-family: 'Press Start 2P', monospace; font-size: 14px; color: #ff6a8a; background: rgba(0,0,0,.4); border-radius: 8px; padding: 6px 8px; margin-left: 4px; text-shadow: 0 0 8px rgba(255,80,120,.7); }
   #face { font-size: 26px; background: radial-gradient(circle at 40% 35%, #fff6a0, #ffc23a 60%, #d88a10); border: 3px solid #5a3a00; width: 46px; height: 46px; border-radius: 50%; padding: 0; line-height: 40px; box-shadow: 0 4px 0 #5a3a00, 0 6px 14px rgba(0,0,0,.4); }
-  #board { display: grid; gap: 3px; background: linear-gradient(160deg, #13262c, #0c161c); padding: 10px; border-radius: 16px; user-select: none; touch-action: manipulation; margin: 0 auto; width: fit-content; max-width: 100%; border: 1px solid rgba(160,255,230,.15); box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 30px rgba(60,230,190,.08); }
+  #board { display: grid; gap: 3px; background: linear-gradient(160deg, var(--b1), var(--b2)); padding: 10px; border-radius: 16px; user-select: none; touch-action: manipulation; margin: 0 auto; width: fit-content; max-width: 100%; border: 1px solid rgba(160,255,230,.15); box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 30px rgba(60,230,190,.08); }
   #board.shake { animation: shake .45s; }
   @keyframes shake { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -2px); } }
-  .c { position: relative; width: var(--s); height: var(--s); border-radius: 6px; background: linear-gradient(160deg, #5ad8c0, #2a9a8a); box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,60,50,.45), 0 2px 3px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: calc(var(--s) * .58); cursor: pointer; transition: transform .08s, filter .1s; }
-  .c:nth-child(2n) { background: linear-gradient(160deg, #52cdb6, #279083); }
+  body { --t1: #5ad8c0; --t2: #2a9a8a; --u1: #52cdb6; --u2: #279083; --op: #0e1c22; --dg: #8affe6; --b1: #13262c; --b2: #0c161c; --sh: rgba(0,60,50,.45); }
+  .c { position: relative; width: var(--s); height: var(--s); border-radius: 6px; background: linear-gradient(160deg, var(--t1), var(--t2)); -webkit-touch-callout: none; box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 var(--sh), 0 2px 3px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: calc(var(--s) * .58); cursor: pointer; transition: transform .08s, filter .1s; }
+  .c:nth-child(2n) { background: linear-gradient(160deg, var(--u1), var(--u2)); }
   .c:hover { filter: brightness(1.15); transform: translateY(-1px); }
   .c:active { transform: scale(.92); }
-  .c.open { background: #0e1c22; box-shadow: inset 0 2px 5px rgba(0,0,0,.6); cursor: default; animation: dig .25s ease-out backwards; transform: none; filter: none; text-shadow: 0 0 8px currentColor; }
-  @keyframes dig { from { transform: scale(.6); background: #8affe6; } }
+  .c.open { background: var(--op); box-shadow: inset 0 2px 5px rgba(0,0,0,.6); cursor: default; animation: dig .25s ease-out backwards; transform: none; filter: none; text-shadow: 0 0 8px currentColor; }
+  @keyframes dig { from { transform: scale(.6); background: var(--dg); } }
   .c.boom { background: radial-gradient(circle, #ffec6a, #ff3a3a 55%, #7a0a1a); animation: boom .4s; }
   @keyframes boom { 0% { transform: scale(1.6); } }
   .c .fl, .c .mn, .c .x { pointer-events: none; }
@@ -42,17 +43,29 @@
   .x { color: #ff5a7a; font-size: calc(var(--s) * .6); }
   .help { color: #8fb8b0; font-size: 14px; margin-top: 14px; }
   #toast { min-height: 26px; margin-top: 10px; font-weight: 900; font-size: 20px; color: #5effd0; text-shadow: 0 0 12px rgba(94,255,208,.6); }
+  body[data-th="meadow"] { --t1: #8ad65a; --t2: #4a9a32; --u1: #7fcc50; --u2: #43902c; --op: #2a1e14; --dg: #d8ffb0; --b1: #23381a; --b2: #142210; --sh: rgba(20,50,10,.5); }
+  body[data-th="snow"] { --t1: #f4fbff; --t2: #b8d4ee; --u1: #eaf6ff; --u2: #aecbe6; --op: #16263a; --dg: #ffffff; --b1: #2a405a; --b2: #182a40; --sh: rgba(40,70,110,.45); }
+  body[data-th="lava"] { --t1: #6a4a44; --t2: #3a2622; --u1: #62443e; --u2: #34221e; --op: #1a0806; --dg: #ff9a3a; --b1: #3a1008; --b2: #1a0604; --sh: rgba(255,90,30,.35); }
+  body[data-th="candy"] { --t1: #ffb0e0; --t2: #d070c0; --u1: #f8a6d8; --u2: #c868b8; --op: #2a1030; --dg: #fff0fa; --b1: #4a1f4a; --b2: #2a1030; --sh: rgba(120,30,90,.45); }
+  body[data-th="gold"] { --t1: #ffe48a; --t2: #c9952e; --u1: #f6da7e; --u2: #c08a28; --op: #1e1608; --dg: #fff6c0; --b1: #3a2a14; --b2: #1c140a; --sh: rgba(110,70,10,.5); }
+  .row #arcB { position: static; padding: 8px 14px; font: 800 14px Rubik, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  #best { align-self: center; font-weight: 800; color: #ffd84a; font-size: 14px; padding: 0 4px; }
+  .cf { position: fixed; width: 9px; height: 13px; z-index: 50; pointer-events: none; border-radius: 2px; animation: cf 1.6s cubic-bezier(.2,.6,.4,1) forwards; }
+  @keyframes cf { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+  .c.chord { animation: chordp .25s; }
+  @keyframes chordp { 50% { box-shadow: inset 0 0 0 2px #fff, 0 0 12px #fff; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="bar"><a class="back" href="index.html">← Back</a><h1>MINESWEEPER</h1><button id="flagBtn">🚩 Flag: OFF</button></div>
-  <div class="row"><button data-l="easy" class="on">Easy</button><button data-l="medium">Medium</button><button data-l="hard">Hard</button></div>
+  <div class="row" id="lvRow"><button data-l="easy" class="on">Easy</button><button data-l="medium">Medium</button><button data-l="hard">Hard</button><button id="mute" title="Sound">🔊</button><span id="best"></span></div>
   <div class="hud"><span>💣<span class="n" id="left">0</span></span><button id="face">🙂</button><span>⏱<span class="n" id="time">0</span></span></div>
   <div id="board"></div>
   <div id="toast"></div>
-  <p class="help">Click to reveal. Right-click (or turn on Flag mode on phones) to flag a mine. Numbers show how many mines touch that square.</p>
+  <p class="help">Click to reveal. Right-click, or press and hold on a phone, to flag a mine. Click a number when all its mines are flagged to open the squares around it. Numbers show how many mines touch that square.</p>
 </div>
+<script src="arcade.js?v=1"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -60,9 +73,29 @@
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   const LV = { easy: [9, 9, 10], medium: [14, 14, 32], hard: [16, 20, 60] };
   const NUMC = ['', '#60a5fa', '#4ade80', '#ff5a5a', '#a78bfa', '#ff9a3c', '#22d3ee', '#f2f3ff', '#9aa0c7'];
+  let muted = load('gr_mines_mute') === '1';
+  const PAY = { easy: 10, medium: 30, hard: 80 };
+  const THEMES = [
+    { id: 'mint', n: 'Mint', c: 0, sw: ['#5ad8c0', '#2a9a8a'], d: 'Free' },
+    { id: 'meadow', n: 'Meadow', c: 100, sw: ['#8ad65a', '#2a1e14'] },
+    { id: 'snow', n: 'Snowfield', c: 200, sw: ['#f4fbff', '#b8d4ee', '#16263a'] },
+    { id: 'lava', n: 'Lava Rock', c: 300, sw: ['#6a4a44', '#ff6a2a', '#1a0806'] },
+    { id: 'candy', n: 'Candy', c: 450, sw: ['#ffb0e0', '#d070c0', '#2a1030'] },
+    { id: 'gold', n: 'Gold Vault', c: 700, sw: ['#ffe48a', '#c9952e', '#1e1608'] }
+  ];
+  const setTh = it => { document.body.dataset.th = (it && it.id) || 'mint'; };
+  if (window.ARC) {
+    ARC.init('minesweeper', { title: 'Board Themes', pay: s => s, items: THEMES, onChange: setTh });
+    setTh(ARC.item());
+    const mv = () => { const b = document.getElementById('arcB'); if (b) $('lvRow').insertBefore(b, $('best')); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mv); else mv();
+  }
+  const muteB = $('mute'); const setMute = () => { muteB.textContent = muted ? '🔇' : '🔊'; }; setMute();
+  muteB.onclick = () => { muted = !muted; save('gr_mines_mute', muted ? '1' : '0'); setMute(); muteB.blur(); };
+  function showBest() { const b = parseInt(load('mineBest_' + lvl) || '0', 10); $('best').textContent = b ? '🏆 ' + b + 's' : ''; }
   let lvl = 'easy', R, C, M, cells, first, over, flags, opened, t0, timer, flagMode = false;
   let ac = null;
-  function snd(f, d, type, vol) { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
+  function snd(f, d, type, vol) { if (muted) return; try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
   function start() {
     [R, C, M] = LV[lvl]; first = true; over = false; flags = 0; opened = 0; clearInterval(timer); $('time').textContent = 0; $('face').textContent = '🙂'; $('toast').textContent = '';
     cells = []; const b = $('board'); b.innerHTML = '';
@@ -71,10 +104,14 @@
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
       const el = document.createElement('div'); el.className = 'c'; b.appendChild(el);
       const cell = { r, c, el, mine: false, n: 0, open: false, flag: false }; cells.push(cell);
-      el.addEventListener('click', () => (flagMode ? flag(cell) : reveal(cell)));
-      el.addEventListener('contextmenu', e => { e.preventDefault(); flag(cell); });
+      let lp = 0, lpDone = 0;
+      el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; clearTimeout(lp); lp = setTimeout(() => { lpDone = Date.now(); if (cell.open) chord(cell); else { flag(cell); try { navigator.vibrate && navigator.vibrate(20); } catch (x) {} } }, 380); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => clearTimeout(lp)));
+      el.addEventListener('click', () => { if (Date.now() - lpDone < 600) return; if (cell.open) chord(cell); else if (flagMode) flag(cell); else reveal(cell); });
+      el.addEventListener('dblclick', () => { if (cell.open) chord(cell); });
+      el.addEventListener('contextmenu', e => { e.preventDefault(); if (Date.now() - lpDone < 600) return; if (cell.open) chord(cell); else flag(cell); });
     }
-    $('left').textContent = M;
+    $('left').textContent = M; showBest();
   }
   const at = (r, c) => (r >= 0 && c >= 0 && r < R && c < C) ? cells[r * C + c] : null;
   const around = cell => { const o = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) { const n = at(cell.r + dr, cell.c + dc); if (n) o.push(n); } return o; };
@@ -97,6 +134,14 @@
     snd(count > 1 ? 520 : 420, 0.05);
     if (opened === R * C - M) win();
   }
+  function chord(cell) {
+    if (over || !cell.open || !cell.n) return;
+    const nb = around(cell), fl = nb.filter(n => n.flag).length, shut = nb.filter(n => !n.open && !n.flag);
+    if (fl !== cell.n || !shut.length) { if (shut.length) { shut.forEach(n => { n.el.classList.remove('chord'); void n.el.offsetWidth; n.el.classList.add('chord'); }); snd(200, 0.05); } return; }
+    const boom = shut.find(n => n.mine);
+    if (boom) { lose(boom); return; }
+    shut.forEach(n => reveal(n));
+  }
   function flag(cell) { if (over || cell.open) return; cell.flag = !cell.flag; flags += cell.flag ? 1 : -1; cell.el.innerHTML = cell.flag ? '<span class="fl"></span>' : ''; $('left').textContent = M - flags; snd(300, 0.04); }
   function lose(cell) {
     over = true; clearInterval(timer); $('face').textContent = '😵'; snd(120, 0.5, 'sawtooth', 0.12);
@@ -106,13 +151,25 @@
   }
   function win() {
     over = true; clearInterval(timer); $('face').textContent = '😎';
-    const t = Math.floor((Date.now() - t0) / 1000), k = 'mineBest_' + lvl, best = parseInt(load(k) || '0', 10);
+    const t = Math.max(1, Math.floor((Date.now() - t0) / 1000)), k = 'mineBest_' + lvl, best = parseInt(load(k) || '0', 10);
     if (!best || t < best) save(k, t);
     cells.forEach(c => { if (c.mine) c.el.innerHTML = '<span class="fl"></span>'; });
     $('toast').style.color = ''; $('toast').textContent = 'Cleared in ' + t + 's' + (!best || t < best ? ' · New best!' : '');
     [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => snd(f, 0.2, 'triangle', 0.08), i * 120));
+    if (window.ARC) ARC.reward(PAY[lvl]);
+    showBest(); confetti();
     setTimeout(() => { $('face').title = 'Best ' + Math.min(t, best || t) + 's'; }, 10);
   }
+  function confetti() {
+    const r = $('board').getBoundingClientRect(), cols = ['#5effd0', '#ffd84a', '#ff6a8a', '#8aa8ff', '#fff'];
+    for (let i = 0; i < 60; i++) {
+      const d = document.createElement('div'), a = Math.random() * 6.283, v = 120 + Math.random() * 220;
+      d.className = 'cf'; d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px'; d.style.background = cols[i % cols.length];
+      d.style.setProperty('--dx', Math.cos(a) * v + 'px'); d.style.setProperty('--dy', (Math.sin(a) * v + 160) + 'px'); d.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      document.body.appendChild(d); setTimeout(() => d.remove(), 1700);
+    }
+  }
+  window.__ms = { get cells() { return cells; }, reveal, chord, flag, get over() { return over; } };
   document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lvl = b.dataset.l; document.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); start(); });
   $('face').onclick = start;
   $('flagBtn').onclick = () => { flagMode = !flagMode; $('flagBtn').textContent = '🚩 Flag: ' + (flagMode ? 'ON' : 'OFF'); $('flagBtn').classList.toggle('on', flagMode); };
