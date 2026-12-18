@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>French Future Tense Trainer · Triple T Games</title>
+<style>
+  :root { --bg: #0c1018; --card: #151b28; --card2: #1c2436; --line: #2a3550; --t: #eef2fa; --m: #93a0ba; --acc: #5b8cff; --good: #2fd17a; --bad: #ff5d73; --gold: #ffc940; --stem: #5bc8ff; --end: #ff9f43; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(900px 500px at 90% -10%, rgba(91,140,255,.16), transparent 60%), var(--bg); color: var(--t); font: 16px/1.5 Inter, system-ui, -apple-system, Segoe UI, sans-serif; min-height: 100vh; }
+  a { color: var(--acc); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 18px 18px 60px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  header h1 { font-size: 24px; margin: 0; flex: 1; }
+  .btn { background: var(--acc); color: #fff; border: 0; border-radius: 11px; padding: 10px 16px; font: 700 15px inherit; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.sec { background: var(--card2); border: 1px solid var(--line); color: var(--t); }
+  .btn.gold { background: var(--gold); color: #2a1d00; }
+  .btn.good { background: var(--good); color: #022; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 12px 0 18px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; cursor: pointer; position: relative; transition: transform .12s, border-color .12s; }
+  .step:hover { transform: translateY(-2px); border-color: var(--acc); }
+  .step .n { font-size: 12px; font-weight: 800; color: var(--m); letter-spacing: .06em; }
+  .step .ti { font-weight: 800; font-size: 16px; margin: 2px 0 4px; }
+  .step .ds { font-size: 13px; color: var(--m); }
+  .step .pr { height: 6px; background: #0a0e16; border-radius: 9px; margin-top: 10px; overflow: hidden; }
+  .step .pr i { display: block; height: 100%; background: var(--good); border-radius: 9px; }
+  .step.next { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,201,64,.25); }
+  .step .badge { position: absolute; top: 10px; right: 10px; font-size: 18px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 14px; }
+  h2 { margin: 0 0 8px; font-size: 22px; }
+  h3 { margin: 16px 0 8px; font-size: 17px; }
+  .muted { color: var(--m); }
+  .s { color: var(--stem); font-weight: 800; }
+  .e { color: var(--end); font-weight: 800; }
+  table.cj { border-collapse: collapse; margin: 8px 0; width: 100%; max-width: 520px; }
+  table.cj td { padding: 6px 10px; border-bottom: 1px solid var(--line); font-size: 17px; }
+  table.cj td:first-child { color: var(--m); width: 110px; }
+  .fam { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 10px 0; }
+  .fam > div { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .fam b.h { display: block; margin-bottom: 6px; }
+  .fam .v { font-size: 16px; line-height: 1.8; }
+  .tip { background: rgba(255,201,64,.1); border: 1px solid rgba(255,201,64,.45); border-radius: 12px; padding: 10px 14px; margin: 10px 0; }
+  .warn { background: rgba(255,93,115,.1); border: 1px solid rgba(255,93,115,.45); border-radius: 12px; padding: 10px 14px; margin: 10px 0; }
+  .q { font-size: 26px; font-weight: 800; margin: 14px 0 6px; text-align: center; }
+  .qs { text-align: center; color: var(--m); margin-bottom: 12px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { background: var(--card2); border: 2px solid var(--line); color: var(--t); border-radius: 12px; padding: 14px; font: 700 18px inherit; cursor: pointer; }
+  .opt:hover { border-color: var(--acc); }
+  .opt.ok { border-color: var(--good); background: rgba(47,209,122,.15); }
+  .opt.no { border-color: var(--bad); background: rgba(255,93,115,.15); }
+  .typebox { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .typebox input { background: #0a0e16; border: 2px solid var(--line); color: var(--t); border-radius: 12px; padding: 12px 14px; font: 700 22px inherit; width: min(420px, 100%); text-align: center; outline: none; }
+  .typebox input:focus { border-color: var(--acc); }
+  .acc { display: flex; gap: 6px; justify-content: center; margin: 10px 0; flex-wrap: wrap; }
+  .acc button { background: var(--card2); border: 1px solid var(--line); color: var(--t); border-radius: 9px; width: 40px; height: 38px; font: 700 18px inherit; cursor: pointer; }
+  .fb { text-align: center; margin: 14px auto 0; padding: 12px; border-radius: 12px; max-width: 600px; display: none; }
+  .fb.good { display: block; background: rgba(47,209,122,.12); border: 1px solid var(--good); }
+  .fb.bad { display: block; background: rgba(255,93,115,.12); border: 1px solid var(--bad); }
+  .fb .big { font-size: 24px; font-weight: 800; }
+  .bar { height: 8px; background: #0a0e16; border-radius: 9px; overflow: hidden; margin: 8px 0 4px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--acc), var(--good)); transition: width .3s; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grid-v { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .vc { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+  .vc b { font-size: 15px; }
+  .dots { letter-spacing: 2px; }
+  .kbd { text-align: center; color: var(--m); font-size: 13px; margin-top: 10px; }
+  .builder { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 30px; font-weight: 900; margin: 16px 0; flex-wrap: wrap; }
+  .slot { min-width: 90px; padding: 6px 12px; border-radius: 12px; border: 2px dashed var(--line); text-align: center; }
+  .slot.f1 { border-style: solid; border-color: var(--stem); color: var(--stem); }
+  .slot.f2 { border-style: solid; border-color: var(--end); color: var(--end); }
+  .tiles { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 6px 0; }
+  .tile { background: var(--card2); border: 1px solid var(--line); color: var(--t); border-radius: 10px; padding: 10px 14px; font: 800 18px inherit; cursor: pointer; }
+  .tile:hover { border-color: var(--acc); }
+  .res { text-align: center; }
+  .res .big { font-size: 54px; font-weight: 900; }
+  .miss { text-align: left; background: var(--card2); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
+  .why { color: var(--gold); font-size: 14px; margin-top: 4px; }
+  @media (max-width: 600px) { .opts { grid-template-columns: 1fr; } .q { font-size: 22px; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* ===================== DATA ===================== */
+const SUBJ = [
+  { p: 'je', en: 'I', end: 'ai' }, { p: 'tu', en: 'you', end: 'as' }, { p: 'il', en: 'he', end: 'a' }, { p: 'elle', en: 'she', end: 'a' },
+  { p: 'nous', en: 'we', end: 'ons' }, { p: 'vous', en: 'you all', end: 'ez' }, { p: 'ils', en: 'they', end: 'ont' }, { p: 'elles', en: 'they (f)', end: 'ont' }];
+// v = infinitive, s = future stem, en = meaning, g = group, pres = present tense forms (je,tu,il,nous,vous,ils) for "you used present" detection
+const VERBS = [
+  { v: 'danser', s: 'danser', en: 'to dance', g: 'er', pres: ['danse', 'danses', 'danse', 'dansons', 'dansez', 'dansent'] },
+  { v: 'parler', s: 'parler', en: 'to speak', g: 'er', pres: ['parle', 'parles', 'parle', 'parlons', 'parlez', 'parlent'] },
+  { v: 'manger', s: 'manger', en: 'to eat', g: 'er', pres: ['mange', 'manges', 'mange', 'mangeons', 'mangez', 'mangent'] },
+  { v: 'jouer', s: 'jouer', en: 'to play', g: 'er', pres: ['joue', 'joues', 'joue', 'jouons', 'jouez', 'jouent'] },
+  { v: 'finir', s: 'finir', en: 'to finish', g: 'ir', pres: ['finis', 'finis', 'finit', 'finissons', 'finissez', 'finissent'] },
+  { v: 'choisir', s: 'choisir', en: 'to choose', g: 'ir', pres: ['choisis', 'choisis', 'choisit', 'choisissons', 'choisissez', 'choisissent'] },
+  { v: 'dormir', s: 'dormir', en: 'to sleep', g: 'ir', pres: ['dors', 'dors', 'dort', 'dormons', 'dormez', 'dorment'] },
+  { v: 'vendre', s: 'vendr', en: 'to sell', g: 're', pres: ['vends', 'vends', 'vend', 'vendons', 'vendez', 'vendent'] },
+  { v: 'attendre', s: 'attendr', en: 'to wait', g: 're', pres: ['attends', 'attends', 'attend', 'attendons', 'attendez', 'attendent'] },
+  { v: 'prendre', s: 'prendr', en: 'to take', g: 're', pres: ['prends', 'prends', 'prend', 'prenons', 'prenez', 'prennent'] },
+  { v: 'aller', s: 'ir', en: 'to go', g: 'irr', fam: 'odd', pres: ['vais', 'vas', 'va', 'allons', 'allez', 'vont'] },
+  { v: 'avoir', s: 'aur', en: 'to have', g: 'irr', fam: 'odd', pres: ['ai', 'as', 'a', 'avons', 'avez', 'ont'] },
+  { v: 'être', s: 'ser', en: 'to be', g: 'irr', fam: 'odd', pres: ['suis', 'es', 'est', 'sommes', 'êtes', 'sont'] },
+  { v: 'faire', s: 'fer', en: 'to do / make', g: 'irr', fam: 'odd', pres: ['fais', 'fais', 'fait', 'faisons', 'faites', 'font'] },
+  { v: 'savoir', s: 'saur', en: 'to know', g: 'irr', fam: 'odd', pres: ['sais', 'sais', 'sait', 'savons', 'savez', 'savent'] },
+  { v: 'pouvoir', s: 'pourr', en: 'to be able to', g: 'irr', fam: 'rr', pres: ['peux', 'peux', 'peut', 'pouvons', 'pouvez', 'peuvent'] },
+  { v: 'voir', s: 'verr', en: 'to see', g: 'irr', fam: 'rr', pres: ['vois', 'vois', 'voit', 'voyons', 'voyez', 'voient'] },
+  { v: 'envoyer', s: 'enverr', en: 'to send', g: 'irr', fam: 'rr', pres: ['envoie', 'envoies', 'envoie', 'envoyons', 'envoyez', 'envoient'] },
+  { v: 'venir', s: 'viendr', en: 'to come', g: 'irr', fam: 'dr', pres: ['viens', 'viens', 'vient', 'venons', 'venez', 'viennent'] },
+  { v: 'vouloir', s: 'voudr', en: 'to want', g: 'irr', fam: 'dr', pres: ['veux', 'veux', 'veut', 'voulons', 'voulez', 'veulent'] },
+  { v: 'devoir', s: 'devr', en: 'to have to', g: 'irr', fam: 'vr', pres: ['dois', 'dois', 'doit', 'devons', 'devez', 'doivent'] },
+  { v: 'recevoir', s: 'recevr', en: 'to receive', g: 'irr', fam: 'vr', pres: ['reçois', 'reçois', 'reçoit', 'recevons', 'recevez', 'reçoivent'] }];
+const IRR = VERBS.filter(v => v.g === 'irr');
+const presIdx = p => ({ je: 0, tu: 1, il: 2, elle: 2, nous: 3, vous: 4, ils: 5, elles: 5 })[p];
+const SENT = [ // context sentences: ___ gets the future form
+  ['Demain, j\'___ au cinéma.', 'aller', 'je', 'Tomorrow, I will go to the movies.'],
+  ['L\'année prochaine, nous ___ en France.', 'être', 'nous', 'Next year, we will be in France.'],
+  ['Ce week-end, tu ___ tes devoirs.', 'faire', 'tu', 'This weekend, you will do your homework.'],
+  ['Ils ___ une grande maison un jour.', 'avoir', 'ils', 'They will have a big house one day.'],
+  ['Elle ___ à la fête samedi.', 'venir', 'elle', 'She will come to the party Saturday.'],
+  ['Vous ___ la tour Eiffel à Paris.', 'voir', 'vous', 'You all will see the Eiffel Tower in Paris.'],
+  ['Je ___ t\'aider plus tard.', 'pouvoir', 'je', 'I will be able to help you later.'],
+  ['Nous ___ une lettre à mamie.', 'envoyer', 'nous', 'We will send a letter to grandma.'],
+  ['Quand tu ___ la réponse, dis-le-moi.', 'savoir', 'tu', 'When you know (will know) the answer, tell me.'],
+  ['Ils ___ partir tôt demain.', 'devoir', 'ils', 'They will have to leave early tomorrow.'],
+  ['Elle ___ un cadeau pour son anniversaire.', 'recevoir', 'elle', 'She will receive a gift for her birthday.'],
+  ['Tu ___ du gâteau ?', 'vouloir', 'tu', 'Will you want some cake?'],
+  ['Ce soir, nous ___ à la fête.', 'danser', 'nous', 'Tonight, we will dance at the party.'],
+  ['Je ___ mes devoirs avant le dîner.', 'finir', 'je', 'I will finish my homework before dinner.'],
+  ['Ils ___ leur vieille voiture.', 'vendre', 'ils', 'They will sell their old car.'],
+  ['Vous ___ français en classe.', 'parler', 'vous', 'You all will speak French in class.'],
+  ['S\'il fait beau, nous ___ au parc.', 'aller', 'nous', 'If the weather is nice, we will go to the park.'],
+  ['Elles ___ le bus devant l\'école.', 'attendre', 'elles', 'They will wait for the bus in front of the school.'],
+  ['Je ___ très content !', 'être', 'je', 'I will be very happy!'],
+  ['Tu ___ quel film ?', 'choisir', 'tu', 'Which movie will you choose?']];
+const vb = n => VERBS.find(x => x.v === n);
+const fut = (v, p) => v.s + SUBJ.find(x => x.p === p).end;
+const withSubj = (p, form) => (p === 'je' && /^[aeéèêiouyh]/i.test(form) ? "j'" : p + ' ') + form;
+
+/* ===================== STATE ===================== */
+const KEY = 'fr_future';
+let S = { m: {}, done: {}, best: {}, ans: 0 };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+// Leitner box per item: 0 new, 1-4 learning, 5 mastered
+const box = k => S.m[k] || 0;
+const bump = (k, ok) => { S.m[k] = ok ? Math.min(5, box(k) + 1) : Math.max(0, box(k) >= 3 ? 1 : 0); S.ans++; try { localStorage.setItem('fc_answered', (+localStorage.getItem('fc_answered') || 0) + 1); } catch (e) {} save(); };
+const $ = id => document.getElementById(id), app = $('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const norm = s => String(s).toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').replace(/-$/, '').trim();
+const noAcc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let keyH = null; document.addEventListener('keydown', e => { if (keyH) keyH(e); });
+
+// sounds
+let AC = null; const beep = (f, d, t) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = t || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.08, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} };
+const sRight = () => { beep(660, .12); setTimeout(() => beep(990, .15), 90); }, sWrong = () => beep(180, .25, 'square');
+// French pronunciation through the browser's voice
+const say = t => { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; u.rate = .9; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} };
+
+/* ===================== DIAGNOSE A WRONG ANSWER ===================== */
+// tells the student WHY their answer was wrong, not just that it was
+function diagnose(v, p, said) {
+  const a = noAcc(norm(said)).replace(/^(j'|je |tu |il |elle |nous |vous |ils |elles )/, ''), stem = noAcc(v.s), endR = SUBJ.find(x => x.p === p).end;
+  const pr = v.pres[presIdx(p)];
+  if (a === noAcc(pr)) return 'That\'s the <b>present</b> tense (' + esc(pr) + '). The future needs the <span class="s">stem</span> + <span class="e">ending</span>.';
+  if (/ais$|ait$|ions$|iez$|aient$/.test(a) && a.startsWith(stem)) return 'That ending is the <b>conditional</b> (would). The future uses <span class="e">-' + endR + '</span> for ' + p + '.';
+  if (v.g === 're' && a.startsWith(noAcc(v.v))) return 'For <b>-re</b> verbs, drop the final <b>e</b> first: ' + esc(v.v) + ' → <span class="s">' + esc(v.s) + '</span>.';
+  if (v.g === 'irr' && a.startsWith(noAcc(v.v.replace(/e$/, '')))) return '<b>' + esc(v.v) + '</b> is irregular: it doesn\'t use the infinitive. Its stem is <span class="s">' + esc(v.s) + '-</span>.';
+  if (a.startsWith(stem)) { const e = a.slice(stem.length); const who = SUBJ.find(x => x.end === e && x.p !== 'elle' && x.p !== 'elles'); return 'Right stem! Wrong ending: <span class="e">-' + esc(e) + '</span>' + (who ? ' goes with <b>' + who.p + '</b>' : '') + '. For <b>' + p + '</b> use <span class="e">-' + endR + '</span>.'; }
+  if (a.endsWith(endR)) return 'Right ending! The stem is the problem: ' + esc(v.v) + ' → <span class="s">' + esc(v.s) + '-</span>' + (v.g === 'irr' ? ' (irregular — memorize it)' : '') + '.';
+  return 'Stem <span class="s">' + esc(v.s) + '-</span> + ending <span class="e">-' + endR + '</span>.';
+}
+const pretty = (v, p) => { const f = withSubj(p, fut(v, p)), cut = f.length - SUBJ.find(x => x.p === p).end.length; const sub = f.indexOf(v.s.charAt(0), p === 'je' && f.startsWith("j'") ? 2 : p.length); return esc(f.slice(0, sub)) + '<span class="s">' + esc(f.slice(sub, cut)) + '</span><span class="e">' + esc(f.slice(cut)) + '</span>'; };
+
+/* ===================== HOME ===================== */
+const STEPS = [
+  { id: 'lesson', n: 'STEP 1', ti: '📖 Learn the rule', ds: '3-minute lesson: stem + ending', run: lesson },
+  { id: 'endings', n: 'STEP 2', ti: '🎯 The 6 endings', ds: 'Lock in -ai -as -a -ons -ez -ont', run: () => drill('endings') },
+  { id: 'regular', n: 'STEP 3', ti: '🧩 Regular verbs', ds: 'Build -er, -ir, -re verbs', run: () => drill('regular') },
+  { id: 'stems', n: 'STEP 4', ti: '🧠 Irregular stems', ds: 'Memorize the 12 stems by family', run: () => drill('stems') },
+  { id: 'conj', n: 'STEP 5', ti: '✍️ Type it out', ds: 'Full conjugations, typed', run: () => drill('conj') },
+  { id: 'sent', n: 'STEP 6', ti: '💬 Real sentences', ds: 'Fill the blank in context', run: () => drill('sent') },
+  { id: 'exam', n: 'FINAL', ti: '🏁 Practice test', ds: 'Mixed test like the quiz, scored %', run: exam }];
+function stepPct(id) {
+  if (id === 'lesson') return S.done.lesson ? 100 : 0;
+  if (id === 'exam') return S.best.exam || 0;
+  const it = items(id); return Math.round(100 * it.filter(k => box(k.k) >= 3).length / it.length);
+}
+function home() {
+  keyH = null; scrollTo(0, 0);
+  const pcts = STEPS.map(s => stepPct(s.id)), nxt = STEPS.findIndex((s, i) => pcts[i] < (s.id === 'exam' ? 90 : 80));
+  const weak = IRR.filter(v => box('stem:' + v.v) < 3);
+  app.innerHTML = '<header><a class="btn sec" href="study.html">← Flashcards</a><h1>🇫🇷 French III · Le futur simple</h1><span class="muted">' + S.ans.toLocaleString() + ' answered</span></header>' +
+    '<div class="panel" style="padding:16px 20px"><b>How this works:</b> <span class="muted">go in order. Each step teaches one piece, then makes you <i>use</i> it until it sticks. Things you miss come back sooner; things you know come back less. A step turns ✅ at 80%.</span></div>' +
+    '<div class="steps">' + STEPS.map((s, i) => '<div class="step' + (i === nxt ? ' next' : '') + '" data-i="' + i + '"><span class="badge">' + (pcts[i] >= (s.id === 'exam' ? 90 : 80) ? '✅' : i === nxt ? '👉' : '') + '</span><div class="n">' + s.n + '</div><div class="ti">' + s.ti + '</div><div class="ds">' + s.ds + '</div><div class="pr"><i style="width:' + pcts[i] + '%"></i></div></div>').join('') + '</div>' +
+    '<div class="panel"><h3 style="margin-top:0">🧠 Irregular stems you know</h3><div class="muted">Each dot is how well you know it (5 = mastered). Click one to hear it.</div><div class="grid-v">' +
+    IRR.map(v => '<div class="vc" data-say="' + esc(v.v + ', ' + withSubj('je', fut(v, 'je'))) + '"><b>' + esc(v.v) + '</b> → <span class="s">' + esc(v.s) + '-</span><div class="dots">' + '●'.repeat(box('stem:' + v.v)) + '<span style="opacity:.25">' + '●'.repeat(5 - box('stem:' + v.v)) + '</span></div></div>').join('') + '</div>' +
+    (weak.length ? '<div class="row" style="margin-top:12px"><button class="btn gold" id="weak">🔥 Drill my ' + weak.length + ' weak stems</button></div>' : '<div class="tip" style="margin-top:12px">🏆 You know every irregular stem!</div>') + '</div>' +
+    '<div class="panel"><h3 style="margin-top:0">🎮 More practice</h3><div class="muted">The quiz questions are also a flashcard deck, with Learn, Test and the games (Blitz, Survival, Gold Rush, Live).</div><div class="row" style="margin-top:10px"><a class="btn sec" href="study.html">📚 Open the French III deck</a><button class="btn sec" id="rst">↺ Reset this trainer</button></div></div>';
+  app.querySelectorAll('.step').forEach(b => b.onclick = () => STEPS[+b.dataset.i].run());
+  app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
+  if ($('weak')) $('weak').onclick = () => drill('stems', weak.map(v => 'stem:' + v.v));
+  $('rst').onclick = () => { if (confirm('Reset all progress in this trainer?')) { S = { m: {}, done: {}, best: {}, ans: S.ans }; save(); home(); } };
+}
+
+/* ===================== LESSON ===================== */
+function lesson() {
+  keyH = null; scrollTo(0, 0);
+  const row = (p, f) => '<tr><td>' + p + '</td><td>' + f + '</td></tr>';
+  app.innerHTML = '<header><button class="btn sec" id="bk">← Back</button><h1>📖 Le futur simple</h1></header>' +
+    '<div class="panel"><h2>What it means</h2>The future tense says what <b>will</b> happen. <i>Je parlerai</i> = I <b>will</b> speak. It\'s one word in French: no separate "will".<div class="tip">💡 In English you add "will". In French you add an <b>ending</b> to a <b>stem</b>.</div></div>' +
+    '<div class="panel"><h2>The formula</h2><div style="font-size:24px;font-weight:900;text-align:center;margin:10px 0"><span class="s">STEM</span> + <span class="e">ENDING</span></div>' +
+    '<h3>1. The endings (the same for EVERY verb)</h3><table class="cj">' + row('je', '-<span class="e">ai</span>') + row('tu', '-<span class="e">as</span>') + row('il / elle / on', '-<span class="e">a</span>') + row('nous', '-<span class="e">ons</span>') + row('vous', '-<span class="e">ez</span>') + row('ils / elles', '-<span class="e">ont</span>') + '</table>' +
+    '<div class="tip">💡 <b>Memory trick:</b> the endings are the present tense of <b>avoir</b> (j\'<b>ai</b>, tu <b>as</b>, il <b>a</b>, nous av<b>ons</b>, vous av<b>ez</b>, ils <b>ont</b>). Only nous and vous drop the "av".</div>' +
+    '<h3>2. The stem</h3><table class="cj">' + row('-ER verbs', 'whole infinitive: <span class="s">danser</span>-') + row('-IR verbs', 'whole infinitive: <span class="s">finir</span>-') + row('-RE verbs', 'drop the <b>e</b>: vendr<s>e</s> → <span class="s">vendr</span>-') + '</table>' +
+    '<div class="tip">💡 <b>Golden rule:</b> every future stem ends in <b>R</b>. If your stem doesn\'t end in r, it\'s wrong.</div>' +
+    '<h3>Example: danser</h3><table class="cj">' + ['je', 'tu', 'il', 'nous', 'vous', 'ils'].map(p => row(p, pretty(vb('danser'), p).replace(/^[^<]*/, ''))).join('') + '</table>' +
+    '<button class="btn sec" id="hear">🔊 Hear it</button></div>' +
+    '<div class="panel"><h2>The irregular stems</h2>Irregular verbs use the <b>same endings</b>, only the stem changes. Learn them in families. It\'s much easier than 12 random words.<div class="fam">' +
+    '<div><b class="h">🔁 Double-R family</b><div class="v">pouvoir → <span class="s">pourr</span>-<br>voir → <span class="s">verr</span>-<br>envoyer → <span class="s">enverr</span>-</div><div class="muted" style="font-size:13px">"See, send, can": all have rr.</div></div>' +
+    '<div><b class="h">🦷 D-R family</b><div class="v">venir → <span class="s">viendr</span>-<br>vouloir → <span class="s">voudr</span>-</div><div class="muted" style="font-size:13px">A "d" sneaks in before the r.</div></div>' +
+    '<div><b class="h">✌️ V-R family</b><div class="v">devoir → <span class="s">devr</span>-<br>recevoir → <span class="s">recevr</span>-</div><div class="muted" style="font-size:13px">-evoir verbs: drop "oi", keep "vr".</div></div>' +
+    '<div><b class="h">⭐ The five oddballs</b><div class="v">aller → <span class="s">ir</span>-<br>avoir → <span class="s">aur</span>-<br>savoir → <span class="s">saur</span>-<br>être → <span class="s">ser</span>-<br>faire → <span class="s">fer</span>-</div><div class="muted" style="font-size:13px">avoir/savoir rhyme: aur/saur. être/faire rhyme: ser/fer.</div></div></div>' +
+    '<div class="warn">⚠️ <b>Most common mistakes</b><br>• <i>Je allerai</i> ✗ → <b>J\'irai</b> ✓ (aller is irregular, and je → j\' before a vowel)<br>• <i>Je vendreai</i> ✗ → <b>Je vendrai</b> ✓ (drop the e of -re verbs)<br>• <i>Ils ferons</i> ✗ → <b>Ils feront</b> ✓ (ils = -ont, nous = -ons)<br>• <i>Je devrais</i> ✗ → that\'s the conditional ("would"). Future = <b>je devrai</b>.</div></div>' +
+    '<div class="row" style="justify-content:center"><button class="btn gold" id="go">Got it, start Step 2 ›</button></div>';
+  $('bk').onclick = home; $('hear').onclick = () => say('je danserai, tu danseras, il dansera, nous danserons, vous danserez, ils danseront');
+  $('go').onclick = () => { S.done.lesson = 1; save(); drill('endings'); };
+}
+
+/* ===================== ITEMS PER STEP ===================== */
+function items(step) {
+  if (step === 'endings') return ['je', 'tu', 'il', 'nous', 'vous', 'ils'].map(p => ({ k: 'end:' + p, p }));
+  if (step === 'regular') { const out = []; VERBS.filter(v => v.g !== 'irr').forEach(v => ['je', 'tu', 'il', 'nous', 'vous', 'ils'].forEach(p => out.push({ k: 'reg:' + v.v + ':' + p, v, p }))); return out; }
+  if (step === 'stems') return IRR.map(v => ({ k: 'stem:' + v.v, v }));
+  if (step === 'conj') { const out = []; IRR.forEach(v => SUBJ.filter(s => s.p !== 'elle' && s.p !== 'elles').forEach(s => out.push({ k: 'cj:' + v.v + ':' + s.p, v, p: s.p }))); return out; }
+  if (step === 'sent') return SENT.map((x, i) => ({ k: 'sn:' + i, x }));
+  return [];
+}
+// pick the next item: new or weak items first, with a little randomness (spaced repetition)
+function nextItem(list, last) {
+  const pool = list.filter(i => i.k !== last);
+  const w = pool.map(i => { const b = box(i.k); return b >= 5 ? .25 : b >= 3 ? 1 : 4 - b * .5; });
+  let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; } return pool[0];
+}
+
+/* ===================== DRILL ===================== */
+function drill(step, only) {
+  scrollTo(0, 0);
+  let list = items(step); if (only) list = list.filter(i => only.includes(i.k));
+  if (step === 'conj' || step === 'regular') list = shuffle(list).slice(0, step === 'conj' ? 48 : 36).concat(list.filter(i => box(i.k) > 0 && box(i.k) < 3)).filter((x, i, a) => a.indexOf(x) === i);
+  const GOAL = only ? list.length * 2 : step === 'endings' ? 18 : step === 'stems' ? 30 : 20;
+  let n = 0, right = 0, streak = 0, last = null; const title = STEPS.find(s => s.id === step).ti;
+  const ask = () => {
+    if (n >= GOAL) return done();
+    const it = nextItem(list, last); last = it.k; const pct = stepPct(step);
+    let h = '<header><button class="btn sec" id="bk">← Steps</button><h1 style="font-size:20px">' + title + '</h1><span class="muted">🔥 ' + streak + ' · ' + n + '/' + GOAL + '</span></header><div class="bar"><i style="width:' + (100 * n / GOAL) + '%"></i></div><div class="muted" style="font-size:13px">Step mastery ' + pct + '%</div><div class="panel">';
+    let check = null, typed = false, answer = '', hint = '';
+    if (step === 'endings') {
+      const s = SUBJ.find(x => x.p === it.p), opts = shuffle(['ai', 'as', 'a', 'ons', 'ez', 'ont']);
+      h += '<div class="q">' + it.p + ' + <span class="s">parler</span> + <span class="e">?</span></div><div class="qs">Which ending goes with <b>' + it.p + '</b>?</div><div class="opts">' + opts.map(o => '<button class="opt" data-o="' + o + '">-' + o + '</button>').join('') + '</div>';
+      answer = s.end; check = o => o === s.end; hint = it.p + ' parl<span class="e">er' + s.end + '</span>... the endings match avoir: ' + ({ je: "j'ai", tu: 'tu as', il: 'il a', nous: 'nous avons', vous: 'vous avez', ils: 'ils ont' })[it.p];
+    } else if (step === 'stems') {
+      const v = it.v, b = box(it.k);
+      if (b < 2) { // first: recognize (multiple choice with tricky wrong stems)
+        const fake = shuffle([...new Set([v.v.replace(/(oir|er|ir|re)$/, ''), v.v.replace(/e$/, '') , v.s.replace(/rr$/, 'r'), v.s + 'r', ...shuffle(IRR.filter(x => x !== v).map(x => x.s)).slice(0, 2)])].filter(x => x && x !== v.s)).slice(0, 3);
+        const opts = shuffle([v.s, ...fake]);
+        h += '<div class="q">' + esc(v.v) + '</div><div class="qs">' + esc(v.en) + ' · what is the future stem?</div><div class="opts">' + opts.map(o => '<button class="opt" data-o="' + esc(o) + '">' + esc(o) + '-</button>').join('') + '</div>';
+        check = o => o === v.s;
+      } else { typed = true; h += '<div class="q">' + esc(v.v) + '</div><div class="qs">' + esc(v.en) + ' · type the future stem (no dash needed)</div>'; check = o => norm(o) === v.s; }
+      answer = v.s + '-'; hint = { rr: '🔁 Double-R family', dr: '🦷 D-R family', vr: '✌️ V-R family', odd: '⭐ One of the five oddballs' }[v.fam] + ': ' + esc(v.v) + ' → <span class="s">' + esc(v.s) + '-</span>';
+    } else if (step === 'regular' || step === 'conj') {
+      const v = it.v, p = it.p; typed = step === 'conj' || box(it.k) >= 2;
+      h += '<div class="q">' + p + ' + ' + esc(v.v) + '</div><div class="qs">' + esc(v.en) + ' · future tense</div>';
+      if (!typed) { // build it from tiles: stem then ending
+        const stems = shuffle([...new Set([v.s, v.v, v.v.replace(/(er|ir|re)$/, ''), v.g === 're' ? v.v : v.s + 'r'])]).slice(0, 3); if (!stems.includes(v.s)) stems[0] = v.s;
+        h += '<div class="builder"><span>' + (p === 'je' && /^[aeiou]/.test(v.s) ? "j'" : p) + '</span><span class="slot" id="s1">stem</span>+<span class="slot" id="s2">end</span></div><div class="tiles" id="t1">' + shuffle(stems).map(x => '<button class="tile" data-s="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div><div class="tiles" id="t2" style="opacity:.35;pointer-events:none">' + ['ai', 'as', 'a', 'ons', 'ez', 'ont'].map(x => '<button class="tile" data-e="' + x + '">-' + x + '</button>').join('') + '</div>';
+      }
+      answer = withSubj(p, fut(v, p)); check = o => { const a = norm(o).replace(/^(j'|je |tu |il |elle |nous |vous |ils |elles )/, ''); return a === fut(v, p); };
+      hint = null;
+    } else if (step === 'sent') {
+      const [txt, verb, p, en] = it.x, v = vb(verb); typed = true;
+      h += '<div class="q" style="font-size:22px">' + esc(txt).replace('___', '<span style="border-bottom:3px solid var(--gold);padding:0 30px"></span>') + '</div><div class="qs">(' + esc(verb) + ') · type the verb in the future</div>';
+      answer = fut(v, p); check = o => norm(o).replace(/^(j'|je |tu |il |elle |nous |vous |ils |elles )/, '') === fut(v, p); hint = null; it.v = v; it.p = p; it.en = en; it.full = txt.replace('___', fut(v, p));
+    }
+    if (typed) h += '<div class="typebox"><input id="in" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="type here"><button class="btn" id="ck">Check</button></div><div class="acc">' + ['é', 'è', 'ê', 'à', 'ç', 'ô', 'î', 'û', "'"].map(c => '<button data-c="' + c + '">' + c + '</button>').join('') + '</div><div class="kbd">Enter = check · accents are optional (we\'ll show the right spelling)</div>';
+    h += '<div class="fb" id="fb"></div></div>';
+    app.innerHTML = h; $('bk').onclick = () => { save(); home(); };
+    let locked = false;
+    const result = (ok, said) => {
+      if (locked) return; locked = true; n++; bump(it.k, ok);
+      if (ok) { right++; streak++; sRight(); } else { streak = 0; sWrong(); }
+      let msg = '';
+      if (it.v && it.p) msg = '<div class="big">' + pretty(it.v, it.p) + '</div>' + (it.en ? '<div class="muted">' + esc(it.en) + '</div>' : '');
+      else msg = '<div class="big">' + (step === 'stems' ? '<span class="s">' + esc(answer) + '</span>' : '<span class="e">-' + esc(answer) + '</span>') + '</div>';
+      if (!ok) { const why = it.v && it.p ? diagnose(it.v, it.p, said) : hint; msg = '<b>❌ Not quite</b>' + (said ? ' — you said <i>' + esc(said) + '</i>' : '') + msg + (why ? '<div class="why">' + why + '</div>' : ''); }
+      else { const exact = !said || !typed || norm(said).replace(/^(j'|je |tu |il |elle |nous |vous |ils |elles )/, '') === (step === 'stems' ? it.v.s : fut(it.v || {}, it.p || 'je')); msg = '<b>✅ ' + pick(['Parfait !', 'Bravo !', 'Excellent !', 'Super !', 'Très bien !']) + '</b>' + (typed && !exact ? ' <span class="muted">(watch the accents)</span>' : '') + msg; }
+      const fb = $('fb'); fb.className = 'fb ' + (ok ? 'good' : 'bad'); fb.innerHTML = msg + (ok ? '' : '<div style="margin-top:10px"><button class="btn" id="nx">Next ›</button></div>');
+      if (it.v && it.p) say(withSubj(it.p, fut(it.v, it.p))); else if (step === 'stems') say(it.v.v + ', ' + it.v.s + 'ai');
+      if (ok) setTimeout(ask, 900); else { $('nx').onclick = ask; $('nx').focus(); keyH = e => { if (e.key === 'Enter') { e.preventDefault(); ask(); } }; }
+    };
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => { const ok = check(b.dataset.o); b.classList.add(ok ? 'ok' : 'no'); if (!ok) app.querySelectorAll('.opt').forEach(x => { if (check(x.dataset.o)) x.classList.add('ok'); }); result(ok, b.textContent); });
+    if (!typed && $('t1')) { let st = null; // tile builder
+      app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st = b.dataset.s; $('s1').textContent = st; $('s1').className = 'slot f1'; $('t2').style.opacity = 1; $('t2').style.pointerEvents = 'auto'; });
+      app.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { if (!st) return; $('s2').textContent = '-' + b.dataset.e; $('s2').className = 'slot f2'; const said = st + b.dataset.e; result(check(said), withSubj(it.p, said)); });
+    }
+    if (typed) { const inp = $('in'); inp.focus();
+      app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const s0 = inp.selectionStart, v0 = inp.value; inp.value = v0.slice(0, s0) + b.dataset.c + v0.slice(inp.selectionEnd); inp.focus(); inp.setSelectionRange(s0 + 1, s0 + 1); });
+      const go = () => { const v = inp.value.trim(); if (!v) return; const ok = check(v) || noAcc(norm(v)).replace(/^(j'|je |tu |il |elle |nous |vous |ils |elles )/, '') === noAcc(step === 'stems' ? it.v.s : fut(it.v, it.p)); result(ok, v); };
+      $('ck').onclick = go; keyH = e => { if (e.key === 'Enter' && !locked) { e.preventDefault(); go(); } };
+    } else if (step === 'endings' || (step === 'stems' && !typed)) keyH = e => { const k = +e.key, o = app.querySelectorAll('.opt'); if (k >= 1 && k <= o.length && !locked) o[k - 1].click(); };
+  };
+  const done = () => {
+    keyH = null; const p = Math.round(100 * right / Math.max(1, n)), pct = stepPct(step), i = STEPS.findIndex(s => s.id === step), nx = STEPS[i + 1];
+    app.innerHTML = '<header><button class="btn sec" id="bk">← Steps</button><h1>' + title + '</h1></header><div class="panel res"><div class="big" style="color:' + (p >= 80 ? 'var(--good)' : p >= 60 ? 'var(--gold)' : 'var(--bad)') + '">' + p + '%</div><div class="muted">' + right + ' / ' + n + ' right this round · step mastery <b>' + pct + '%</b></div>' +
+      '<div class="tip" style="text-align:left;margin-top:14px">' + (pct >= 80 ? '✅ You\'ve got this step! Move on. It\'ll still show up in the final test.' : '🔁 Do another round. Each round focuses more on the ones you missed. Aim for 80% mastery.') + '</div>' +
+      '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn ' + (pct >= 80 ? 'sec' : 'gold') + '" id="ag">↺ Another round</button>' + (nx ? '<button class="btn ' + (pct >= 80 ? 'gold' : 'sec') + '" id="nx">Next: ' + nx.ti + ' ›</button>' : '') + '</div></div>';
+    $('bk').onclick = home; $('ag').onclick = () => drill(step, only); if ($('nx')) $('nx').onclick = () => nx.run();
+  };
+  ask();
+}
+
+/* ===================== FINAL PRACTICE TEST ===================== */
+function exam() {
+  scrollTo(0, 0); keyH = null;
+  const qs = [];
+  shuffle(['je', 'tu', 'il', 'nous', 'vous', 'ils']).slice(0, 3).forEach(p => qs.push({ kind: 'end', p }));
+  shuffle(IRR).slice(0, 8).forEach(v => qs.push({ kind: 'stem', v }));
+  shuffle(VERBS.filter(v => v.g !== 'irr')).slice(0, 4).forEach(v => qs.push({ kind: 'form', v, p: pick(['je', 'tu', 'il', 'nous', 'vous', 'ils']), typed: false }));
+  shuffle(IRR).slice(0, 7).forEach(v => qs.push({ kind: 'form', v, p: pick(['je', 'tu', 'elle', 'nous', 'vous', 'ils']), typed: Math.random() < .5 }));
+  shuffle(SENT).slice(0, 3).forEach(x => qs.push({ kind: 'sent', x }));
+  const Q = shuffle(qs); let i = 0; const res = [];
+  const wrongForms = (v, p) => { const e = SUBJ.find(x => x.p === p).end, other = pick(SUBJ.filter(x => x.end !== e)).end, cond = { ai: 'ais', as: 'ais', a: 'ait', ons: 'ions', ez: 'iez', ont: 'aient' }[e];
+    return [...new Set([withSubj(p, v.s + other), withSubj(p, (v.g === 're' ? v.v : v.g === 'irr' ? v.v.replace(/e$/, '') : v.s) + e), withSubj(p, v.s + cond), withSubj(p, v.pres[presIdx(p)])])].filter(x => x !== withSubj(p, fut(v, p))).slice(0, 3); };
+  const ask = () => {
+    if (i >= Q.length) return fin(); const q = Q[i]; let h = '<header><button class="btn sec" id="bk">✕ Quit</button><h1 style="font-size:20px">🏁 Practice test</h1><span class="muted">' + (i + 1) + ' / ' + Q.length + '</span></header><div class="bar"><i style="width:' + (100 * i / Q.length) + '%"></i></div><div class="panel">';
+    let opts = null, right = '', typed = false, prompt = '';
+    if (q.kind === 'end') { prompt = 'Which ending goes with ' + q.p + ' in the future tense?'; right = '-' + SUBJ.find(x => x.p === q.p).end; opts = shuffle(['-ai', '-as', '-a', '-ons', '-ez', '-ont']).filter(x => x !== right).slice(0, 3).concat(right); }
+    if (q.kind === 'stem') { prompt = 'What is the future stem of ' + q.v.v + '?'; right = q.v.s + '-'; opts = [right, ...shuffle([q.v.v.replace(/(oir|er|ir|re)$/, '') + '-', q.v.s.replace(/r+$/, 'r') === q.v.s ? q.v.s + 'r-' : q.v.s.replace(/rr$/, 'r') + '-', pick(IRR.filter(x => x !== q.v)).s + '-'])].filter((x, k, a) => a.indexOf(x) === k); }
+    if (q.kind === 'form') { prompt = 'What is the future form of ' + q.p + ' + ' + q.v.v + '?'; right = withSubj(q.p, fut(q.v, q.p)); typed = q.typed; if (!typed) opts = [right, ...wrongForms(q.v, q.p)]; }
+    if (q.kind === 'sent') { const v = vb(q.x[1]); q.v = v; q.p = q.x[2]; prompt = q.x[0].replace('___', '_____') + ' (' + q.x[1] + ')'; right = fut(v, q.p); typed = true; }
+    h += '<div class="q" style="font-size:22px">' + esc(prompt) + '</div>';
+    if (opts) h += '<div class="opts">' + shuffle(opts).map(o => '<button class="opt" data-o="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div><div class="kbd">1-4 = pick</div>';
+    else h += '<div class="typebox"><input id="in" autocomplete="off" spellcheck="false" placeholder="type the answer"><button class="btn" id="ck">Submit</button></div><div class="acc">' + ['é', 'è', 'ê', 'à', 'ç', "'"].map(c => '<button data-c="' + c + '">' + c + '</button>').join('') + '</div>';
+    app.innerHTML = h + '</div>'; $('bk').onclick = () => { if (confirm('Quit the test?')) home(); };
+    const take = said => { const sn = noAcc(norm(said)).replace(/^(j'|je |tu |il |elle |nous |vous |ils |elles )/, ''), rn = noAcc(norm(right)).replace(/^(j'|je |tu |il |elle |nous |vous |ils |elles )/, ''); const ok = sn === rn;
+      res.push({ q, prompt, said, right, ok }); S.ans++; try { localStorage.setItem('fc_answered', (+localStorage.getItem('fc_answered') || 0) + 1); } catch (e) {}
+      if (q.kind === 'stem') bump('stem:' + q.v.v, ok); (ok ? sRight : sWrong)(); i++; ask(); };
+    if (opts) { app.querySelectorAll('.opt').forEach(b => b.onclick = () => take(b.dataset.o)); keyH = e => { const k = +e.key, o = app.querySelectorAll('.opt'); if (k >= 1 && k <= o.length) o[k - 1].click(); }; }
+    else { const inp = $('in'); inp.focus(); app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { inp.value += b.dataset.c; inp.focus(); }); const go = () => { if (inp.value.trim()) take(inp.value.trim()); }; $('ck').onclick = go; keyH = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; }
+  };
+  const fin = () => {
+    keyH = null; const p = Math.round(100 * res.filter(r => r.ok).length / res.length); S.best.exam = Math.max(S.best.exam || 0, p); S.done.examLast = p; save(); scrollTo(0, 0);
+    const cat = k => res.filter(r => r.q.kind === k), sc = a => a.length ? Math.round(100 * a.filter(r => r.ok).length / a.length) : null;
+    const parts = [['🎯 Endings', sc(cat('end')), 'endings'], ['🧠 Irregular stems', sc(cat('stem')), 'stems'], ['🧩 Regular verbs', sc(cat('form').filter(r => r.q.v.g !== 'irr')), 'regular'], ['✍️ Irregular forms', sc(cat('form').filter(r => r.q.v.g === 'irr')), 'conj'], ['💬 Sentences', sc(cat('sent')), 'sent']].filter(x => x[1] != null);
+    const worst = parts.slice().sort((a, b) => a[1] - b[1])[0];
+    app.innerHTML = '<header><button class="btn sec" id="bk">← Steps</button><h1>🏁 Results</h1></header><div class="panel res"><div class="big" style="color:' + (p >= 90 ? 'var(--good)' : p >= 70 ? 'var(--gold)' : 'var(--bad)') + '">' + p + '%</div><div class="muted">' + res.filter(r => r.ok).length + ' / ' + res.length + ' · best ' + S.best.exam + '%</div>' +
+      '<div style="max-width:520px;margin:16px auto 0;text-align:left">' + parts.map(x => '<div class="row" style="margin:6px 0"><b style="width:170px">' + x[0] + '</b><div class="bar" style="flex:1;margin:0"><i style="width:' + x[1] + '%"></i></div><b style="width:48px;text-align:right">' + x[1] + '%</b></div>').join('') + '</div>' +
+      (worst && worst[1] < 90 ? '<div class="tip" style="text-align:left">👉 Weakest area: <b>' + worst[0] + '</b>. Practice that step, then retake.</div><div class="row" style="justify-content:center"><button class="btn gold" id="pw">Practice ' + worst[0] + '</button><button class="btn sec" id="ag">↺ Retake</button></div>' : '<div class="tip">🏆 Test-ready! You\'ve mastered le futur simple.</div><div class="row" style="justify-content:center"><button class="btn sec" id="ag">↺ Retake</button></div>') +
+      (res.some(r => !r.ok) ? '<h3 style="text-align:left">❌ Review your misses</h3>' + res.filter(r => !r.ok).map(r => '<div class="miss"><b>' + esc(r.prompt) + '</b><br>You: <i>' + esc(r.said) + '</i> → ✔️ <b>' + esc(r.right) + '</b>' + (r.q.v && r.q.p ? '<div class="why">' + diagnose(r.q.v, r.q.p, r.said) + '</div>' : '') + '</div>').join('') : '') + '</div>';
+    $('bk').onclick = home; $('ag').onclick = exam; if ($('pw')) $('pw').onclick = () => drill(worst[2]);
+  };
+  ask();
+}
+
+home();
+</script>
+<script src="presence.js?v=21" defer></script>
+</body>
+</html>
