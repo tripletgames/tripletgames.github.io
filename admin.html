@@ -511,6 +511,7 @@
     <section id="t-chat" class="hidden">
       <div class="phead"><div><h2>💬 Chat room</h2><p>Slurs are blocked, swears get starred out, links are blocked. Mute = they can read but can't send.</p></div><div class="rowf"><span class="muted" id="chNote"></span><button class="btn sec" id="chRef">↻ Refresh</button></div></div>
       <div class="stack">
+        <div class="card"><h2>🎨 Sketch Party offenders <button class="btn" id="skmRef" style="font-size:12px;padding:4px 10px">↻</button></h2><p class="muted" style="margin:0 0 8px">Strike 1 = warning, 2 = muted 30s, 3 = 2 min, 4 = 10 min + kicked from the room, 5+ = 30 min. Strikes reset after 30 clean minutes.</p><div id="skmList">Loading…</div></div>
         <div class="card"><h2>⚙️ Settings</h2>
           <div class="rowf" style="gap:18px">
             <label class="switch"><input type="checkbox" id="chOff"> Chat OFF</label>
@@ -736,6 +737,18 @@
     ids.forEach(id => up['cmd/' + id + '/' + key] = cmd);
     fetch(FB + '/.json', { method: 'PATCH', body: JSON.stringify(up) }).then(x => { if (!x.ok) throw x.status; track(key, ids, '🎨 Sending ' + ids.length + ' to ' + c); }).catch(e => flash('Failed: ' + e, true));
   };
+
+  // ---- 🎨 Sketch Party offenders ----
+  async function loadSkm() { const el = $('skmList'); if (!el) return; const d = await fb('skmod').catch(() => null) || {};
+    const rows = Object.entries(d).filter(([k, v]) => v && (v.n || 0) > 0).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, 40);
+    if (!rows.length) { el.innerHTML = '<span class="muted">Nobody has broken the rules yet.</span>'; return; }
+    el.innerHTML = rows.map(([id, v]) => { const logs = Object.values(v.log || {}).sort((a, b) => b.t - a.t).slice(0, 3), m = Math.max(0, Math.ceil(((v.until || 0) - now()) / 60000));
+      return '<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #2a3550"><div style="flex:1"><b>' + esc(v.name || id) + '</b> · ' + v.n + ' strike' + (v.n > 1 ? 's' : '') + (m ? ' · 🔇 ' + m + ' min left' : '') + '<br><span class="muted" style="font-size:12px">' + logs.map(l => '"' + esc(l.m) + '" (' + esc(l.w) + ')').join(' · ') + '</span></div>' +
+        '<button class="btn" data-skm="mute" data-id="' + esc(id) + '" style="font-size:12px">🔇 1 hour</button><button class="btn" data-skm="clear" data-id="' + esc(id) + '" style="font-size:12px">✅ Forgive</button></div>'; }).join('');
+    el.querySelectorAll('[data-skm]').forEach(b => b.onclick = async () => { const id = b.dataset.id;
+      if (b.dataset.skm === 'clear') await fb('skmod/' + id, 'PATCH', { n: 0, until: 0, clear: true }); else await fb('skmod/' + id, 'PATCH', { n: 5, until: now() + 3600000, clear: null });
+      flash(b.dataset.skm === 'clear' ? 'Forgiven' : 'Muted 1 hour in Sketch Party'); loadSkm(); }); }
+  if ($('skmRef')) { $('skmRef').onclick = loadSkm; loadSkm(); setInterval(() => { if (!$('t-chat').classList.contains('hidden')) loadSkm(); }, 15000); }
   function send(cmd) {
     const tgt = target;
     if (T.mode === 'fb') {

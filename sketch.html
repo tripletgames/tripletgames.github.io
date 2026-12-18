@@ -219,9 +219,9 @@
     <div class="grid2">
       <div class="card">
         <h2>🙂 You</h2>
-        <div class="lbl">Nickname</div>
-        <input class="txt" id="mnName" maxlength="14" autocomplete="off" placeholder="Pick a fun nickname">
-        <div class="note" style="margin-top:6px">Use a nickname, not your real name.</div>
+        <div class="lbl">Your name</div>
+        <input class="txt" id="mnName" maxlength="20" autocomplete="off" readonly style="opacity:.85;cursor:default">
+        <div class="note" style="margin-top:6px">This is your Triple T Games name. Everyone sees it in the game.</div>
         <div class="colors" id="mnColors"></div>
         <div class="err" id="mnNameErr"></div>
       </div>
@@ -861,9 +861,11 @@ async function syncClock() {
   noteServer(v, t0, t1); api(k, 'DELETE').catch(() => {});
 }
 const DEF_SET = { rds: 3, dt: 80, wd: 'mixed', hint: 1 };
-const nick = () => cleanNick($('mnName').value);
+const siteName = () => { try { return String(localStorage.getItem('gr_name') || '').trim().slice(0, 20); } catch (e) { return ''; } };
+const nick = () => siteName() || cleanNick($('mnName').value);
 const myCol = () => ls.get('sk_col', 0) | 0;
 function needNick() {
+  if (siteName()) { $('mnName').value = siteName(); $('mnNameErr').textContent = ''; return true; }
   const n = ($('mnName').value || '').trim();
   if (!n) { $('mnName').value = 'Artist ' + (100 + (R() * 900 | 0)); }
   const p = nickProblem($('mnName').value);
@@ -1163,11 +1165,43 @@ function hostGuess(f, text, turn) {
 }
 
 // ----- everyone: sending -----
+// ---------- chat filter punishments: strikes → warning → mutes → kicked ----------
+const MOD_FB = 'https://game-site-2a81e-default-rtdb.firebaseio.com';
+const myUid = () => { try { return String(localStorage.getItem('gr_uid') || UID || ME).replace(/[^a-z0-9]/gi, ''); } catch (e) { return ME; } };
+let STRK = (() => { try { return JSON.parse(localStorage.getItem('sk_strikes') || '{}'); } catch (e) { return {}; } })();
+const saveStrk = () => { try { localStorage.setItem('sk_strikes', JSON.stringify(STRK)); } catch (e) {} fetch(MOD_FB + '/skmod/' + myUid() + '.json', { method: 'PATCH', body: JSON.stringify({ n: STRK.n || 0, until: STRK.until || 0, name: nick(), t: Date.now(), clear: null }) }).catch(() => {}); };
+// a mute set by the admin (or on another device) also counts
+const pullMod = () => fetch(MOD_FB + '/skmod/' + myUid() + '.json').then(r => r.json()).then(d => { if (!d) return;
+  if (d.clear) { STRK = { n: 0, until: 0 }; fetch(MOD_FB + '/skmod/' + myUid() + '.json', { method: 'PATCH', body: JSON.stringify({ clear: null, n: 0, until: 0 }) }).catch(() => {}); toast('✅ The admin cleared your strikes.', 2500); }
+  else { if ((d.until || 0) > (STRK.until || 0)) { STRK.until = d.until; if (d.until > Date.now()) toast('🔇 The admin muted you for ' + fmtT(Math.ceil((d.until - Date.now()) / 1000)) + '.', 3500); } STRK.n = Math.max(STRK.n || 0, d.n || 0); }
+  try { localStorage.setItem('sk_strikes', JSON.stringify(STRK)); } catch (e) {} }).catch(() => {});
+setTimeout(pullMod, 1500); setInterval(pullMod, 20000);
+const mutedFor = () => Math.max(0, Math.ceil(((STRK.until || 0) - Date.now()) / 1000));
+const fmtT = s => s >= 60 ? Math.ceil(s / 60) + ' min' : s + 's';
+const recent = [];
+function spammy(t) { const now = Date.now(); recent.push({ t, at: now }); while (recent.length && now - recent[0].at > 12000) recent.shift();
+  const same = recent.filter(x => x.t.toLowerCase() === t.toLowerCase()).length;
+  return same >= 4 || /(.)\1{9,}/.test(t) || (t.length > 14 && t === t.toUpperCase() && /[A-Z]{12,}/.test(t)) || recent.filter(x => now - x.at < 4000).length > 8; }
+function strike(text, why) {
+  if (STRK.last && Date.now() - STRK.last > 30 * 60000) STRK.n = 0; // 30 clean minutes wipes your record
+  STRK.n = (STRK.n || 0) + 1; STRK.last = Date.now(); const n = STRK.n;
+  const mute = [0, 0, 30, 120, 600, 1800][Math.min(n, 5)];
+  if (mute) STRK.until = Date.now() + mute * 1000;
+  saveStrk(); fetch(MOD_FB + '/skmod/' + myUid() + '/log.json', { method: 'POST', body: JSON.stringify({ m: String(text).slice(0, 60), w: why, n, t: Date.now(), room: NET && NET.code || '' }) }).catch(() => {});
+  const msg = n === 1 ? '⚠️ Warning (' + why + '). Next time you get muted.' : n === 2 ? '🔇 Strike 2: muted for 30 seconds.' : n === 3 ? '🔇 Strike 3: muted for 2 minutes.' : n === 4 ? '🚫 Strike 4: muted 10 minutes and removed from the room.' : '🚫 Muted for 30 minutes. The admin has been told.';
+  toast(msg, 4200); muteUI();
+  if (n >= 4 && NET) setTimeout(() => { try { leaveGame(); } catch (e) {} }, 1600);
+}
+function muteUI() { const inp = $('chatIn'); if (!inp) return; const s = mutedFor(); inp.disabled = s > 0; inp.placeholder = s > 0 ? '🔇 Muted for ' + fmtT(s) : 'Type your guess…'; }
+setInterval(muteUI, 1000);
 function sendGuess(text) {
   if (!NET) return;
   text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (!text) return;
+  if (mutedFor() > 0) { toast('🔇 You are muted for ' + fmtT(mutedFor()) + '.', 2200); return; }
   const G = curG();
-  if (blocked(text)) { toast('Keep it friendly! No rude words, links or contact info.', 2600); return; }
+  if (rude(text)) { strike(text, 'rude words'); return; }
+  if (LINKY.test(text)) { strike(text, 'no links or contact info'); return; }
+  if (spammy(text)) { strike(text, 'spamming'); return; }
   if (NET.host) { hostGuess(ME, text, G && G.turn); return; }
   api(NET.code + '/in', 'POST', { f: ME, k: 'g', a: text, t: G ? G.turn : 0 }).catch(() => toast('Connection problem, try again'));
 }
@@ -1329,7 +1363,8 @@ setInterval(() => {
 }, 200);
 
 // =============== menu ===============
-$('mnName').value = ls.get('sk_name', '');
+$('mnName').value = siteName() || ls.get('sk_name', ''); if (!siteName()) $('mnName').readOnly = false;
+setInterval(() => { const n = siteName(); if (n && $('mnName').value !== n) { $('mnName').value = n; $('mnName').readOnly = true; } }, 2000);
 function renderColors() { $('mnColors').innerHTML = AVC.map((c, i) => `<button type="button" data-c="${i}" class="${i === myCol() ? 'on' : ''}" title="Pick your color">${av(i, 34)}</button>`).join(''); }
 $('mnColors').onclick = e => { const b = e.target.closest('button'); if (!b) return; ls.set('sk_col', +b.dataset.c); renderColors(); SFX.click(); };
 renderColors();
@@ -1354,7 +1389,7 @@ $('mnHow').onclick = () => { SFX.click(); msg('How to play', `<ul class="how">
 (function () {
   const m = /[?&]room=([A-Za-z]{4})/.exec(location.search);
   // ?room=ABCD&go=1 (sent by the admin): jump straight into that lobby
-  if (m && /[?&]go=1/.test(location.search)) { $('mnCode').value = m[1].toUpperCase(); if (!$('mnName').value) { let n = ''; try { n = localStorage.getItem('tt_name') || ''; } catch (e) {} $('mnName').value = cleanNick(n) || ''; } setTimeout(() => joinRoom(m[1]), 600); try { history.replaceState(null, '', 'sketch.html?room=' + m[1].toUpperCase()); } catch (e) {} return; }
+  if (m && /[?&]go=1/.test(location.search)) { $('mnCode').value = m[1].toUpperCase(); if (!$('mnName').value) { let n = ''; n = siteName(); $('mnName').value = cleanNick(n) || ''; } setTimeout(() => joinRoom(m[1]), 600); try { history.replaceState(null, '', 'sketch.html?room=' + m[1].toUpperCase()); } catch (e) {} return; }
   if (m) { $('mnCode').value = m[1].toUpperCase(); $('mnErr').textContent = ''; setTimeout(() => { $('mnCode').scrollIntoView({ block: 'center' }); if (!$('mnName').value) $('mnName').focus(); }, 100); }
 })();
 window.__SK = { board, pen, judge, rude, blocked, nickProblem, maskOf, hintTimes, pickWords, WORDS, get NET() { return NET; }, sendGuess, sendPick, hostStart: () => hostStart(), kick: id => kickAsk(id), sweep, ME, act, startPractice };
