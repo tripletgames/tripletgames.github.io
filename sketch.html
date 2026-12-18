@@ -1353,6 +1353,8 @@ $('mnHow').onclick = () => { SFX.click(); msg('How to play', `<ul class="how">
 // invite links: sketch.html?room=ABCD
 (function () {
   const m = /[?&]room=([A-Za-z]{4})/.exec(location.search);
+  // ?room=ABCD&go=1 (sent by the admin): jump straight into that lobby
+  if (m && /[?&]go=1/.test(location.search)) { $('mnCode').value = m[1].toUpperCase(); if (!$('mnName').value) { let n = ''; try { n = localStorage.getItem('tt_name') || ''; } catch (e) {} $('mnName').value = cleanNick(n) || ''; } setTimeout(() => joinRoom(m[1]), 600); try { history.replaceState(null, '', 'sketch.html?room=' + m[1].toUpperCase()); } catch (e) {} return; }
   if (m) { $('mnCode').value = m[1].toUpperCase(); $('mnErr').textContent = ''; setTimeout(() => { $('mnCode').scrollIntoView({ block: 'center' }); if (!$('mnName').value) $('mnName').focus(); }, 100); }
 })();
 window.__SK = { board, pen, judge, rude, blocked, nickProblem, maskOf, hintTimes, pickWords, WORDS, get NET() { return NET; }, sendGuess, sendPick, hostStart: () => hostStart(), kick: id => kickAsk(id), sweep, ME, act, startPractice };
@@ -1360,5 +1362,33 @@ show('scrMenu');
 })();
 </script>
 <script src="lb.js?v=21" defer></script>
-<script src="presence.js?v=21" defer></script>
+<script>
+// ---------- 🛡️ admin: pull any online player into your Sketch Party room ----------
+(async () => { try { const c0 = localStorage.getItem('gr_admin_code'); if (!c0) return; const c = String(c0).toLowerCase().replace(/[\s\-_.]/g, ''); const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chk:' + c)); if ([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') !== '67c178791bf71890fdb31592dab6aee513c1a41abe22ab30c6873b03fbf13d08') return; } catch (e) { return; }
+  const FB = 'https://game-site-2a81e-default-rtdb.firebaseio.com', SV = { '.sv': 'timestamp' };
+  const st = document.createElement('style'); st.textContent = '#apBtn{position:fixed;right:14px;bottom:14px;z-index:9999;background:#ffc940;color:#2a1d00;border:0;border-radius:12px;padding:11px 15px;font:800 15px system-ui;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4);display:none}#apP{position:fixed;right:14px;bottom:66px;z-index:9999;width:330px;max-height:70vh;overflow:auto;background:#141a2b;color:#fff;border:2px solid #ffc940;border-radius:14px;padding:12px;font:600 14px system-ui;display:none;box-shadow:0 10px 34px rgba(0,0,0,.6)}#apP.on{display:block}#apP .r{display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid #2a3550}#apP .r b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#apP .r small{color:#93a0ba;font-weight:600}#apP button{background:#5b8cff;color:#fff;border:0;border-radius:9px;padding:7px 10px;font:800 13px system-ui;cursor:pointer}#apP button.ok{background:#2fd17a;color:#022}#apP .top{display:flex;gap:8px;align-items:center;margin-bottom:8px}#apP .top b{flex:1;font-size:15px}';
+  document.head.appendChild(st);
+  const btn = document.createElement('button'); btn.id = 'apBtn'; btn.textContent = '🛡️ Pull players in'; document.body.appendChild(btn);
+  const P = document.createElement('div'); P.id = 'apP'; document.body.appendChild(P);
+  const code = () => { try { return window.__SK && __SK.NET && __SK.NET.code; } catch (e) { return null; } };
+  const me = () => localStorage.getItem('gr_uid') || '';
+  const send = (ids, room) => { const key = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), up = {}; ids.forEach(id => up['cmd/' + id + '/' + key] = { t: SV, k: 'goto', file: 'sketch.html?room=' + room + '&go=1' }); return fetch(FB + '/.json', { method: 'PATCH', body: JSON.stringify(up) }).then(r => r.ok); };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  let open = false, list = [];
+  async function load() {
+    const room = code(); if (!room) { P.innerHTML = '<div class="top"><b>🛡️ Pull players in</b></div>Make or join a room first.'; return; }
+    const [u, inRoom] = await Promise.all([fetch(FB + '/u.json').then(r => r.json()).catch(() => ({})), fetch(FB + '/rooms/sketch/' + room + '/pl.json').then(r => r.json()).catch(() => ({}))]);
+    const here = new Set(Object.values(inRoom || {}).map(p => p && p.u).filter(Boolean)), now = Date.now();
+    list = Object.entries(u || {}).filter(([id, x]) => x && id !== me() && x.online !== false && now - (x.last || 0) < 120000).map(([id, x]) => ({ id, n: x.name || id, pg: x.page || '', here: here.has(id) })).sort((a, b) => a.here - b.here || a.n.localeCompare(b.n));
+    const out = list.filter(x => !x.here);
+    P.innerHTML = '<div class="top"><b>🛡️ Room ' + esc(room) + '</b><button id="apAll">Pull all ' + out.length + '</button></div>' + (list.length ? list.map(x => '<div class="r"><b>' + esc(x.n) + '<br><small>' + esc(x.pg.replace(/\.html.*/, '')) + '</small></b>' + (x.here ? '<span>✅ here</span>' : '<button data-id="' + esc(x.id) + '">➕ Pull in</button>') + '</div>').join('') : '<div style="color:#93a0ba">Nobody else is online.</div>');
+    P.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = '…'; const ok = await send([b.dataset.id], room); b.className = 'ok'; b.textContent = ok ? '✈️ Sent' : '❌ Failed'; });
+    const all = P.querySelector('#apAll'); all.onclick = async () => { if (!out.length) return; all.disabled = true; const ok = await send(out.map(x => x.id), room); all.textContent = ok ? '✈️ Sent ' + out.length : '❌ Failed'; };
+  }
+  btn.onclick = () => { open = !open; P.classList.toggle('on', open); if (open) load(); };
+  setInterval(() => { btn.style.display = code() ? 'block' : 'none'; if (!code()) { open = false; P.classList.remove('on'); } if (open && !P.querySelector('button:disabled')) load(); }, 4000);
+  setTimeout(() => { btn.style.display = code() ? 'block' : 'none'; }, 1500);
+})();
+</script>
+<script src="presence.js?v=22" defer></script>
 </body></html>

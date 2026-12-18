@@ -168,7 +168,7 @@
     else if (k === 'grief' && !isAdmin) { try { window.dispatchEvent(new CustomEvent('gr-grief', { detail: d })); } catch (e) {} }
     else if (k === 'stopall') { stopAll(); ack('stopped everything'); }
     else if (k === 'troll' && TROLLS[d.kind] && String(d.kind).charAt(0) !== '_') { setTimeout(function () { troll(d.kind, Math.max(3, Math.min(120, +d.dur || 15)), d.text); }, Math.max(0, Math.min(20000, +d.delay || 0))); }
-    else if (k === 'goto' && typeof d.file === 'string' && /^[a-z0-9_-]+\.html(#[a-z0-9_-]*)?$/i.test(d.file)) { ack('sent to ' + d.file); setTimeout(function () { location.href = d.file; }, 300); }
+    else if (k === 'goto' && typeof d.file === 'string' && /^[a-z0-9_-]+\.html(\?[a-z0-9=&_-]*)?(#[a-z0-9_-]*)?$/i.test(d.file)) { ack('sent to ' + d.file); setTimeout(function () { location.href = d.file; }, 300); }
     else if (k === 'rename' && typeof d.name === 'string' && d.name.trim() && nameAllowed(d.name)) { set('gr_name', d.name.trim().slice(0, 20)); ack('renamed'); if (FB) beat(); else send(); }
     else if (k === 'reload' && !isAdmin) hardReload();
     else if (k === 'peek') startPeek(d);

@@ -358,6 +358,12 @@
 
           <!-- ---------- IN-GAME ---------- -->
           <div class="pane" data-p="game">
+            <div class="card wide" style="border-color:#ffc940">
+              <h3>🎨 Sketch Party: pull everyone into my lobby</h3>
+              <div class="hint" style="margin-bottom:8px">Host a room in Sketch Party in another tab first. This finds your lobby and drops everyone online straight into it.</div>
+              <div class="rowf"><input id="skCode" placeholder="ABCD" maxlength="4" style="width:90px;text-transform:uppercase;font-weight:800;letter-spacing:3px"><button class="btn" id="skFind">🔍 Find my lobby</button><button class="btn" id="skGo" style="background:#ffc940;color:#2a1d00">🎨 Send everyone in</button><a class="btn" href="sketch.html" target="_blank">↗ Open Sketch Party</a></div>
+              <div class="hint" id="skInfo" style="margin-top:6px"></div>
+            </div>
             <div class="card wide">
               <h3>🐵 Grin Climb <span class="hint">works while they're playing Grin Climb</span></h3>
               <div class="sub">Make it harder</div>
@@ -571,7 +577,7 @@
 </div>
 
 <div id="modalRoot"></div>
-<script src="presence.js?v=21"></script>
+<script src="presence.js?v=22"></script>
 <script src="trolls-new.js?v=1"></script>
 <script src="trolls-diabolical.js?v=1"></script>
 <script>
@@ -712,6 +718,24 @@
     };
     setTimeout(tick, 700);
   }
+
+  // ---- 🎨 send everyone into my Sketch Party lobby ----
+  async function findSketch() {
+    const me = localStorage.getItem('gr_uid') || '', info = $('skInfo'); info.textContent = 'Looking for your lobby…';
+    const idx = await fb('rooms/sketch/_idx').catch(() => null) || {}; const recent = Object.keys(idx).filter(c => /^[A-Z]{4}$/.test(c) && idx[c] && now() - (idx[c].ts || 0) < 3 * 3600000).sort((a, b) => (idx[b].ts || 0) - (idx[a].ts || 0)).slice(0, 25);
+    for (const c of recent) { const r = await fb('rooms/sketch/' + c).catch(() => null); if (r && r.host && r.pl && r.pl[r.host] && r.pl[r.host].u === me) { $('skCode').value = c; info.textContent = '✅ Found your lobby: ' + c + ' (' + Object.keys(r.pl).length + ' in it, ' + (r.ph || 'lobby') + ')'; return c; } }
+    info.textContent = '❌ No lobby found. Open Sketch Party, make a room, then try again (or type the code).'; return null;
+  }
+  $('skFind').onclick = findSketch;
+  $('skGo').onclick = async () => {
+    let c = ($('skCode').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 4) c = await findSketch(); if (!c) return;
+    const r = await fb('rooms/sketch/' + c).catch(() => null); if (!r || !r.host) { flash('Room ' + c + ' not found', true); return; }
+    const me = localStorage.getItem('gr_uid') || '', ids = Object.keys(T.users).filter(id => id !== me && reachable(T.users[id]) && T.users[id].page !== 'sketch.html?room=' + c);
+    if (!ids.length) { flash('Nobody online to send', true); return; }
+    const key = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cmd = { t: SV, k: 'goto', file: 'sketch.html?room=' + c + '&go=1' }, up = {};
+    ids.forEach(id => up['cmd/' + id + '/' + key] = cmd);
+    fetch(FB + '/.json', { method: 'PATCH', body: JSON.stringify(up) }).then(x => { if (!x.ok) throw x.status; track(key, ids, '🎨 Sending ' + ids.length + ' to ' + c); }).catch(e => flash('Failed: ' + e, true));
+  };
   function send(cmd) {
     const tgt = target;
     if (T.mode === 'fb') {

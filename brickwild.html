@@ -1505,6 +1505,6 @@ requestAnimationFrame(frame);
 const titleGen = (async () => { await genWorld(20261215, () => {}); await lightAll(); for (let c = 0; c < NC * NC; c++) { if (CUR) break; remesh(c); if ((c & 15) === 15) await yieldFrame(); } GENDONE = false; })();
 window.__bw = { P, INV, B, IT, RECIPES, get STATE() { return STATE; }, set STATE(v) { STATE = v; }, get TIME() { return TIME; }, set TIME(v) { TIME = v; }, get MODE() { return MODE; }, ENTS, startWorld, setBlock, get, saveWorld, readSlot, breakBlock, placeBlock, target, updTarget, craft, openInv, closeInv, addItem, countItem, spawnEnt, useAction, nearStation, W, SKY, BLK, TOP, EDITS: () => EDITS, I, keys: () => keys, setKeys: k => keys = k, setMining: v => mining = v, setSel, findSpawn, attack, chunks };
 </script>
-<script src="presence.js?v=21" defer></script>
+<script src="presence.js?v=22" defer></script>
 </body>
 </html>
