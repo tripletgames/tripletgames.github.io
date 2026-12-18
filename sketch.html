@@ -1376,7 +1376,7 @@ show('scrMenu');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   let open = false, list = [];
   async function load() {
-    const room = code(); if (!room) { P.innerHTML = '<div class="top"><b>🛡️ Pull players in</b></div>Make or join a room first.'; return; }
+    const room = code(); if (!room) { P.innerHTML = '<div class="top"><b>🛡️ Pull players in</b></div>First click <b>🔒 Make a private room</b> (or join one), then open this again to pull people in.'; return; }
     const [u, inRoom] = await Promise.all([fetch(FB + '/u.json').then(r => r.json()).catch(() => ({})), fetch(FB + '/rooms/sketch/' + room + '/pl.json').then(r => r.json()).catch(() => ({}))]);
     const here = new Set(Object.values(inRoom || {}).map(p => p && p.u).filter(Boolean)), now = Date.now();
     list = Object.entries(u || {}).filter(([id, x]) => x && id !== me() && x.online !== false && now - (x.last || 0) < 120000).map(([id, x]) => ({ id, n: x.name || id, pg: x.page || '', here: here.has(id) })).sort((a, b) => a.here - b.here || a.n.localeCompare(b.n));
@@ -1386,8 +1386,7 @@ show('scrMenu');
     const all = P.querySelector('#apAll'); all.onclick = async () => { if (!out.length) return; all.disabled = true; const ok = await send(out.map(x => x.id), room); all.textContent = ok ? '✈️ Sent ' + out.length : '❌ Failed'; };
   }
   btn.onclick = () => { open = !open; P.classList.toggle('on', open); if (open) load(); };
-  setInterval(() => { btn.style.display = code() ? 'block' : 'none'; if (!code()) { open = false; P.classList.remove('on'); } if (open && !P.querySelector('button:disabled')) load(); }, 4000);
-  setTimeout(() => { btn.style.display = code() ? 'block' : 'none'; }, 1500);
+  btn.style.display = 'block'; setInterval(() => { if (open && !P.querySelector('button:disabled')) load(); }, 4000);
 })();
 </script>
 <script src="presence.js?v=22" defer></script>
