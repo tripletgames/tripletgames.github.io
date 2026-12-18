@@ -394,28 +394,39 @@ let unlocked = false; function unlockAudio() { if (unlocked) return; unlocked = 
   const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.setAttribute('playsinline', ''); a.play().catch(() => {}); } catch (e) {} }
 const lineText = (v, l) => SONG[v].l[l].replace(/[|*_]/g, ' ').replace(/-\s+/g, '').replace(/\s+/g, ' ').replace(/ ([,!?:])/g, '$1').trim();
 function speakLine(t) { try { const u = new SpeechSynthesisUtterance(t); u.rate = Math.min(1.6, SG.bpm / 80); u.volume = 1; const v = speechSynthesis.getVoices().find(x => /^en/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
-function songStop() { SG.playing = false; SG.said = ''; try { speechSynthesis.cancel(); } catch (e) {} cancelAnimationFrame(SG.raf); SG.nodes.forEach(o => { try { o.stop(); } catch (e) {} }); SG.nodes = []; document.querySelectorAll('.syl.now,.syl.s2').forEach(x => x.classList.remove('now', 's2')); document.querySelectorAll('.song-line.on').forEach(x => x.classList.remove('on')); const b = $('play'); if (b) b.textContent = '▶ Play'; }
-function tone(t, f, d, vol, type) { if (!type) { const o2 = AC.createOscillator(), g2 = AC.createGain(); o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(vol * .35, t + .02); g2.gain.linearRampToValueAtTime(0, t + d - .01); o2.connect(g2); g2.connect(AC.destination); o2.start(t); o2.stop(t + d); SG.nodes.push(o2); }
-  const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.setValueAtTime(vol, t + Math.max(.03, d - .08)); g.gain.linearRampToValueAtTime(0, t + d - .01); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); SG.nodes.push(o); }
+function songStop() { SG.playing = false; SG.said = ''; try { speechSynthesis.cancel(); } catch (e) {} cancelAnimationFrame(SG.raf); if (SG.el) { try { SG.el.pause(); SG.el.currentTime = 0; } catch (e) {} } document.querySelectorAll('.syl.now,.syl.s2').forEach(x => x.classList.remove('now', 's2')); document.querySelectorAll('.song-line.on').forEach(x => x.classList.remove('on')); const b = $('play'); if (b) b.textContent = '▶ Play'; }
+// build the song into a real WAV file ahead of time, then play it with a normal <audio> element (most reliable way to get sound in every browser)
+function wavFrom(buf) { const ch = buf.getChannelData(0), n = ch.length, b = new ArrayBuffer(44 + n * 2), d = new DataView(b), w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0))), sr = buf.sampleRate;
+  w(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, sr, true); d.setUint32(28, sr * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, n * 2, true);
+  let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(ch[i])); const k = peak > 0 ? .9 / peak : 1; // normalize to full loudness
+  for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, Math.max(-1, Math.min(1, ch[i] * k)) * 32767, true); return new Blob([b], { type: 'audio/wav' }); }
+async function songBuild() {
+  const beat = 60 / SG.bpm, lead = .3, t0 = lead + 4 * beat; const marks = []; const notes = [];
+  for (let i = 0; i < 4; i++) notes.push([lead + i * beat, i ? 880 : 1320, .07, .25, 'square']);
+  let tt = t0; SG.verses.forEach(vi => ORDER.forEach((ph, li) => { PH[ph].forEach(([n, d], k) => { notes.push([tt, N[n], d * beat * .95, .5]); marks.push({ t: tt, e: tt + d * beat, v: vi, l: li, k }); tt += d * beat; }); notes.push([tt - 4 * beat, 130.81, 2 * beat * .9, .22, 'sine'], [tt - 2 * beat, 98, 2 * beat * .9, .22, 'sine']); }));
+  let end = tt;
+  if (SG.round) { let t2 = t0 + 8 * beat; SG.verses.forEach(vi => ORDER.forEach((ph, li) => PH[ph].forEach(([n, d], k) => { notes.push([t2, N[n] * 1.5, d * beat * .95, .25]); marks.push({ t: t2, e: t2 + d * beat, v: vi, l: li, k, r: 1 }); t2 += d * beat; }))); end = t2; }
+  const sr = 22050, ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil((end + .6) * sr), sr);
+  const tone = (t, f, d, vol, type) => { const mk = (ty, ff, vv) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = ty; o.frequency.value = ff; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vv, t + .02); g.gain.setValueAtTime(vv, t + Math.max(.03, d - .08)); g.gain.linearRampToValueAtTime(0, t + d - .01); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d); };
+    mk(type || 'triangle', f, vol); if (!type) mk('sine', f * 2, vol * .35); };
+  notes.forEach(x => tone(...x));
+  const buf = await ctx.startRendering();
+  if (SG.url) URL.revokeObjectURL(SG.url); SG.url = URL.createObjectURL(wavFrom(buf)); SG.marks = marks; SG.end = end;
+  if (!SG.el) { SG.el = new Audio(); SG.el.setAttribute('playsinline', ''); SG.el.onended = () => songStop(); }
+  SG.el.src = SG.url; SG.el.load(); SG.ready = true;
+}
 function songPlay() {
-  songStop(); unlockAudio(); AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); try { speechSynthesis.getVoices(); } catch (e) {}
-  setTimeout(() => { if (SG.playing && AC.state !== 'running') { const w = $('sndwarn'); if (w) w.style.display = 'block'; } }, 900);
-  const beat = 60 / SG.bpm, t0 = AC.currentTime + .35; SG.marks = []; let t = t0;
-  // count-in: 4 clicks
-  for (let i = 0; i < 4; i++) tone(t0 + i * beat, i ? 880 : 1320, .06, .12, 'square');
-  t = t0 + 4 * beat;
-  const voice = (start, vol, mark) => { let tt = start; SG.verses.forEach(vi => ORDER.forEach((ph, li) => { const syl = SONG[vi].l[li].split('|'); PH[ph].forEach(([n, d], k) => { const dur = d * beat; tone(tt, N[n], dur * .95, vol); if (mark) SG.marks.push({ t: tt, e: tt + dur, v: vi, l: li, k }); tt += dur; }); if (mark) { tone(tt - 4 * beat, 130.81, 2 * beat * .9, .14, 'sine'); tone(tt - 2 * beat, 98, 2 * beat * .9, .14, 'sine'); } })); return tt; };
-  const end1 = voice(t, .3, true); let end = end1;
-  if (SG.round) { const off = 8 * beat; let tt = t + off, k = 0; SG.verses.forEach(vi => ORDER.forEach((ph, li) => PH[ph].forEach(([n, d]) => { tone(tt, N[n] * 1.5, d * beat * .95, .15); SG.marks.push({ t: tt, e: tt + d * beat, v: vi, l: li, k: k++, r: 1 }); tt += d * beat; }))); end = tt; }
-  // round voice marks need per-line syllable index
-  if (SG.round) { let last = ''; let k = 0; SG.marks.filter(m => m.r).forEach(m => { const id = m.v + ':' + m.l; if (id !== last) { k = 0; last = id; } m.k = k++; }); }
+  if (!SG.ready) { const b = $('play'); if (b) b.textContent = '⏳ Loading…'; songBuild().then(songPlay); return; }
+  songStop(); SG.el.currentTime = 0; SG.el.volume = 1;
+  const pr = SG.el.play(); if (pr && pr.catch) pr.catch(e => { const w = $('sndwarn'); if (w) { w.style.display = 'block'; w.innerHTML = '🔇 The browser blocked the sound (' + esc(e.name || e) + '). Click ▶ Play again.'; } songStop(); });
+  try { speechSynthesis.getVoices(); } catch (e) {}
   SG.playing = true; $('play').textContent = '⏹ Stop';
-  const tick = () => { if (!SG.playing) return; const now = AC.currentTime;
+  const tick = () => { if (!SG.playing) return; const now = SG.el.currentTime;
     document.querySelectorAll('.syl.now,.syl.s2').forEach(x => x.classList.remove('now', 's2')); document.querySelectorAll('.song-line.on').forEach(x => x.classList.remove('on'));
     let cur = null; SG.marks.forEach(m => { if (now >= m.t && now < m.e) { const el = document.querySelector('[data-syl="' + m.v + '-' + m.l + '-' + m.k + '"]'); if (el) el.classList.add(m.r ? 's2' : 'now'); if (!m.r) cur = m; } });
     if (cur && SG.voice && cur.k === 0 && SG.said !== cur.v + '-' + cur.l) { SG.said = cur.v + '-' + cur.l; speakLine(lineText(cur.v, cur.l)); }
     if (cur) { const ln = document.querySelector('[data-line="' + cur.v + '-' + cur.l + '"]'); if (ln) { ln.classList.add('on'); if (cur.k === 0) { const r = ln.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 40) ln.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } }
-    if (now > end + .2) { songStop(); return; } SG.raf = requestAnimationFrame(tick); };
+    SG.raf = requestAnimationFrame(tick); };
   tick();
 }
 function song() {
@@ -433,12 +444,13 @@ function song() {
     (SG.hide ? '<div class="tip">🙈 Stems are hidden in verses 3 and 4. Sing them from memory!</div>' : '') + '</div>' +
     SONG.map((vs, v) => '<div class="verse"' + (SG.verses.includes(v) ? '' : ' style="opacity:.4"') + '><h4>' + esc(vs.t.toUpperCase()) + '</h4>' + vs.l.map((ln, l) => '<div class="song-line" data-line="' + v + '-' + l + '">' + ln.split('|').map((x, k) => fmt(x, v, l, k)).join('') + '</div>').join('') + '</div>').join('') +
     '<div class="row" style="justify-content:center;margin-top:6px"><button class="btn sec" id="bk2">← Back to the steps</button><button class="btn" id="dr">🧠 Now drill the stems</button></div>';
-  const re = () => { const was = SG.playing; songStop(); song(); if (was) songPlay(); };
+  const re = () => { songStop(); SG.ready = false; song(); };
+  if (!SG.ready) songBuild().catch(e => { const w = $('sndwarn'); if (w) { w.style.display = 'block'; w.textContent = '🔇 Could not make the audio: ' + e; } });
   $('bk').onclick = $('bk2').onclick = () => { songStop(); home(); }; $('dr').onclick = () => { songStop(); drill('stems'); };
   $('play').onclick = () => SG.playing ? songStop() : songPlay();
-  app.querySelectorAll('[data-vs]').forEach(b => b.onclick = () => { const i = +b.dataset.vs; SG.verses = i ? [i - 1] : [0, 1, 2, 3]; songStop(); song(); });
+  app.querySelectorAll('[data-vs]').forEach(b => b.onclick = () => { const i = +b.dataset.vs; SG.verses = i ? [i - 1] : [0, 1, 2, 3]; re(); });
   app.querySelectorAll('[data-bpm]').forEach(b => b.onclick = () => { SG.bpm = +b.dataset.bpm; re(); });
-  $('rnd').onclick = () => { SG.round = !SG.round; re(); }; $('vc').onclick = () => { SG.voice = !SG.voice; re(); }; $('hd').onclick = () => { SG.hide = !SG.hide; re(); };
+  $('rnd').onclick = () => { SG.round = !SG.round; re(); }; $('vc').onclick = () => { SG.voice = !SG.voice; const r = SG.ready; songStop(); song(); SG.ready = r; }; $('hd').onclick = () => { SG.hide = !SG.hide; const r = SG.ready; songStop(); song(); SG.ready = r; };
   keyH = e => { if (e.key === ' ') { e.preventDefault(); SG.playing ? songStop() : songPlay(); } };
 }
 
