@@ -78,6 +78,17 @@
   .miss { text-align: left; background: var(--card2); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
   .why { color: var(--gold); font-size: 14px; margin-top: 4px; }
   @media (max-width: 600px) { .opts { grid-template-columns: 1fr; } .q { font-size: 22px; } }
+.song-line { display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 6px 10px; border-radius: 10px; font-size: 21px; font-weight: 700; opacity: .55; transition: opacity .15s, background .15s; }
+  .song-line.on { opacity: 1; background: rgba(91,140,255,.12); }
+  .syl { padding: 1px 3px; border-radius: 7px; transition: transform .1s, background .1s; }
+  .syl.now { background: var(--gold); color: #2a1d00; transform: scale(1.18); }
+  .syl.s2 { box-shadow: inset 0 -3px 0 var(--good); }
+  .verse { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px; margin-bottom: 10px; }
+  .verse h4 { margin: 2px 10px 6px; color: var(--m); font-size: 13px; letter-spacing: .05em; }
+  .chip { background: var(--card2); border: 1px solid var(--line); color: var(--t); border-radius: 99px; padding: 7px 13px; font: 700 14px inherit; cursor: pointer; }
+  .chip.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .blank { display: inline-block; min-width: 46px; border-bottom: 3px dashed var(--gold); color: transparent; }
+  .song-banner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: linear-gradient(90deg, rgba(255,201,64,.16), rgba(91,140,255,.12)); border: 1px solid rgba(255,201,64,.5); }
 </style>
 </head>
 <body>
@@ -196,11 +207,12 @@ function home() {
   app.innerHTML = '<header><a class="btn sec" href="study.html">← Flashcards</a><h1>🇫🇷 French III · Le futur simple</h1><span class="muted">' + S.ans.toLocaleString() + ' answered</span></header>' +
     '<div class="panel" style="padding:16px 20px"><b>How this works:</b> <span class="muted">go in order. Each step teaches one piece, then makes you <i>use</i> it until it sticks. Things you miss come back sooner; things you know come back less. A step turns ✅ at 80%.</span></div>' +
     '<div class="steps">' + STEPS.map((s, i) => '<div class="step' + (i === nxt ? ' next' : '') + '" data-i="' + i + '"><span class="badge">' + (pcts[i] >= (s.id === 'exam' ? 90 : 80) ? '✅' : i === nxt ? '👉' : '') + '</span><div class="n">' + s.n + '</div><div class="ti">' + s.ti + '</div><div class="ds">' + s.ds + '</div><div class="pr"><i style="width:' + pcts[i] + '%"></i></div></div>').join('') + '</div>' +
+    '<div class="panel song-banner"><div style="font-size:40px">🎵</div><div style="flex:1;min-width:200px"><b style="font-size:18px">Le Futur Song</b><div class="muted">All the endings and all 12 irregular stems, sung to Frère Jacques. Sing along with the highlighted words.</div></div><button class="btn gold" id="sng">▶ Sing it</button></div>' +
     '<div class="panel"><h3 style="margin-top:0">🧠 Irregular stems you know</h3><div class="muted">Each dot is how well you know it (5 = mastered). Click one to hear it.</div><div class="grid-v">' +
     IRR.map(v => '<div class="vc" data-say="' + esc(v.v + ', ' + withSubj('je', fut(v, 'je'))) + '"><b>' + esc(v.v) + '</b> → <span class="s">' + esc(v.s) + '-</span><div class="dots">' + '●'.repeat(box('stem:' + v.v)) + '<span style="opacity:.25">' + '●'.repeat(5 - box('stem:' + v.v)) + '</span></div></div>').join('') + '</div>' +
     (weak.length ? '<div class="row" style="margin-top:12px"><button class="btn gold" id="weak">🔥 Drill my ' + weak.length + ' weak stems</button></div>' : '<div class="tip" style="margin-top:12px">🏆 You know every irregular stem!</div>') + '</div>' +
     '<div class="panel"><h3 style="margin-top:0">🎮 More practice</h3><div class="muted">The quiz questions are also a flashcard deck, with Learn, Test and the games (Blitz, Survival, Gold Rush, Live).</div><div class="row" style="margin-top:10px"><a class="btn sec" href="study.html">📚 Open the French III deck</a><button class="btn sec" id="rst">↺ Reset this trainer</button></div></div>';
-  app.querySelectorAll('.step').forEach(b => b.onclick = () => STEPS[+b.dataset.i].run());
+  app.querySelectorAll('.step').forEach(b => b.onclick = () => STEPS[+b.dataset.i].run()); $('sng').onclick = song;
   app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
   if ($('weak')) $('weak').onclick = () => drill('stems', weak.map(v => 'stem:' + v.v));
   $('rst').onclick = () => { if (confirm('Reset all progress in this trainer?')) { S = { m: {}, done: {}, best: {}, ans: S.ans }; save(); home(); } };
@@ -225,9 +237,9 @@ function lesson() {
     '<div><b class="h">✌️ V-R family</b><div class="v">devoir → <span class="s">devr</span>-<br>recevoir → <span class="s">recevr</span>-</div><div class="muted" style="font-size:13px">-evoir verbs: drop "oi", keep "vr".</div></div>' +
     '<div><b class="h">⭐ The five oddballs</b><div class="v">aller → <span class="s">ir</span>-<br>avoir → <span class="s">aur</span>-<br>savoir → <span class="s">saur</span>-<br>être → <span class="s">ser</span>-<br>faire → <span class="s">fer</span>-</div><div class="muted" style="font-size:13px">avoir/savoir rhyme: aur/saur. être/faire rhyme: ser/fer.</div></div></div>' +
     '<div class="warn">⚠️ <b>Most common mistakes</b><br>• <i>Je allerai</i> ✗ → <b>J\'irai</b> ✓ (aller is irregular, and je → j\' before a vowel)<br>• <i>Je vendreai</i> ✗ → <b>Je vendrai</b> ✓ (drop the e of -re verbs)<br>• <i>Ils ferons</i> ✗ → <b>Ils feront</b> ✓ (ils = -ont, nous = -ons)<br>• <i>Je devrais</i> ✗ → that\'s the conditional ("would"). Future = <b>je devrai</b>.</div></div>' +
-    '<div class="row" style="justify-content:center"><button class="btn gold" id="go">Got it, start Step 2 ›</button></div>';
+    '<div class="row" style="justify-content:center"><button class="btn sec" id="sg">🎵 Learn the song</button><button class="btn gold" id="go">Got it, start Step 2 ›</button></div>';
   $('bk').onclick = home; $('hear').onclick = () => say('je danserai, tu danseras, il dansera, nous danserons, vous danserez, ils danseront');
-  $('go').onclick = () => { S.done.lesson = 1; save(); drill('endings'); };
+  $('go').onclick = () => { S.done.lesson = 1; save(); drill('endings'); }; $('sg').onclick = () => { S.done.lesson = 1; save(); song(); };
 }
 
 /* ===================== ITEMS PER STEP ===================== */
@@ -363,6 +375,60 @@ function exam() {
     $('bk').onclick = home; $('ag').onclick = exam; if ($('pw')) $('pw').onclick = () => drill(worst[2]);
   };
   ask();
+}
+
+/* ===================== 🎵 LE FUTUR SONG (tune: Frère Jacques, public domain) ===================== */
+// each verse = 8 lines, syllables split with |. *word* = stem color, _word_ = ending color
+const SONG = [
+  { t: 'Verse 1 · the endings', l: ['_Ai_,|_as_,|_a_,|_ons_,', '_ez_|and|then|_ont_,', 'Like|a-|voir!', 'Like|a-|voir!', 'Stick|them|on|the|stem|now,', 'Stick|them|on|the|stem|now,', 'FU-|ture|tense!', 'FU-|ture|tense!'] },
+  { t: 'Verse 2 · regular verbs', l: ['Je|*par-*|*le-*|_rai_,', 'tu|*fi-*|*ni-*|_ras_,', 'Drop|the|E!', 'Drop|the|E!', 'Ev-|ery|stem|ends|in|R,', 'Ev-|ery|stem|ends|in|R,', '*Ven-*|_drai_,|yeah!', '*Ven-*|_drai_,|yeah!'] },
+  { t: 'Verse 3 · the five oddballs', l: ['Al-|ler|is|*IR*,', 'ê-|tre|is|*SER*,', 'A-|voir:|*AUR*!', 'Sa-|voir:|*SAUR*!', 'Faire|turns|in-|to|*FER*|now,', "*J'i-*|_rai_,|je|*se-*|_rai_,|yeah!", 'Odd-|balls|five!', 'Odd-|balls|five!'] },
+  { t: 'Verse 4 · the families', l: ['Pou-|voir|is|*POURR*,', 'voir|is|*VERR*,|yeah,', 'Send:|*en-*|*VERR*!', 'Dou-|ble|R!', '*VIENDR*|and|*VOUDR*|get|a|D,', '*DEVR*,|*re-*|*CEVR*,|V|and|R,', 'Twelve|stems|done!', 'Now|you\'re|done!'] }];
+const N = { C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392, A: 440, g: 196 };
+const PH = { A: [['C', 1], ['D', 1], ['E', 1], ['C', 1]], B: [['E', 1], ['F', 1], ['G', 2]], C: [['G', .5], ['A', .5], ['G', .5], ['F', .5], ['E', 1], ['C', 1]], D: [['C', 1], ['g', 1], ['C', 2]] };
+const ORDER = ['A', 'A', 'B', 'B', 'C', 'C', 'D', 'D'];
+let SG = { verses: [0, 1, 2, 3], bpm: 100, round: false, hide: false, playing: false, nodes: [], marks: [], raf: 0 };
+function songStop() { SG.playing = false; cancelAnimationFrame(SG.raf); SG.nodes.forEach(o => { try { o.stop(); } catch (e) {} }); SG.nodes = []; document.querySelectorAll('.syl.now,.syl.s2').forEach(x => x.classList.remove('now', 's2')); document.querySelectorAll('.song-line.on').forEach(x => x.classList.remove('on')); const b = $('play'); if (b) b.textContent = '▶ Play'; }
+function tone(t, f, d, vol, type) { const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.setValueAtTime(vol, t + Math.max(.03, d - .08)); g.gain.linearRampToValueAtTime(0, t + d - .01); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); SG.nodes.push(o); }
+function songPlay() {
+  songStop(); AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume();
+  const beat = 60 / SG.bpm, t0 = AC.currentTime + .35; SG.marks = []; let t = t0;
+  // count-in: 4 clicks
+  for (let i = 0; i < 4; i++) tone(t0 + i * beat, i ? 880 : 1320, .05, .05, 'square');
+  t = t0 + 4 * beat;
+  const voice = (start, vol, mark) => { let tt = start; SG.verses.forEach(vi => ORDER.forEach((ph, li) => { const syl = SONG[vi].l[li].split('|'); PH[ph].forEach(([n, d], k) => { const dur = d * beat; tone(tt, N[n], dur * .95, vol); if (mark) SG.marks.push({ t: tt, e: tt + dur, v: vi, l: li, k }); tt += dur; }); if (mark) { tone(tt - 4 * beat, 130.81, 2 * beat * .9, .05, 'sine'); tone(tt - 2 * beat, 98, 2 * beat * .9, .05, 'sine'); } })); return tt; };
+  const end1 = voice(t, .11, true); let end = end1;
+  if (SG.round) { const off = 8 * beat; let tt = t + off, k = 0; SG.verses.forEach(vi => ORDER.forEach((ph, li) => PH[ph].forEach(([n, d]) => { tone(tt, N[n] * 1.5, d * beat * .95, .05); SG.marks.push({ t: tt, e: tt + d * beat, v: vi, l: li, k: k++, r: 1 }); tt += d * beat; }))); end = tt; }
+  // round voice marks need per-line syllable index
+  if (SG.round) { let last = ''; let k = 0; SG.marks.filter(m => m.r).forEach(m => { const id = m.v + ':' + m.l; if (id !== last) { k = 0; last = id; } m.k = k++; }); }
+  SG.playing = true; $('play').textContent = '⏹ Stop';
+  const tick = () => { if (!SG.playing) return; const now = AC.currentTime;
+    document.querySelectorAll('.syl.now,.syl.s2').forEach(x => x.classList.remove('now', 's2')); document.querySelectorAll('.song-line.on').forEach(x => x.classList.remove('on'));
+    let cur = null; SG.marks.forEach(m => { if (now >= m.t && now < m.e) { const el = document.querySelector('[data-syl="' + m.v + '-' + m.l + '-' + m.k + '"]'); if (el) el.classList.add(m.r ? 's2' : 'now'); if (!m.r) cur = m; } });
+    if (cur) { const ln = document.querySelector('[data-line="' + cur.v + '-' + cur.l + '"]'); if (ln) { ln.classList.add('on'); if (cur.k === 0) { const r = ln.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 40) ln.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } }
+    if (now > end + .2) { songStop(); return; } SG.raf = requestAnimationFrame(tick); };
+  tick();
+}
+function song() {
+  keyH = null; scrollTo(0, 0);
+  const fmt = (txt, v, l, k) => { let cls = '', w = txt; const m1 = w.match(/^\*(.+)\*(.*)$/), m2 = w.match(/^_(.+)_(.*)$/); if (m1) { cls = 's'; w = m1[1]; } else if (m2) { cls = 'e'; w = m2[1]; } const tail = (m1 || m2) ? (m1 || m2)[2] : '';
+    return '<span class="syl" data-syl="' + v + '-' + l + '-' + k + '">' + (cls ? (SG.hide && cls === 's' && v >= 2 ? '<span class="blank">' + esc(w) + '</span>' : '<span class="' + cls + '">' + esc(w) + '</span>') : esc(w)) + esc(tail) + '</span>'; };
+  app.innerHTML = '<header><button class="btn sec" id="bk">← Steps</button><h1>🎵 Le Futur Song</h1></header>' +
+    '<div class="panel"><div class="muted">Sung to <b>Frère Jacques</b>. <span class="s">Blue</span> = stems, <span class="e">orange</span> = endings. Sing along out loud: saying it is what makes it stick.</div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn gold" id="play">▶ Play</button>' +
+    '<span class="muted" style="margin-left:6px">Verses:</span>' + ['All', '1', '2', '3', '4'].map((x, i) => '<button class="chip' + ((i === 0 && SG.verses.length === 4) || (i && SG.verses.length === 1 && SG.verses[0] === i - 1) ? ' on' : '') + '" data-vs="' + i + '">' + x + '</button>').join('') + '</div>' +
+    '<div class="row" style="margin-top:10px"><span class="muted">Speed:</span>' + [['🐢 Slow', 76], ['Normal', 100], ['🐇 Fast', 132]].map(([n, b]) => '<button class="chip' + (SG.bpm === b ? ' on' : '') + '" data-bpm="' + b + '">' + n + '</button>').join('') +
+    '<button class="chip' + (SG.round ? ' on' : '') + '" id="rnd">🔁 Round (2 voices)</button><button class="chip' + (SG.hide ? ' on' : '') + '" id="hd">🙈 Hide the stems</button></div>' +
+    (SG.hide ? '<div class="tip">🙈 Stems are hidden in verses 3 and 4. Sing them from memory!</div>' : '') + '</div>' +
+    SONG.map((vs, v) => '<div class="verse"' + (SG.verses.includes(v) ? '' : ' style="opacity:.4"') + '><h4>' + esc(vs.t.toUpperCase()) + '</h4>' + vs.l.map((ln, l) => '<div class="song-line" data-line="' + v + '-' + l + '">' + ln.split('|').map((x, k) => fmt(x, v, l, k)).join('') + '</div>').join('') + '</div>').join('') +
+    '<div class="row" style="justify-content:center;margin-top:6px"><button class="btn sec" id="bk2">← Back to the steps</button><button class="btn" id="dr">🧠 Now drill the stems</button></div>';
+  const re = () => { const was = SG.playing; songStop(); song(); if (was) songPlay(); };
+  $('bk').onclick = $('bk2').onclick = () => { songStop(); home(); }; $('dr').onclick = () => { songStop(); drill('stems'); };
+  $('play').onclick = () => SG.playing ? songStop() : songPlay();
+  app.querySelectorAll('[data-vs]').forEach(b => b.onclick = () => { const i = +b.dataset.vs; SG.verses = i ? [i - 1] : [0, 1, 2, 3]; songStop(); song(); });
+  app.querySelectorAll('[data-bpm]').forEach(b => b.onclick = () => { SG.bpm = +b.dataset.bpm; re(); });
+  $('rnd').onclick = () => { SG.round = !SG.round; re(); }; $('hd').onclick = () => { SG.hide = !SG.hide; re(); };
+  keyH = e => { if (e.key === ' ') { e.preventDefault(); SG.playing ? songStop() : songPlay(); } };
 }
 
 home();
