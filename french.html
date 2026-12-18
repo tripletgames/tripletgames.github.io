@@ -454,7 +454,7 @@ function song() {
   keyH = e => { if (e.key === ' ') { e.preventDefault(); SG.playing ? songStop() : songPlay(); } };
 }
 
-home();
+if (location.hash === '#song') song(); else home();
 </script>
 <script src="presence.js?v=21" defer></script>
 </body>
